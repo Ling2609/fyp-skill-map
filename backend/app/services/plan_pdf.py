@@ -257,12 +257,20 @@ def _generic_table(rows: list[list[str]], width: float) -> list:
 _TIME = re.compile(r"\s*~?\s*(?:about\s+|around\s+)?(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*"
                    r"(min(?:ute)?s?|h(?:ou)?rs?|h|weeks?|wks?)\s*", re.I)
 _PER_WEEK = re.compile(r"(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*(?:a|per|/|each)\s*week", re.I)
+# 29 Nov (her review: the timeline showed hours, not weeks): the assistant writes a step as "1 week (5 h)", so the
+# hours in brackets are the step's time, and weeks with their hours give the hours a week a saved plan never stored
+_WEEK_HOURS = re.compile(r"(\d+(?:\.\d+)?)\s*(?:weeks?|wks?)\s*\(\s*~?\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*\)", re.I)
+_BRACKET_HOURS = re.compile(r"^(.*?)\s*\(\s*~?\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*\)\s*$", re.I)
 
 
 def parse_hours(text: str, hours_per_week: float | None = None) -> float | None:
     """A step's time in hours: '2 h' -> 2, '15 min' -> 0.25, '2-3 h' -> 2.5, '1 week' -> the hours a week. Anything
     else ('a few days', '3 days') is None: the chart is for real numbers only, so it never guesses."""
-    found = _TIME.fullmatch(re.sub(r"<[^>]+>", "", text or "").strip())
+    plain = _spaces(re.sub(r"<[^>]+>", "", text or "")).strip()
+    bracket = _BRACKET_HOURS.match(plain)              # "1 week (5 h)", "2 days (2 h)": the hours in brackets are the work
+    if bracket and re.fullmatch(r"~?\s*\d+(?:\.\d+)?\s*[a-z]+", bracket.group(1).strip(), re.I):
+        return float(bracket.group(2))
+    found = _TIME.fullmatch(plain)
     if not found:
         return None
     low, high, unit = float(found.group(1)), found.group(2), found.group(3).lower()
@@ -274,9 +282,18 @@ def parse_hours(text: str, hours_per_week: float | None = None) -> float | None:
     return value
 
 
+def _spaces(text: str) -> str:
+    """The assistant writes "1 week": narrow and no-break spaces count as spaces."""
+    return re.sub(r"[   ]", " ", text)
+
+
 def hours_per_week_in(text: str) -> float | None:
-    found = _PER_WEEK.search(text or "")
-    return float(found.group(1)) if found else None
+    text = _spaces(text or "")
+    found = _PER_WEEK.search(text)
+    if found:
+        return float(found.group(1))
+    paired = _WEEK_HOURS.search(_spaces(re.sub(r"<[^>]+>", "", text or "")))   # "2 weeks (10 h)" -> 5 hours a week
+    return float(paired.group(2)) / float(paired.group(1)) if paired and float(paired.group(1)) else None
 
 
 def _hours_text(hours: float) -> str:
@@ -297,7 +314,9 @@ class TimelineChart(Flowable):
         self.rows, self.per_week = rows, per_week
         self.total = sum(h for _, h, _ in rows)
         self.weeks = math.ceil(self.total / per_week - 1e-9) if per_week else 0
-        self.row_h, self.head_h, self.axis_h = 5.8 * mm, 8 * mm, 6 * mm
+        # 29 Nov (her sketch): with the hours a week known, the weeks are columns with their names on top
+        self.row_h, self.axis_h = 5.8 * mm, 6 * mm
+        self.head_h = 14 * mm if per_week else 8 * mm
         self.width, self.height = width, self.head_h + len(rows) * self.row_h + self.axis_h + 1 * mm
 
     def draw(self):
@@ -326,7 +345,21 @@ class TimelineChart(Flowable):
         c.setStrokeColor(LINE)
         c.line(label_w, base, label_w + plot_w, base)
         if self.per_week:
-            ticks = [(i * self.per_week, f"W{i + 1}") for i in range(self.weeks + 1)]
+            # each week a column: every other one lightly shaded, a line between them, "Week N" on top
+            col = self.per_week * k
+            for i in range(self.weeks):
+                x = label_w + i * col
+                if i % 2 == 0:
+                    c.setFillColor(colors.Color(0.93, 0.95, 0.99))
+                    c.rect(x, base, col, top - base, stroke=0, fill=1)
+                c.setFont(SERIF_BOLD, 9.5)
+                c.setFillColor(ACCENT_STRONG)
+                c.drawCentredString(x + col / 2, top + 1.6 * mm, f"Week {i + 1}")
+            c.setStrokeColor(colors.Color(0.66, 0.74, 0.88))
+            for i in range(self.weeks + 1):
+                x = label_w + i * col
+                c.line(x, base, x, top + 5.5 * mm)
+            ticks = [(i * self.per_week, f"{i * self.per_week:g}h") for i in range(self.weeks + 1)]
         else:
             # whole steps only, and never past the end of the plan (a "10 h" tick outside the axis was the last bug)
             step = 2 if self.total > 6 else 1
@@ -347,9 +380,9 @@ class TimelineChart(Flowable):
             c.drawCentredString(x, base - 4.6 * mm, text)
 
 
-        # vertical guides for the same ticks, very light
+        # vertical guides for the same ticks, very light (weeks already have their own lines)
         c.setStrokeColor(colors.Color(0.79, 0.84, 0.93, alpha=0.7))
-        for value, _ in ticks[1:]:
+        for value, _ in ([] if self.per_week else ticks[1:]):
             x = label_w + value * k
             c.line(x, base, x, top)
 
@@ -383,10 +416,13 @@ def _timeline(rows: list[list[str]], section: str, width: float, per_week: float
     data = []
     for index, row in enumerate(body, start=1):
         cells = (row + [""] * len(head))[:len(head)]
+        last = index == len(body) and "skillmap" in re.sub(r"<[^>]+>", "", " ".join(cells[:2])).lower()
         hours = parse_hours(cells[2], per_week)
+        if (not hours or hours <= 0) and last:
+            # 29 Nov (her real plan): the closing "Add it to SkillMap" row sometimes has its time in another column
+            hours = next((h for h in (parse_hours(c, per_week) for c in cells) if h and h > 0), None)
         if not hours or hours <= 0:
             return []
-        last = index == len(body) and "skillmap" in re.sub(r"<[^>]+>", "", cells[0]).lower()
         data.append(("SkillMap" if last else str(index), hours, last))
     chart = TimelineChart(data, width, per_week)
     total = sum(h for _, h, _ in data)

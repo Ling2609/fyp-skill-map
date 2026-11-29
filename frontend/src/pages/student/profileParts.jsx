@@ -20,7 +20,7 @@ export function SkillChip({ skill, title, onRemove, estimated = false, added = f
       {skillName(skill)}
       {onRemove && (
         <button type="button" onClick={onRemove} aria-label={`Remove ${skill}`}
-          className="-mr-1 ml-0.5 w-4 h-4 inline-flex items-center justify-center rounded-full text-current opacity-40 hover:text-red-500 hover:bg-red-50 group-hover/chip:opacity-100 focus:opacity-100">
+          className="chip-x -mr-1 ml-0.5 w-4 h-4 inline-flex items-center justify-center rounded-full text-current opacity-40 hover:text-red-500 hover:bg-red-50 group-hover/chip:opacity-100 focus:opacity-100">
           ×
         </button>
       )}

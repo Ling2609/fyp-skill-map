@@ -34,10 +34,10 @@ describe('Popconfirm: one question beside the button that was clicked', () => {
   })
   it('the danger style is red, the normal one blue', () => {
     setup({ danger: true })
-    expect(screen.getByRole('button', { name: 'Delete project' }).className).toContain('bg-rose-600')
+    expect(screen.getByRole('button', { name: 'Delete project' }).className).toContain('red')
   })
   it('is blue when it is not a danger', () => {
     setup()
-    expect(screen.getByRole('button', { name: 'Delete project' }).className).toContain('bg-blue-700')
+    expect(screen.getByRole('button', { name: 'Delete project' }).className).toContain('solid')
   })
 })

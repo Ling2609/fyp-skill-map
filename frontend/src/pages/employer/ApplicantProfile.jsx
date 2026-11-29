@@ -68,9 +68,7 @@ export default function ApplicantProfile() {
             </p>}
           </div>
           {data?.application && (
-            <div className="shrink-0 flex items-end gap-5 max-sm:w-full max-sm:flex-wrap max-sm:justify-between max-sm:gap-3">
-            {/* 12 Oct: go on to the next application for this job still at Applied, without going back to the list */}
-            {data.next_to_review && <Link to={`/employer/applications/${data.next_to_review.id}`} className="text-sm font-medium text-blue-700 hover:underline pb-2">Next to review: {data.next_to_review.name} ›</Link>}
+            <div className="shrink-0 flex items-start gap-5 max-sm:w-full max-sm:flex-wrap max-sm:justify-between max-sm:gap-3">
             <label className="shrink-0 text-xs text-slate-500 flex flex-col gap-1">
               Status for this job
               <select value={data.application.status} disabled={status.busy === data.application.id}
@@ -79,6 +77,15 @@ export default function ApplicantProfile() {
                 {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </label>
+            {/* 12 Oct: go on to the next application for this job still at Applied, without going back to the list */}
+            {/* 30 Nov (her pick): two lines like "Status for this job", the label small and the name under it; after the
+                status, as you decide on this applicant first and then move on */}
+            {data.next_to_review && <Link to={`/employer/applications/${data.next_to_review.id}`} title={`Next to review: ${data.next_to_review.name}`}
+              className="group min-w-0 max-w-56 max-sm:max-w-[55%] flex flex-col gap-1">
+              <span className="text-xs text-blue-700">Next to review</span>
+              {/* as tall as the status picker beside it, so both labels and both values sit on the same lines */}
+              {/* a long name is cut with "…" (the full name is the tooltip); the › always shows */}
+              <span className="h-9 flex items-center gap-1 text-sm font-semibold text-blue-700"><span className="truncate group-hover:underline">{data.next_to_review.name}</span><span aria-hidden="true">›</span></span></Link>}
             </div>
           )}
           {data && !data.application && (data.applied_application_id

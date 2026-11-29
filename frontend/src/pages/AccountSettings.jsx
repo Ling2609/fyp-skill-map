@@ -32,22 +32,22 @@ function Field({ label, children }) {
 }
 
 // One line of a section: label, current value, and a button that opens the row's form
-function Row({ label, value, action, onAction, note, open, children, danger, wide }) {
+function Row({ label, value, valueShort, action, short, onAction, note, open, children, danger, wide }) {
   return (
     <div className="acct-row py-4 border-t border-slate-200 first:border-t-0">
-      {/* 25 Nov (her phone review): on a phone, label and action on one line, the value on its own line under them
-          (the email was cut to "e2e.stud…" and "Download my data" wrapped) */}
+      {/* 25 Nov (her phone review): the value never cut off. 29 Nov (her review: the action sat by the label, not the row):
+          on a phone the label and value stack on the left and the action sits at the right, centred on the row */}
       <div className="flex items-center gap-4 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:gap-y-0.5">
         <p className="w-32 shrink-0 text-sm text-slate-500 max-sm:w-auto max-sm:row-start-1">{label}</p>
-        <p className="flex-1 min-w-0 text-sm text-slate-800 truncate max-sm:col-span-2 max-sm:row-start-2 max-sm:whitespace-normal max-sm:break-words">{value}</p>
+        <p className="flex-1 min-w-0 text-sm text-slate-800 truncate max-sm:col-start-1 max-sm:row-start-2 max-sm:whitespace-normal max-sm:break-words">{valueShort ? <><span className="max-sm:hidden">{value}</span><span className="sm:hidden">{valueShort}</span></> : value}</p>
         {action && !open && (
           <button onClick={onAction}
-            className={`max-sm:col-start-2 max-sm:row-start-1 max-sm:justify-self-end text-sm font-semibold focus:outline-none focus-visible:ring-2 ${danger
+            className={`max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2 max-sm:self-center max-sm:justify-self-end text-sm font-semibold focus:outline-none focus-visible:ring-2 ${danger
               ? 'acct-danger' : 'px-2 py-1 rounded text-blue-600 hover:text-blue-800 focus-visible:ring-blue-200'}`}>
-            {action}
+            {short ? <><span className="max-sm:hidden">{action}</span><span className="sm:hidden" aria-hidden="true">{short}</span><span className="sr-only sm:hidden">{action}</span></> : action}
           </button>
         )}
-        {note && <span className="text-xs text-slate-500 max-sm:col-span-2">{note}</span>}
+        {note && <span className="text-xs text-slate-500 max-sm:col-start-1 max-sm:row-start-3">{note}</span>}
       </div>
       {open && <div className={`mt-4 sm:ml-36 ${wide ? '' : 'max-w-md'}`}>{children}</div>}
     </div>
@@ -199,7 +199,7 @@ export default function AccountSettings() {
         )}
 
         <section className="acct-sec">
-          <h2 className="text-sm font-semibold text-slate-800 pt-4 pb-1">Account information</h2>
+          <h2 className="acct-h text-sm font-semibold text-slate-800 pt-4 pb-1"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" /></svg></i>Account information</h2>
 
           <Row label="Name" value={[user?.first_name, user?.last_name].filter(Boolean).join(' ')}
             action="Edit" onAction={() => start('name')} open={open === 'name'}>
@@ -258,9 +258,9 @@ export default function AccountSettings() {
         </section>
 
         <section className="acct-sec">
-          <h2 className="text-sm font-semibold text-slate-800 pt-4 pb-1">Security</h2>
+          <h2 className="acct-h text-sm font-semibold text-slate-800 pt-4 pb-1"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Zm-3 9 2 2 4-4" /></svg></i>Security</h2>
 
-          <Row label="Password" value="••••••••••" action="Change password" onAction={() => start('password')} open={open === 'password'}>
+          <Row label="Password" value="••••••••••" action="Change password" short="Change" onAction={() => start('password')} open={open === 'password'}>
             <form onSubmit={savePassword} className="space-y-3">
               <Field label="Current password"><input type="password" className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field>
               <div className="[&>div[aria-live]]:mt-1.5">
@@ -277,17 +277,17 @@ export default function AccountSettings() {
 
         {/* 14 Oct: your data, the notice and deleting the account together, apart from sign-in security */}
         <section className="acct-sec">
-          <h2 className="text-sm font-semibold text-slate-800 pt-4 pb-1">Privacy and data</h2>
+          <h2 className="acct-h text-sm font-semibold text-slate-800 pt-4 pb-1"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg></i>Privacy and data</h2>
           {/* 14 Oct (PDPA access principle, 2024 data portability): everything SkillMap holds, as one JSON file */}
-          <Row label="Your data" value="Everything SkillMap holds about you, in one file" action={downloading ? <Busy>Preparing…</Busy> : 'Download my data'}
+          <Row label="Your data" value="Everything SkillMap holds about you, in one file" valueShort="All of it, in one file" action={downloading ? <Busy>Preparing…</Busy> : 'Download my data'} short={downloading ? null : 'Download'}
             onAction={downloadData} />
           {downloadError && <p role="alert" className="text-xs text-rose-700 -mt-2 pb-3">{downloadError}</p>}
           {/* 14 Oct: the privacy notice beside the data controls (NN/g: in Settings when there is no footer) */}
-          <Row label="Privacy notice" value="What SkillMap keeps, why, who sees it and your rights" action="Read"
+          <Row label="Privacy notice" value="What SkillMap keeps, why, who sees it and your rights" valueShort="What we keep and why" action="Read"
             onAction={() => navigate('/privacy?from=account')} />
 
           {user?.role === 'student' && (
-            <Row label="Delete account" value="Remove your account and your data" action="Delete account…" danger wide
+            <Row label="Delete account" value="Remove your account and your data" valueShort="Removes everything" action="Delete account…" danger wide
               onAction={() => start('delete')} open={open === 'delete'}>
               <form onSubmit={deleteAccount} className="space-y-3">
                 <p className="text-sm text-slate-700">This deletes your profile, grades, projects, certificates, awards, applications and AI Assistant chats.<br className="max-sm:hidden" /> Employers no longer see you. It can&apos;t be undone.</p>

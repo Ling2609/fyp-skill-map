@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import api from '../../api'
 import { Spinner } from './profileParts'
 import { Bar, LoadingLabel } from '../../components/Skeleton'
-import { PROGRAMME_TIP, sourcePillCls } from './profileUtils'
+import { PROGRAMME_TIP } from './profileUtils'
 import { skillName } from '../../skillName'
 
 // Modules & grades: the year-by-year grid (4 Oct), shown straight in My Profile's Modules tab (9 Oct, her choice: no
@@ -172,18 +172,25 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
       {/* Year tabs + save status */}
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
+          {/* 29 Nov (her review: consistency): the year switch is a tab track like the profile tabs above it */}
+          <div role="tablist" aria-label="Year of study" className="tab-track flex gap-1">
           {[1, 2, 3].map(year => (
-            <button key={year} onClick={() => setSelectedYear(year)}
-              className={`px-5 py-2 rounded-xl text-sm font-medium border transition ${
+            <button key={year} type="button" role="tab" aria-selected={selectedYear === year} onClick={() => setSelectedYear(year)}
+              className={`h-8 px-4 rounded-full text-sm font-semibold transition-colors ${
                 selectedYear === year
-                  ? 'bg-blue-700 text-white border-blue-700 shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-blue-300 hover:text-blue-700'
+                  ? 'bg-accent text-white shadow-[0_6px_14px_-8px_rgb(37_87_196/70%)]'
+                  : 'text-ink-soft hover:bg-well'
               }`}>
               Year {year}
             </button>
           ))}
+          </div>
           {/* Where these skills come from (A6): the programme, not the student */}
-          <span className={`${sourcePillCls} ml-1`} title={PROGRAMME_TIP}>Skills set by your programme</span>
+          {/* 29 Nov (her question): kept on a laptop as a quiet hint; a phone drops it (the module's skills list says the same) */}
+          {/* 30 Nov (her ask): blue with an icon, like the Academics notice, so it reads as information about the list */}
+          <span className="src-note ml-1 max-sm:hidden" title={PROGRAMME_TIP}>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>
+            Skills set by your programme</span>
         </div>
 
         {/* 20 Nov (her review): the save bar sits at the top, on the year row, under Preview / Privacy; amber while
@@ -192,7 +199,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
           <div role="region" aria-label="Unsaved grades" className="save-bar unsaved">
             <span className="save-dot" aria-hidden="true" />
             <p className="m-0 text-sm font-semibold">
-              {changed.size} {changed.size === 1 ? 'grade' : 'grades'} not saved yet
+              {changed.size} {changed.size === 1 ? 'grade' : 'grades'} not saved<span className="max-sm:hidden"> yet</span>
               {saveStatus === 'error' && <span role="alert" className="ml-2 font-normal text-rose-700">Couldn't save. Try again.</span>}
             </p>
             <button type="button" onClick={undo} disabled={saving}

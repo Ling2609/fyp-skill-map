@@ -389,7 +389,7 @@ export default function PostJob() {
           {read && (tooLong || missing.length > 0) && <p id="pj-read-help" className="text-xs text-rose-700">{tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters.` : `To read the skills, add ${missing.join(' and ')}.`}</p>}
           {!read && (
             <div className="post-form-actions shrink-0 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-              <Link to="/employer/jobs" className="text-sm text-slate-600 hover:underline">Cancel</Link>
+              <Link to="/employer/jobs" className="pj-cancel text-sm text-slate-600 hover:underline">Cancel</Link>
               <div className="post-read-action flex flex-wrap items-center justify-end gap-3 ml-auto min-w-0">
               {/* 25 Nov: a reading error (incl. the AI usage limit) shows here, beside the button, instead of below the
                   card where a short laptop screen cut it off */}
@@ -438,16 +438,18 @@ export default function PostJob() {
                     className="mt-2 font-medium text-blue-700 hover:underline">Post a new job with these changes →</button>
                 </div>
               ) : <p role="alert" className="text-sm text-rose-600">{error}</p>)}
-              <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                <Link to="/employer/jobs" className="text-sm text-slate-600 hover:underline">Cancel</Link>
-                <div className="flex items-center gap-3">
+              {/* 30 Nov (her review): the same row as step 1: Cancel left, the hint between, the main button right; on a phone
+                  the hint goes above and Cancel sits beside the button */}
+              <div className="pj-pub-actions pt-4 border-t border-slate-200">
+                <Link to="/employer/jobs" className="pj-cancel text-sm text-slate-600 hover:underline">Cancel</Link>
+                <div className="contents">
                   {!stale && (required === 0 || detailsMissing.length > 0) && (
-                    <span className="text-xs text-amber-800">
+                    <span className="pj-pub-hint text-xs text-amber-800">
                       {required === 0 ? 'Add at least one required skill.' : `Add ${detailsMissing.join(' and ')}.`}
                     </span>
                   )}
                   <button type="button" onClick={publish} disabled={!canPublish}
-                    className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40">
+                    className="pj-pub-btn head-cta disabled:opacity-40 disabled:pointer-events-none">
                     {editing ? (publishing ? <Busy>Saving…</Busy> : 'Save changes') : publishing ? <Busy>Publishing…</Busy> : 'Publish job'}
                   </button>
                 </div>

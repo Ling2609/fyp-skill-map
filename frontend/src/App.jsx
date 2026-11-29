@@ -88,9 +88,10 @@ function NotForYou() {
   if (!open) return null
   const who = roles.map(r => WHO[r] || r).join(' and ')
   return (
-    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 bg-slate-900 text-white text-sm rounded-xl px-5 py-3 shadow-lg">
-      That page is for {who}, so you're back on your Dashboard.
-      <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="text-slate-500 hover:text-white">×</button>
+    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 w-max max-w-[calc(100vw-24px)] bg-slate-900 text-white text-sm rounded-xl pl-5 pr-3 py-2.5 shadow-lg max-sm:bottom-[calc(var(--bar-h)-var(--top-h)+16px)]">
+      {/* 29 Nov (her review: packed): one short line */}
+      <span className="min-w-0">That page is for {who}. Here is your Dashboard.</span>
+      <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="toast-x">×</button>
     </div>
   )
 }

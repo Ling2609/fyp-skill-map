@@ -15,7 +15,10 @@ export default function RowMenu({ label, items, disabled }) {
 
   const open = useCallback(() => {
     const r = button.current.getBoundingClientRect()
-    const below = window.innerHeight - r.bottom > 44 * items.length + 16
+    // 29 Nov (pop-up check): on a phone the bottom tab bar covers the foot of the screen, so the room below ends at it
+    const bar = document.querySelector('.sb-nav')
+    const floor = bar && getComputedStyle(bar).display !== 'none' && window.innerWidth < 640 ? bar.getBoundingClientRect().top : window.innerHeight
+    const below = floor - r.bottom > 44 * items.length + 16
     setPos({ right: Math.max(8, Math.min(window.innerWidth - r.right, window.innerWidth - Math.min(208, window.innerWidth - 16) - 8)), ...(below ? { top: r.bottom + 4 } : { bottom: window.innerHeight - r.top + 4 }) })
   }, [items.length])
   const close = (refocus) => { setPos(null); if (refocus) button.current?.focus() }

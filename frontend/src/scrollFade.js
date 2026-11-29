@@ -44,10 +44,14 @@ function markX(el) {
   const v = !more ? '' : start && end ? 'both' : start ? 'start' : end ? 'end' : ''
   if ((el.dataset.xfade || '') !== v) { if (v) el.dataset.xfade = v; else delete el.dataset.xfade }
   const on = el.querySelector('[aria-selected="true"], [aria-pressed="true"]')
+  // 29 Nov (her ask: show the tabs either side of the chosen one): a newly chosen tab glides to the middle of the row
   if (more && on && el.dataset.xseen !== on.textContent) {
+    const first = !el.dataset.xseen
     el.dataset.xseen = on.textContent
     const a = el.getBoundingClientRect(), b = on.getBoundingClientRect()
-    if (b.left < a.left || b.right > a.right) el.scrollLeft += b.left - a.left - 16
+    const left = el.scrollLeft + (b.left - a.left) - (a.width - b.width) / 2
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({ left, behavior: first || calm ? 'auto' : 'smooth' })
   }
 }
 

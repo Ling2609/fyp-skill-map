@@ -1,5 +1,5 @@
 import { useUnsavedChanges } from '../../components/useUnsavedChanges'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import api from '../../api'
 import PageHeader, { HeadStats } from '../../components/PageHeader'
@@ -57,6 +57,8 @@ export default function MyProfile() {
   const [githubNote, setGithubNote] = useState(searchParams.get('github') || '')   // "GitHub connected as …"
   const [githubLinked] = useState(() => Number(searchParams.get('linked') || 0))   // projects now shown as hers (said only if > 0); kept after the address is tidied
   const [githubAccounts, setGithubAccounts] = useState(0)
+  const phone = useSyncExternalStore(cb => { const m = matchMedia('(max-width: 639px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+    () => matchMedia('(max-width: 639px)').matches, () => false)
   const [gradesUnsaved, setGradesUnsaved] = useState(false)   // the Modules tab has grades not saved yet
   const [dirty, setDirty] = useState(false)
   const [importNote, setImportNote] = useState('')
@@ -124,9 +126,11 @@ export default function MyProfile() {
             {/* 21 Oct (her rename): Links & visibility became the Profile & privacy page (ProfilePrivacy.jsx) */}
             <Link to="/profile/settings" aria-label="Profile and privacy" title="Profile & privacy" className="ph-icon flex items-center gap-2 h-9 text-[13px] font-semibold text-accent-strong border border-[#c8d7f4] bg-accent-soft rounded-control px-3 hover:bg-[#d6e2f8]">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                {/* 29 Nov (her question: "is Privacy accurate?"): the page holds the profile's details as well as who sees them,
+                    so the button says its full name and shows an ID card, not a lock */}
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3 4c.5-1.6 1.7-2.5 3-2.5s2.5.9 3 2.5M14 9h4M14 12h4M14 15h2.5" />
               </svg>
-              <span className="ph-sr">Privacy</span>
+              <span className="ph-sr">Profile &amp; privacy</span>
             </Link>
     </>
   )
@@ -155,6 +159,9 @@ export default function MyProfile() {
           </div>
           {/* skills found across modules, projects, experience, certificates and awards */}
           <HeadStats items={[[data.total_skills, data.total_skills === 1 ? 'Skill found' : 'Skills found', 'blue'], [data.module_count, 'Modules'], [projects.length, projects.length === 1 ? 'Project' : 'Projects']]} />
+          {/* 29 Nov (her phone review: the checklist, Preview and Privacy sat between the tabs and the year row): on a
+              phone they belong to the profile itself, so they sit in its header card, under the counts */}
+          {phone && <div className="prof-tools prof-tools-head w-full flex items-center">{actions}</div>}
         </div>
       </PageHeader>
 
@@ -182,7 +189,7 @@ export default function MyProfile() {
             )
           })}
         </div>
-        <div className="prof-tools ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0 max-sm:w-full">{actions}</div>
+        {!phone && <div className="prof-tools ml-auto flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
         </div>
       </div>

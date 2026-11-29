@@ -16,8 +16,9 @@ import ModulesEditor from './ModulesEditor'
 function Panel({ title, actions, children }) {
   return (
     <section className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:h-full min-h-0">
-      <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200">
-        <h2 className="text-base font-semibold text-slate-800">{title}</h2>
+      {/* 29 Nov (her phone review): the title and its buttons stay on one line; on a phone the labels shorten (ph-long) */}
+      <div className="panel-head shrink-0 flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200">
+        <h2 className="text-base font-semibold text-slate-800 min-w-0">{title}</h2>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
       <div tabIndex={0} aria-label={title}
@@ -98,7 +99,7 @@ export function ProjectsTab({ projects, onRefresh, onImport, importNote, onImpor
     onRefresh()
   }
   const tooltip = (q) => !q ? undefined : q === ADDED_BY_YOU || q.startsWith('GitHub:') ? q : `“${q}”`
-  const addButton = <button type="button" onClick={() => s.setEditing('new')} className={btnBlueCls}>+ Add project</button>
+  const addButton = <button type="button" onClick={() => s.setEditing('new')} className={btnBlueCls}>+ Add<span className="ph-long"> project</span></button>
 
   return (
     <Panel title="Your projects" actions={<>
@@ -107,7 +108,8 @@ export function ProjectsTab({ projects, onRefresh, onImport, importNote, onImpor
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4" />
         </svg>
         {/* 14 Oct (Connect GitHub): only her connected accounts' repos can be imported */}
-        {githubConnected ? 'Import from GitHub' : 'Connect GitHub to import'}
+        <span className="ph-long">{githubConnected ? 'Import from GitHub' : 'Connect GitHub to import'}</span>
+        <span className="ph-short">GitHub</span>
       </button>{addButton}
     </>}>
       <Note text={importNote} onClose={onImportNoteClose} />
@@ -163,7 +165,7 @@ export function CertsTab({ certs, onRefresh }) {
   }
 
   return (
-    <Panel title="Your certificates" actions={<button type="button" onClick={() => s.setEditing('new')} className={btnBlueCls}>+ Add certificate</button>}>
+    <Panel title="Your certificates" actions={<button type="button" onClick={() => s.setEditing('new')} className={btnBlueCls}>+ Add<span className="ph-long"> certificate</span></button>}>
       <Note text={s.note} onClose={() => s.setNote('')} />
       {certs.length === 0 ? (
         <Empty icon="🎓" title="No certificates yet" text="Add a certificate and the skills it lists, or let SkillMap suggest them from its name." />
@@ -220,7 +222,7 @@ export function AwardsTab({ awards, onRefresh }) {
   const s = useItems('/profile/awards', onRefresh)
 
   return (
-    <Panel title="Your awards" actions={<button type="button" onClick={() => s.setEditing('new')} className={btnBlueCls}>+ Add award</button>}>
+    <Panel title="Your awards" actions={<button type="button" onClick={() => s.setEditing('new')} className={btnBlueCls}>+ Add<span className="ph-long"> award</span></button>}>
       <Note text={s.note} onClose={() => s.setNote('')} />
       {awards.length === 0 ? (
         <Empty icon="🏆" title="No awards yet" text="Add prizes (such as a hackathon win), scholarships or a dean's list. Taking part without a prize goes under Experience." />
@@ -275,8 +277,8 @@ export function ExperienceTab({ items, onRefresh }) {
   const editingKind = s.editing && (s.editing.kind || s.editing.newKind)
   return (
     <Panel title="Your experience" actions={<>
-      <button type="button" onClick={() => s.setEditing({ newKind: 'work' })} className={btnBlueCls}>+ Add work</button>
-      <button type="button" onClick={() => s.setEditing({ newKind: 'activity' })} className={softBtnCls}>+ Add activity</button>
+      <button type="button" onClick={() => s.setEditing({ newKind: 'work' })} className={btnBlueCls}>+ <span className="ph-long">Add </span>Work</button>
+      <button type="button" onClick={() => s.setEditing({ newKind: 'activity' })} className={softBtnCls}>+ <span className="ph-long">Add </span>Activity</button>
     </>}>
       <Note text={s.note} onClose={() => s.setNote('')} />
       {items.length === 0 ? (

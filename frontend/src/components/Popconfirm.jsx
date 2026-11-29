@@ -3,13 +3,14 @@
 export default function Popconfirm({ text, confirmLabel, cancelLabel = 'Cancel', onConfirm, onCancel, danger, align = 'left', above = false }) {
   return (
     <div role="alertdialog" aria-label={text}
-      className={`absolute z-40 ${above ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'right' ? 'right-0' : 'left-0'} w-72 bg-white border border-slate-200 rounded-xl shadow-lg p-3`}>
-      <p className="text-sm text-slate-700">{text}</p>
-      <div className="mt-3 flex justify-end gap-2">
+      className={`absolute z-40 ${above ? 'bottom-full mb-2' : 'top-full mt-2'} ${align === 'right' ? 'right-0' : 'left-0'} w-max max-w-[calc(100vw-32px)] bg-white border border-slate-200 rounded-xl shadow-lg p-3`}>
+      <p className="text-sm text-slate-700 max-w-[22rem]">{text}</p>
+      {/* 29 Nov (her review): the app's shared buttons (press motion included), each label on one line */}
+      <div className="mt-3 flex justify-end gap-2 whitespace-nowrap">
         <button type="button" onClick={onCancel} autoFocus
-          className="text-sm font-medium text-slate-700 border border-slate-300 rounded-lg px-3 py-1.5 hover:bg-slate-50">{cancelLabel}</button>
+          className="acad-btn plain">{cancelLabel}</button>
         <button type="button" onClick={onConfirm}
-          className={`text-sm font-medium text-white rounded-lg px-3 py-1.5 ${danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-700 hover:bg-blue-800'}`}>{confirmLabel}</button>
+          className={`acad-btn ${danger ? 'red' : 'solid'}`}>{confirmLabel}</button>
       </div>
     </div>
   )

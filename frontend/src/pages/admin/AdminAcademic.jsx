@@ -35,7 +35,7 @@ function SearchBox({ value, onChange, label, placeholder }) {
       </svg>
       <input aria-label={label} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         onKeyDown={e => { if (e.key === 'Escape') onChange('') }}
-        className="w-full pl-9 pr-9 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        className="field-tint w-full pl-9 pr-9 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
       {/* Clear the search (her request 10 Oct); Esc does the same */}
       {value && (
         <button type="button" aria-label="Clear search" onClick={() => onChange('')}
@@ -120,7 +120,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
   // "Mark as reviewed" is always in view; sections are spaced further apart; the list of programmes that share the
   // module is folded into one line ("Shared by 14 programmes") and opens on request.
   return (
-    <div className="flex-1 flex flex-col min-h-0">
+    <div className="mod-detail flex-1 flex flex-col min-h-0">
       {/* Name and details on top with a line under them (her request 10 Oct); only the body below scrolls */}
       <div className="shrink-0 flex items-start justify-between gap-3 px-6 pt-5 pb-4 border-b border-slate-200">
         <div className="min-w-0">
@@ -129,7 +129,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
             {mod.code} · Year {here.year} · {here.type}
             {others.length > 0 && (
               <> · <button type="button" onClick={() => setShowShared(v => !v)} aria-expanded={showShared}
-                className="text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 rounded">
+                className="text-left text-blue-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 rounded">
                 Shared by {others.length + 1} programmes {showShared ? '▴' : '▾'}
               </button></>
             )}
@@ -158,7 +158,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
       <div>
         <div className="flex items-baseline justify-between mb-2">
           <label htmlFor="module-description" className="text-sm font-semibold text-slate-700">Description</label>
-          <span className="text-xs text-slate-500">Skills are found in this text</span>
+          <span className="text-xs text-slate-500 max-sm:hidden">Skills are found in this text</span>
         </div>
         <textarea id="module-description" rows={3} value={draft} onChange={e => setDraft(e.target.value)} maxLength={4000}
           className="w-full px-3 py-2.5 text-sm leading-relaxed text-slate-700 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
@@ -181,7 +181,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
             students never set module skills, so the same module means the same skills for everyone) */}
         <div className="flex items-baseline justify-between mb-2.5">
           <h3 className="text-sm font-semibold text-slate-700">Skills ({mod.skills.length})</h3>
-          <span className="text-xs text-slate-500">Every student who completes this module gets these skills</span>
+          <span className="text-xs text-slate-500 max-sm:hidden">Every student who completes this module gets these skills</span>
         </div>
         <ul className="flex flex-wrap gap-2" aria-label="Skills">
           {mod.skills.map(s => (
@@ -215,8 +215,8 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
       {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
     </div>
 
-      <div className="shrink-0 flex flex-wrap items-center justify-end gap-2 px-6 py-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl">
-        <span className="text-xs text-slate-500 mr-auto">
+      <div className="mod-foot shrink-0 flex flex-wrap items-center justify-end gap-2 px-6 py-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl">
+        <span className="mod-foot-note text-xs text-slate-500 mr-auto">
           {reviewed ? `Reviewed ${shortDay(mod.reviewed_at)}` : 'Find skills again replaces the AI\'s skills; skills you added stay.'}
         </span>
         <button type="button" disabled={!!busy || dirty}
@@ -253,6 +253,10 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
   // 20 Nov (her pick, mock review/admin-account-pages.html?page=academic&tab=i): the same shape as Modules: the intakes
   // on the left, the chosen one's details on the right; adding an intake is a dialog, opened only when needed
   const [picked, setPicked] = useState(intakes[0]?.id ?? null)
+  // 30 Nov: under 1024 px list, then details (as the Modules tab)
+  const narrow = useNarrow()
+  const [detailOpen, setDetailOpen] = useState(false)
+  const listOnly = narrow && !detailOpen, detailOnly = narrow && detailOpen
   const sel = intakes.find(i => i.id === picked) || intakes[0] || null
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState('')
@@ -288,8 +292,8 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
   const TYPES = [['common', 'common'], ['specialised', 'specialised'], ['elective', 'elective']]
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 overflow-y-auto lg:overflow-visible">
-      <section aria-label="Intakes" className="emp-tile w-full lg:w-88 shrink-0 max-h-[28rem] lg:max-h-none bg-white border rounded-2xl flex flex-col overflow-hidden">
+    <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4">
+      <section aria-label="Intakes" className={`emp-tile w-full lg:w-88 min-h-0 max-lg:flex-1 lg:shrink-0 bg-white border rounded-2xl flex flex-col overflow-hidden ${detailOnly ? 'hidden' : ''}`}>
         <div className="p-3 flex items-center gap-2 border-b border-slate-200">
           <p className="m-0 flex-1 text-sm text-muted">Newest first</p>
           <button type="button" onClick={() => setAdding(true)} className="head-cta h-9 px-3.5 text-sm">+ Add intake</button>
@@ -298,7 +302,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
           {intakes.length === 0 && <li className="p-4 text-sm text-slate-500">No intakes yet. Add the first one; it copies the programme's list.</li>}
           {intakes.map(i => (
             <li key={i.id}>
-              <button type="button" aria-current={sel?.id === i.id ? 'true' : undefined} onClick={() => { setPicked(i.id); setCodesDraft(null) }}
+              <button type="button" aria-current={sel?.id === i.id ? 'true' : undefined} onClick={() => { setPicked(i.id); setCodesDraft(null); setDetailOpen(true) }}
                 className={`w-full text-left flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-100 ${sel?.id === i.id
                   ? 'bg-accent-soft shadow-[inset_3px_0_0_var(--color-accent)]' : 'hover:bg-slate-50'}`}>
                 <span className="min-w-0">
@@ -312,9 +316,15 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
         </ul>
       </section>
 
-      <section aria-label="Intake details" className="emp-tile shrink-0 lg:shrink lg:flex-1 min-w-0 flex flex-col bg-white border rounded-2xl overflow-hidden">
+      {detailOnly && (
+        <button type="button" onClick={() => setDetailOpen(false)} className="self-start -mb-1 inline-flex items-center gap-1.5 h-10 px-1 text-sm font-semibold text-accent-strong">
+          <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          All intakes
+        </button>
+      )}
+      <section aria-label="Intake details" className={`emp-tile flex-1 min-h-0 min-w-0 flex flex-col bg-white border rounded-2xl overflow-hidden ${listOnly ? 'hidden' : ''}`}>
         {!sel ? <p className="p-6 text-sm text-slate-500">Add an intake to start.</p> : (<>
-          <div className="px-6 pt-5 pb-3 flex flex-wrap items-center gap-3">
+          <div className="intake-top px-6 pt-5 pb-3 flex flex-wrap items-center gap-3">
             <h2 className="intake-code m-0">{sel.code}</h2>
             {sel.latest && <span className="text-xs font-bold rounded-full px-2 py-0.5 bg-accent-soft text-accent-strong">Latest</span>}
             <span className="ml-auto flex gap-2">
@@ -322,12 +332,12 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
               {sel.students === 0 && <button type="button" onClick={() => remove(sel)} className="acad-btn red">Delete</button>}
             </span>
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-5" tabIndex={0} aria-label={`Details of intake ${sel.code}`}>
+          <div className="intake-body flex-1 min-h-0 overflow-y-auto px-6 pb-5" tabIndex={0} aria-label={`Details of intake ${sel.code}`}>
             {error && <p role="alert" className="text-sm text-rose-600 mb-3">{error}</p>}
             <dl className="intake-facts">
               <div><dt>Starts</dt><dd>{sel.start_date ? shortDay(sel.start_date) : '—'}</dd></div>
               <div><dt>Students</dt><dd>{sel.students}</dd></div>
-              <div><dt>Later codes (Year 2, Year 3)</dt>
+              <div><dt>Later codes<span className="max-sm:hidden"> (Year 2, Year 3)</span></dt>
                 {codesDraft === null ? (
                   <dd className="flex items-center gap-2">{sel.other_codes || 'None yet'}
                     <button type="button" onClick={() => setCodesDraft(sel.other_codes || '')} aria-label={`Edit later codes of ${sel.code}`} className="inline-flex items-center gap-1 h-7 px-2 rounded-lg text-xs font-bold text-accent-strong bg-accent-soft border border-[#c8d7f4] hover:bg-[#d6e2f8]">
@@ -347,7 +357,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
             </dl>
             {sel.students > 0 && <p className="intake-note">Can't be deleted: {sel.students} student{sel.students === 1 ? ' is' : 's are'} on this intake.</p>}
             <h3 className="mt-5 mb-1 text-base font-bold text-ink">Its module list · {sel.modules}</h3>
-            <p className="m-0 mb-3 text-xs text-slate-500">One intake is one group of students through their whole degree, so its list covers every year. Their timetable code changes each year (shown beside the year). Other intakes keep their own lists.</p>
+            <p className="m-0 mb-3 text-xs text-slate-500 max-sm:hidden">One intake is one group of students through their whole degree, so its list covers every year. Their timetable code changes each year (shown beside the year). Other intakes keep their own lists.</p>
             {plan === null ? <p role="status" className="text-sm text-slate-500"><Busy>Loading the module plan…</Busy></p> : years.map(y => {
               const mods = plan.filter(m => m.year === y)
               const n = (t) => mods.filter(m => (m.type || '').toLowerCase() === t).length
@@ -421,7 +431,7 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
         <p className="m-0 text-xs text-slate-500">Change the copied list with Edit list; other intakes keep their own lists.</p>
         {error && <p role="alert" className="m-0 text-sm text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-[10px] border border-line-strong bg-white hover:bg-well">Cancel</button>
+          <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-control border border-line-strong bg-white hover:bg-well">Cancel</button>
           <button type="submit" disabled={busy || code.trim().length < 3 || !start} className="head-cta h-10 px-4 text-sm disabled:opacity-40">
             {busy ? <Busy>Adding…</Busy> : 'Add intake'}</button>
         </div>
@@ -517,11 +527,29 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
 // ── Page ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 // below laptop width the intake picker shows the code only ("APU1F2509SE · latest"), so it fits beside the programme
 const NARROW = '(max-width: 1023px)'
+// 29 Nov (her review: the long name was cut off in the picker): drop the degree word ("BSc (Hons)", "Bachelor in ... (Hons)"
+// keeps its subject) and write "with a specialism in" as " · ", e.g. "Information Technology · Internet of Things (IoT)".
+// The full name stays in the tooltip.
+function shortProgramme(name, phone = false) {
+  const s = name
+    .replace(/^(BSc|BA)\s*\(Hons\)\s*/i, '')
+    .replace(/^Bachelor (of|in)\s+/i, '')
+    .replace(/\s*\(Hons\)/i, '')
+    .replace(/\s+with a specialism in\s+/i, ' · ')
+    .replace(/\s+/g, ' ').trim()
+  // phone and tablet (picker on a row of its own, under 1024 px): the common subjects by their usual initials
+  return phone ? s.replace(/^Information Technology/, 'IT').replace(/^Computer Science/, 'CS')
+    .replace(/^Interactive Media and Immersive Technology/, 'Interactive Media') : s
+}
 const useNarrow = () => useSyncExternalStore(cb => { const m = matchMedia(NARROW); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
   () => matchMedia(NARROW).matches, () => false)
 
 export default function AdminAcademic() {
   const narrow = useNarrow()
+  // 30 Nov (her review: on a phone the details sat under the list, so they were only seen after scrolling past it):
+  // under 1024 px the Modules tab is list, then details: tapping a module opens its details on their own, with a way back
+  const [detailOpen, setDetailOpen] = useState(false)
+  const listOnly = narrow && !detailOpen, detailOnly = narrow && detailOpen
   const phoneW = useSyncExternalStore(cb => { const m = matchMedia('(max-width: 639px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) }, () => matchMedia('(max-width: 639px)').matches, () => false)
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'intakes' ? 'intakes' : 'modules'
@@ -653,7 +681,7 @@ export default function AdminAcademic() {
         </div>
       </PageHeader>
       {/* 20 Nov (her review): tabs left under the header card, Programme / Intake on the same line at the right */}
-      <div className="shrink-0 px-4 sm:px-8">
+      <div className={`shrink-0 px-4 sm:px-8 ${detailOnly && tab === 'modules' ? 'hidden' : ''}`}>
           <div className="pt-3 flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-nowrap">
           <div role="tablist" className="tab-track x-scroll flex gap-1 shrink-0">
             <button role="tab" aria-selected={tab === 'modules'} className={tabCls(tab === 'modules')}
@@ -666,15 +694,18 @@ export default function AdminAcademic() {
             <div className="acad-pickers filter-bar ml-auto flex flex-nowrap items-center gap-1 min-w-0 max-lg:w-full">
               <label htmlFor="programme" className="pl-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Programme</label>
               <select id="programme" value={programmeId} onChange={e => { setQ(''); set({ p: e.target.value, i: '', m: '' }) }}
-                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-[26rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                title={data.programmes.find(p => String(p.id) === String(programmeId))?.name}
+                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-lg px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 {data.programmes.map(p => (
-                  <option key={p.id} value={p.id}>{phoneW ? p.name.replace(/^(BSc|BA|Bachelor of [A-Za-z ]+?|Bachelor in [A-Za-z ]+?)\s*\(Hons\)\s*/i, '') : p.name}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
+                  <option key={p.id} value={p.id}>{shortProgramme(p.name, narrow)}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
                 ))}
               </select>
-              {data.intakes.length > 0 && (<>
+              {/* 29 Nov (her question): the intake picks a module list, so it shows on the Modules tab only; the Intakes tab lists
+                  the programme's intakes itself */}
+              {tab === 'modules' && data.intakes.length > 0 && (<>
                 <label htmlFor="intake" className="ml-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Intake</label>
                 <select id="intake" value={intake?.id ?? ''} onChange={e => set({ i: e.target.value, m: '' })}
-                  className="min-w-0 lg:max-w-[17rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="min-w-0 lg:max-w-68 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   {data.intakes.map(i => (
                     <option key={i.id} value={i.id}>{i.code}{!narrow && i.start_date ? ` · ${monthYear(i.start_date)}` : ''}{i.latest && !phoneW ? ' · latest' : ''}</option>
                   ))}
@@ -692,18 +723,22 @@ export default function AdminAcademic() {
           <Intakes key={programmeId} programmeId={programmeId} intakes={data.intakes}
             setIntakes={() => reload()} onOpen={i => set({ tab: '', i: String(i.id), m: '' })} />
         )}
-        {data && tab === 'modules' && (
+        {data && tab === 'modules' && !detailOnly && (
           <p className="acad-scope">
-            {intake
-              ? <>Module list of intake <b className="font-semibold">{intake.code}</b>{intake.latest ? ' (latest)' : ''}. Changes apply to this intake only{intake.compared_with ? <>; marked against {intake.compared_with}</> : ''}.</>
-              : <>No intakes yet: this is the programme's list, copied into its first intake.</>}
+            {/* 30 Nov (her ask): an "info" icon, as the other notices */}
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" /></svg>
+            <span>{intake
+              ? (phoneW
+                ? <>Intake <b className="font-semibold">{intake.code}</b>{intake.latest ? ' (latest)' : ''}. Changes apply to it only.</>
+                : <>Module list of intake <b className="font-semibold">{intake.code}</b>{intake.latest ? ' (latest)' : ''}. Changes apply to this intake only{intake.compared_with ? <>; marked against {intake.compared_with}</> : ''}.</>)
+              : <>No intakes yet: this is the programme's list, copied into its first intake.</>}</span>
           </p>
         )}
         {data && tab === 'modules' && (
           // 21 Oct (her report: a narrow window squeezed the module's details): below laptop width the list sits above
           // the details (the list scrolls in its own box) and the page scrolls
-          <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 overflow-y-auto lg:overflow-visible">
-            <section aria-label="Modules" className="emp-tile w-full lg:w-88 shrink-0 max-h-[28rem] lg:max-h-none bg-white border rounded-2xl flex flex-col overflow-hidden">
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4">
+            <section aria-label="Modules" className={`emp-tile w-full lg:w-88 min-h-0 max-lg:flex-1 lg:shrink-0 bg-white border rounded-2xl flex flex-col overflow-hidden ${detailOnly ? 'hidden' : ''}`}>
               <div className="p-3 flex flex-wrap gap-2 border-b border-slate-200">
                 <div className="basis-full flex"><SearchBox value={q} onChange={setQ} label="Search modules" placeholder="Search modules" /></div>
                 <button type="button" aria-pressed={onlyToReview} onClick={() => set({ show: onlyToReview ? '' : 'todo' })}
@@ -726,7 +761,7 @@ export default function AdminAcademic() {
                     <ul>
                       {shown.filter(m => m.year === y).map(m => (
                         <li key={m.id}>
-                          <button type="button" aria-current={m.id === selected ? 'true' : undefined} onClick={() => { setNotice(''); set({ m: String(m.id) }) }}
+                          <button type="button" aria-current={m.id === selected ? 'true' : undefined} onClick={() => { setNotice(''); set({ m: String(m.id) }); setDetailOpen(true) }}
                             className={`w-full text-left flex items-center justify-between gap-3 px-4 py-2.5 border-b border-slate-100 ${m.id === selected
                               ? 'bg-accent-soft shadow-[inset_3px_0_0_var(--color-accent)]' : 'hover:bg-slate-50'}`}>
                             <span className="min-w-0">
@@ -764,7 +799,13 @@ export default function AdminAcademic() {
                 )}
               </div>
             </section>
-            <section aria-label="Module details" className="emp-tile shrink-0 lg:shrink lg:flex-1 min-w-0 flex flex-col bg-white border rounded-2xl overflow-hidden">
+            {detailOnly && (
+              <button type="button" onClick={() => setDetailOpen(false)} className="acad-back self-start -mb-1 inline-flex items-center gap-1.5 h-10 px-1 text-sm font-semibold text-accent-strong">
+                <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+                All modules <span className="font-normal text-muted">· {intake?.code ?? scopeLabel}</span>
+              </button>
+            )}
+            <section aria-label="Module details" className={`emp-tile flex-1 min-h-0 min-w-0 flex flex-col bg-white border rounded-2xl overflow-hidden ${listOnly ? 'hidden' : ''}`}>
               {notice && <p role="status" className="mx-6 mt-5 -mb-1 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">{notice}</p>}
               {selected ? <ModuleDetails key={`${selected}-${tick}`} id={selected} programmeId={programmeId} row={selectedRow} onChanged={onChanged} onReviewed={onReviewed}
                   onEdit={mod => openForm({ mode: 'edit', module: mod })} onRemove={mod => { setFormError(''); setRemoving(mod) }} />

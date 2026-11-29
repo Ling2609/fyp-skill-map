@@ -37,12 +37,12 @@ function share(a, b, room, withB) {
   return [x + ax, y + Math.min(b - y, spare)]
 }
 // the section title with "See all N" on its line, as on My Applications
-function SectionHead({ id, title, note, more }) {
+function SectionHead({ id, title, note, short, more }) {
   return (
     <div className="shrink-0 flex items-end justify-between gap-x-4">
       <div className="min-w-0">
         <h2 id={id} className="text-base font-semibold text-slate-900">{title}</h2>
-        <p className="text-sm text-slate-600">{note}</p>
+        <p className="text-sm text-slate-600">{short ? <><span className="max-sm:hidden">{note}</span><span className="sm:hidden">{short}</span></> : note}</p>
       </div>
       {more}
     </div>
@@ -254,6 +254,7 @@ export default function Applicants() {
             <SectionHead id="apps-h" title={see ? `Applicants · ${shown.length}` : 'Applicants'}
               note={people.length ? 'Best match first. Email and phone show once you shortlist.'
                 : 'Students see this job in Job Matches, marked "Apply on SkillMap", and apply with their SkillMap profile.'}
+              short={people.length ? 'Best match first.' : 'Students apply from Job Matches.'}
               more={!see && <MoreButton total={shown.length} shown={appsNow.length} onClick={() => seeAll('applicants')} />} />
             {people.length === 0 ? <p data-row className={`${CARD} px-5 py-3.5 text-sm text-slate-500`}>No applicants yet.</p> : (
             /* 21 Oct (her report: not scrollable in a narrow window): the table keeps a minimum width, the column titles
@@ -261,7 +262,7 @@ export default function Applicants() {
             <div className={`${CARD} ${see ? 'min-h-0' : ''} flex flex-col overflow-hidden`}>
               {/* 25 Oct (her ask): a tick box in the title strip selects every applicant shown that can still be
                   decided (Applied or Shortlisted); the strip is a layout-only table, so only that box is read out */}
-              <div ref={strip} className={`shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${sel.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+              <div ref={strip} className={`tbl-head shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${sel.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
                 <table role="presentation" className="ph-strip w-full min-w-3xl table-fixed text-sm">
                   {APP_COLS}
                   <thead className="text-left text-xs font-semibold text-slate-500">
@@ -353,10 +354,10 @@ export default function Applicants() {
         {showGrads && see !== 'applicants' && (
           <section aria-labelledby="fit-job-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
             <SectionHead id="fit-job-h" title={see ? `Graduates who fit this job · ${fitList.length}` : 'Graduates who fit this job'}
-              note="Students who haven't applied yet, best match first."
+              note="Students who haven't applied yet, best match first." short="Not applied yet · best match first."
               more={!see && <MoreButton total={fitList.length} shown={gradsNow.length} onClick={() => seeAll('graduates')} />} />
             <div className={`${CARD} ${see ? 'min-h-0' : ''} flex flex-col overflow-hidden`}>
-              <div ref={gstrip} className={`shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${selG.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+              <div ref={gstrip} className={`tbl-head shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${selG.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
                 <table role="presentation" className="ph-strip w-full min-w-3xl table-fixed text-sm">
                   {APP_COLS}
                   <thead className="text-left text-xs font-semibold text-slate-500">
@@ -364,6 +365,7 @@ export default function Applicants() {
                       {invitable.length > 0 && <input type="checkbox" aria-label={`Select all ${Math.min(invitable.length, 50)} not invited yet`}
                         title="Select all not invited yet" checked={allG} onChange={tickAllG}
                         ref={el => { if (el) el.indeterminate = selG.length > 0 && !allG }} className="w-4 h-4 accent-blue-700 align-middle" />}
+                      {invitable.length > 0 && <span aria-hidden="true" className="ph-sel-all">Select all</span>}
                     </td>
                       {selG.length > 0 ? (
                         <Picked n={selG.length} onClear={() => setTicked([])}>

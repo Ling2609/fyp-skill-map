@@ -294,13 +294,14 @@ export function NotShownYet({ s }) {
 
 // 21 Oct (her pick; references.md "After applying"): which version of the profile this is. By default the copy sent
 // when applying; "See latest" when the profile changed since (as Ashby shows a newer CV). Nothing when nothing changed.
+// 30 Nov (her review: a full-width strip on a phone): a rounded note inside the page's edges, like the other notices
 const dayLabel = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 export function VersionBar({ versions, onView, you, name }) {
   if (!versions?.changed) return null
   const when = dayLabel(versions.sent_at)
   if (versions.job_changed) {     // the employer edited the job's skills after they applied: latest profile only
     return (
-      <div role="status" className="shrink-0 bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2 text-sm text-amber-900">
+      <div role="status" className="version-bar shrink-0 mx-4 sm:mx-8 mt-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-sm text-amber-900">
         {you ? `The employer changed this job's skills after you applied on ${when}, so they see your latest profile against the new skills.`
           : `This job's skills were edited after ${name} applied on ${when}, so this is their latest profile against the new skills.`}
       </div>
@@ -313,7 +314,7 @@ export function VersionBar({ versions, onView, you, name }) {
     : (sent ? `Showing what ${name} sent on ${when}. Their profile has changed since.`
             : `Showing ${name}'s latest profile. They applied on ${when} with an earlier version.`)
   return (
-    <div role="status" className="shrink-0 bg-amber-50 border-b border-amber-200 px-4 sm:px-8 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
+    <div role="status" className="version-bar shrink-0 mx-4 sm:mx-8 mt-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
       <p className="text-amber-900">{text}</p>
       <button type="button" onClick={() => onView(sent ? 'latest' : 'sent')} className="font-semibold text-blue-700 hover:underline whitespace-nowrap">
         {sent ? 'See latest' : 'See what was sent'}</button>

@@ -53,3 +53,22 @@ def test_the_week_columns_cover_the_whole_plan():
 def test_every_reading_style_is_at_least_12pt():
     for name in ("body", "info", "cell", "head", "step", "last", "res", "stepmeta", "caption", "thead", "meta", "h", "title"):
         assert P.S[name].fontSize >= 12, name
+
+
+def test_a_week_with_its_hours_in_brackets_is_read():
+    """29 Nov (her review): the assistant writes "1 week (5 h)"; that step is 5 hours, and the plan is 5 hours a week,
+    so a plan opened from My Plans (which never stored the hours a week) still gets a timeline in weeks."""
+    from app.services.plan_pdf import hours_per_week_in, parse_hours
+    assert parse_hours("1 week (5 h)") == 5.0
+    assert parse_hours("3 weeks (15 h)") == 15.0
+    assert parse_hours("1 week") is None                 # still never guessed without the hours a week
+    assert hours_per_week_in("| 1 | Read | 2 weeks (10 h) | done |") == 5.0
+    assert hours_per_week_in("at 6 hours a week") == 6.0
+
+
+def test_the_assistants_narrow_spaces_and_days_are_read():
+    """29 Nov, her real plan: "1\u202fweek (5\u202fh)" and "2\u202fdays (2\u202fh)" (narrow no-break spaces)."""
+    from app.services.plan_pdf import hours_per_week_in, parse_hours
+    assert parse_hours("1\u202fweek (5\u202fh)") == 5.0
+    assert parse_hours("2\u202fdays (2\u202fh)") == 2.0
+    assert hours_per_week_in("1\u202fweek (5\u202fh)") == 5.0

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import api from '../../api'
 import { cached, ALL_MATCHES } from '../../pageCache'
@@ -63,7 +63,7 @@ function Numbers({ r }) {
       {/* 20 Oct (her review): "1 applied" read like her own count; now says it's everyone who applied */}
       {[[st?.applied, st?.applied === 1 ? 'person applied' : 'people applied'], [st?.shortlisted, 'shortlisted so far'],
         [r.decide_by ? fmtDay(r.decide_by) : '—', 'reply promised by']].map(([v, k]) => (
-        <div key={k} className="rounded-lg bg-slate-50 h-13 px-3 flex flex-col justify-center">
+        <div key={k} className="rounded-lg bg-slate-50 min-h-13 px-3 py-1.5 flex flex-col justify-center">
           <p className="text-[15px] font-semibold text-slate-900 tabular-nums leading-6">{v ?? '—'}</p>
           <p className="text-xs leading-4 text-slate-500">{k}</p>
         </div>
@@ -104,7 +104,7 @@ function Facts({ r }) {
 function DetailSteps({ steps, decided }) {
   const last = steps.findLastIndex(x => x.at)
   return (
-    <ol className="flex h-13" aria-label="Progress">
+    <ol className="flex min-h-13" aria-label="Progress">
       {steps.map((s, i) => {
         const done = !!s.at
         const skipped = !done && decided && s.key !== 'decision'
@@ -116,8 +116,10 @@ function DetailSteps({ steps, decided }) {
             <span aria-hidden="true" className={`relative z-10 mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] leading-none text-white ${
               done ? '' : 'bg-white border-slate-300'}`}
               style={done ? { backgroundColor: stageOf(s).color, borderColor: stageOf(s).color } : undefined}>{done ? '✓' : ''}</span>
-            <span className={`text-xs leading-4 mt-1.5 whitespace-nowrap ${i === last ? 'font-semibold' : ''} ${done ? stageOf(s).text : 'text-slate-500'}`}>
-              {s.label}{done ? ` · ${fmtDay(s.at)}` : skipped ? ' · —' : ''}
+            {/* 30 Nov (her review: "Applied · 19 Nov" ran into "Viewed · 22 Nov" on a phone): the date on a line of its own */}
+            <span className={`text-xs leading-4 mt-1.5 text-center ${i === last ? 'font-semibold' : ''} ${done ? stageOf(s).text : 'text-slate-500'}`}>
+              <span className="block whitespace-nowrap">{s.label}</span>
+              {(done || skipped) && <span className="block whitespace-nowrap font-normal opacity-90">{done ? fmtDay(s.at) : '—'}</span>}
             </span>
             <span className="sr-only">{done ? 'done' : skipped ? 'skipped' : 'not yet'}</span>
           </li>
@@ -213,21 +215,7 @@ function pill(r) {
 // 20 Oct (her review of 10 + 10 applications: four screens long; research: references.md "My Applications with many
 // applications"): progressive disclosure, one level. Each SkillMap card shows by default what is needed every visit
 // (stage, reply date, status); "Details" opens the steps with their dates and the numbers. Each section shows its
-// newest 3, then "See all N" (later 20 Oct changes: see the components below).
-const FIRST = 3
-// 20 Oct (her review: one section short, the other cut at 3): the main view has room for `room` rows; each section
-// gets up to 3, and rows one section doesn't need go to the other (1 SkillMap + 4 other sites shows all 5).
-// `room` is measured on her screen (her review: 6 rows started scrolling on her laptop), see MyApplications.
-function share(a, b, ROOM) {
-  // 20 Nov (her review: on a short screen "On SkillMap" showed none): every section keeps at least one row, then
-  // each gets up to FIRST, then SkillMap takes what is left. An empty section still takes one line ("None …")
-  let x = Math.min(a, 1), y = Math.min(b, 1)
-  let spare = Math.max(0, ROOM - 2)
-  const add = (have, total, cap) => { const n = Math.max(0, Math.min(total - have, cap, spare)); spare -= n; return have + n }
-  x = add(x, a, FIRST - x); y = add(y, b, FIRST - y)
-  x = add(x, a, Infinity); y = add(y, b, Infinity)
-  return [x, y]
-}
+// newest 3, then "See all N". 29 Nov: every application shows, and a long section scrolls inside its card instead.
 // 20 Oct (her review: the gaps between cards looked odd): each section is one card with a line between applications
 const LIST = 'bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100'
 // 20 Oct (her review: big empty middle): one row = job | progress | reply date or site | status, as columns on laptops
@@ -275,7 +263,7 @@ function MiniSteps({ steps }) {
             </span>
           ))}
         </span>
-        <span className="font-semibold text-slate-900">{cur?.label}</span>
+        <span className="ms-label font-semibold text-slate-900">{cur?.label}</span>
         {date(cur) && <span className="text-slate-500">{date(cur)}</span>}
       </p>
     </div>
@@ -324,14 +312,6 @@ function Empty({ children }) {
   return <p data-row className="px-5 py-3.5 text-sm text-slate-500">{children}</p>
 }
 
-function MoreButton({ total, shown, onClick }) {
-  if (total <= shown) return null
-  return (
-    <button type="button" onClick={onClick} className="shrink-0 text-sm font-medium text-blue-700 hover:underline">
-      See all {total} →
-    </button>
-  )
-}
 
 function AppCard({ r, open, onToggle }) {
   // 20 Oct (her review): every row starts as one line (none opens by itself) and only one is open at a time; what
@@ -346,7 +326,7 @@ function AppCard({ r, open, onToggle }) {
   const when = decided || r.job_closed ? '' : r.decide_by ? fmtDay(r.decide_by) : ''
   const numbers = !decided && !r.job_closed
   return (
-    <article ref={ref} data-row className="px-5 py-3.5 scroll-mt-4">
+    <article ref={ref} data-row className="app-row live px-5 py-3.5 scroll-mt-4">
       <div className={ROW}>
         <div className="min-w-0">
           <Link to={`/jobs/${encodeURIComponent(r.job_ref)}`} state={{ from: 'My Applications' }} className={`${TITLE} ${ONE}`} title={r.title}>{r.title}</Link>
@@ -416,7 +396,7 @@ function outsideSteps(o) {
 }
 function OutsideCard({ o, onStatus, onRemove }) {
   return (
-    <article data-row className="px-5 py-3.5">
+    <article data-row className="app-row self px-5 py-3.5">
       <div className={ROW}>
         <div className="min-w-0">
           <Link to={`/jobs/${encodeURIComponent(o.job_ref)}`} state={{ from: 'My Applications' }} className={`${TITLE} ${ONE}`} title={o.title}>{o.title}</Link>
@@ -539,6 +519,8 @@ export default function MyApplications() {
   const [invites, setInvites] = useState([])
   const [allInvites, setAllInvites] = useState(false)
   const [tab, setTab] = useState('all')
+  // 30 Nov (her ask): where the application was made: both, on SkillMap, or on other sites
+  const [where, setWhere] = useState('all')
   const [error, setError] = useState('')
   const [outside, setOutside] = useState([])
   // "See all": one section on its own (?see=skillmap / ?see=other), so the browser's Back returns to both
@@ -547,8 +529,14 @@ export default function MyApplications() {
   // shown now, plus or minus the rows the spare (or missing) height holds. Not while a row is open (opening one
   // shouldn't hide others) or in "See all". At least one row per section.
   const scrollBox = useRef(null)
-  const [room, setRoom] = useState(6)
-  const roomSeen = useRef([])   // the last few counts, to stop a flip between two
+  // the sticky section titles sit just under the sticky filter bar, whose height changes when its chips wrap
+  useEffect(() => {
+    const bar = scrollBox.current?.querySelector('.apps-bar')
+    if (!bar || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => scrollBox.current?.style.setProperty('--apps-bar-h', `${bar.offsetHeight}px`))
+    ro.observe(bar)
+    return () => ro.disconnect()
+  }, [rows, outside.length])
   const [params, setParams] = useSearchParams()
   const see = params.get('see')
   const seeAll = (which) => setParams(which ? { see: which } : {})
@@ -619,47 +607,17 @@ export default function MyApplications() {
     return () => clearTimeout(t)
   }, [rows])
   // 20 Oct (her review): in "See all" the filter counts are for that section only
-  const count = (t) => (see === 'other' ? 0 : (rows || []).filter(r => inTab(r, t)).length)
-    + (see === 'skillmap' ? 0 : outside.filter(o => outsideInTab(o, t)).length)
+  const count = (t) => (see === 'other' || where === 'other' ? 0 : (rows || []).filter(r => inTab(r, t)).length)
+    + (see === 'skillmap' || where === 'skillmap' ? 0 : outside.filter(o => outsideInTab(o, t)).length)
   const outsideShown = outside.filter(o => outsideInTab(o, tab))
   // 12 Oct (her review): one column, the application with the newest update first
   const shown = (rows || []).filter(r => inTab(r, tab))
     .sort((a, b) => new Date(b.progress.last_update) - new Date(a.progress.last_update))
-  const [nApps, nOut] = share(shown.length, outsideShown.length, room)
   const hasAny = rows !== null && (rows.length > 0 || outside.length > 0)
-  const filtering = tab !== 'all' && !see
-  useLayoutEffect(() => {
-    const el = scrollBox.current
-    if (!el || see || openId !== null || !hasAny) return
-    const measure = () => {
-      const rowsNow = el.querySelectorAll('[data-row]')
-      const rowH = rowsNow[0]?.getBoundingClientRect().height
-      if (!rowH) return
-      const cs = getComputedStyle(el)
-      const used = el.firstElementChild.getBoundingClientRect().height + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
-      const fit = rowsNow.length + Math.floor((el.clientHeight - used) / rowH)
-      // 20 Nov (a page that never showed at 1280x720): N rows overflow but N-1 leave room for N, so the count
-      // flipped forever ("Maximum update depth"). Seen flipping back to the count before last: settle on the smaller
-      setRoom(r => {
-        const next = Math.max(2, Math.min(12, fit))
-        if (next === r) return r
-        const h = roomSeen.current
-        h.push(r)
-        if (h.length > 6) h.shift()
-        return h.includes(next) ? Math.min(r, next) : next
-      })
-    }
-    measure()
-    // measured on the next frame, so a change it causes is never reported inside the same observer pass (the
-    // "ResizeObserver loop completed with undelivered notifications" warning, 20 Nov)
-    let raf = 0
-    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure) })
-    ro.observe(el)
-    return () => { ro.disconnect(); cancelAnimationFrame(raf) }
-  }, [see, openId, hasAny, tab, rows, outside])
+  const filtering = (tab !== 'all' || where !== 'all') && !see
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-var(--bar-h))]">
+    <div className={`apps-page flex flex-col ${see ? 'min-h-[calc(100dvh-var(--bar-h))] lg:h-[calc(100dvh-var(--bar-h))]' : 'h-[calc(100dvh-var(--bar-h))]'}`}>
       <PageHeader>
         <div className="pb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1">
@@ -681,7 +639,10 @@ export default function MyApplications() {
       {see && <BackLink label="all applications" onClick={() => seeAll(null)} />}
       {/* 20 Oct (her review): full screen width, no blank strip on the right */}
       {/* 20 Oct (her review): in "See all" only the list of records scrolls; the filters and the section title stay */}
-      <div ref={scrollBox} className={`flex-1 min-h-0 px-4 sm:px-8 py-4 ${see ? 'flex flex-col' : 'overflow-y-auto'}`}><div className={`flex flex-col gap-3.5 ${see ? 'flex-1 min-h-0' : ''}`}>
+      {/* 30 Nov (her question: list boxes on a 735 px screen showed two rows each, mixed with the page scrolling): every
+          application shows and the PAGE scrolls, at every size; the filter bar sticks to the top and each section's
+          title sticks under it, so what you're looking at is always named */}
+      <div ref={scrollBox} className={`flex-1 min-h-0 px-4 sm:px-8 py-4 ${see ? 'flex flex-col' : 'apps-scroll overflow-y-auto scrollbar-gutter-stable pt-2'}`}><div className={`flex flex-col gap-3.5 ${see ? 'flex-1 min-h-0' : ''}`}>
         {error && <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
         {Object.keys(supplementalErrors).length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2">
@@ -715,7 +676,7 @@ export default function MyApplications() {
 
         {rows === null && !error && <AppsSkeleton />}
         {(rows?.length > 0 || outside.length > 0) && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className={`apps-bar flex flex-wrap items-center gap-2 shrink-0 ${see ? '' : 'is-sticky'}`}>
           <div role="tablist" className="apps-tabs fchips x-scroll chip-row flex flex-wrap gap-2">
             {TABS.map(([t, text]) => (
               <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
@@ -725,6 +686,17 @@ export default function MyApplications() {
               </button>
             ))}
           </div>
+          {!see && rows?.length > 0 && outside.length > 0 && (
+            <label className="apps-where inline-flex items-center gap-2 text-sm text-ink-soft">
+              <span className="max-sm:sr-only">Where</span>
+              <select value={where} onChange={e => setWhere(e.target.value)} aria-label="Where you applied"
+                className="h-9 rounded-xl border border-line px-3 text-sm">
+                <option value="all">On SkillMap and other sites</option>
+                <option value="skillmap">On SkillMap · {rows.length}</option>
+                <option value="other">On other sites · {outside.length}</option>
+              </select>
+            </label>
+          )}
           {/* 19 Nov (her review: a strip at the bottom is missed in a long list): by the filters, always in view */}
           {!see && <Link to="/recommend" className="more-jobs"><span>Find <b>more jobs that fit you</b> in Job Matches</span><span aria-hidden="true">→</span></Link>}
           </div>
@@ -739,15 +711,15 @@ export default function MyApplications() {
         {/* 20 Oct (her review): both sections always show, so the page keeps its shape; an empty one says why in one line.
             29 Nov (her review: with a filter on, an empty section was a card of noise): while a filter is on, only the
             sections with matches show, and one line says so when nothing matches at all */}
-        {filtering && shown.length === 0 && outsideShown.length === 0 && (
-          <Empty>No applications with “{TABS.find(t => t[0] === tab)[1]}”. <button type="button" onClick={() => setTab('all')} className="font-medium text-blue-700 hover:underline">Show all</button></Empty>
+        {filtering && (where === 'other' || shown.length === 0) && (where === 'skillmap' || outsideShown.length === 0) && (
+          <Empty>No applications {where === 'skillmap' ? 'on SkillMap ' : where === 'other' ? 'on other sites ' : ''}{tab !== 'all' ? <>with “{TABS.find(t => t[0] === tab)[1]}”</> : ''}. <button type="button" onClick={() => { setTab('all'); setWhere('all') }} className="font-medium text-blue-700 hover:underline">Show all</button></Empty>
         )}
-        {see !== 'other' && hasAny && !(filtering && shown.length === 0) && (
-          <section aria-labelledby="skillmap-h" className={`apps-sec flex flex-col gap-3 ${see ? 'min-h-0' : ''}`}>
+        {see !== 'other' && where !== 'other' && hasAny && !(filtering && shown.length === 0) && (
+          <section aria-labelledby="skillmap-h" className={`apps-sec flex flex-col gap-3 ${see ? 'lg:min-h-0 lg:shrink' : 'shrink-0'}`}>
             <SectionHead id="skillmap-h" title="On SkillMap" n={shown.length} kind="live"
-              more={!see && <MoreButton total={shown.length} shown={nApps} onClick={() => seeAll('skillmap')} />} />
-            <div className={`${LIST} src-list live ${see ? 'min-h-0 overflow-y-auto' : ''}`}>
-              {(see ? shown : shown.slice(0, nApps)).map(r => <AppCard key={r.id} r={r} open={openId === r.id} onToggle={() => setOpenId(id => id === r.id ? null : r.id)} />)}
+              more={null} />
+            <div className={`${LIST} src-list live min-h-0 ${see ? 'lg:overflow-y-auto' : ''}`}>
+              {shown.map(r => <AppCard key={r.id} r={r} open={openId === r.id} onToggle={() => setOpenId(id => id === r.id ? null : r.id)} />)}
               {shown.length === 0 && (rows?.length
                 ? <Empty>None {tab === 'all' ? 'here' : `with “${TABS.find(t => t[0] === tab)[1]}”`}.</Empty>
                 : <Empty>No applications on SkillMap yet. Jobs marked “Apply on SkillMap” are applied for with your profile.{' '}
@@ -755,12 +727,12 @@ export default function MyApplications() {
             </div>
           </section>
         )}
-        {see !== 'skillmap' && hasAny && !(filtering && outsideShown.length === 0) && (
-          <section aria-labelledby="outside-h" className={`apps-sec self flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
+        {see !== 'skillmap' && where !== 'skillmap' && hasAny && !(filtering && outsideShown.length === 0) && (
+          <section aria-labelledby="outside-h" className={`apps-sec self flex flex-col gap-3 mt-1 ${see ? 'lg:min-h-0 lg:shrink' : 'shrink-0'}`}>
             <SectionHead id="outside-h" title="On other sites" n={outsideShown.length} kind="self"
-              more={!see && <MoreButton total={outsideShown.length} shown={nOut} onClick={() => seeAll('other')} />} />
-            <div className={`${LIST} src-list self ${see ? 'min-h-0 overflow-y-auto' : ''}`}>
-              {(see ? outsideShown : outsideShown.slice(0, nOut)).map(o => <OutsideCard key={o.id} o={o} onStatus={setStatus} onRemove={remove} />)}
+              more={null} />
+            <div className={`${LIST} src-list self min-h-0 ${see ? 'lg:overflow-y-auto' : ''}`}>
+              {outsideShown.map(o => <OutsideCard key={o.id} o={o} onStatus={setStatus} onRemove={remove} />)}
               {!supplementalErrors['external applications'] && outsideShown.length === 0 && (outside.length
                 ? <Empty>None {tab === 'all' ? 'here' : `with “${TABS.find(t => t[0] === tab)[1]}”`}.</Empty>
                 : <Empty>None yet. After you apply on another site through “Apply on …”, answer “Yes, I applied” on the job and it shows here.</Empty>)}

@@ -316,8 +316,8 @@ export function MyJobs() {
         </div>
       </PageHeader>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-4">
-        {notice && <div role="status" className="flex items-start gap-3 text-sm text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-3 shadow-sm">
+      <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 max-sm:pb-4 flex flex-col gap-4">
+        {notice && <div role="status" className="flex items-start gap-3 text-sm text-emerald-900 bg-emerald-50 border border-emerald-300 border-l-4 border-l-emerald-600 rounded-xl px-4 py-3 shadow-sm">
           <span aria-hidden="true" className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg></span>
           <div className="flex-1 min-w-0">
           <p className="font-semibold text-emerald-950">{state?.posted ? 'Job published' : 'Changes saved'}</p>
@@ -375,7 +375,7 @@ export function MyJobs() {
                   column left-aligned and the actions are buttons. 20 Oct (her pick T2): no Status column (the tab already
                   says Open / Closed; a badge beside the title only for the special states); the decision date is its own
                   column with the days left (closed tab: when and why it closed); applicants show "to review" in blue */}
-              <div ref={strip} aria-hidden="true" className="shrink-0 overflow-hidden scrollbar-gutter-stable bg-slate-50 border-b border-slate-200">
+              <div ref={strip} aria-hidden="true" className="tbl-head shrink-0 overflow-hidden scrollbar-gutter-stable bg-slate-50 border-b border-slate-200">
                 <table className="w-full min-w-200 text-sm table-fixed">
                   {JOB_COLS}
                   <thead className="text-left text-xs font-semibold text-slate-500">
@@ -442,12 +442,13 @@ export function MyJobs() {
                     : <Link to={`/employer/jobs/${j.id}/edit`} className="job-open font-semibold">{j.title}</Link>}
                   <p className="m-0 mt-1 text-xs text-slate-500">{[j.location, j.category].filter(Boolean).join(' · ')}<span className="block">Posted {fmtDate(j.posted_at)}</span></p>
                   <div className="flex flex-wrap gap-1.5 mt-1 empty:hidden">{badgesOf(j)}</div>
-                  <dl className="m-0 mt-3 grid grid-cols-2 gap-3 text-sm">
-                    <div><dt className="text-xs font-semibold text-slate-500">Applicants</dt><dd className="m-0 mt-0.5 text-slate-600">{applicantsOf(j)}</dd></div>
-                    <div><dt className="text-xs font-semibold text-slate-500">{tab === 'open' ? 'Decide by' : 'Closed'}</dt><dd className="m-0 mt-0.5"><DecideCell j={j} /></dd></div>
+                  {/* 30 Nov (her pick): three columns, Applicants · Decide by · Skills, so the skills don't take their own rows */}
+                  <dl className="m-0 mt-3 grid grid-cols-3 gap-3 text-sm">
+                    <div className="min-w-0"><dt className="text-xs font-semibold text-slate-500">Applicants</dt><dd className="m-0 mt-0.5 text-slate-600">{applicantsOf(j)}</dd></div>
+                    <div className="min-w-0"><dt className="text-xs font-semibold text-slate-500">{tab === 'open' ? 'Decide by' : 'Closed'}</dt><dd className="m-0 mt-0.5"><DecideCell j={j} /></dd></div>
+                    <div className="min-w-0"><dt className="text-xs font-semibold text-slate-500">Skills</dt><dd className="m-0 mt-0.5 text-xs text-slate-600"><JobSkills job={j} /></dd></div>
                   </dl>
-                  <p className="m-0 mt-2 text-xs text-slate-600"><JobSkills job={j} /></p>
-                  <div className="mt-3 pt-3 border-t border-slate-100">{actionsOf(j)}</div>
+                  <div className="mt-3 pt-3 border-t border-slate-100">{actionsOf(j, 'justify-end')}</div>
                 </li>
               ))}
               {shown.length === 0 && <li className="bg-white border border-slate-200 rounded-2xl px-4 py-6 text-center text-sm text-slate-500">{search ? 'No jobs match your search. Try a different title, location or category.' : tab === 'open' ? 'No open jobs.' : 'No closed jobs.'}</li>}

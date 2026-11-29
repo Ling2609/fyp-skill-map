@@ -22,14 +22,27 @@ import { LANGUAGE_LEVELS } from './experienceKinds'
 const ABOUT_MAX = 300
 const BLANK_LANG = { language: '', level: 'professional_working', test: '' }
 const BLANK_LINK = { label: '', url: '' }
+// 30 Nov (her ask: fill the blank under the links): common profiles graduates add, one tap adds the row with its name
+const COMMON_LINKS = [['Google Scholar', 'https://scholar.google.com/citations?user=...'], ['ORCID', 'https://orcid.org/0000-...'],
+  ['Kaggle', 'https://www.kaggle.com/your-name'], ['Behance', 'https://www.behance.net/your-name'], ['Medium', 'https://medium.com/@your-name']]
+const linkHint = (label) => COMMON_LINKS.find(([n]) => n.toLowerCase() === (label || '').trim().toLowerCase())?.[1] || 'https://...'
 const box = 'pp-sec'   // 20 Nov: sections of ONE card (index.css .pp-card)
 const label = 'block text-xs font-medium text-slate-600 mb-1'
 const field = inputCls.replace('px-4 py-2.5', 'px-3 py-2')
 
-function Section({ title, sub, grow, children }) {
+// 29 Nov (her review: "messy"): each section is its own card with an icon, like the dashboards' cards
+const ICON = {
+  about: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0',
+  links: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  results: 'M12 3 2 8l10 5 10-5-10-5Zm-6 7.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5',
+  contact: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  languages: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
+}
+
+function Section({ title, sub, grow, icon, children }) {
   return (
     <section className={`${box} ${grow ? 'flex-1' : ''}`}>
-      <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
+      <h2 className="pp-h">{icon && <i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICON[icon]} /></svg></i>}{title}</h2>
       {sub && <p className="text-xs text-slate-500 mb-3">{sub}</p>}
       {children}
     </section>
@@ -64,6 +77,8 @@ export default function ProfilePrivacy() {
   const leaveConfirmation = useUnsavedChanges(changed)
 
   const set = (key, value) => { setForm(f => ({ ...f, [key]: value })); setSaved(false) }
+  // the green "Saved" goes away by itself after a few seconds
+  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 3500); return () => clearTimeout(t) }, [saved])
   const setLink = (i, key, value) => set('other_links', form.other_links.map((l, j) => (j === i ? { ...l, [key]: value } : l)))
   const setLang = (i, key, value) => set('languages', form.languages.map((l, j) => (j === i ? { ...l, [key]: value } : l)))
   const back = () => navigate('/profile')
@@ -135,7 +150,7 @@ export default function ProfilePrivacy() {
         {/* 20 Nov (her review: big blank under Languages): one card whose sections flow into two balanced columns */}
         <div className="pp-card">
           <div className="pp-col">
-            <Section title="About you" sub="The first thing employers read, at the top of your profile.">
+            <Section icon="about" title="About you" sub="The first thing employers read, at the top of your profile.">
               <label htmlFor="pp-headline" className={label}>Headline</label>
               <input id="pp-headline" value={form.headline} maxLength={120} className={field}
                 placeholder="e.g. Final-year Software Engineering student" onChange={e => set('headline', e.target.value)} />
@@ -146,41 +161,53 @@ export default function ProfilePrivacy() {
               <p className="text-[11px] text-slate-500 mt-1 flex justify-between gap-3"><span>What role you want and what you enjoy.</span>
                 <span className="tabular-nums">{form.about.length} / {ABOUT_MAX}</span></p>
             </Section>
-            <Section title="Other profiles" sub="Links employers can open.">
-              <div className="grid sm:grid-cols-2 gap-3">
-                <div><label htmlFor="pp-linkedin" className={label}>LinkedIn</label>
-                  <input id="pp-linkedin" type="url" value={form.linkedin_url} maxLength={300} className={field}
-                    placeholder="https://www.linkedin.com/in/your-name" onChange={e => set('linkedin_url', e.target.value)} /></div>
-                <div><label htmlFor="pp-portfolio" className={label}>Portfolio or website</label>
-                  <input id="pp-portfolio" type="url" value={form.portfolio_url} maxLength={300} className={field}
-                    placeholder="https://your-site.com" onChange={e => set('portfolio_url', e.target.value)} /></div>
+            <Section icon="links" title="Other profiles" sub="Links employers can open.">
+              {/* 29 Nov (her review: messy): one list of links, every row the same shape: its name on the left, the
+                  address beside it; GitHub (connected by signing in) is a row of the list too */}
+              {/* 30 Nov (her review): GitHub first, then LinkedIn, Website and any other link, every row one line */}
+              <div className="pp-links">
+                {/* 14 Oct: GitHub is connected by signing in, not typed (GithubAccounts); blocked while other changes
+                    aren't saved, because connecting leaves the page for GitHub */}
+                <div className="pp-links-wide pp-gh"><GithubAccounts blocked={changed} compact /></div>
+                <label htmlFor="pp-linkedin" className="pp-ln">LinkedIn</label>
+                <input id="pp-linkedin" type="url" value={form.linkedin_url} maxLength={300} className={field}
+                  placeholder="https://www.linkedin.com/in/your-name" onChange={e => set('linkedin_url', e.target.value)} />
+                <span aria-hidden="true" />
+                <label htmlFor="pp-portfolio" className="pp-ln">Website</label>
+                <input id="pp-portfolio" type="url" value={form.portfolio_url} maxLength={300} className={field}
+                  placeholder="https://your-site.com" onChange={e => set('portfolio_url', e.target.value)} />
+                <span aria-hidden="true" />
+                {/* 20 Nov (her supervisor: Google Scholar): any other profile, name + address */}
+                {form.other_links.map((o, i) => [
+                  <input key={`n${i}`} aria-label="Link name" value={o.label} maxLength={40} className={field} placeholder="Name"
+                    onChange={e => setLink(i, 'label', e.target.value)} />,
+                  <input key={`u${i}`} aria-label={`Address of ${o.label || 'this link'}`} type="url" value={o.url} maxLength={300} className={field}
+                    placeholder={linkHint(o.label)} onChange={e => setLink(i, 'url', e.target.value)} />,
+                  <button key={`x${i}`} type="button" aria-label={`Remove ${o.label || 'this link'}`} className="pp-x"
+                    onClick={() => set('other_links', form.other_links.filter((_, j) => j !== i))}>×</button>,
+                ])}
               </div>
-              {/* 20 Nov (her review): GitHub sits with LinkedIn and the website, before the other links */}
-              {/* 14 Oct: GitHub is connected by signing in, not typed (GithubAccounts); blocked while other changes
-                  aren't saved, because connecting leaves the page for GitHub */}
-              <div className="mt-3"><GithubAccounts blocked={changed} compact /></div>
-              {/* 20 Nov (her supervisor: Google Scholar): any other profile, name + address, like the languages */}
-              <p className={`${label} mt-3`}>Other links <span className="font-normal text-slate-500">e.g. Google Scholar, ORCID, Behance</span></p>
-              <div className="flex flex-col gap-2">
-                {form.other_links.map((o, i) => (
-                  <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] gap-2 items-center">
-                    <input aria-label="Link name" value={o.label} maxLength={40} className={field} placeholder="e.g. Google Scholar"
-                      onChange={e => setLink(i, 'label', e.target.value)} />
-                    <input aria-label={`Address of ${o.label || 'this link'}`} type="url" value={o.url} maxLength={300} className={field}
-                      placeholder="https://scholar.google.com/citations?user=..." onChange={e => setLink(i, 'url', e.target.value)} />
-                    <button type="button" aria-label={`Remove ${o.label || 'this link'}`} className="text-slate-500 hover:text-slate-700 text-lg px-1"
-                      onClick={() => set('other_links', form.other_links.filter((_, j) => j !== i))}>×</button>
+              {form.other_links.length < 5 && (() => {
+                const have = new Set(form.other_links.map(o => o.label.trim().toLowerCase()))
+                // a common one fills the empty row if there is one, else adds a row
+                const add = (label) => {
+                  const empty = form.other_links.findIndex(o => !o.label.trim() && !o.url.trim())
+                  set('other_links', empty >= 0 ? form.other_links.map((o, j) => (j === empty ? { label, url: '' } : o)) : [...form.other_links, { label, url: '' }])
+                }
+                return (
+                  <div className="pp-add mt-3">
+                    <span className="pp-add-lbl">Add</span>
+                    {COMMON_LINKS.filter(([n]) => !have.has(n.toLowerCase())).map(([n]) => (
+                      <button key={n} type="button" className="pp-add-chip" onClick={() => add(n)}>+ {n}</button>
+                    ))}
+                    <button type="button" className="pp-add-chip other" onClick={() => set('other_links', [...form.other_links, { ...BLANK_LINK }])}>+ Other link</button>
                   </div>
-                ))}
-              </div>
-              {form.other_links.length < 5 && (
-                <button type="button" className="mt-2 text-sm font-medium text-blue-700 hover:underline"
-                  onClick={() => set('other_links', [...form.other_links, { ...BLANK_LINK }])}>+ Add link</button>
-              )}
+                )
+              })()}
             </Section>
           </div>
           <div className="pp-col">
-            <Section title="Results" sub="Shown to employers only if you switch them on.">
+            <Section icon="results" title="Results" sub="Shown to employers only if you switch them on.">
               <div className="flex items-center gap-3">
                 <label htmlFor="pp-cgpa" className="text-sm font-medium text-slate-800">CGPA</label>
                 <input id="pp-cgpa" inputMode="decimal" value={form.cgpa} maxLength={4} placeholder="3.72"
@@ -194,7 +221,7 @@ export default function ProfilePrivacy() {
                   label="Show my module grades to employers" hint={form.show_grades_to_employers ? 'Employers see your grade for each module.' : 'Off: they see your modules without grades.'} />
               </div>
             </Section>
-            <Section title="Contact" sub="Employers see these only after they shortlist you.">
+            <Section icon="contact" title="Contact" sub="Employers see these only after they shortlist you.">
               {/* 20 Nov (her question): the sign-up email is already shared on shortlist, so it shows here, not asked again */}
               <p className="m-0 mb-3 text-sm text-ink-soft">Email <b className="font-semibold text-ink">{user?.email}</b>
                 <Link to="/account" className="ml-2 font-medium text-blue-700 hover:underline">Change</Link></p>
@@ -207,19 +234,19 @@ export default function ProfilePrivacy() {
                   <input id="pp-from" type="month" value={form.available_from} className={field} onChange={e => set('available_from', e.target.value)} /></div>
               </div>
             </Section>
-            <Section title="Languages" sub="Employers in Malaysia often ask for English. Test result is optional, e.g. MUET Band 5 or IELTS 7.0.">
-              <div className="flex flex-col gap-2">
+            <Section icon="languages" title="Languages" sub="Employers in Malaysia often ask for English. Test result is optional, e.g. MUET Band 5 or IELTS 7.0.">
+              <div className="pp-langs flex flex-col gap-2">
                 {form.languages.map((l, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_1.7fr_1fr_auto] gap-2 items-center">
-                    <input aria-label="Language" value={l.language} maxLength={40} className={field} placeholder="e.g. English"
+                  <div key={i} className="pp-lang grid grid-cols-[1fr_1.7fr_1fr_auto] gap-2 items-center">
+                    <input aria-label="Language" data-f="lang" value={l.language} maxLength={40} className={field} placeholder="e.g. English"
                       onChange={e => setLang(i, 'language', e.target.value)} />
-                    <select aria-label={`How well you speak ${l.language || 'it'}`} value={l.level} className={field}
+                    <select data-f="level" aria-label={`How well you speak ${l.language || 'it'}`} value={l.level} className={field}
                       onChange={e => setLang(i, 'level', e.target.value)}>
                       {LANGUAGE_LEVELS.map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                     </select>
-                    <input aria-label="Test result" value={l.test} maxLength={40} className={field} placeholder="Test result"
+                    <input aria-label="Test result" data-f="test" value={l.test} maxLength={40} className={field} placeholder="Test result"
                       onChange={e => setLang(i, 'test', e.target.value)} />
-                    <button type="button" aria-label={`Remove ${l.language || 'this language'}`} className="text-slate-500 hover:text-slate-700 text-lg px-1"
+                    <button type="button" aria-label={`Remove ${l.language || 'this language'}`} data-f="x" className="pp-x"
                       onClick={() => set('languages', form.languages.filter((_, j) => j !== i))}>×</button>
                   </div>
                 ))}
@@ -233,14 +260,17 @@ export default function ProfilePrivacy() {
         </div>
       </div>
 
+      {/* 29 Nov (her review: a full-width "Saved" strip looked unfinished): one compact bar floating at the foot of the
+          form, the same as the grades bar on My Profile: amber with Discard / Save while there are changes, a short
+          green "Saved" after saving */}
       {(changed || saved || error) && (
-        <div className={`shrink-0 border-t-2 px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-3 ${changed || error ? 'bg-amber-50 border-amber-300' : 'bg-emerald-50 border-emerald-300'}`}>
-          <p role="status" className={`text-sm font-medium ${error ? 'text-rose-700' : changed ? 'text-amber-900' : 'text-emerald-800'}`}>
-            {error || (changed ? "● You have changes that aren't saved" : '✓ Saved')}</p>
+        <div className={`pp-save ${changed || error ? 'unsaved' : 'saved'}`}>
+          <p role="status" className={`m-0 text-sm font-semibold ${error ? 'text-rose-700' : ''}`}>
+            {error || (changed ? "Changes not saved yet" : '✓ Saved · employers see the new version')}</p>
           {changed && (
             <div className="relative flex gap-2">
-              <button type="button" onClick={() => setAsking('discard')} className="text-sm font-medium text-slate-700 border border-amber-300 bg-white rounded-lg px-4 py-1.5 hover:bg-slate-50">Discard</button>
-              <button type="button" onClick={save} disabled={busy} className="text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg px-5 py-1.5 disabled:opacity-50">
+              <button type="button" onClick={() => setAsking('discard')} className="acad-btn plain">Discard</button>
+              <button type="button" onClick={save} disabled={busy} className="acad-btn solid disabled:opacity-60">
                 {busy ? <Busy>Saving…</Busy> : 'Save changes'}</button>
               {asking === 'discard' && <Popconfirm text="Discard your changes?" confirmLabel="Discard" cancelLabel="Keep editing" danger
                 align="right" above onConfirm={() => { setForm(initial); setAsking(''); setError('') }} onCancel={() => setAsking('')} />}

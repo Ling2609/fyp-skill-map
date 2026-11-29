@@ -13,16 +13,25 @@ import BackLink from '../../components/BackLink'
 import { OutsideBanner, OutsideStatus } from '../../components/OutsideApply'
 import { useOutsideApplication } from '../../components/useOutsideApplication'
 import { AdRequirementPills, SalaryFromAd } from '../../components/AdRequirements'
+import { markRanges, norm } from './jdMarks'
 
 // 19 Nov: the company's initials in the header's tile (as the Job Matches cards)
 const initials = (name = '') => (w => w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || '').slice(0, 2))(name.replace(/\b(sdn|bhd|berhad|ltd|limited|plc|inc)\b\.?/gi, '').trim().split(/\s+/).filter(Boolean).slice(0, 2)).toUpperCase() || '·'
-// 19 Nov: mark the job's skill words inside a line of the ad (case-insensitive, whole words)
-const esc = (t) => t.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-function markSkills(text, marks) {
+// 19 Nov: mark the job's skill words inside a line of the ad. 29 Nov (her review: counted skills not marked, either-or
+// ones neither): which words to mark is worked out in jdMarks.js from each skill's name and the ad's own words it was
+// read from; `whole` is the whole ad, so the choice is made once for the ad
+function markSkills(text, marks, whole) {
   if (!marks.length || !text) return text
-  const re = new RegExp(`(?<![\\w-])(${marks.map(([k]) => esc(k)).join('|')})(?![\\w-])`, 'gi')
-  const kind = Object.fromEntries(marks.map(([k, c]) => [k.toLowerCase(), c]))
-  return text.split(re).map((part, i) => (i % 2 ? <mark key={i} className={`jd-mark ${kind[part.toLowerCase()] === 'm' ? 'm' : ''}`}>{part}</mark> : part))
+  const plain = norm(text)
+  const out = []
+  let at = 0
+  for (const [start, end, kind] of markRanges(plain, marks, whole)) {
+    if (start > at) out.push(plain.slice(at, start))
+    out.push(<mark key={start} className={`jd-mark ${kind === 'm' ? 'm' : ''}`}>{plain.slice(start, end)}</mark>)
+    at = end
+  }
+  if (at < plain.length) out.push(plain.slice(at))
+  return out
 }
 
 // The grade itself, not its weight: the weight is the same for C+ and C, so a C showed as "C+" (5 Oct)
@@ -445,9 +454,12 @@ export default function JobDetail() {
   const gainInRole = gap?.learn_on_job || []
   // the skill words to mark in the ad: teal if she has them, coral if not (longest first, so "Spring Boot Test" wins)
   const marks = [
-    ...matchedRows.map(m => [m.job_skill, 'h']), ...gapRows.map(m => [m.job_skill, 'm']),
-    ...niceToHave.map(m => [m.job_skill, m.has ? 'h' : 'm']),
-  ].filter(([k]) => k && k.length > 1).sort((a, b) => b[0].length - a[0].length)
+    ...matchedRows.map(m => ({ name: m.job_skill, quote: m.ad_quote, kind: 'h' })),
+    ...gapRows.map(m => ({ name: m.job_skill, quote: m.ad_quote, kind: 'm' })),
+    ...niceToHave.map(m => ({ name: m.job_skill, quote: m.ad_quote, kind: m.has ? 'h' : 'm' })),
+  ].filter(m => m.name && m.name.length > 1)
+  // the whole ad as shown, so each skill's words are chosen once for the ad (jdMarks.js)
+  const wholeAd = norm(bullets?.length ? bullets.join(' | ') : gap?.job?.description || '')
 
   return (
     <div className="flex flex-col min-h-[calc(100dvh-var(--bar-h))] lg:h-[calc(100dvh-var(--bar-h))]">
@@ -555,11 +567,11 @@ export default function JobDetail() {
                     const displayText = point.replace(/^##+ /, '').replace(/^\d+\.\s+/, '').replace(/^-\s+/, '').trim()
                     if (point.startsWith('## ')) return <li key={idx} className="jd-h">{displayText}</li>
                     if (point.startsWith('### ')) return <li key={idx} className="jd-sub">{displayText}</li>
-                    return <li key={idx} className="jd-pt">{markSkills(point.replace(/^-\s+/, '').trim(), marks)}</li>
+                    return <li key={idx} className="jd-pt">{markSkills(point.replace(/^-\s+/, '').trim(), marks, wholeAd)}</li>
                   })}
                 </ul>
               ) : gap?.job?.description ? (
-                <p className="text-sm text-ink-soft leading-relaxed whitespace-pre-line">{markSkills(gap.job.description, marks)}</p>
+                <p className="text-sm text-ink-soft leading-relaxed whitespace-pre-line">{markSkills(gap.job.description, marks, wholeAd)}</p>
               ) : (
                 <p className="text-sm text-muted">No description available.</p>
               )}

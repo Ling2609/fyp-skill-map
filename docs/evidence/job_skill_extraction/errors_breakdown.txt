@@ -1,0 +1,11 @@
+
+Breakdown of the strict errors (rules, no AI; every row in errors_breakdown.csv):
+  extras (204):
+    in the ad, not in the answer key      164  (80%)
+    same skill, other words                24  (12%)
+    partly in the ad                       16  (8%)
+  misses (116):
+    other skill                            70  (60%)
+    same skill, other words                24  (21%)
+    named tool or language                 22  (19%)
+  20 rows are marked CHECK in errors_breakdown.csv: write yes / no in author_agrees, and report the share.

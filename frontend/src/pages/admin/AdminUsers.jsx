@@ -165,7 +165,7 @@ export default function AdminUsers() {
       <div className="flex-1 min-h-0 flex flex-col gap-3.5 px-8 pt-3.5 pb-4">
         <div className="filter-bar flex flex-wrap items-center gap-2.5">
           {/* magnifying glass and ✕ to clear, the same as the Job Matches search (7 Oct, her review) */}
-          <div className="relative w-80 max-w-full mr-1">
+          <div className="relative w-80 max-w-full mr-1 max-sm:w-full max-sm:mr-0">
             <svg aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"
               fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -204,7 +204,7 @@ export default function AdminUsers() {
         {error && <p className="text-sm text-rose-600">{error}</p>}
 
         <div className="emp-tile min-h-0 flex flex-col bg-white rounded-2xl border overflow-hidden">
-          <div ref={strip} className="relative overflow-hidden scrollbar-gutter-stable bg-slate-50 border-b border-slate-200">
+          <div ref={strip} className="tbl-head relative overflow-hidden scrollbar-gutter-stable bg-slate-50 border-b border-slate-200">
             <table role="presentation" className="ph-strip users w-full min-w-190 table-fixed text-xs">
               {colgroup}
               <thead>
@@ -217,7 +217,7 @@ export default function AdminUsers() {
               </thead>
             </table>
           </div>
-          <div className="relative flex-1 min-h-0 overflow-auto scrollbar-gutter-stable"
+          <div tabIndex={0} aria-label="User accounts" className="relative flex-1 min-h-0 overflow-auto scrollbar-gutter-stable focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-300"
             onScroll={e => { if (strip.current) strip.current.scrollLeft = e.currentTarget.scrollLeft }}>
             <table className="ph-cards users w-full text-sm min-w-190 table-fixed">
               {colgroup}
