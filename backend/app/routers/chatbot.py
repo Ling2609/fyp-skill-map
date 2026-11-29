@@ -118,7 +118,12 @@ One table with exactly these columns: | Step | What to do | Time | Done when |
 Show one small problem, the key steps or one short runnable code block, and the expected output. State how to run it. Use simple example data the student can reproduce.
 
 #### Common mistakes
-Give two distinct skill-specific mistakes. For each, say how to spot it and what to do instead.
+Give two distinct skill-specific mistakes, each as a numbered item with two short sub-lines, so the page can be read
+at a glance instead of a wall of text:
+1. **<the mistake in a few words>** — one line on what goes wrong.
+   - **Spot it:** how they notice it ("404s on routes you think exist").
+   - **Fix:** what to do instead, in one instruction.
+Never merge Spot and Fix into one sentence.
 
 #### Show it: portfolio project
 One project that uses this skill and, if possible, other skills they are still missing (2 or 3 sentences).
@@ -628,6 +633,9 @@ def plan_strip(gap: dict | None, target_skill: str | None, demand: list[dict] | 
 class PlanPdfIn(BaseModel):
     content: str = Field(min_length=1, max_length=12000)     # the plan message, as shown in the chat
     job_id: str | None = Field(default=None, max_length=200)  # the chat's job: its have / missing go in the header
+    # 28 Nov (her question: "does the timeline depend on hours a week?"): yes — the chat knows them, so the PDF gets
+    # them too and the timeline can be drawn in weeks instead of hours of work
+    hours_per_week: int | None = Field(default=None, ge=1, le=40)
 
 
 @router.post("/plan-pdf")
@@ -653,7 +661,7 @@ def plan_pdf(req: PlanPdfIn, current_user: User = Depends(get_current_user), db:
             pass                          # the job is gone: the plan prints without it
     name = " ".join(p for p in (current_user.first_name, current_user.last_name) if p) or current_user.username
     pdf = build_pdf(content, student=name, goal=current_user.target_category, job=job, have=have, missing=missing,
-                    skill=skill)
+                    skill=skill, per_week=req.hours_per_week)
     slug = re.sub(r"[^a-z0-9]+", "-", skill.lower()).strip("-") or "skill"
     return Response(content=pdf, media_type="application/pdf",
                     headers={"Content-Disposition": f'attachment; filename="learning-plan-{slug}.pdf"'})

@@ -1,4 +1,5 @@
 import Markdown from 'react-markdown'
+import { splitSpotFix, normaliseFinishRow } from './spotFix'
 import remarkGfm from 'remark-gfm'
 
 // Replies are Markdown (GitHub-flavoured: tables, task lists). The old line-by-line renderer showed tables, "---"
@@ -86,7 +87,8 @@ const MD = {
 export default function ChatMarkdown({ children, plan = false }) {
   return (
     <div className={plan ? 'learning-plan-reading is-plan' : 'learning-plan-reading'}>
-      <Markdown remarkPlugins={[remarkGfm]} components={MD}>{children}</Markdown>
+      {/* 28 Nov: "Spot it" and "Fix" under a mistake each get their own line, in old conversations too */}
+      <Markdown remarkPlugins={[remarkGfm]} components={MD}>{splitSpotFix(normaliseFinishRow(children))}</Markdown>
     </div>
   )
 }

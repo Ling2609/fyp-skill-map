@@ -375,7 +375,7 @@ export default function Chatbot() {
   const downloadPlan = async (msg, idx) => {
     setDownloading(idx); setPdfError('')
     try {
-      await downloadLearningPlan(msg.content, chatCtx.job_id)
+      await downloadLearningPlan(msg.content, chatCtx.job_id, hours.current)
     } catch {
       setPdfError("Couldn't make the PDF. Please try again.")
     } finally {
