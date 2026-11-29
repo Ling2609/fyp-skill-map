@@ -106,7 +106,9 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
     try:
         gh = exchange_code(data.code, _redirect_uri())
     except ValueError as e:
-        raise HTTPException(status_code=502, detail=str(e))
+        # 28 Nov (audit): GitHub's own wording must not reach the browser; the log keeps it for us
+        print(f"[github] code exchange failed: {type(e).__name__}: {e}")
+        raise HTTPException(status_code=502, detail="GitHub could not confirm the sign-in. Please try again.")
     owner = db.query(GithubAccount).filter(GithubAccount.github_id == gh["id"]).first()
     if owner and owner.user_id != current_user.id:
         raise HTTPException(status_code=409, detail=f"The GitHub account {gh['login']} is already connected to "

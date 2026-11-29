@@ -396,7 +396,7 @@ function GrowTile({ data, picked, toggle, onPlan, more = [] }) {
             the same /recommend answer as Top job matches) that the goal's top-10 list doesn't already show; tick to plan */}
         {extra.length > 0 && (<>
           <p className="m-0 mt-1 shrink-0 text-small font-bold text-ink-soft">Also missing in your best matches</p>
-          <div className="flex shrink-0 flex-wrap gap-1.5">
+          <div className="dash-extra flex shrink-0 flex-wrap gap-1.5">
             {extra.map(x => {
               const on = picked.includes(x.skill)
               return (

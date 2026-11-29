@@ -36,11 +36,11 @@ export default function InfoTip({ label, children }) {
   return (
     <span ref={box} className="relative inline-flex align-middle">
       <button ref={btn} type="button" aria-label={label} aria-expanded={open} onClick={toggle}
-        className="ml-1.5 w-4 h-4 rounded-full border border-blue-600 text-blue-700 text-[10px] font-bold leading-none inline-flex items-center justify-center hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">i</button>
+        className="info-tip ml-1.5 w-4 h-4 rounded-full border border-blue-600 text-blue-700 text-[10px] font-bold leading-none inline-flex items-center justify-center hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">i</button>
       {/* 20 Nov (her report: the Reply-by tip showed nothing): a blurred header makes "fixed" relative to itself, so
           the tip is drawn at the page's root instead */}
       {open && at && createPortal(
-        <span role="status" data-tip style={{ position: 'fixed', top: at.top, left: at.left, width: TIP_W }} className="z-[60] rounded-lg bg-slate-900 text-white text-xs leading-relaxed px-3 py-2 shadow-lg">
+        <span role="status" data-tip style={{ position: 'fixed', top: at.top, left: at.left, width: TIP_W }} className="z-60 rounded-lg bg-slate-900 text-white text-xs leading-relaxed px-3 py-2 shadow-lg">
           {children}
         </span>, document.getElementById('main') || document.body   // 25 Nov: inside <main> (axe "region")
       )}

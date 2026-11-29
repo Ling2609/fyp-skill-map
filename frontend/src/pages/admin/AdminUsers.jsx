@@ -163,7 +163,7 @@ export default function AdminUsers() {
       </PageHeader>
 
       <div className="flex-1 min-h-0 flex flex-col gap-3.5 px-8 pt-3.5 pb-4">
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="filter-bar flex flex-wrap items-center gap-2.5">
           {/* magnifying glass and ✕ to clear, the same as the Job Matches search (7 Oct, her review) */}
           <div className="relative w-80 max-w-full mr-1">
             <svg aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"
@@ -183,7 +183,7 @@ export default function AdminUsers() {
               </button>
             )}
           </div>
-          <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Show" className="fchips x-scroll flex flex-wrap gap-2">
             {FILTERS.map(f => {
               const on = active === f.key
               const n = counts?.[f.key]
@@ -194,7 +194,7 @@ export default function AdminUsers() {
                     : f.warn && n ? 'bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100'
                       : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`}>
                   {f.label}
-                  {n !== undefined && <span className={`ml-1.5 font-semibold tabular-nums ${on ? 'text-blue-100' : 'opacity-70'}`}>{n}</span>}
+                  {n !== undefined && <span className="tab-n">{n}</span>}
                 </button>
               )
             })}

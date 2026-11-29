@@ -240,11 +240,11 @@ export default function Applicants() {
         {error && <p role="alert" className="shrink-0 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
         {!data && !error && <><LoadingLabel>Loading applicants…</LoadingLabel><CardSkeleton rows={5} /></>}
         {data && see !== 'graduates' && people.length > 0 && (
-          <div role="tablist" className="flex flex-wrap gap-2 shrink-0">
+          <div role="tablist" className="fchips x-scroll chip-row flex flex-wrap gap-2 shrink-0">
             {[['all', 'All'], ...STATUSES].map(([key, text]) => (
               <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
                 className={`text-sm font-semibold px-3.5 py-1.5 rounded-full border ${tab === key
-                  ? 'bg-accent border-accent text-white' : 'bg-white border-line-strong text-ink-soft hover:border-blue-300'}`}>{key === 'rejected' ? 'Not selected' : text} {count(key)}</button>
+                  ? 'bg-accent border-accent text-white' : 'bg-white border-line-strong text-ink-soft hover:border-blue-300'}`}>{key === 'rejected' ? 'Not selected' : text}<span className="tab-n">{count(key)}</span></button>
             ))}
           </div>
         )}
@@ -252,7 +252,7 @@ export default function Applicants() {
         {data && see !== 'graduates' && (
           <section aria-labelledby="apps-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : ''}`}>
             <SectionHead id="apps-h" title={see ? `Applicants · ${shown.length}` : 'Applicants'}
-              note={people.length ? 'Best match first. Students see your decisions on My Applications; email and phone show once you shortlist.'
+              note={people.length ? 'Best match first. Email and phone show once you shortlist.'
                 : 'Students see this job in Job Matches, marked "Apply on SkillMap", and apply with their SkillMap profile.'}
               more={!see && <MoreButton total={shown.length} shown={appsNow.length} onClick={() => seeAll('applicants')} />} />
             {people.length === 0 ? <p data-row className={`${CARD} px-5 py-3.5 text-sm text-slate-500`}>No applicants yet.</p> : (
@@ -269,6 +269,7 @@ export default function Applicants() {
                       {selectable.length > 0 && <input type="checkbox" aria-label={`Select all ${selectable.length} still to decide`}
                         title="Select all still to decide" checked={allTicked} onChange={tickAll}
                         ref={el => { if (el) el.indeterminate = sel.length > 0 && !allTicked }} className="w-4 h-4 accent-blue-700 align-middle" />}
+                      {selectable.length > 0 && <span aria-hidden="true" className="ph-sel-all">Select all</span>}
                     </td>
                       {sel.length > 0 ? (
                         <Picked n={sel.length} onClear={() => setPicked([])}>
@@ -352,7 +353,7 @@ export default function Applicants() {
         {showGrads && see !== 'applicants' && (
           <section aria-labelledby="fit-job-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
             <SectionHead id="fit-job-h" title={see ? `Graduates who fit this job · ${fitList.length}` : 'Graduates who fit this job'}
-              note="Visible students who haven't applied, best match first; anyone already invited is listed last."
+              note="Students who haven't applied yet, best match first."
               more={!see && <MoreButton total={fitList.length} shown={gradsNow.length} onClick={() => seeAll('graduates')} />} />
             <div className={`${CARD} ${see ? 'min-h-0' : ''} flex flex-col overflow-hidden`}>
               <div ref={gstrip} className={`shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${selG.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>

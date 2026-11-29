@@ -305,6 +305,14 @@ export default function EmployerDashboard() {
     m.addEventListener('change', on)
     return () => m.removeEventListener('change', on)
   }, [])
+  // 29 Nov (her phone review: the dashboard was one long column): a phone shows the 3 newest activities; See all has the rest
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 639px)').matches)
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 639px)')
+    const on = () => setPhone(m.matches)
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
   const [nReview, setNReview] = useState(0)
   const [nGrads, setNGrads] = useState(0)
   const [nJobs, setNJobs] = useState(0)
@@ -559,7 +567,7 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
                   : (<>
                     {/* 25 Oct (her review: blank space under one activity): once every event shows, a quiet line right
                         under the last one says that's all, so the empty part of the card reads as finished */}
-                    <FitList fill={lg} onShown={setNActivity} max={5} className="border-t border-slate-200" items={data.activity} renderItem={(e, i) => <ActivityRow key={i} e={e} />}
+                    <FitList fill={lg} onShown={setNActivity} max={phone ? 3 : 5} className="border-t border-slate-200" items={data.activity} renderItem={(e, i) => <ActivityRow key={i} e={e} />}
                       after={<>
                       <p className="border-t border-slate-100 px-5 py-3 text-center text-xs text-slate-500">That's everything from the last 14 days.</p>
                       <MoreTips title="What shows here" tips={[

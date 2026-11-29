@@ -48,7 +48,7 @@ function SkillStatusList({ matched, missing, basis, openChat, showBasis = true }
         <span className="skill-ledger-name">{name}</span>
         <div className="skill-ledger-actions">
           {!has && <button type="button" className="skill-ledger-learn" onClick={() => openChat(item.job_skill)}>Learn <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg><span className="sr-only"> {name} with the AI Assistant</span></button>}
-          <button type="button" className="skill-ledger-expand" aria-label={`Evidence for ${name}`} aria-expanded={open} aria-controls={panel} onClick={() => setExpanded(open ? null : key)}>Evidence<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button type="button" className="skill-ledger-expand" aria-label={`Evidence for ${name}`} aria-expanded={open} aria-controls={panel} onClick={() => setExpanded(open ? null : key)}><span className="ledger-word">Evidence</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="m6 9 6 6 6-6" /></svg></button>
         </div>
       </div>
       <div id={panel} hidden={!open} role="region" aria-label={`Evidence for ${name}`} className="skill-ledger-evidence">

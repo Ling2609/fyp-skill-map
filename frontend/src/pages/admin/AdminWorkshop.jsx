@@ -344,7 +344,7 @@ function WorkshopEditor() {
           </div>
           <fieldset className="ws-f">
             <legend>Skills to cover <span className="font-normal text-muted">· up to 4</span></legend>
-            {gaps === null && <span className="text-xs text-muted">Loading the skill gaps…</span>}
+            {gaps === null && <span role="status" className="text-xs text-muted"><Busy>Loading the skill gaps…</Busy></span>}
             {gaps?.length === 0 && <span className="text-xs text-muted">No student has a skill profile yet.</span>}
             <ul className="ws-skills">
               {gaps?.map(g => (

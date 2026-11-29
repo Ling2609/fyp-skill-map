@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api'
 import PageHeader from '../../components/PageHeader'
@@ -348,7 +348,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
             {sel.students > 0 && <p className="intake-note">Can't be deleted: {sel.students} student{sel.students === 1 ? ' is' : 's are'} on this intake.</p>}
             <h3 className="mt-5 mb-1 text-base font-bold text-ink">Its module list · {sel.modules}</h3>
             <p className="m-0 mb-3 text-xs text-slate-500">One intake is one group of students through their whole degree, so its list covers every year. Their timetable code changes each year (shown beside the year). Other intakes keep their own lists.</p>
-            {plan === null ? <p className="text-sm text-slate-500">Loading…</p> : years.map(y => {
+            {plan === null ? <p role="status" className="text-sm text-slate-500"><Busy>Loading the module plan…</Busy></p> : years.map(y => {
               const mods = plan.filter(m => m.year === y)
               const n = (t) => mods.filter(m => (m.type || '').toLowerCase() === t).length
               return (
@@ -515,7 +515,14 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
 }
 
 // ── Page ───────────────────────────────────────────────────────────────────────────────────────────────────────────
+// below laptop width the intake picker shows the code only ("APU1F2509SE · latest"), so it fits beside the programme
+const NARROW = '(max-width: 1023px)'
+const useNarrow = () => useSyncExternalStore(cb => { const m = matchMedia(NARROW); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+  () => matchMedia(NARROW).matches, () => false)
+
 export default function AdminAcademic() {
+  const narrow = useNarrow()
+  const phoneW = useSyncExternalStore(cb => { const m = matchMedia('(max-width: 639px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) }, () => matchMedia('(max-width: 639px)').matches, () => false)
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'intakes' ? 'intakes' : 'modules'
   const onlyToReview = params.get('show') === 'todo'
@@ -647,28 +654,29 @@ export default function AdminAcademic() {
       </PageHeader>
       {/* 20 Nov (her review): tabs left under the header card, Programme / Intake on the same line at the right */}
       <div className="shrink-0 px-4 sm:px-8">
-          <div className="pt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div role="tablist" className="tab-track flex gap-1">
+          <div className="pt-3 flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-nowrap">
+          <div role="tablist" className="tab-track x-scroll flex gap-1 shrink-0">
             <button role="tab" aria-selected={tab === 'modules'} className={tabCls(tab === 'modules')}
-              onClick={() => set({ tab: '' })}>Modules <span className={`font-normal ml-0.5 ${tab === 'modules' ? 'text-white/85' : 'text-muted'}`}>{modules.length || ''}</span></button>
+              onClick={() => set({ tab: '' })}>Modules <span className="tab-n">{modules.length || ''}</span></button>
             <button role="tab" aria-selected={tab === 'intakes'} className={tabCls(tab === 'intakes')}
-              onClick={() => set({ tab: 'intakes' })}>Intakes <span className={`font-normal ml-0.5 ${tab === 'intakes' ? 'text-white/85' : 'text-muted'}`}>{data?.intakes.length ?? ''}</span></button>
+              onClick={() => set({ tab: 'intakes' })}>Intakes <span className="tab-n">{data?.intakes.length ?? ''}</span></button>
           </div>
+          {/* 29 Nov (her review): tabs, Programme and Intake on one line on a laptop, the pickers in one white toolbar */}
           {data && (
-            <div className="ml-auto flex flex-wrap items-center gap-2 min-w-0">
-              <label htmlFor="programme" className="text-sm font-medium text-slate-700">Programme</label>
+            <div className="acad-pickers filter-bar ml-auto flex flex-nowrap items-center gap-1 min-w-0 max-lg:w-full">
+              <label htmlFor="programme" className="pl-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Programme</label>
               <select id="programme" value={programmeId} onChange={e => { setQ(''); set({ p: e.target.value, i: '', m: '' }) }}
-                className="w-96 max-w-full min-w-0 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-[26rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 {data.programmes.map(p => (
-                  <option key={p.id} value={p.id}>{p.name}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
+                  <option key={p.id} value={p.id}>{phoneW ? p.name.replace(/^(BSc|BA|Bachelor of [A-Za-z ]+?|Bachelor in [A-Za-z ]+?)\s*\(Hons\)\s*/i, '') : p.name}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
                 ))}
               </select>
               {data.intakes.length > 0 && (<>
-                <label htmlFor="intake" className="ml-2 text-sm font-medium text-slate-700">Intake</label>
+                <label htmlFor="intake" className="ml-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Intake</label>
                 <select id="intake" value={intake?.id ?? ''} onChange={e => set({ i: e.target.value, m: '' })}
-                  className="min-w-0 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="min-w-0 lg:max-w-[17rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   {data.intakes.map(i => (
-                    <option key={i.id} value={i.id}>{i.code}{i.start_date ? ` · ${monthYear(i.start_date)}` : ''}{i.latest ? ' · latest' : ''}</option>
+                    <option key={i.id} value={i.id}>{i.code}{!narrow && i.start_date ? ` · ${monthYear(i.start_date)}` : ''}{i.latest && !phoneW ? ' · latest' : ''}</option>
                   ))}
                 </select>
               </>)}

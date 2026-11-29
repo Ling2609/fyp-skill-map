@@ -35,7 +35,28 @@ function sweep() {
   })
 }
 
+// 29 Nov: the same cue sideways, for tab and chip rows that scroll on a phone (.x-scroll in index.css): the edge with more
+// fades, and the chosen tab is scrolled into view once so it is never hidden past the edge
+function markX(el) {
+  const more = el.scrollWidth - el.clientWidth > 2
+  // 8px slack: scroll-snap can rest a few pixels in, which is not "scrolled"
+  const start = el.scrollLeft > 8, end = el.scrollLeft + el.clientWidth < el.scrollWidth - 8
+  const v = !more ? '' : start && end ? 'both' : start ? 'start' : end ? 'end' : ''
+  if ((el.dataset.xfade || '') !== v) { if (v) el.dataset.xfade = v; else delete el.dataset.xfade }
+  const on = el.querySelector('[aria-selected="true"], [aria-pressed="true"]')
+  if (more && on && el.dataset.xseen !== on.textContent) {
+    el.dataset.xseen = on.textContent
+    const a = el.getBoundingClientRect(), b = on.getBoundingClientRect()
+    if (b.left < a.left || b.right > a.right) el.scrollLeft += b.left - a.left - 16
+  }
+}
+
 export function startScrollFade() {
+  document.addEventListener('scroll', (e) => { if (e.target instanceof HTMLElement && e.target.classList.contains('x-scroll')) markX(e.target) }, true)
+  const sweepX = () => document.querySelectorAll('.x-scroll').forEach(markX)
+  addEventListener('resize', sweepX)
+  new MutationObserver(() => requestAnimationFrame(sweepX)).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-selected', 'aria-pressed'] })
+
   document.addEventListener('scroll', (e) => mark(e.target), true)
   addEventListener('resize', sweep)
   new MutationObserver(sweep).observe(document.body, { childList: true, subtree: true })

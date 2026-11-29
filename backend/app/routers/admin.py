@@ -11,6 +11,7 @@ Dashboard panels (references.md, "Admin layout"): only totals, never one student
 
 Admin accounts are made with scripts/tools/create_admin.py (admin can't be chosen at sign-up).
 """
+import threading
 import time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -20,7 +21,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, inspect, or_
 from sqlalchemy.orm import Session
 
-from app.database import engine, get_db
+from app.database import SessionLocal, engine, get_db
 from app.models.job import Job
 from app.models.module import Module
 from app.models.profile import UserCertification, UserProject
@@ -33,7 +34,12 @@ router = APIRouter(prefix="/admin", tags=["admin"])
 
 GAPS_CACHE_SECONDS = 300
 GAPS_TOP = 8
+# 29 Nov (her report: "Loading the skill gaps…" for a long time): working the gaps out runs job matching for every
+# student, so the last result is served at once and refreshed in the background when it is older than
+# GAPS_CACHE_SECONDS or marked stale ("at" = 0 after a change), the way live job ads are tidied ahead of time. Only a
+# server that has never worked it out (just started) makes a request wait; warm_gaps() does that at start-up.
 _gaps_cache = {"at": 0.0, "value": None}
+_gaps_busy = threading.Lock()
 
 
 def require_admin(current_user: User = Depends(get_current_user)) -> User:
@@ -110,10 +116,42 @@ VERIFIED = User.email_verified_at.isnot(None)
 
 def common_skill_gaps(db: Session) -> list[dict]:
     """Skills most often in students' own "skills to learn next", counted over students (top 8 shown), most students first."""
+    last, at = _gaps_cache["value"], _gaps_cache["at"]
+    if last is not None:
+        if time.time() - at >= GAPS_CACHE_SECONDS:
+            _refresh_gaps_later()
+        return last
+    with _gaps_busy:                     # first request after a start: work it out once, others wait for the same result
+        if _gaps_cache["value"] is None:
+            _work_out_gaps(db)
+    return _gaps_cache["value"]
+
+
+def _refresh_gaps_later() -> None:
+    """Work the gaps out again in a background thread (one at a time), with its own database session."""
+    if not _gaps_busy.acquire(blocking=False):
+        return
+    def run():
+        db = SessionLocal()
+        try:
+            _work_out_gaps(db)
+        except Exception as e:           # a failed refresh keeps the last result; the next request tries again
+            print(f"[admin] skill gaps not refreshed: {type(e).__name__}")
+        finally:
+            db.close()
+            _gaps_busy.release()
+    threading.Thread(target=run, name="skill-gaps-refresh", daemon=True).start()
+
+
+def warm_gaps() -> None:
+    """Start-up (app/main.py): work the gaps out once, so the first career-office visit doesn't wait."""
+    if _gaps_cache["value"] is None:
+        _refresh_gaps_later()
+
+
+def _work_out_gaps(db: Session) -> None:
     from app.routers.recommend import RecommendRequest, recommend_jobs
     now = time.time()
-    if _gaps_cache["value"] is not None and now - _gaps_cache["at"] < GAPS_CACHE_SECONDS:
-        return _gaps_cache["value"]
     counts, names, students = Counter(), {}, 0
     for student in db.query(User).filter(User.role == UserRole.student, User.is_active.is_(True), VERIFIED):
         try:
@@ -128,7 +166,6 @@ def common_skill_gaps(db: Session) -> list[dict]:
     value = [{"skill": names[k], "students": n, "of_students": students} for k, n in counts.most_common(GAPS_TOP)]
     _gaps_cache.update(at=now, value=value)
     _snapshot(value)
-    return value
 
 
 def _week(d: datetime) -> str:
@@ -363,7 +400,7 @@ def deactivate_user(user_id: int, body: Reason | None = None, db: Session = Depe
         raise HTTPException(status_code=400, detail="This account is already deactivated.")
     reason = _reason(body, required=True)
     user.is_active = False
-    _gaps_cache["value"] = None
+    _gaps_cache["at"] = 0.0          # stale: refreshed in the background on the next visit
     return _record(db, admin, user, "deactivate", reason)
 
 
@@ -375,5 +412,5 @@ def reactivate_user(user_id: int, body: Reason | None = None, db: Session = Depe
         raise HTTPException(status_code=400, detail="This account is already active.")
     reason = _reason(body, required=True)
     user.is_active = True
-    _gaps_cache["value"] = None
+    _gaps_cache["at"] = 0.0          # stale: refreshed in the background on the next visit
     return _record(db, admin, user, "reactivate", reason)

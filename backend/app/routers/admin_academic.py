@@ -175,7 +175,7 @@ def _changed(db: Session, mod: Module, unreview: bool = False):
     if unreview:
         mod.skills_reviewed_at = None
     db.commit()
-    _gaps_cache["value"] = None     # the dashboard's skill-gap panel is worked out again
+    _gaps_cache["at"] = 0.0     # stale: the dashboard's skill-gap panel is worked out again in the background
 
 
 @router.get("/academic")
@@ -398,7 +398,7 @@ def remove_module(module_id: int, programme_id: int | None = None, intake_id: in
         db.query(ModuleSkill).filter(ModuleSkill.module_id == mod.id).delete(synchronize_session=False)
         db.delete(mod)
     db.commit()
-    _gaps_cache["value"] = None
+    _gaps_cache["at"] = 0.0
     return {"removed": mod.code, "deleted": deleted}
 
 
@@ -426,7 +426,7 @@ def add_to_list(body: ListAdd, db: Session = Depends(get_db), admin: User = Depe
     else:
         db.add(ProgrammeModule(programme_id=prog.id, module_id=mod.id, year=body.year, kind=body.type))
     db.commit()
-    _gaps_cache["value"] = None
+    _gaps_cache["at"] = 0.0
     return {"added": mod.code}
 
 

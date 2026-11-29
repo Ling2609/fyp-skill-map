@@ -166,8 +166,8 @@ export default function MyProfile() {
         <div className="relative">
         {leaveTo && <Popconfirm text="You have grade changes that aren't saved." confirmLabel="Leave without saving"
           cancelLabel="Stay and save" danger onConfirm={() => chooseTab(leaveTo, true)} onCancel={() => setLeaveTo(null)} />}
-        <div className="profile-tabs flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
-        <div role="tablist" aria-label="Profile sections" className="tab-track flex flex-wrap gap-1">
+        <div className="profile-tabs flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 max-sm:gap-y-2.5">
+        <div role="tablist" aria-label="Profile sections" className="tab-track x-scroll flex flex-wrap gap-1 max-sm:w-full">
           {TABS.map(t => {
             const active = tab === t.key
             return (
@@ -182,7 +182,7 @@ export default function MyProfile() {
             )
           })}
         </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="prof-tools ml-auto flex flex-wrap items-center gap-2 max-sm:ml-0 max-sm:w-full">{actions}</div>
         </div>
         </div>
       </div>

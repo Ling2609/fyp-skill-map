@@ -627,6 +627,7 @@ export default function MyApplications() {
     .sort((a, b) => new Date(b.progress.last_update) - new Date(a.progress.last_update))
   const [nApps, nOut] = share(shown.length, outsideShown.length, room)
   const hasAny = rows !== null && (rows.length > 0 || outside.length > 0)
+  const filtering = tab !== 'all' && !see
   useLayoutEffect(() => {
     const el = scrollBox.current
     if (!el || see || openId !== null || !hasAny) return
@@ -715,12 +716,12 @@ export default function MyApplications() {
         {rows === null && !error && <AppsSkeleton />}
         {(rows?.length > 0 || outside.length > 0) && (
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <div role="tablist" className="apps-tabs flex flex-wrap gap-2">
+          <div role="tablist" className="apps-tabs fchips x-scroll chip-row flex flex-wrap gap-2">
             {TABS.map(([t, text]) => (
               <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)}
                 className={`text-sm font-medium px-3.5 py-1.5 rounded-full border ${tab === t
                   ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'}`}>
-                {text} {count(t)}
+                {text}<span className="tab-n">{count(t)}</span>
               </button>
             ))}
           </div>
@@ -735,9 +736,14 @@ export default function MyApplications() {
             <Link to="/recommend" className="inline-block mt-4 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700">Go to Job Matches</Link>
           </div>
         )}
-        {/* 20 Oct (her review): both sections always show, so the page keeps its shape; an empty one says why in one line */}
-        {see !== 'other' && hasAny && (
-          <section aria-labelledby="skillmap-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : ''}`}>
+        {/* 20 Oct (her review): both sections always show, so the page keeps its shape; an empty one says why in one line.
+            29 Nov (her review: with a filter on, an empty section was a card of noise): while a filter is on, only the
+            sections with matches show, and one line says so when nothing matches at all */}
+        {filtering && shown.length === 0 && outsideShown.length === 0 && (
+          <Empty>No applications with “{TABS.find(t => t[0] === tab)[1]}”. <button type="button" onClick={() => setTab('all')} className="font-medium text-blue-700 hover:underline">Show all</button></Empty>
+        )}
+        {see !== 'other' && hasAny && !(filtering && shown.length === 0) && (
+          <section aria-labelledby="skillmap-h" className={`apps-sec flex flex-col gap-3 ${see ? 'min-h-0' : ''}`}>
             <SectionHead id="skillmap-h" title="On SkillMap" n={shown.length} kind="live"
               more={!see && <MoreButton total={shown.length} shown={nApps} onClick={() => seeAll('skillmap')} />} />
             <div className={`${LIST} src-list live ${see ? 'min-h-0 overflow-y-auto' : ''}`}>
@@ -749,8 +755,8 @@ export default function MyApplications() {
             </div>
           </section>
         )}
-        {see !== 'skillmap' && hasAny && (
-          <section aria-labelledby="outside-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
+        {see !== 'skillmap' && hasAny && !(filtering && outsideShown.length === 0) && (
+          <section aria-labelledby="outside-h" className={`apps-sec self flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
             <SectionHead id="outside-h" title="On other sites" n={outsideShown.length} kind="self"
               more={!see && <MoreButton total={outsideShown.length} shown={nOut} onClick={() => seeAll('other')} />} />
             <div className={`${LIST} src-list self ${see ? 'min-h-0 overflow-y-auto' : ''}`}>

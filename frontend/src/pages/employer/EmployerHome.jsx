@@ -317,7 +317,7 @@ export function MyJobs() {
       </PageHeader>
 
       <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 flex flex-col gap-4">
-        {notice && <div role="status" className="flex items-start gap-3 text-sm text-emerald-900 bg-emerald-50 border border-emerald-300 border-l-4 border-l-emerald-600 rounded-xl px-4 py-3 shadow-sm">
+        {notice && <div role="status" className="flex items-start gap-3 text-sm text-emerald-900 bg-emerald-50 border border-emerald-300 rounded-xl px-4 py-3 shadow-sm">
           <span aria-hidden="true" className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white"><svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6" /></svg></span>
           <div className="flex-1 min-w-0">
           <p className="font-semibold text-emerald-950">{state?.posted ? 'Job published' : 'Changes saved'}</p>
@@ -345,16 +345,16 @@ export function MyJobs() {
         )}
         {jobs?.length > 0 && (
           <>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="filter-bar flex flex-wrap items-center gap-3">
               <div className="relative w-80 max-w-full min-w-0 max-sm:w-full">
                 <svg aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg>
                 <input type="search" aria-label="Search your jobs" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search jobs" className="min-h-11 w-full rounded-xl border border-line bg-white py-2 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
-            <div role="tablist" aria-label="Job status" className="flex gap-2">
-              {[['open', `Open (${open.length})`], ['closed', `Closed (${closed.length})`]].map(([key, text]) => (
+            <div role="tablist" aria-label="Job status" className="fchips x-scroll flex gap-2">
+              {[['open', 'Open', open.length], ['closed', 'Closed', closed.length]].map(([key, text, n]) => (
                 <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
                   className={`text-sm font-medium px-3.5 py-1.5 rounded-full border ${tab === key
-                    ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'}`}>{text}</button>
+                    ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'}`}>{text}<span className="tab-n">{n}</span></button>
               ))}
             </div>
               <label className="flex items-center gap-2 text-sm text-muted ml-auto max-sm:ml-0 max-sm:w-full">

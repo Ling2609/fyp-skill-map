@@ -50,8 +50,10 @@ const MD = {
   p: ({ children }) => <p className="text-sm text-ink-soft leading-relaxed my-1.5">{children}</p>,
   strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
   em: ({ children }) => <em className="italic text-ink-soft">{children}</em>,
+  // 29 Nov (her review of the learning plan): a bare web address shows as its site name ("fastapi.tiangolo.com ↗"),
+  // not the full address wrapping over two or three lines on a phone; the link and its tooltip keep the whole address
   a: ({ href, children }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent font-medium hover:underline wrap-break-word">{children}</a>
+    <a href={href} target="_blank" rel="noopener noreferrer" title={href} className="text-accent font-medium hover:underline wrap-break-word">{shortLink(href, children)}</a>
   ),
   ul: ({ children, className }) => (
     <ul className={`text-sm text-ink-soft leading-relaxed my-1.5 space-y-1 ${className?.includes('contains-task-list') ? 'list-none pl-1' : 'list-disc pl-5 marker:text-accent'}`}>{children}</ul>
@@ -84,6 +86,15 @@ const MD = {
 
 // 27 Nov: `plan` marks a learning-plan reply, so its step table can read as a route (numbered steps joined by a
 // line, the time as a quiet cell, the "Add it to SkillMap" row tinted). Replies that are not plans keep the plain look.
+// the text of a link that is just its own address -> "site.name ↗"; any other link text is kept
+function shortLink(href, children) {
+  const text = [children].flat().join('')
+  if (!href || text.trim() !== href.trim()) return children
+  try {
+    return <>{new URL(href).hostname.replace(/^www\./, '')}<span aria-hidden="true"> ↗</span></>
+  } catch { return children }
+}
+
 export default function ChatMarkdown({ children, plan = false }) {
   return (
     <div className={plan ? 'learning-plan-reading is-plan' : 'learning-plan-reading'}>

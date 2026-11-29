@@ -1299,6 +1299,11 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(1) { text-align: center; white-space: nowrap; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(3) { text-align: right; white-space: nowrap; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(4) { width: 34%; }
+/* 29 Nov (her review): the action is the widest column and the steps read at body size on a laptop */
+.learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(2) { width: 52%; }
+/* the time column shrinks to its text ("1 week (5 h)"), so the spare width goes to the action, not to a gap */
+.learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(3) { width: 1%; }
+.learning-plan-reading.is-plan .plan-table.step-table tbody td { font-size: 13.5px; line-height: 1.5; }
 .learning-plan-reading.is-plan .plan-table.step-table tbody td { padding-top: 11px; padding-bottom: 11px; vertical-align: top;
   border-top: 1px solid var(--color-line); }
 .learning-plan-reading.is-plan .plan-table.step-table tbody td:nth-child(2) { color: var(--color-ink); }
@@ -1629,7 +1634,8 @@ dialog, [role="dialog"], [role="alertdialog"], .app-modal-body { scrollbar-gutte
  .skill-ledger-evidence { margin-left: 0; }
 }
 
-@container (max-width: 359px) { .skill-ledger-item.is-missing .skill-ledger-actions { grid-column: 2 / -1; } }
+/* 29 Nov (her phone audit: every skill took two lines): one line on a narrow card too; Evidence shows as its chevron */
+@container (max-width: 359px) { .skill-ledger-actions { gap: 2px; } .skill-ledger-actions .ledger-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .skill-ledger-actions .skill-ledger-expand { min-width: 36px; } }
 
 @media (min-width: 1024px) { .skill-ledger-section h3 { position: sticky; top: 0; z-index: 1; } }
 
@@ -2091,3 +2097,189 @@ button.skillgap-token { cursor: pointer; }
   :root[data-keyboard] .app-main { padding-bottom: 0; }
 }
 .gap-key-rays { display: inline-block; vertical-align: -1px; margin-right: 3px; }
+
+/* ── 29 Nov phone pass (her audit: "compressed", tabs messy and floating, small text, small buttons) ───────────────
+   Reference: Material 3 / iOS. Page tabs and filter chips stay ONE row and scroll sideways (with an edge fade when there is
+   more), instead of wrapping into two ragged rows; text is never under 12px on a phone; tap targets at least 36px tall. */
+@media (max-width: 639px) {
+  .x-scroll { flex-wrap: nowrap !important; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; max-width: 100%; }
+  .x-scroll::-webkit-scrollbar { display: none; }
+  .x-scroll > * { flex: none; scroll-snap-align: start; }
+  .x-scroll[data-xfade="end"] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+  .x-scroll[data-xfade="start"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px); mask-image: linear-gradient(90deg, transparent, #000 40px); }
+  .x-scroll[data-xfade="both"] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
+  /* chips bleed to the screen edges, so a cut-off chip reads as "swipe for more" rather than as a layout error */
+  .chip-row { margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .tab-track.x-scroll > [role="tab"] { padding-inline: 14px; }
+
+  /* readable minimum: 12px for every label and meta line in the page (the tab bar keeps its own size) */
+  #main .text-label, #main [class*="text-[10px]"], #main [class*="text-[10.5px]"], #main [class*="text-[11px]"], #main [class*="text-[11.5px]"] { font-size: 12px; line-height: 1.4; }
+  #main .adm-tt, #main .jd-tt, #main .emp-tt, #main .co-check, #main .usr-ava { font-size: 12px !important; }
+
+  /* tap targets: buttons, tabs and pickers at least 36px tall (text links inside sentences are left alone) */
+  #main :is(button, [role="tab"], select):not(.sr-only):not([aria-hidden="true"]) { min-height: 36px; }
+  #main a:is(.flex, .inline-flex) { min-height: 36px; }
+}
+/* 29 Nov: the employer charts' pop-up (DashboardCharts.jsx ChartTip): compact, so it fits beside the bar on a phone */
+.emp-chart-tip { max-width: 190px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--color-line); box-shadow: 0 8px 20px -10px rgb(20 30 60 / 35%); font-size: 12px; line-height: 1.35; }
+.emp-chart-tip p { margin: 0 0 4px; font-weight: 700; color: var(--color-ink); overflow-wrap: anywhere; }
+.emp-chart-tip ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.emp-chart-tip li { display: flex; align-items: center; gap: 6px; color: var(--color-ink-soft); }
+.emp-chart-tip li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.emp-chart-tip li b { margin-left: auto; padding-left: 12px; color: var(--color-ink); font-variant-numeric: tabular-nums; }
+
+/* 29 Nov phone pass: the rules above that set text under 12px, raised to 12px on a phone (badges and icons keep theirs) */
+@media (max-width: 639px) {
+  #main .how-pop .how-title,
+  #main .app-meta .via,
+  #main .app-meta .fitpill,
+  #main .jd-head .jd-eb,
+  #main .jd-tt,
+  #main .jd-points .jd-h,
+  #main .jd-chip .via,
+  #main .chat-keys,
+  #main .jd-switch .c,
+  #main .emp-tile h2,
+  #main .acct-sec > h2,
+  #main .adm-tt,
+  #main .adm-sub,
+  #main .co-check,
+  #main .co-num,
+  #main .head-stats dt small,
+  #main .learning-plan-reading > .plan-section,
+  #main .learning-plan-reading.is-plan .plan-table.step-table thead th,
+  #main .learning-plan-reading.is-plan .step-table tbody td:nth-child(3),
+  #main .learning-plan-reading.is-plan .step-table tbody td:nth-child(4),
+  #main .jd-gap-kind,
+  #main .jd-coverage-legend > small,
+  #main .skill-ledger-section h3 > small,
+  #main .skill-ledger-evidence dt,
+  #main .skill-ledger-evidence blockquote > span,
+  #main .skillgap-section-intro h3 > span,
+  #main .skillgap-info-section h3 > span,
+  #main .page-glass .head-stats:has(> div:nth-child(4)) dt { font-size: 12px !important; }
+}
+/* 29 Nov phone pass: small "×" remove buttons get a finger-sized hit area */
+@media (max-width: 639px) { #main button[aria-label^="Remove"] { min-width: 32px; min-height: 32px; } }
+/* 29 Nov phone pass, Applicants: the title strip says what its tick box does, and the status picker moves to its own line,
+   so the student's name gets the card's width instead of wrapping word by word */
+.ph-sel-all { display: none; }
+@media (max-width: 639px) {
+  .ph-strip .ph-sel-all { display: inline; margin-left: 10px; font-size: 13px; font-weight: 600; color: var(--color-ink-soft); vertical-align: middle; }
+  .ph-cards:not(.users) td:nth-child(5) { grid-column: 2 / -1; grid-row: 3; justify-self: start; }
+}
+/* 29 Nov (her review: "What to do" wrapped beside a wide empty gap): the time column may wrap. A plan's closing row
+   ("Add it to SkillMap") can put a sentence in it, and with no wrapping that one sentence widened the column for every
+   step. Short times ("1 week (5 h)") still sit on one line. */
+@media (min-width: 640px) {
+  .learning-plan-reading.is-plan .plan-table.step-table tbody td:nth-child(3),
+  .learning-plan-reading.is-plan .step-table tbody td:nth-child(3) { white-space: normal; min-width: 7.5rem; }
+}
+/* 29 Nov (her review: the checklist, Preview and Privacy "floating in between" on a phone): one toolbar the same
+   width and look as the tab bar above it: the checklist takes the room, Preview and Privacy are icon buttons, thin
+   dividers between them */
+@media (max-width: 639px) {
+  .prof-tools { flex-wrap: nowrap !important; gap: 0 !important; padding: 3px; border-radius: 14px; background: #fff;
+    border: 1px solid rgb(20 30 60 / 8%); box-shadow: 0 6px 18px -14px rgb(20 30 60 / 40%); }
+  .prof-tools > .relative { flex: 1 1 auto; min-width: 0; }
+  .prof-tools > .relative > button { width: 100%; justify-content: flex-start; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .prof-tools > a { flex: none; justify-content: center; min-width: 44px; border: 0 !important; border-left: 1px solid var(--color-line) !important;
+    border-radius: 0 !important; background: transparent !important; }
+  .prof-tools > a:last-child { color: var(--color-accent-strong); }
+}
+
+/* ── 29 Nov second phone pass: the dashboards (her review: "one long column, everything compressed") ─────────────
+   Student: the goal and what to learn for it read as one story (goal, then still-to-learn), then the jobs, then
+   applications; lists stop scrolling inside small boxes (the page scrolls anyway), and the AI card offers 3 prompts.
+   Admin: the 4 newest activities. Employer: 3 (EmployerDashboard.jsx), See all keeps the rest. */
+@media (max-width: 767px) {
+  .a-goal { order: 1; } .a-grow { order: 2; } .a-jobs { order: 3; } .a-apps { order: 4; } .a-want { order: 5; } .a-ai { order: 7; }
+  .dash-bento.no-apps .a-apps { order: 6; }
+  .a-grow [role="group"], .a-apps ul { max-height: none; overflow: visible; }
+}
+@media (max-width: 639px) {
+  .a-ai .dash-asks > li:nth-child(n + 4) { display: none; }
+  .adm-recent-list > li:nth-child(n + 5) { display: none; }
+}
+@media (max-width: 639px) {
+  /* the label inside each still-to-learn bar keeps its own size (the 12px minimum made it taller than the bar) */
+  #main .a-grow b.absolute { font-size: 11.5px; line-height: 1; }
+  /* "Also missing": the 4 most common on a phone (Job Matches and the AI Assistant cover the rest) */
+  .dash-extra > button:nth-child(n + 5):not([aria-pressed="true"]) { display: none; }
+}
+/* the small round "i" stays a circle on a phone; an invisible 40px ring around it is what the finger hits */
+@media (max-width: 639px) {
+  #main button.info-tip { min-height: 16px !important; font-size: 10px !important; line-height: 1 !important; position: relative; }
+  #main button.info-tip::after { content: ""; position: absolute; inset: -12px; }
+}
+
+/* ── 29 Nov (her review, all views: "search bar and filters floating on the background"): every filter bar is the same
+   white toolbar as the page tabs (.tab-track): search and chips inside one bar, unselected chips borderless, the
+   selected one solid blue, the search box a soft grey well. Users, My Jobs, Applicants, My Applications. */
+.filter-bar { background: #fff; border: 1px solid rgb(20 30 60 / 8%); border-radius: 14px; padding: 4px; box-shadow: 0 6px 18px -14px rgb(20 30 60 / 40%); gap: 4px !important; }
+.filter-bar:is([role="tablist"], [role="group"]) { display: inline-flex; width: fit-content; max-width: 100%; }
+.filter-bar [role="group"], .filter-bar [role="tablist"] { gap: 4px !important; }
+.filter-bar :is([role="tab"], [aria-pressed]) { border-color: transparent !important; border-radius: 10px; }
+.filter-bar :is([role="tab"][aria-selected="false"], [aria-pressed="false"]):not(.bg-amber-50) { background: transparent; }
+.filter-bar :is([role="tab"][aria-selected="false"], [aria-pressed="false"]):not(.bg-amber-50):hover { background: var(--color-well); }
+.filter-bar input:is([type="search"], [type="text"], :not([type])) { border-color: transparent !important; background: var(--color-well) !important; border-radius: 10px; }
+.filter-bar select { border-color: transparent !important; background-color: var(--color-well) !important; border-radius: 10px; }
+.filter-bar > label { padding-right: 4px; }
+@media (max-width: 639px) {
+  .filter-bar, .filter-bar:is([role="tablist"], [role="group"]) { display: flex; width: 100%; }
+  .filter-bar > [role="group"], .filter-bar > [role="tablist"] { width: 100%; }
+}
+
+/* ── 29 Nov (her review: "tab separation not clear, looks like one line"; "section titles floating") ─────────────────
+   1. Every tab and filter chip shows its count in a small pill, the same as the profile tabs, so each reads as its own
+      item ("In progress (1)" no longer runs into "Offer 1").
+   2. My Applications: each section is ONE card, its title bar on top and the applications as rows under a divider,
+      instead of a title floating above a separate card. "On other sites" stays the quieter card (who updates it). */
+.tab-n { display: inline-grid; place-items: center; min-width: 20px; height: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
+  background: rgb(20 30 60 / 7%); color: var(--color-ink-soft); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+:is([aria-selected="true"], [aria-pressed="true"]) > .tab-n { background: #fff; color: var(--color-accent-strong); }
+.filter-bar :is([role="tab"], [aria-pressed]), .tab-track [role="tab"] { display: inline-flex; align-items: center; }
+
+.apps-sec { gap: 0 !important; background: #fff; border: 1px solid #d7e4fb; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 1px 2px rgb(20 30 60 / 5%), 0 16px 36px -20px rgb(37 87 196 / 35%); }
+.apps-sec.self { background: rgb(255 255 255 / 70%); border-color: rgb(20 30 60 / 8%); box-shadow: 0 1px 2px rgb(20 30 60 / 4%); }
+.apps-sec > .src-head { padding: 12px 20px; border-bottom: 1px solid var(--color-line); }
+.apps-sec > .src-head h2 { font-size: 16px; }
+.apps-sec > .src-list { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+@media (max-width: 639px) { .apps-sec > .src-head { padding: 10px 14px; } }
+/* a filter bar keeps its own edges on a phone (an older rule let the application tabs bleed to the screen edge) */
+@media (max-width: 639px) { .apps-tabs.filter-bar { margin-inline: 0; padding-inline: 4px; } }
+/* search + chips stay on one line on a laptop: the chip group takes the remaining width and scrolls if it must */
+.filter-bar > [role="group"] { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+.filter-bar > [role="group"]::-webkit-scrollbar { display: none; }
+.filter-bar > [role="group"] > * { flex: none; }
+@media (min-width: 640px) { .filter-bar:has(> [role="group"]) { flex-wrap: nowrap !important; } .filter-bar:has(> [role="group"]) > :first-child { flex: 0 1 20rem; min-width: 12rem; } }
+
+/* ── 29 Nov (her question: "should filters look the same as tabs?" No): TABS switch the view and are a white track with
+   a solid blue choice (.tab-track); FILTERS narrow a list and are separate outlined chips, the chosen one tinted blue
+   with a blue edge (.fchips). Search and sort sit with the filter chips in the white toolbar (.filter-bar). */
+.fchips { gap: 6px !important; }
+.fchips > :is([role="tab"], [aria-pressed]) { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px !important; border-radius: 999px !important;
+  border: 1px solid var(--color-line-strong) !important; background: #fff !important; color: var(--color-ink-soft) !important; font-weight: 600; }
+.fchips > :is([role="tab"], [aria-pressed]):hover { border-color: #a9bde6 !important; }
+.fchips > :is([aria-selected="true"], [aria-pressed="true"]) { background: var(--color-accent-soft) !important; border-color: var(--color-accent) !important; color: var(--color-accent-strong) !important; }
+.fchips > :is([aria-selected="true"], [aria-pressed="true"]) > .tab-n { background: #fff; color: var(--color-accent-strong); }
+.fchips > .bg-amber-50:not([aria-pressed="true"]) { background: #fff7e6 !important; border-color: #f0c770 !important; color: #8a5a00 !important; }   /* Users: someone waiting */
+.filter-bar > .fchips { padding: 2px 0; }
+/* Academics pickers: one line from tablet up (labels stay for screen readers below laptop width) */
+.acad-pickers > select { min-width: 0; }
+@media (min-width: 640px) and (max-width: 1023px) { .acad-pickers > #programme { flex: 1 1 0; width: auto; } .acad-pickers > #intake { flex: 0 1 15rem; } }
+
+/* My Applications section title bars: tinted by who updates them (blue = live from employers, grey = you) */
+.apps-sec > .src-head { background: linear-gradient(180deg, #f2f6ff, #fff); }
+.apps-sec.self > .src-head { background: #f6f7f9; }
+/* Academics (her ask): Modules | Intakes | Programme | Intake on ONE line from tablet width up */
+@media (min-width: 640px) and (max-width: 1023px) { .acad-pickers > #intake { flex: 0 1 11rem; } }
+@media (min-width: 640px) and (max-width: 1023px) { .acad-pickers > #intake { flex: 0 1 16rem; } }
+/* Programme + Intake always one line: programme takes the room, intake (a short code) up to 16rem, labels kept for
+   screen readers below laptop width */
+@media (max-width: 1023px) { .acad-pickers > #programme { flex: 1 1 0; width: auto; } .acad-pickers > #intake { flex: 0 1 16rem; } }
+@media (max-width: 639px) { .acad-pickers > #intake { flex: 0 1 9.5rem; } }
+/* 29 Nov (her ask): a dropdown whose choice is too long ends in "…" instead of being cut mid-letter (every select) */
+select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+@media (max-width: 1023px) { .acad-pickers > #intake { flex: 0 0 auto; max-width: 13rem; } }

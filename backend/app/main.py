@@ -43,6 +43,11 @@ async def lifespan(app: FastAPI):
     import threading
     from app.services import skill_relation
     threading.Thread(target=skill_relation.warm_up, name="relation-warm-up", daemon=True).start()
+    # 29 Nov: the career office's skill gaps are worked out once at start-up (not under pytest: tests use their own data)
+    import sys
+    if "pytest" not in sys.modules:
+        from app.routers.admin import warm_gaps
+        warm_gaps()
     yield
 
 
