@@ -12,7 +12,7 @@ from fastapi.security import OAuth2PasswordBearer
 from pydantic import BaseModel, Field
 import jwt
 from jwt import PyJWTError as JWTError   # PyJWT (22 Oct, security audit: replaced python-jose)
-from sqlalchemy import func, inspect, or_
+from sqlalchemy import func, inspect, or_, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 from app.database import SessionLocal, engine, get_db
@@ -123,11 +123,31 @@ def check_account_schema():
 
 
 def delete_old_codes():
-    """Start-up tidy: used or expired codes are never needed again; send records older than 48 h neither
-    (only the last 24 h count towards the daily limit)."""
+    """Tidy, at start-up and then once a day while running (30 Nov audit: start-up only meant a server that stays up
+    kept everything): used or expired codes are never needed again; send records older than 48 h neither (only the
+    last 24 h count towards the daily limit); failed sign-in rows older than a day with no pause running; usage-limit
+    windows older than 2 days. The privacy notice's retention lines describe exactly these rules."""
     from app.models.email_code_send import EmailCodeSend
     db = SessionLocal()
     try:
+        # older databases: the column that dates a failed sign-in (30 Nov); IF NOT EXISTS makes this a no-op after once.
+        # 30 Nov review: if the database user may not change tables, a column that is already there is fine; a missing one
+        # stops the start-up with the one line to run (as the other schema checks do), instead of failing at a sign-in.
+        try:
+            db.execute(text("ALTER TABLE login_attempts ADD COLUMN IF NOT EXISTS last_failed_at TIMESTAMPTZ"))
+            db.commit()
+            has_age = True
+        except Exception as e:   # noqa: BLE001 — no right to ALTER: a column already there is enough
+            db.rollback()
+            has_age = "last_failed_at" in {c["name"] for c in inspect(db.get_bind()).get_columns("login_attempts")}
+            if not has_age:   # sign-in writes this column, so starting without it would only fail later, less clearly
+                raise RuntimeError("Database not updated: as the database owner run  ALTER TABLE login_attempts ADD COLUMN "
+                                   "IF NOT EXISTS last_failed_at TIMESTAMPTZ;  then start the backend again.") from e
+        now = datetime.now(timezone.utc)
+        if has_age:
+            db.query(LoginThrottle).filter(
+                or_(LoginThrottle.last_failed_at.is_(None), LoginThrottle.last_failed_at < now - timedelta(days=1)),
+                or_(LoginThrottle.locked_until.is_(None), LoginThrottle.locked_until < now)).delete(synchronize_session=False)
         db.query(PasswordResetOTP).filter(or_(PasswordResetOTP.used.is_(True),
                                               PasswordResetOTP.expires_at < datetime.now(timezone.utc))) \
             .delete(synchronize_session=False)
@@ -257,7 +277,8 @@ def change_password(payload: PasswordChange, background: BackgroundTasks, db: Se
 
 # The privacy notice a new user accepts: the date of the newest entry in frontend/src/pages/privacyText.js VERSIONS
 # (tests/test_audit_fixes.py checks the two agree). Change both when the notice changes.
-PRIVACY_VERSION = "2026-11-27"   # 27 Nov: hosting (Google Cloud, Singapore), Brevo, SSM, IP address
+PRIVACY_VERSION = "2026-11-30"   # 30 Nov: deleting an employer account; how long security records are kept
+# (27 Nov: hosting (Google Cloud, Singapore), Brevo, SSM, IP address)
 
 
 # ── Delete my account (13 Oct; audit: grades and profiles are personal data, Malaysia's PDPA 2010) ─────────────────
@@ -285,7 +306,17 @@ def delete_student_data(user: User, db: Session):
         db.query(model).filter(column == user.id).delete(synchronize_session=False)
     names = [x.lower() for x in (user.username, user.email) if x]
     db.query(LoginThrottle).filter(LoginThrottle.identifier.in_(names)).delete(synchronize_session=False)
+    delete_usage_counts(user.id, db)
     db.delete(user)
+
+
+def delete_usage_counts(user_id: int, db: Session) -> None:
+    """30 Nov (audit): the per-user AI usage windows ("ai:hour:user:7", "ai:day:user:7") and any AI slot still held
+    ("ai:inflight:user:7:<slot>", 30 Nov review) go with the account."""
+    from app.models.request_count import RequestCount
+    db.query(RequestCount).filter(or_(RequestCount.key == f"ai:hour:user:{user_id}",
+                                      RequestCount.key == f"ai:day:user:{user_id}",
+                                      RequestCount.key.like(f"ai:inflight:user:{user_id}:%"))).delete(synchronize_session=False)
 
 
 def _plain(row, skip=()) -> dict:
@@ -523,9 +554,9 @@ def _count_failed_login(db: Session, key: str, ip: str, now: datetime) -> None:
     other's count (the old read, add 1 in Python, write could lose counts), and two requests creating the first row
     at once can't collide: INSERT ... ON CONFLICT DO UPDATE SET failed_count = failed_count + 1, reading back the new
     count. Reaching the limit pauses the pair; the WHERE makes only one request do that."""
-    stmt = (pg_insert(LoginThrottle).values(identifier=key, ip=ip, failed_count=1)
+    stmt = (pg_insert(LoginThrottle).values(identifier=key, ip=ip, failed_count=1, last_failed_at=func.now())
             .on_conflict_do_update(index_elements=[LoginThrottle.identifier, LoginThrottle.ip],
-                                   set_={"failed_count": LoginThrottle.failed_count + 1})
+                                   set_={"failed_count": LoginThrottle.failed_count + 1, "last_failed_at": func.now()})
             .returning(LoginThrottle.failed_count))
     count = db.execute(stmt).scalar_one()
     if count >= MAX_FAILED_LOGINS:

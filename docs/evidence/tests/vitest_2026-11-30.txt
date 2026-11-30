@@ -1,0 +1,13 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.0.5 C:/Users/Ling/Desktop/fyp-skill-map/frontend
+
+
+ Test Files  21 passed (21)
+      Tests  146 passed (146)
+   Start at  13:20:08
+   Duration  17.07s (environment 74%, setup 18%, tests 4%, import 2%, worker 1%, transform 1%)
+

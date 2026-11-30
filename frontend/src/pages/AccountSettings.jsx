@@ -32,6 +32,9 @@ function Field({ label, children }) {
 }
 
 // One line of a section: label, current value, and a button that opens the row's form
+// the privacy contact set at build time (VITE_PRIVACY_CONTACT, required in production: docker-compose.prod.yml)
+const CONTACT = import.meta.env.VITE_PRIVACY_CONTACT || 'careers@university.example'
+
 function Row({ label, value, valueShort, action, short, onAction, note, open, children, danger, wide }) {
   return (
     <div className="acct-row py-4 border-t border-slate-200 first:border-t-0">
@@ -286,6 +289,16 @@ export default function AccountSettings() {
           <Row label="Privacy notice" value="What SkillMap keeps, why, who sees it and your rights" valueShort="What we keep and why" action="Read"
             onAction={() => navigate('/privacy?from=account')} />
 
+          {/* 30 Nov (audit: the privacy notice offered every role a Delete button only students had): an employer asks
+              the career office by email, which removes their details (Admin > Users > Delete account); an admin asks
+              another admin. Their jobs and decisions are part of students' records, so they aren't deleted with one click */}
+          {user?.role === 'employer' && (
+            <Row label="Delete account" value="Email the career office; they remove your details" valueShort="Ask the career office"
+              action="Ask to delete…" short="Ask" onAction={() => { window.location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Delete my SkillMap employer account')}&body=${encodeURIComponent(`Please delete the SkillMap account of ${user?.company_name || 'our company'} (username ${user?.username || ''}).`)}` }} />
+          )}
+          {user?.role === 'admin' && (
+            <Row label="Delete account" value="Another administrator removes admin accounts" valueShort="Ask another admin" />
+          )}
           {user?.role === 'student' && (
             <Row label="Delete account" value="Remove your account and your data" valueShort="Removes everything" action="Delete account…" danger wide
               onAction={() => start('delete')} open={open === 'delete'}>

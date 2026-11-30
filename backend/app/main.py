@@ -29,6 +29,17 @@ async def lifespan(app: FastAPI):
     from app.routers.admin import check_admin_schema
     check_admin_schema()     # the same for migrate_admin_structure.py (7 Oct)
     delete_old_codes()
+    # 30 Nov (audit: the tidy ran only at start-up, so a server that stays up kept old records): again every 24 hours
+    import threading as _threading
+    def _tidy_daily():
+        import time as _time
+        while True:
+            _time.sleep(24 * 3600)
+            try:
+                delete_old_codes()
+            except Exception as e:   # noqa: BLE001 — a failed tidy must not stop the loop; it runs again tomorrow
+                print(f"Daily tidy failed: {type(e).__name__}")
+    _threading.Thread(target=_tidy_daily, name="daily-tidy", daemon=True).start()
     from app.config import settings
     if len(settings.secret_key.encode()) < 32:   # 22 Oct (security audit): RFC 7518 3.2, HS256 keys of 32+ bytes
         print("WARNING: SECRET_KEY is shorter than 32 characters, so sign-in tokens are easier to guess. Make a new one: "

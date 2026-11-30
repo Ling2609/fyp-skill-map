@@ -3,6 +3,52 @@
 What changed, when, and in which commit. Newest first. Built from `git log` (full detail: `git log --oneline`).
 Planning, reasoning and research behind each decision are in the project roadmap and references.
 
+## 26–30 Nov 2026 — Deployment, final evidence, UI review rounds, and the 30 Nov audit fixes
+
+- **Deployment (`bd94bc5`, `a548518`, 26 Nov):** Google Cloud VM (Singapore) with Caddy (HTTPS, Let's Encrypt), nginx serving
+  the web app and passing `/api` to the backend, verified proxy headers for the per-address limits; emails through Brevo
+  (`SMTP_FROM`; Gmail refuses logins from Google Cloud addresses).
+- **Evidence (`04b0011`, `52903c8`, `ffa64fb`, 26 Nov):** e2e 18/18, devices 99/99, Lighthouse 33/33, pytest 296, Vitest 125;
+  the relationship-model comparison on blind set v4 (fine-tuned vs untuned vs cosine, objective 5).
+- **Privacy notice 27 Nov (`2b84fa8`, `08e466c`):** hosting, Brevo, SSM number, IP address; "New" marks on changed sections.
+- **UI review rounds (`959e723` … `21f4be0`, 26–30 Nov):** My Plans with PDF timeline charts, job-ad highlights that match the
+  skill-gap list (`jdMarks.js`), phone layouts for every page (tables as cards, list-then-detail on Academics, pinned save and
+  proposal bars), one light blue for table heads and search fields, My Applications scrolls under a pinned filter bar with a
+  "Where" filter, the ⋯ menu the same height as its row's buttons, dropdown lists as wide as their longest choice.
+- **Extraction evaluation (29 Nov):** a lenient score and an error breakdown beside the strict one
+  (`scripts/evaluation/evaluate_extraction_lenient.py`, `docs/evidence/job_skill_extraction/`); 13 of 20 checked rows agreed.
+- **30 Nov audit fixes (this change):**
+  - *Deleting an employer:* the privacy notice offered every role "Account settings → Delete account", which only students have.
+    Employers now ask the career office (Account settings → "Ask to delete…" opens an email), and an admin deletes the account
+    (`POST /admin/users/{id}/delete-employer`): personal details replaced, sign-in impossible, open jobs closed with the reason
+    `employer_left` (waiting applicants see why), unanswered invitations withdrawn, company name and decided applications kept.
+  - *Privacy notice 30 Nov:* role-aware deletion wording and the new retention rule, in English and Bahasa Malaysia
+    (`PRIVACY_VERSION = "2026-11-30"`, so everyone sees the update once). `privacyText.test.js` checks the swaps took effect.
+  - *Retention:* the tidy runs every 24 hours, not only at start-up; failed sign-in records carry `last_failed_at` (added by
+    the tidy itself, `ALTER TABLE … IF NOT EXISTS`) and go after a day; a deleted student's AI usage counts go too.
+  - *Production:* `PRIVACY_CONTACT` is required (the build stops without it; `PRODUCTION=1` refuses a placeholder).
+  - *Security headers:* Content-Security-Policy, Permissions-Policy and X-Frame-Options in the Caddyfile.
+  - *Front end:* an error boundary ("This page couldn't load · Reload"; a page file gone after a redeploy reloads once by
+    itself); two unused Google font families removed (Instrument Sans, Bricolage Grotesque); the "New" key on the privacy
+    page shown on phones too.
+  - *Code:* the 5 Ruff findings in the 29 Nov script fixed (Ruff: all checks passed again; Bandit 0); a stale model comment
+    on `company_website` corrected; `.github/workflows/checks.yml` runs the checks that need no database on every push.
+  - *Tests:* `tests/test_delete_employer.py` (5), 3 new production-setting cases, `ErrorBoundary.test.jsx` (3),
+    `privacyText.test.js` (4).
+  - *Review of the fixes (same day):* the tidy's `ALTER TABLE` no longer depends on the right to change tables when the
+    column is already there (a missing column stops the start-up with the one SQL line to run, as the other schema checks
+    do); deleting an account also frees any AI slot still held (`ai:inflight:user:N:*`); the error page's one automatic
+    reload becomes available again 10 s after a page has loaded. Tests: one more case each.
+  - *e2e TC-50 (30 Nov run, 17 of 18 passed):* clicking the Intakes tab right as Academics opened could be undone by the
+    page's own "open the first module" step, which rebuilt the address from the copy of its last draw. Academics and
+    Users now build each address change from the live address (`window.location.search`; React Router 7 hands even an
+    updater function the last render's copy). Not reproducible locally (8 of 8 runs passed, also with a slow first load),
+    so the fix removes the only way the click could be lost; re-run TC-50 to confirm.
+  - *Evidence (her run, 30 Nov, on the final code):* ruff all checks passed, bandit 0, pytest **318 passed** (6:28,
+    coverage **78%** of 7,835 statements), Vitest **146**, e2e **18/18**, Lighthouse **33/33 at 100**, devices **99/99**
+    (`docs/evidence/tests/`, `e2e/`, `lighthouse/all/`, `ui/devices/`).
+- **Not yet done:** redeploy with `PRIVACY_CONTACT` and the live checks (smoke test, security headers), user acceptance testing.
+
 ## 17–25 Nov 2026 — Redesign, workshop planner, My Plans, email verification and the deployment audit fixes
 
 - **UI redesign (`7b55088`, 19 Nov; then `9cbf918` … `280fe29`, 20–22 Nov):** sidebar navigation (icon rail on tablets,

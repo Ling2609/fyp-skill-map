@@ -134,6 +134,8 @@ const similar = (r) => { try { sessionStorage.setItem('lastActiveCategory', r.ca
 function Outcome({ r }) {
   const why = r.reason === 'job_filled' ? <><b className="font-semibold">Position filled{r.close_reason === 'filled_other' ? ' another way' : ''}.</b> You were not selected.</>
     : r.reason === 'job_cancelled' ? <><b className="font-semibold">The job was closed without being filled.</b> No one was selected.</>
+    // 30 Nov: the employer's account was deleted (on their request) while you were waiting
+    : r.reason === 'employer_left' ? <><b className="font-semibold">{r.company} left SkillMap, so this job closed.</b> No one was selected here.</>
     : r.reason === 'other' ? <><b className="font-semibold">Reason from {r.company}:</b> “{r.note}”</>
     : r.reason ? <><b className="font-semibold">Reason from {r.company}:</b> {REASON_TEXT[r.reason]}</>
     : <>{r.company} gave no reason.</>
@@ -198,6 +200,8 @@ function Note({ r }) {
     )
   }
   if (r.status === 'rejected') return <Outcome r={r} />
+  // 30 Nov: an offer stays an offer after the employer leaves SkillMap; they had the email from when they accepted
+  if (r.status === 'accepted' && r.employer_left) return <p className="mt-4 text-sm text-slate-600">{r.company} has left SkillMap. They received your email when they accepted you, so they contact you directly.</p>
   if (r.status === 'accepted') return <p className="mt-4 text-sm text-slate-600">{r.company} has your email and will contact you about the next step.</p>
   if (r.employer_usually_days) return (
     <p className="mt-4 text-sm text-slate-500">{r.company} usually views applications within {r.employer_usually_days} day{r.employer_usually_days === 1 ? '' : 's'}.</p>

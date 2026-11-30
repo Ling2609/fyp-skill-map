@@ -20,7 +20,7 @@ class Application(Base):
     status_changed_at = Column(DateTime(timezone=True), nullable=True)   # the employer's last status change
     # 14 Oct: why "Not selected" (missing_skills / position_filled / experience / other, or job_filled / job_cancelled
     # when the job was closed), the employer's own note, and the missing skills at that moment
-    reason = Column(String(20), nullable=True)
+    reason = Column(String(20), nullable=True)   # 30 Nov: also employer_left (the employer's account was deleted)
     note = Column(String(300), nullable=True)
     reason_skills = Column(JSON, nullable=True)
     # 14 Oct: this applicant's required skills for the job (have / total), kept so "where you stand" compares

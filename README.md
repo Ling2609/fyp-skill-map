@@ -122,7 +122,7 @@ npm install
 npm run dev                          # http://localhost:5173
 ```
 
-Optional `frontend/.env` (copy `frontend/.env.example`): `VITE_API_URL` (default <http://localhost:8000>) and `VITE_PRIVACY_CONTACT`, the email of the career office that runs SkillMap, shown in the privacy notice for questions and complaints (PDPA). Without it the notice shows the demo address `careers@university.example`.
+Optional `frontend/.env` (copy `frontend/.env.example`): `VITE_API_URL` (default <http://localhost:8000>) and `VITE_PRIVACY_CONTACT`, the email of the career office that runs SkillMap, shown in the privacy notice for questions and complaints (PDPA). Without it the notice shows the demo address `careers@university.example` (local development only: the production build and the backend both refuse to start without a real address, see *Deploying to a real server*).
 
 ## Run with Docker
 
@@ -218,6 +218,27 @@ Set `PRODUCTION=1` in `backend/.env` on the server. The backend then refuses to 
 missing or the local default, `E2E_OUTBOX` is on, or `IP_LIMIT_MULTIPLIER` is above 1. It also never prints an email
 (or a code) to the log. Run every migration first, including `migrate_email_verified.py` and `migrate_request_counts.py`.
 
+**Privacy contact (30 Nov, required).** In the `.env` next to `docker-compose.prod.yml` on the server, set
+`PRIVACY_CONTACT=` to a real email address that someone reads: the privacy notice gives it for questions, complaints and
+employers' deletion requests. `docker compose -f docker-compose.prod.yml up -d --build` stops at once if it is missing, and the
+backend refuses `PRODUCTION=1` with an empty or placeholder address (`*.example`, `*.invalid`, `*.test`).
+
+**Security headers (30 Nov).** `docker/caddy/Caddyfile` sends HSTS, `X-Content-Type-Options`, `Referrer-Policy`,
+`X-Frame-Options: DENY`, a `Permissions-Policy` (no camera, microphone or location) and a `Content-Security-Policy`: scripts
+only from SkillMap itself, styles from itself and Google Fonts, fonts from Google's font server, API calls only to the same
+address, and no framing by other sites. Checked on a production build: every page of every role loads with nothing blocked.
+If a new feature loads something from another site (an image host, an analytics script), add that site to the policy.
+
+**Record clean-up (30 Nov).** At start-up and then every 24 hours the backend deletes used or expired one-time codes,
+email-send records older than 48 hours, usage-limit windows older than 2 days, and failed sign-in records older than a day
+(unless a pause is still running). The privacy notice's retention lines describe exactly these rules.
+
+**Deleting an employer (30 Nov).** Employers can't delete their own account; they email the privacy contact, and an admin uses
+Users → ⋯ → Delete account. Their name, email, username, password, website and SSM number are replaced, sign-in becomes
+impossible, open jobs close (applicants still waiting see "left SkillMap, so this job closed"), unanswered invitations are
+withdrawn, and the company name stays on past job ads and students' application records. The decision is kept in the account's
+history (`admin_actions`).
+
 Usage limits (`app/services/rate_limit.py`): AI requests per user, all AI features together (`AI_REQUESTS_PER_HOUR`,
 default 60; `AI_REQUESTS_PER_DAY`, 200; at most `AI_PARALLEL_PER_USER`, 2, running at the same moment), enforced at every
 Groq / Gemini call so any route that reaches the AI counts, and per address: sign-ups 20 an hour, sign-ins 60 per 10 minutes, password
@@ -284,6 +305,11 @@ Then start the API on the copy and sign in. The backup file also lets you go bac
 
 From `backend/` with the venv active, run `python -m pytest` (unit and integration tests together). It uses the server, user and password of `DATABASE_URL` in `backend/.env` with a separate database called `skillmap_test`, made for the run (your own database is never touched). To use a different throwaway database, set `TEST_DATABASE_URL` first (its name must contain "test"). If your database user may not create databases, make it once as `postgres` (pgAdmin Query Tool or psql): `CREATE DATABASE skillmap_test OWNER <your user>;` — the tests then empty it at the start of each run. Takes about eight to ten minutes (the coverage run a little longer).
 
+**Continuous integration** (30 Nov): `.github/workflows/checks.yml` runs on every push and pull request: Ruff, Bandit and
+the unit tests (`tests_unit`) for the backend; ESLint, Vitest, a production build and `npm audit` for the front end. The
+integration suite (`backend/tests`, a PostgreSQL database and about 9 minutes) and the browser tests stay a local step before
+a release. **Run one `pytest` at a time:** two runs share the `skillmap_test` database, and the second one's reset breaks the first.
+
 **Code quality** (26 Oct; tools in `backend/requirements-dev.txt`). From `backend/`: `ruff check app tests tests_unit scripts migrations` (Ruff's default rules, settings in `ruff.toml`), `bandit -r app` (security scan of the app's own code; a few false positives are marked in the code with `# nosec` and the reason) and `python -m pytest -q --cov --cov-report=term` (coverage of `app/`, settings in `.coveragerc`). Reports: `docs/evidence/quality/`.
 
 **Front-end unit tests** (27 Oct): the `*.test.js` and `*.test.jsx` files in `frontend/src/` (Vitest and Testing Library). `npm test` from `frontend/` runs them in a few seconds; `npm run test:coverage` adds a coverage table. They check the saved-answer cache and the sign-in expiry (`api.js`, `pageCache.js`), the live password guidance and small components and rules (level tag, confirm box, info tip, toast, skill names, greeting, profile checklist, admin decisions). Pages are covered by the browser tests, not by these.
@@ -296,9 +322,9 @@ From `backend/` with the venv active, run `python -m pytest` (unit and integrati
 - "Fit" (half or more of a job's required skills) and the match counts compare skills only, not experience, degree or interview performance.
 - Live jobs are recent, not confirmed open: as fresh as the last JSearch fetch (each card shows how long ago the job was posted; jobs over 45 days old are not recommended), and one can close on the company's site before the next fetch; the 2024 JobStreet postings are used to build and test the models and to choose live-job searches, not shown to students (they can't be applied to).
 - Learning-plan links are checked to open, not reviewed in full; Coursera / YouTube links are searches.
-- The login token is kept in the browser's local storage (common for single-page apps; a cross-site scripting bug could expose it); sessions end after `ACCESS_TOKEN_EXPIRE_MINUTES`.
-- Changing an email asks for a code sent to the new address; there is no email check at sign-up.
-- Students can delete their account themselves; employers and admins ask the career office (their jobs and decisions involve other people). Deleting spans two databases, so it is not one transaction: chats go first, and a failure after that is safe to retry (`docs/data_flow.md`).
+- The login token is kept in the browser's local storage (common for single-page apps; a cross-site scripting bug could expose it, which the Content-Security-Policy makes much harder by allowing only SkillMap's own scripts); sessions end after `ACCESS_TOKEN_EXPIRE_MINUTES`.
+- A new account is checked with a code sent to its email (23 Nov), and changing an email asks for a code sent to the new address.
+- Students can delete their account themselves; employers ask the career office, which removes their personal details and keeps the company name on past ads and students' records (30 Nov); admins ask another admin. Deleting spans two databases, so it is not one transaction: chats go first, and a failure after that is safe to retry (`docs/data_flow.md`).
 - GitHub ownership is proved by signing in; LinkedIn and portfolio links are typed (LinkedIn's sign-in doesn't return the profile address). A repo counts as the student's if a connected account owns it or is among its first 100 contributors.
 - The privacy notice is a draft for the university that deploys SkillMap: its data-user name, contact address and Malay text must be checked by that university.
 - Capacity: one API process on one laptop kept every call under 1 s (p95) with 20 students using it at the same time (about 10 calls a second) and under 10 s with 40; above about 28 calls a second it slows down (`docs/evidence/performance/load/`). Pauses between pages were assumed, not measured from real students.

@@ -6,6 +6,7 @@ import { Routes, Route, Navigate, ScrollRestoration, useLocation, useNavigate } 
 import { SidebarProvider } from './components/SidebarContext'
 import { useAuth } from './context/useAuth'
 import PrivacyUpdate from './components/PrivacyUpdate'
+import ErrorBoundary from './components/ErrorBoundary'
 import Sidebar from './components/Sidebar'
 // 13 Oct (audit: one 759 kB file): each page's code loads when it is first opened, so a student never downloads the
 // admin or employer pages, and the sign-in page opens faster. The sign-in pages stay in the first file.
@@ -141,8 +142,11 @@ function Logout() {
 }
 
 function AppRoutes() {
+  const { pathname } = useLocation()
   return (
-    // fallback null: a page's code arrives in well under a second, too short to need a loading sign (NN/g)
+    // 30 Nov (audit): a page that fails shows "This page couldn't load · Reload", not a blank screen
+    <ErrorBoundary resetKey={pathname}>
+    {/* fallback null: a page's code arrives in well under a second, too short to need a loading sign (NN/g) */}
     <Suspense fallback={null}>
     <Routes>
       <Route path="/" element={<Navigate to="/login" />} />
@@ -181,6 +185,7 @@ function AppRoutes() {
       <Route path="/account" element={<RoleRoute><Layout><AccountSettings /></Layout></RoleRoute>} />
     </Routes>
     </Suspense>
+    </ErrorBoundary>
   )
 }
 

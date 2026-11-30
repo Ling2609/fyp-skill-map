@@ -7,6 +7,12 @@
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# 30 Nov (audit): what the page may load. Scripts only from SkillMap itself (the build has no inline script);
+		# styles from itself plus React's style={...} attributes and the Google Fonts stylesheet; fonts from Google's font
+		# server; API calls only to the same address (/api); no framing by other sites; no camera, microphone or location.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		X-Frame-Options "DENY"
 		-Server
 	}
 	reverse_proxy frontend:80

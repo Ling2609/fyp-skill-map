@@ -1,4 +1,4 @@
-# Devices: every page at phone, tablet and laptop size (2026-11-27)
+# Devices: every page at phone, tablet and laptop size (2026-11-30)
 
 `node scripts/devices_all.mjs` on the e2e data, Chromium with device emulation (as Chrome DevTools' device toolbar). Pass = no sideways scroll, nothing past the screen edge, and (phone, signed in) the bottom tab bar shows. Click a result for its screenshot.
 
@@ -42,6 +42,7 @@
 
 ## To look at (text wider than its box; often fine, e.g. a cut word with "…")
 
-- phone, Academics: Intakes: span.block.font-mono "APU1F2701SE"
-- tablet, Academics: Intakes: span.block.font-mono "APU1F2701SE"
+- phone, Employer Dashboard: button.info-tip.ml-1.5 "i"
+- phone, Edit job: button.w-5.h-5 "×"
+- phone, Career office Dashboard: button.info-tip.ml-1.5 "i"
 

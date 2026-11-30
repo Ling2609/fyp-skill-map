@@ -1,4 +1,4 @@
-# Lighthouse accessibility, every page (2026-11-27)
+# Lighthouse accessibility, every page (2026-11-30)
 
 Lighthouse 13.4.1, desktop, Accessibility only; `node scripts/lighthouse_all.mjs` on the e2e data. One report per page in this folder.
 
@@ -10,16 +10,16 @@ Lighthouse 13.4.1, desktop, Accessibility only; `node scripts/lighthouse_all.mjs
 | signed out | [Privacy notice](privacy_notice.html) | `/privacy` | 100 | - |
 | new student | [Study set-up (first sign-in)](study_set_up_first_sign_in.html) | `/setup` | 100 | - |
 | student | [Student Dashboard](student_dashboard.html) | `/dashboard` | 100 | - |
-| student | [My Profile: Modules](my_profile_modules.html) | `/profile` | 100 | - |
-| student | [My Profile: Projects](my_profile_projects.html) | `/profile?tab=projects` | 100 | - |
-| student | [My Profile: Experience](my_profile_experience.html) | `/profile?tab=experience` | 100 | - |
-| student | [My Profile: Certificates](my_profile_certificates.html) | `/profile?tab=certs` | 100 | - |
-| student | [My Profile: Awards](my_profile_awards.html) | `/profile?tab=awards` | 100 | - |
+| student | [My Profile: Modules](my_profile_modules.html) | `/profile` | 100 | Elements with visible text labels do not have matching accessible names. |
+| student | [My Profile: Projects](my_profile_projects.html) | `/profile?tab=projects` | 100 | Elements with visible text labels do not have matching accessible names. |
+| student | [My Profile: Experience](my_profile_experience.html) | `/profile?tab=experience` | 100 | Elements with visible text labels do not have matching accessible names. |
+| student | [My Profile: Certificates](my_profile_certificates.html) | `/profile?tab=certs` | 100 | Elements with visible text labels do not have matching accessible names. |
+| student | [My Profile: Awards](my_profile_awards.html) | `/profile?tab=awards` | 100 | Elements with visible text labels do not have matching accessible names. |
 | student | [Profile & privacy](profile_privacy.html) | `/profile/settings` | 100 | - |
 | student | [Preview as employer](preview_as_employer.html) | `/profile/preview` | 100 | - |
 | student | [Job Matches](job_matches.html) | `/recommend` | 100 | - |
-| student | [Job Detail](job_detail.html) | `/jobs/skillmap-67c3da2bc525` | 100 | - |
-| student | [What the employer will see](what_the_employer_will_see.html) | `/jobs/skillmap-67c3da2bc525/check` | 100 | - |
+| student | [Job Detail](job_detail.html) | `/jobs/skillmap-2a506dd5a32e` | 100 | - |
+| student | [What the employer will see](what_the_employer_will_see.html) | `/jobs/skillmap-2a506dd5a32e/check` | 100 | - |
 | student | [My Applications](my_applications.html) | `/applications` | 100 | - |
 | student | [AI Assistant](ai_assistant.html) | `/chatbot` | 100 | - |
 | student | [Account settings (student)](account_settings_student.html) | `/account` | 100 | - |

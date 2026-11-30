@@ -34,7 +34,7 @@ class User(Base):
     company_name    = Column(String(120), nullable=True)                                                 # employers
     employer_status = Column(String(10), nullable=True)   # employers: pending / approved / rejected (by Admin)
     # 20 Nov (her request; migrations/migrate_employer_details.py): what the career office checks before approving
-    company_website = Column(String(200), nullable=True)   # employers: required at sign-up since 20 Nov
+    company_website = Column(String(200), nullable=True)   # employers: optional (20 Nov: required, then made optional); SSM is required
     company_ssm     = Column(String(20), nullable=True)    # employers: SSM registration number (same)
     # Showcase profile (8 Oct, Mr Au): shown on My Profile and to employers (migrations/migrate_profile_showcase.py)
     headline      = Column(String(120), nullable=True)   # one line, e.g. "Final-year Software Engineering student"

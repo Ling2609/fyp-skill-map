@@ -89,7 +89,7 @@ export default function Privacy() {
             {/* 27 Nov (her review): the key for the New tag sits at the top, tag first, and names the version it compares
                 with, so the marks in Contents and the tables are explained before they are met */}
             {prev && (
-              <p className="mt-2 hidden sm:block text-sm text-slate-600"><NewTag label={L.newTag} className="mr-1 align-[1px]" /> {L.since} {prev.label[lang]}</p>
+              <p className="mt-2 text-sm text-slate-600 max-sm:text-xs">{/* 30 Nov (audit): shown on phones too, so the New marks are explained */}<NewTag label={L.newTag} className="mr-1 align-[1px]" /> {L.since} {prev.label[lang]}</p>
             )}
           </div>
           <button type="button" onClick={() => setLang(lang === 'en' ? 'ms' : 'en')} lang={lang === 'en' ? 'ms' : 'en'}

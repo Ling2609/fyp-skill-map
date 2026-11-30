@@ -81,7 +81,9 @@ def pair_up(extras: list[str], misses: list[str]) -> list[tuple[str, str]]:
     used_x, used_m, pairs = set(), set(), []
     for _, x, m in cands:
         if x not in used_x and m not in used_m:
-            used_x.add(x); used_m.add(m); pairs.append((x, m))
+            used_x.add(x)
+            used_m.add(m)
+            pairs.append((x, m))
     return pairs
 
 
@@ -98,12 +100,13 @@ def lenient(rows: list[dict]) -> tuple[list[dict], list[list[tuple[str, str]]]]:
 
 
 def table(title: str, strict: list[dict], loose: list[dict], pairs) -> list[str]:
-    s, l = sb.with_ci(strict), sb.with_ci(loose)
+    strict_ci, loose_ci = sb.with_ci(strict), sb.with_ci(loose)
     d = sb.paired(strict, loose)
-    fmt = lambda m: "".join(f"{m[k]['value']:>8.3f} ({m[k]['ci95'][0]:.3f}-{m[k]['ci95'][1]:.3f})" for k in ("precision", "recall", "f1"))
+    def fmt(m):
+        return "".join(f"{m[k]['value']:>8.3f} ({m[k]['ci95'][0]:.3f}-{m[k]['ci95'][1]:.3f})" for k in ("precision", "recall", "f1"))
     n = sum(len(p) for p in pairs)
     lines = [title, "", f"{'':<9} {'precision':>21} {'recall':>21} {'F1':>21}",
-             f"{'strict':<9} {fmt(s)}", f"{'lenient':<9} {fmt(l)}", "(95% CI, bootstrap over items)", "",
+             f"{'strict':<9} {fmt(strict_ci)}", f"{'lenient':<9} {fmt(loose_ci)}", "(95% CI, bootstrap over items)", "",
              f"{n} extra/miss pairs judged the same skill by the lenient rule, e.g.:"]
     examples = [p for ps in pairs for p in ps][:12]
     lines += [f"  extracted \"{x}\"  =  answer key \"{m}\"" for x, m in examples]
@@ -148,7 +151,8 @@ def jobs():
         rows[i]["author_agrees"] = "CHECK"                         # the author writes yes / no over CHECK
     with open(os.path.join(JOBS, "errors_breakdown.csv"), "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
-        w.writeheader(); w.writerows(rows)
+        w.writeheader()
+        w.writerows(rows)
 
     summary = ["", "Breakdown of the strict errors (rules, no AI; every row in errors_breakdown.csv):"]
     for kind_of in ("extra", "miss"):

@@ -108,6 +108,8 @@ def _mine(a: Application, job: Job, match: str | None = None, events=None, usual
     return {"id": a.id, "job_ref": job.job_id, "title": job.job_title, "company": job.company,
             "status": a.status, "status_label": STUDENT_STATUS[a.status], "applied_at": a.created_at,
             "status_changed_at": a.status_changed_at, "job_closed": not _job_open(job), "match": match,
+            # 30 Nov: the employer's account was deleted (admin, on request); the ad and this record stay
+            "employer_left": job.close_reason == "employer_left",
             # 12 Oct: Applied -> Viewed -> Shortlisted -> Decision with dates, and a nudge after a quiet spell;
             # 14 Oct: "no_decision" once the employer's own date has passed
             "progress": progress(a, events or [], _job_open(job), decide_by=job.decide_by),

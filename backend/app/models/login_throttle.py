@@ -14,3 +14,7 @@ class LoginThrottle(Base):
     ip           = Column(String, primary_key=True)
     failed_count = Column(Integer, nullable=False, default=0)
     locked_until = Column(DateTime(timezone=True), nullable=True)
+    # 30 Nov (audit: rows for names nobody owns were kept forever): when the last failure was counted. Rows older than a
+    # day with no pause running are deleted by the daily tidy (app/routers/auth.py delete_old_codes). Added to older
+    # databases by delete_old_codes itself (ALTER TABLE ... ADD COLUMN IF NOT EXISTS), so no migration step.
+    last_failed_at = Column(DateTime(timezone=True), nullable=True)

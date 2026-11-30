@@ -22,6 +22,7 @@ def prod(monkeypatch):
     monkeypatch.setattr(settings, "e2e_outbox", False)
     monkeypatch.setattr(settings, "database_url", GOOD_DB)
     monkeypatch.setattr(settings, "ip_limit_multiplier", 1)
+    monkeypatch.setattr(settings, "privacy_contact", "skillmap.privacy@gmail.com")
     return monkeypatch
 
 
@@ -37,6 +38,10 @@ def test_ready_production_settings_start(prod):
     ("ip_limit_multiplier", 100, "IP_LIMIT_MULTIPLIER"),
     ("database_url", "postgresql+psycopg2://skillmap:skillmap_local@db:5432/skillmap", "database password"),
     ("database_url", "postgresql+psycopg2://skillmap@db:5432/skillmap", "database password"),
+    # 30 Nov (audit): the privacy notice must give a real contact, never the reserved example address
+    ("privacy_contact", "", "PRIVACY_CONTACT"),
+    ("privacy_contact", "careers@university.example", "PRIVACY_CONTACT"),
+    ("privacy_contact", "not-an-email", "PRIVACY_CONTACT"),
 ])
 def test_each_unsafe_setting_stops_the_start(prod, name, value, words):
     prod.setattr(settings, name, value)

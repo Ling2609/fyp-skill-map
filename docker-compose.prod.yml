@@ -53,6 +53,7 @@ services:
       IP_LIMIT_MULTIPLIER: "1"
       CORS_ORIGINS: https://${SITE}
       FRONTEND_URL: https://${SITE}  # where GitHub sends students back after "Connect GitHub"
+      PRIVACY_CONTACT: ${PRIVACY_CONTACT}   # 30 Nov: required; the backend refuses to start with a placeholder
     # the visitor's address comes from X-Forwarded-For, trusted only from Caddy and nginx inside this network (read
     # from the right, so a visitor can't fake it): the per-address sign-in limits keep working
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-keep-alive", "15",
@@ -77,7 +78,7 @@ services:
       context: ./frontend
       args:
         VITE_API_URL: /api           # one address: nginx passes /api to the backend
-        VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:-careers@university.example}
+        VITE_PRIVACY_CONTACT: ${PRIVACY_CONTACT:?Set PRIVACY_CONTACT in the .env next to docker-compose.prod.yml}
     volumes:
       - ./frontend/nginx.prod.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:

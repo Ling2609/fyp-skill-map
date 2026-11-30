@@ -404,6 +404,51 @@ def deactivate_user(user_id: int, body: Reason | None = None, db: Session = Depe
     return _record(db, admin, user, "deactivate", reason)
 
 
+@router.post("/users/{user_id}/delete-employer")
+def delete_employer(user_id: int, body: Reason | None = None, db: Session = Depends(get_db),
+                    admin: User = Depends(require_admin)):
+    """30 Nov (audit: an employer could not delete their account at all). Employers ask the career office; an admin
+    deletes it here. Their personal data goes; what students' records point at stays (PDPA s.10 retention, and
+    anonymising instead of removing rows, ICO "right to erasure" guidance on shared records):
+      - name, email, username, password, website and SSM number are replaced; sign-in is impossible;
+      - the company name stays, because it is on job ads students applied to (a business, not a person);
+      - every open job is closed ("employer_left"); applicants still waiting are told, as with any close;
+      - unanswered invitations are withdrawn;
+      - decided applications (Accepted / Not selected) stay, so a student's history still makes sense.
+    The account then leaves the Users list (its email is no longer verified). The decision stays in admin_actions."""
+    from app.models.application import Application, ApplicationEvent, JobInvitation
+    from app.routers.auth import delete_usage_counts
+    from app.services.transparency import WAITING
+    import secrets
+    user = _target(user_id, db, admin)
+    if user.role != UserRole.employer:
+        raise HTTPException(status_code=400, detail="Only employer accounts are deleted here. Students delete their own.")
+    reason = _reason(body, required=True)
+    now = datetime.now(timezone.utc)
+    for job in db.query(Job).filter(Job.posted_by_user_id == user.id):
+        if not job.closed_at:
+            job.closed_at, job.close_reason = now, "employer_left"
+        for a in db.query(Application).filter(Application.job_id == job.id, Application.status.in_(WAITING)):
+            a.status, a.status_changed_at, a.reason = "rejected", now, "employer_left"
+            db.add(ApplicationEvent(application_id=a.id, kind="status", status="rejected", created_at=now))
+        db.query(JobInvitation).filter(JobInvitation.job_id == job.id, JobInvitation.dismissed_at.is_(None))             .delete(synchronize_session=False)
+    old_names = [x.lower() for x in (user.username, user.email) if x]
+    tag = f"deleted-{user.id}"
+    user.username, user.email = tag, f"{tag}@deleted.invalid"
+    user.first_name, user.last_name = "Deleted", "employer"
+    user.hashed_password = "!" + secrets.token_hex(16)      # not a bcrypt hash: no password can ever match
+    user.company_website = user.company_ssm = None
+    user.notification_prefs = {}
+    user.is_active, user.email_verified_at, user.employer_status = False, None, "deleted"
+    user.password_changed_at = now                           # ends any session still open
+    delete_usage_counts(user.id, db)
+    from app.models.login_throttle import LoginThrottle
+    db.query(LoginThrottle).filter(LoginThrottle.identifier.in_(old_names)).delete(synchronize_session=False)
+    db.add(AdminAction(admin_id=admin.id, target_user_id=user.id, action="delete", reason=reason))
+    db.commit()
+    return {"deleted": user.id}
+
+
 @router.post("/users/{user_id}/reactivate")
 def reactivate_user(user_id: int, body: Reason | None = None, db: Session = Depends(get_db),
                     admin: User = Depends(require_admin)):

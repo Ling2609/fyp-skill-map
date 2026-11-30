@@ -5,9 +5,11 @@ On a real server PRODUCTION=1 is set. Then the backend refuses to start, listing
   - email isn't set up (SMTP_USER / SMTP_PASSWORD): verification and reset codes would never reach anyone;
   - SECRET_KEY is shorter than 32 bytes (RFC 7518 3.2 for HS256; locally this is only a warning);
   - the browser-test outbox (E2E_OUTBOX) is on;
-  - the database URL has no password, or the local Docker default ("skillmap_local").
+  - the database URL has no password, or the local Docker default ("skillmap_local");
+  - PRIVACY_CONTACT is missing or a placeholder (30 Nov audit): the privacy notice must give a real address.
 Without PRODUCTION the backend behaves as before (local development: emails are printed to the console).
 """
+import re
 from sqlalchemy.engine import make_url
 
 from app.config import settings
@@ -33,6 +35,10 @@ def production_problems() -> list[str]:
         password = None
     if not password or str(password) in LOCAL_DEFAULT_PASSWORDS:
         problems.append("The database password is missing or a local default. Set POSTGRES_PASSWORD / DATABASE_URL.")
+    contact = (settings.privacy_contact or "").strip().lower()
+    if not re.match(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$", contact) or contact.endswith((".example", ".invalid", ".test")):
+        problems.append("PRIVACY_CONTACT is missing or a placeholder. Set a real email address for privacy questions "
+                        "and deletion requests in the .env next to docker-compose.prod.yml.")
     return problems
 
 

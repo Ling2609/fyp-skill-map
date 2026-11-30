@@ -77,16 +77,18 @@ export default function AdminUsers() {
   const [history, setHistory] = useState(null)   // the user whose history pop-up is open
   const strip = useRef(null)                     // the column titles follow the list when it scrolls sideways
 
-  const setFilter = (key, value) => {
-    const next = new URLSearchParams(params)
+  // 30 Nov: each change starts from the address as it is now (the search writes ?q= after a pause, so a filter clicked
+  // in between must not be undone by an older copy of the address)
+  const setFilter = (key, value) => setParams(() => {
+    const next = new URLSearchParams(window.location.search)   // the live address, not the last render's copy
     if (value) next.set(key, value); else next.delete(key)
-    setParams(next, { replace: true })
-  }
-  const pick = (f) => {
-    const next = new URLSearchParams(params)
+    return next
+  }, { replace: true })
+  const pick = (f) => setParams(() => {
+    const next = new URLSearchParams(window.location.search)   // the live address, not the last render's copy
     for (const [k, v] of [['role', f.role], ['status', f.status]]) { if (v) next.set(k, v); else next.delete(k) }
-    setParams(next, { replace: true })
-  }
+    return next
+  }, { replace: true })
 
   // Search waits until typing pauses, so each key press doesn't ask the server
   useEffect(() => {
@@ -116,6 +118,16 @@ export default function AdminUsers() {
     setBusy(id)
     api.post(`/admin/users/${id}/${action}`, reason === undefined ? undefined : { reason })
       .then(res => {
+        if (action === 'delete-employer') {      // 30 Nov: the account leaves the list (its details are gone)
+          const gone = users.find(u => u.id === id)
+          setUsers(list => list.filter(u => u.id !== id))
+          setReloadTick(t => t + 1)
+          toast.show(`${gone ? display(gone) : 'The employer'}'s account was deleted.`)
+          setAsking(null)
+          loadCounts()
+          window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
+          return
+        }
         // 12 Oct (audit): reload the list with the current filter, so an employer approved under "Waiting" leaves
         // that list, and say what happened (the row may no longer be on screen)
         setUsers(list => list.map(u => (u.id === id ? res.data : u)))
@@ -146,6 +158,8 @@ export default function AdminUsers() {
     if (!self && !u.is_active) items.push({ label: 'Reactivate account…', success: true, onSelect: () => ask(u, 'reactivate') })
     items.push({ label: 'View history', onSelect: () => setHistory(u) })
     if (!self && u.role !== 'admin' && u.is_active) items.push({ label: 'Deactivate account…', danger: true, onSelect: () => ask(u, 'deactivate') })
+    // 30 Nov: employers ask the career office to delete their account (students delete their own in Account settings)
+    if (u.role === 'employer') items.push({ label: 'Delete account…', danger: true, onSelect: () => ask(u, 'delete-employer') })
     return items
   }
 

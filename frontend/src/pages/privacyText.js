@@ -237,11 +237,34 @@ SECTIONS_1127 = addItems(SECTIONS_1127, 'ms', 'keep', [
   'Kiraan permintaan bagi setiap alamat internet (IP) dipadam secara automatik selepas dua hari; rekod log masuk yang gagal dipadam apabila anda log masuk semula, menetapkan semula kata laluan atau memadam akaun anda.',
 ])
 
+// 30 Nov 2026 version (audit): the notice offered every role "Account settings -> Delete account", but only students
+// have it; employers ask the career office, which removes their details (admin.py delete_employer). And the security
+// records' retention now matches the daily tidy (auth.py delete_old_codes): failed sign-ins after a day.
+const SECTIONS_1130 = revise(revise(SECTIONS_1127, 'en', [
+  ['**Delete** your account and its data: Account settings → Delete account.',
+   '**Delete** your account and its data. **Students:** Account settings → Delete account. **Employers:** email the career office at {contact}; they remove your name, email, website and SSM number and close your open jobs. Your company name stays on past job ads and on students’ application records, so their history still makes sense.'],
+  ['a failed sign-in record is deleted when you next sign in, reset your password or delete your account.',
+   'a failed sign-in record is deleted after one day, or sooner when you sign in, reset your password or delete your account. Your AI usage counts are deleted with your account.'],
+]), 'ms', [
+  ['**Memadam** akaun anda dan datanya: Tetapan Akaun → Padam akaun.',
+   '**Memadam** akaun anda dan datanya. **Pelajar:** Tetapan Akaun → Padam akaun. **Majikan:** e-mel pejabat kerjaya di {contact}; mereka akan membuang nama, e-mel, laman web dan nombor SSM anda serta menutup kerja anda yang masih dibuka. Nama syarikat anda kekal pada iklan kerja lama dan rekod permohonan pelajar, supaya sejarah mereka masih jelas.'],
+  ['rekod log masuk yang gagal dipadam apabila anda log masuk semula, menetapkan semula kata laluan atau memadam akaun anda.',
+   'rekod log masuk yang gagal dipadam selepas satu hari, atau lebih awal apabila anda log masuk, menetapkan semula kata laluan atau memadam akaun anda. Kiraan penggunaan AI anda dipadam bersama akaun anda.'],
+])
+
 // Every version of the notice, newest first (14 Oct, her question: are old versions kept and can they be seen?).
 // A change adds a new entry on top with a short summary of what changed; older entries keep their own text, so
 // /privacy?version=<date> still shows exactly what someone agreed to. users.privacy_version stores the date of the
 // version a person accepted; backend/app/routers/auth.py PRIVACY_VERSION must equal VERSIONS[0].date (a test checks).
 export const VERSIONS = [
+  {
+    date: '2026-11-30',
+    label: { en: '30 November 2026', ms: '30 November 2026' },
+    short: 'deleting an employer account, and how long sign-in records are kept.',
+    changes: { en: 'Employers now delete their account by asking the career office, which removes their personal details; students still delete theirs in Account settings. Failed sign-in records are now deleted after one day.',
+               ms: 'Majikan kini memadam akaun mereka dengan meminta pejabat kerjaya, yang akan membuang butiran peribadi mereka; pelajar masih memadam akaun sendiri dalam Tetapan Akaun. Rekod log masuk yang gagal kini dipadam selepas satu hari.' },
+    text: { inShort: IN_SHORT_1127, table: DATA_TABLE_1127, sections: SECTIONS_1130 },
+  },
   {
     date: '2026-11-27',
     label: { en: '27 November 2026', ms: '27 November 2026' },
