@@ -2,6 +2,7 @@
 # and no model files run on every push and pull request. The integration suite (backend/tests, ~9 minutes, a
 # PostgreSQL database and the skill-relationship model) and the browser tests (e2e/) are run locally before a release,
 # as docs/testing describes.
+# 30 Nov: action versions that run on Node 24 (v4/v5 targeted Node 20, which GitHub retires)
 name: checks
 
 on:
@@ -15,8 +16,8 @@ jobs:
       run:
         working-directory: backend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
           cache: pip
@@ -38,8 +39,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
