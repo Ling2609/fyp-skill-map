@@ -2576,3 +2576,14 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   :root[data-keyboard] .ws-edbar { bottom: 12px; }
   *:has(> .ws-edbar) { padding-bottom: 76px; }
 }
+/* 30 Nov (her review: "Open" shorter than the ⋯ beside it): on touch screens the ⋯ menu button and the action buttons in
+   its row share one height, 40 px (was ⋯ 44 beside 32-36 px buttons on My Jobs, My Plans and Workshops) */
+@media (pointer: coarse) {
+  .row-menu-trigger { width: 40px; min-width: 40px; height: 40px; }
+  *:has(> .row-menu-trigger) > :is(a, button):not(.row-menu-trigger) { min-height: 40px; height: 40px; }
+}
+/* the same rule with a mouse: the ⋯ and its row's buttons are 36 px (was ⋯ 32 beside 36 px "Open" / "View plan") */
+@media (pointer: fine) {
+  .row-menu-trigger { width: 36px; min-width: 36px; height: 36px; }
+  *:has(> .row-menu-trigger) > :is(a, button):not(.row-menu-trigger) { min-height: 36px; height: 36px; }
+}
