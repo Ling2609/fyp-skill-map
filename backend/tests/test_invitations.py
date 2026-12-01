@@ -215,3 +215,17 @@ def test_graduates_not_yet_invited_come_first(client, users):
     assert ours() == [users.ids[top], users.ids[second]]                  # best match first
     assert client.post("/employer/invitations", headers=h, json={"job_id": job["id"], "student_id": users.ids[top]}).status_code == 200
     assert ours() == [users.ids[second], users.ids[top]]                  # the invited one moves below
+
+
+def test_dashboard_says_how_many_fit_in_all(client, users, post_job, monkeypatch):
+    """1 Dec (her review: "That's everyone who fits" was shown under the first 10 even when more fit). The list stays
+    short; graduates_total is the real number, so the page only says "everyone" when it is."""
+    import app.routers.employer as employer_router
+    monkeypatch.setattr(employer_router, "FIT_SHOWN", 1)
+    employer = users.employer()
+    first, second = users.student(visible=True), users.student(visible=True)
+    post_job(employer)
+    d = client.get("/employer/dashboard", headers=users.h(employer)).json()
+    fitting = {users.ids[first], users.ids[second]}
+    assert len(d["graduates"]) == 1 and d["graduates_total"] >= 2
+    assert d["graduates"][0]["student_id"] in fitting or d["graduates_total"] > 2

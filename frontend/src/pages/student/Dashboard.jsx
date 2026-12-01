@@ -748,7 +748,7 @@ export default function Dashboard() {
       <div className="dash-rise-in mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h1 className="m-0 font-display text-[32px] font-extrabold leading-tight tracking-[-0.04em] text-ink dash-short:text-[27px] max-sm:text-[26px]">{greeting(firstName)} 👋</h1>
         {goalData && !hasGoal && (
-          <p className={`m-0 text-body text-muted ${goalData.goal_saved ? '' : 'max-sm:hidden'}`}>{goalData.goal_saved ? 'Your goal has no live jobs this week. Here are close ones.' : "Let's start by choosing where you want to go."}</p>
+          <p className={`m-0 text-body text-muted ${goalData.goal_saved ? '' : 'max-sm:hidden'}`}>{goalData.goal_saved ? 'Your goal has no live jobs right now. Here are close ones.' : "Let's start by choosing where you want to go."}</p>
         )}
         <Bell className="ml-auto self-center" />
         <div className="w-full empty:hidden"><PrivacyBanner /></div>

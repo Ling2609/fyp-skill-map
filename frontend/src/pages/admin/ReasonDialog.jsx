@@ -7,10 +7,13 @@ import { Busy } from '../../components/Spinner'
 // not "Yes"). Cancel on the left, the action on the right (Carbon). Every decision is kept in the account's history:
 // a reason is required to deactivate and to reactivate, optional to reject. Esc or a click outside cancels.
 // decision: one of DECISIONS (decisions.js); name: the account's name or company
-export default function ReasonDialog({ decision, name, busy, error, onConfirm, onCancel }) {
-  const { title, message, example, action, required, danger } = decision
+// details (1 Dec): for a decision with preview: true, the lines saying what it will change for THIS account;
+// undefined while they load, null if they couldn't be loaded (the action then stays off: we can't say what it does)
+export default function ReasonDialog({ decision, name, busy, error, onConfirm, onCancel, details }) {
+  const { title, message, example, action, required, danger, preview } = decision
   const [reason, setReason] = useState('')
-  const ready = !required || reason.trim().length >= 3
+  const known = !preview || Array.isArray(details)
+  const ready = known && (!required || reason.trim().length >= 3)
   const submit = (e) => { e.preventDefault(); if (ready && !busy) onConfirm(reason.trim()) }
 
   useEffect(() => {
@@ -26,7 +29,10 @@ export default function ReasonDialog({ decision, name, busy, error, onConfirm, o
         onMouseDown={e => e.stopPropagation()} className="bg-white rounded-2xl shadow-xl w-full max-w-md">
         <div className="px-6 pt-5">
           <h2 id="reason-title" className="text-base font-semibold text-slate-900">{title(name)}</h2>
-          <p className="text-sm text-slate-600 mt-1.5">{message}</p>
+          {!preview ? <p className="text-sm text-slate-600 mt-1.5">{message}</p>
+            : details === undefined ? <p className="text-sm text-slate-500 mt-1.5"><Busy>Checking what this changes…</Busy></p>
+            : details === null ? <p role="alert" className="text-sm text-rose-600 mt-1.5">Couldn't check what this would change, so it can't be done now. Close this and try again.</p>
+            : <div className="text-sm text-slate-600 mt-1.5 space-y-1">{details.map(t => <p key={t}>{t}</p>)}</div>}
           <label htmlFor="reason" className="block text-sm font-medium text-slate-700 mt-4 mb-1.5">
             Reason {required ? '' : <span className="font-normal text-slate-500">(optional)</span>}
           </label>

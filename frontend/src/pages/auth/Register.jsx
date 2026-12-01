@@ -183,12 +183,15 @@ export default function Register() {
   return (
     <AuthShell
       title="Create account"
-      sub="Start mapping your skills to your career"
+      // 30 Nov (her review): the line under the title follows the role too (it said "your career" to employers)
+      sub={form.role === 'employer' ? 'Find graduates whose skills fit your jobs' : 'Start mapping your skills to your career'}
       wide
       // 19 Nov: the story follows the role picked: what SkillMap does for a student, or for an employer
       intro={form.role === 'employer'
-        ? { story: 'e', headline: <>Graduates, matched by <em>proven skills</em>.</> }
-        : { story: 's', headline: <>Your degree, mapped to <em>real jobs</em>.</> }}
+        ? { story: 'e', headline: <>Graduates, matched by <em>proven skills</em>.</>,
+            lede: 'Post a job, see which graduates already have its skills, and invite them to apply.' }
+        : { story: 's', headline: <>Your degree, mapped to <em>real jobs</em>.</>,
+            lede: 'See the skills your modules give you, the jobs they fit, and what to learn next.' }}
     >
       {error && (
         <Notice tone="bad">
@@ -200,7 +203,7 @@ export default function Register() {
         {/* Role first: it decides which fields exist, so it is the first decision */}
         <div>
           <span className="mb-1.5 block text-small font-semibold text-ink-soft">I am a</span>
-          <div role="group" aria-label="Role" className="grid grid-cols-2 gap-1 rounded-[12px] border border-line bg-well p-1">
+          <div role="group" aria-label="Role" className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-well p-1">
             {[['student', 'Student / Graduate'], ['employer', 'Employer']].map(([value, label]) => {
               const on = form.role === value
               return (

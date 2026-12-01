@@ -45,7 +45,7 @@ export const softBtnCls = 'flex items-center gap-2 text-sm font-medium text-blue
 // student (projects, certificates, awards: read by AI, confirmed by the student). Employers will see the same labels.
 export const sourcePillCls = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 cursor-help'
 export const SELF_DECLARED_TIP = 'You added these. SkillMap reads the skills with AI and you confirm them.'
-export const PROGRAMME_TIP = "These skills come from your programme's module descriptions, reviewed by the career office. You enter the grades."
+export const PROGRAMME_TIP = "These skills are found in your programme's module descriptions, and the career office reviews them. You enter the grades."
 
 // Projects (10 Oct): skills are found on request and checked before saving. A sentence is the least the AI can read.
 export const MIN_DESCRIPTION = 20

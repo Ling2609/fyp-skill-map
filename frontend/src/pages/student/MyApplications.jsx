@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import EmployerLeft, { AcceptedLeft, JobCancelled } from './EmployerLeft'
 import api from '../../api'
 import { cached, ALL_MATCHES } from '../../pageCache'
 import PageHeader, { HeadStats } from '../../components/PageHeader'
@@ -133,9 +134,9 @@ const similar = (r) => { try { sessionStorage.setItem('lastActiveCategory', r.ca
 
 function Outcome({ r }) {
   const why = r.reason === 'job_filled' ? <><b className="font-semibold">Position filled{r.close_reason === 'filled_other' ? ' another way' : ''}.</b> You were not selected.</>
-    : r.reason === 'job_cancelled' ? <><b className="font-semibold">The job was closed without being filled.</b> No one was selected.</>
+    : r.reason === 'job_cancelled' ? <JobCancelled r={r} />
     // 30 Nov: the employer's account was deleted (on their request) while you were waiting
-    : r.reason === 'employer_left' ? <><b className="font-semibold">{r.company} left SkillMap, so this job closed.</b> No one was selected here.</>
+    : r.reason === 'employer_left' ? <EmployerLeft r={r} />
     : r.reason === 'other' ? <><b className="font-semibold">Reason from {r.company}:</b> “{r.note}”</>
     : r.reason ? <><b className="font-semibold">Reason from {r.company}:</b> {REASON_TEXT[r.reason]}</>
     : <>{r.company} gave no reason.</>
@@ -152,7 +153,9 @@ function Outcome({ r }) {
       )}
       <p className="text-sm">
         <Link to={`/jobs/${encodeURIComponent(r.job_ref)}`} state={{ from: 'My Applications' }} className="text-blue-700 hover:underline">See your skill gap for this job</Link>
-        {' · '}<Link to="/recommend" onClick={() => similar(r)} className="text-blue-700 hover:underline">Similar jobs</Link>
+        {/* 1 Dec (her review): it opens Job Matches on this job's category, so it says so, and is left out when the
+            job has no category (it would open on the career goal instead, which isn't "similar") */}
+        {r.category && <>{' · '}<Link to="/recommend" onClick={() => similar(r)} className="text-blue-700 hover:underline">More {r.category} jobs</Link></>}
       </p>
     </div>
   )
@@ -193,7 +196,7 @@ function Note({ r }) {
     const ask = `I've been shortlisted for ${r.title} at ${r.company}. Help me prepare for this interview: what they are likely to ask about this job, and how to answer with my own projects.`
     return (
       <div className="mt-4 text-sm text-amber-900 bg-amber-50 rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <p><b>Get ready: {r.company} may contact you soon.</b> Keep an eye on your email and phone.</p>
+        <p><b>Get ready: {r.company} may contact you soon.</b> Keep an eye on your email, and your phone if you added one.</p>
         <Link to={`/chatbot?ask=${encodeURIComponent(ask)}&job=${encodeURIComponent(r.title)}&job_id=${encodeURIComponent(r.job_ref)}&purpose=interview`}
           state={{ from: 'My Applications' }} className="shrink-0 font-medium text-blue-700 hover:underline">Prepare for the interview →</Link>
       </div>
@@ -201,8 +204,8 @@ function Note({ r }) {
   }
   if (r.status === 'rejected') return <Outcome r={r} />
   // 30 Nov: an offer stays an offer after the employer leaves SkillMap; they had the email from when they accepted
-  if (r.status === 'accepted' && r.employer_left) return <p className="mt-4 text-sm text-slate-600">{r.company} has left SkillMap. They received your email when they accepted you, so they contact you directly.</p>
-  if (r.status === 'accepted') return <p className="mt-4 text-sm text-slate-600">{r.company} has your email and will contact you about the next step.</p>
+  if (r.status === 'accepted' && r.employer_left) return <p className="mt-4 text-sm text-slate-600"><AcceptedLeft r={r} /></p>
+  if (r.status === 'accepted') return <p className="mt-4 text-sm text-slate-600">{r.company} has your contact details, so the next step comes from them.</p>
   if (r.employer_usually_days) return (
     <p className="mt-4 text-sm text-slate-500">{r.company} usually views applications within {r.employer_usually_days} day{r.employer_usually_days === 1 ? '' : 's'}.</p>
   )
@@ -247,8 +250,10 @@ function MiniSteps({ steps }) {
     <div aria-label="Progress">
       <ol className="hidden xl:flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
         {steps.map((s, i) => (
-          <li key={s.key} className="flex items-center gap-1.5">
-            {i > 0 && <span aria-hidden="true" className={`w-3 h-0.5 rounded-full ${s.at ? '' : 'bg-line-strong'}`}
+          // 1 Dec: nowrap on each li, as the base rule "li { text-wrap: pretty }" (index.css) turned wrapping back on
+          // and "Not selected" broke onto two lines; lines 8px (not 12) so the longest chain fits its 440px column
+          <li key={s.key} className="flex items-center gap-1.5 whitespace-nowrap">
+            {i > 0 && <span aria-hidden="true" className={`w-2 h-0.5 rounded-full ${s.at ? '' : 'bg-line-strong'}`}
               style={s.at ? { backgroundColor: stageOf(s).color } : undefined} />}
             <span className={`flex items-center gap-1.5 text-[13px] ${i === last ? 'font-semibold' : ''} ${s.at ? stageOf(s).text : 'text-slate-500'}`}>
               <StepDot s={s} />
@@ -487,8 +492,8 @@ function HowItWorks() {
         <p className="how-title">What happens next</p>
         <ol>
           <li><b>Viewed:</b> the employer opened your application.</li>
-          <li><b>Shortlisted:</b> they want to talk. Watch your email and phone.</li>
-          <li><b>Decided:</b> by the date on the ad. You&apos;ll see it here first.</li>
+          <li><b>Shortlisted:</b> they want to talk. Watch your email, and your phone if you added one.</li>
+          <li><b>Decided:</b> by the date on the ad. You&apos;ll see it here; SkillMap doesn&apos;t email decisions.</li>
         </ol>
         <p className="how-fine">Jobs on other sites don&apos;t update by themselves: change their status when you hear back.</p>
         <button type="button" popoverTarget="how-apps" popoverTargetAction="hide" className="how-ok">Got it</button>

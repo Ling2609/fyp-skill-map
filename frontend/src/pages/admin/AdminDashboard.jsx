@@ -205,7 +205,7 @@ export default function AdminDashboard() {
             <section className="emp-tile adm-prof bg-white rounded-2xl border flex flex-col">
               <div className="adm-th">
                 <h2 className="adm-tt"><i>{TT.users}</i>Student profiles</h2>
-                <p className="text-xs text-slate-500 m-0">Matching only works once grades are in</p>
+                <p className="text-xs text-slate-500 m-0">Skills come from grades, projects, certificates, awards and experience</p>
               </div>
               <div className="adm-prof-body px-5 pb-4">
               <ul className="adm-prof-bars m-0 p-0 list-none text-sm">

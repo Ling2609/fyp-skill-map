@@ -353,6 +353,8 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
   const one = (ids) => (new Set(ids).size === 1 ? ids[0] : null)
   const reviewJob = data && one(data.to_review.map(p => p.job_id))
   const gradJob = data && one(data.graduates.map(g => g.job_id))
+  // 1 Dec: how many fit in all (the list holds at most 10); older servers send no total, then the list is all there is
+  const gradTotal = data ? (data.graduates_total ?? data.graduates.length) : 0
 
   return (
     <div className="emp-refined flex flex-col h-[calc(100dvh-var(--bar-h))]">
@@ -467,7 +469,7 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
                   {/* 25 Oct (her review): "See all" on the description's line, as on View applicants */}
                   <div className="mt-1 flex items-baseline justify-between gap-3">
                     <p className="text-xs text-slate-500 min-w-0"><span className="max-sm:hidden">Best match first, invited ones last. Invite several at once from the job's page.</span><span className="sm:hidden">Best match first.</span></p>
-                    {nGrads < data.graduates.length && <Link to={gradJob ? `/employer/jobs/${gradJob}?see=graduates` : '/employer/jobs'} className={SEE}>
+                    {nGrads < gradTotal && <Link to={gradJob ? `/employer/jobs/${gradJob}?see=graduates` : '/employer/jobs'} className={SEE}>
                       {gradJob ? 'See all →' : 'See all in My Jobs →'}</Link>}
                   </div>
                 </div>
@@ -476,13 +478,17 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
                 ) : (
                   <FitList fill={lg} last onShown={setNGrads} className="border-t border-slate-200" items={data.graduates} renderItem={gradRow}
                     after={<>
-                      <p className="border-t border-slate-100 px-5 py-3 text-center text-xs text-slate-500">That's everyone who fits for now. New profiles are matched as students add them.</p>
+                      {/* 1 Dec (her review: no fixed sentence): "everyone" only when the list really holds everyone */}
+                      <p className="border-t border-slate-100 px-5 py-3 text-center text-xs text-slate-500">{gradTotal > data.graduates.length
+                        ? `The best ${data.graduates.length} of ${gradTotal} graduates who fit are shown here. ${gradJob
+                          ? 'See all lists every one.' : "Each job's page in My Jobs lists everyone who fits it."}`
+                        : "That's everyone who fits for now. New profiles are matched as students add them."}</p>
                       <MoreTips title="Reach more graduates" tips={[
                         { key: 'inv', text: <>An invitation shows in violet on the student's Dashboard and in Job Matches, so they see it first.</> },
                         { key: 'nice', text: <>Graduates with your nice-to-have skills are listed first, so adding a few helps you find stronger matches.</> },
                         ...steps,
                         { key: 'vis', text: <>Only graduates who made their profile visible to employers are listed here.</> },
-                        { key: 'short', text: <>A student's email and phone show once you shortlist them, not before.</> },
+                        { key: 'short', text: <>A student's contact details (email, and phone if they gave one) show once you shortlist them, not before.</> },
                         { key: 'prev', text: <>Before applying, students can preview exactly what you will see about them.</> },
                       ]} />
                     </>} />

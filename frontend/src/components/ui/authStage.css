@@ -274,3 +274,74 @@
   .auth2 .auth-card { max-width: none; border: 0; border-radius: 26px 26px 0 0; padding: 24px 20px 28px;
     box-shadow: 0 -8px 24px rgb(20 30 60 / 10%); animation: none; }
 }
+
+/* 30 Nov (her phone review): Register on a phone shows the headline plus one plain line about the role (the moving story
+   is hidden there); everywhere else the story itself says it, so the line stays hidden */
+.sm-lede-p { display: none; }
+@media (max-width: 639px) {
+  .auth2:not(.form-first) .sm-lede-p { display: block; margin: 0; max-width: 34ch; font-size: 15px; line-height: 1.5; color: var(--color-ink-soft); }
+}
+
+/* the little route under the line (30 Nov, her design): cap ··· SkillMap ··· briefcase, centred; dots walk from both ends
+   toward the logo in the middle (graduate and employer meet on SkillMap) */
+.sm-route { display: none; }
+@media (max-width: 639px) {
+  .auth2:not(.form-first) .sm-route { display: flex; align-items: center; gap: 8px; width: min(100%, 300px); margin: 6px auto 8px; }
+  .sm-route-end { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; }
+  .sm-route-end svg { width: 17px; height: 17px; }
+  .sm-route-end.grad { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+  .sm-route-end.job { background: var(--color-have-soft); color: var(--color-have-strong); }
+  /* the role picked: its own end is solid with a soft ring ("you"); the other stays light */
+  .sm-route-end { transition: background .25s, color .25s, box-shadow .25s; }
+  .sm-route-end.grad.me { background: var(--color-accent); color: #fff; box-shadow: 0 0 0 4px rgb(37 87 196 / 16%); }
+  .sm-route-end.job.me { background: var(--color-have); color: #fff; box-shadow: 0 0 0 4px rgb(19 153 140 / 18%); }
+  .sm-route-hub { flex: none; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: #fff;
+    box-shadow: 0 1px 2px rgb(20 30 60 / 8%), 0 8px 18px -10px rgb(37 87 196 / 55%); }
+  .sm-route-hub svg { width: 24px; height: 24px; }
+  .sm-route-line { position: relative; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, #a9bde6 0 5px, transparent 5px 10px); }
+  .sm-route-line i { position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; opacity: 0;
+    animation: 2.8s linear infinite; }
+  .sm-route-line.in-right i { background: var(--color-accent); animation-name: sm-walk-right; }
+  .sm-route-line.in-left i { background: var(--color-have); animation-name: sm-walk-left; }
+  .sm-route-line i:nth-child(2) { animation-delay: 1.4s; }
+}
+@keyframes sm-walk-right { 0% { left: 0; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: calc(100% - 7px); opacity: 0; } }
+@keyframes sm-walk-left { 0% { left: calc(100% - 7px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { left: 0; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sm-route-line i { animation: none !important; opacity: 1; }
+  .sm-route-line i:nth-child(1) { left: 25%; } .sm-route-line i:nth-child(2) { left: 65%; }
+}
+
+/* 30 Nov (her phone review: the employer form made the whole screen scroll): on a phone, Register keeps the logo,
+   headline and route in place and only the white form sheet scrolls, inside itself. While the on-screen keyboard is
+   open the top part steps aside, so the field being typed in keeps the room */
+@media (max-width: 639px) {
+  .auth2:not(.form-first) { height: 100dvh; min-height: 0; overflow: hidden; }
+  .auth2:not(.form-first) .auth2-intro { flex: 0 0 auto; }
+  .auth2:not(.form-first) .sm-lede { margin: 0; }
+  .auth2:not(.form-first) .auth2-form { flex: 1 1 auto; min-height: 0; margin-top: 0; }
+  .auth2:not(.form-first) .auth-card { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  :root[data-keyboard] .auth2:not(.form-first) .auth2-intro { display: none; }
+  :root[data-keyboard] .auth2:not(.form-first) .auth-card { border-radius: 0; }
+}
+/* 30 Nov (her review: "too little space at the bottom", "fuse the scrollbar"): room under the last line (and the phone's
+   home bar), and a slim scrollbar on a clear track that starts and ends inside the sheet's rounded corners */
+@media (max-width: 639px) {
+  .auth2:not(.form-first) .auth-card { padding-bottom: calc(36px + env(safe-area-inset-bottom, 0px)); scrollbar-width: thin;
+    scrollbar-color: rgb(20 30 60 / 18%) transparent; }
+  .auth2:not(.form-first) .auth-card > * { flex-shrink: 0; }   /* the form keeps its height, so the sheet scrolls it whole */
+  .auth2:not(.form-first) .auth-card::-webkit-scrollbar { width: 6px; }
+  .auth2:not(.form-first) .auth-card::-webkit-scrollbar-track { background: transparent; margin: 26px 0 14px; }
+  .auth2:not(.form-first) .auth-card::-webkit-scrollbar-thumb { background: rgb(20 30 60 / 18%); border-radius: 999px; }
+  .auth2:not(.form-first) .auth-card::-webkit-scrollbar-thumb:hover { background: rgb(20 30 60 / 30%); }
+}
+
+/* 30 Nov (her review, laptop): the entry card never fades (scrollFade.js skips it; this clears any mark left), and its
+   scroll area, on every screen size, has the same slim scrollbar on a clear track, kept clear of the rounded corners */
+.auth2 [data-fade] { -webkit-mask-image: none !important; mask-image: none !important; }
+.auth2 .auth-card, .auth2 .auth-card > div { scrollbar-width: thin; scrollbar-color: rgb(20 30 60 / 18%) transparent; }
+.auth2 .auth-card::-webkit-scrollbar, .auth2 .auth-card > div::-webkit-scrollbar { width: 6px; }
+.auth2 .auth-card::-webkit-scrollbar-track, .auth2 .auth-card > div::-webkit-scrollbar-track { background: transparent; margin: 8px 0; }
+.auth2 .auth-card::-webkit-scrollbar-thumb, .auth2 .auth-card > div::-webkit-scrollbar-thumb { background: rgb(20 30 60 / 18%); border-radius: 999px; }
+.auth2 .auth-card::-webkit-scrollbar-thumb:hover, .auth2 .auth-card > div::-webkit-scrollbar-thumb:hover { background: rgb(20 30 60 / 30%); }
+@media (min-width: 1024px) { .auth2 .auth-card > div { padding-bottom: 2px; } }

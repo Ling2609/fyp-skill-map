@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { STAGE_HTML } from './authStage'
 import './authStage.css'
+import Logo from './Logo'
 
 // ── The SkillMap intro on the entry screens (19 Nov, her approved mock review/auth-intro.html) ─────────────────────
 // Apple's product pages keep one object still while the words change around it, one idea per beat: here the map
@@ -24,9 +25,11 @@ const STORIES = {
     ['Invite', 'Invite and decide.', 'Invite a graduate, then move them along: viewed, shortlisted, decided.', 5, 3.1],
   ],
 }
+const CAP = <><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /></>
+const BAG = <><rect x="3" y="7" width="18" height="13" rx="2.5" /><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M3 13h18" /></>
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
-export function AuthIntro({ story = 's', headline }) {
+export function AuthIntro({ story = 's', headline, lede }) {
   const list = STORIES[story] || STORIES.s
   const [beat, setBeat] = useState(1)
   const [held, setHeld] = useState({ hover: false, typing: false, user: false })
@@ -79,6 +82,21 @@ export function AuthIntro({ story = 's', headline }) {
   return (
     <div className="sm-lede">
       <h1 className="sm-h1">{headline}</h1>
+      {/* 30 Nov (her phone review: "only these words?"): on a phone Register hides the moving story, so one plain line
+          says what SkillMap does for this role (authStage.css shows it there only; the story says it elsewhere) */}
+      {lede && <p className="sm-lede-p">{lede}</p>}
+      {/* 30 Nov (her idea): something small and alive in the gap. Graduate and employer meet on the map: dots walk from
+          the cap and from the briefcase toward SkillMap in the middle, as the Meet-on-the-map logo says. The same for
+          both roles; the side of the role picked is the solid one (you). Phone Register only; still when motion is reduced */}
+      {lede && (
+        <div className="sm-route" aria-hidden="true">
+          <span className={`sm-route-end grad ${story === 'e' ? '' : 'me'}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{CAP}</svg></span>
+          <span className="sm-route-line in-right"><i /><i /></span>
+          <span className="sm-route-hub"><Logo size="sm" /></span>
+          <span className="sm-route-line in-left"><i /><i /></span>
+          <span className={`sm-route-end job ${story === 'e' ? 'me' : ''}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{BAG}</svg></span>
+        </div>
+      )}
       <div className="sm-caption">
         {list.map((b, i) => (
           <p key={b[0]} className={i + 1 === beat ? 'on' : ''} aria-hidden={i + 1 !== beat}>

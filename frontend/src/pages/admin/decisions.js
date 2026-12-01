@@ -4,19 +4,29 @@ export const DECISIONS = {
   // office. Their personal details go; the company name and the records students rely on stay (admin.py delete_employer)
   'delete-employer': {
     title: name => `Delete ${name}'s account?`,
-    message: "This can't be undone. Their name, email, website and SSM number are removed and they can't sign in. Open jobs close, applicants still waiting are told, and unanswered invitations are withdrawn. The company name stays on past job ads and students' application records.",
+    // 1 Dec (her review: no fixed sentences): the consequences are THIS employer's, counted by the backend first
+    // (GET /admin/users/{id}/delete-employer -> deleteEffects.js willHappen); the form waits for them
+    message: null, preview: true,
     example: 'Employer asked by email on 30 Nov',
     action: 'Delete account', required: true, danger: true,
   },
   deactivate: {
     title: name => `Deactivate ${name}?`,
-    message: "They are signed out at once and can't sign in. Nothing is deleted, and you can reactivate the account later.",
+    // 1 Dec (her review: no fixed sentences): what really happens to THIS kind of account (auth.py signs out on the
+    // next request; employer_availability.py hides a deactivated employer's jobs; employer.py drops inactive students
+    // from "graduates who fit")
+    message: u => `They are signed out the next time they use SkillMap and can't sign in. ${u.role === 'employer'
+      ? "Their jobs stop showing to students and can't take applications; applications already made stay as they are."
+      : 'Employers stop seeing them among graduates who fit.'} Nothing is deleted, and you can reactivate the account later.`,
     example: 'Duplicate account',
     action: 'Deactivate account', required: true, danger: true,
   },
   reactivate: {
     title: name => `Reactivate ${name}?`,
-    message: 'They can sign in again with their existing password.',
+    message: u => `They can sign in again with their existing password. ${u.role !== 'employer'
+      ? 'Employers can see them again if their profile is set to visible.'
+      : u.employer_status === 'approved' ? 'Their open jobs show to students again.'
+      : "Their jobs stay hidden from students until the employer is approved."}`,
     example: 'Student asked to keep this account',
     action: 'Reactivate account', required: true, danger: false,
   },

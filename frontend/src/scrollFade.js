@@ -11,7 +11,9 @@ function mark(el) {
   if (!(el instanceof HTMLElement)) return
   // 20 Nov (her review: "things blurry"): only lists inside a card fade; a page-level area that scrolls whole cards
   // (and a save bar at its foot) never does
-  if (!isScroller(el) || el.querySelector('section, .emp-tile, [class*="rounded-2xl"], [class*="rounded-[24px]"]')) {
+  // 30 Nov (her review: "Sign in" faded under the sign-up form): the sign-in / register cards are forms, not lists; a
+  // faded last line there reads as disabled, so they never fade (their own slim scrollbar shows there is more)
+  if (!isScroller(el) || el.closest('.auth2') || el.querySelector('section, .emp-tile, [class*="rounded-2xl"], [class*="rounded-[24px]"]')) {
     if (el.dataset.fade) delete el.dataset.fade
     return
   }

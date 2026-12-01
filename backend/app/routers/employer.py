@@ -740,6 +740,7 @@ def dashboard(employer: User = Depends(require_employer), db: Session = Depends(
     jobs = db.query(Job).filter(Job.posted_by_user_id == employer.id).all()
     open_jobs = sorted([j for j in jobs if _status(j) == "open"], key=lambda j: j.listing_date, reverse=True)
     statuses = _statuses([j.id for j in jobs], db)
+    fits = _graduates_who_fit(open_jobs, db, limit=None) if open_jobs else []
     new = (db.query(Application, User, Job).join(User, User.id == Application.student_id)
            .join(Job, Job.id == Application.job_id)
            .filter(Job.posted_by_user_id == employer.id, Application.status == "applied")
@@ -763,7 +764,9 @@ def dashboard(employer: User = Depends(require_employer), db: Session = Depends(
                        "has_requirements": bool(j.min_qualification or j.languages)} for j in open_jobs],
         # what students see about this employer (improvement #1), shown on the employer's own dashboard
         "record": employer_record(employer.id, db),
-        "graduates": _graduates_who_fit(open_jobs, db) if open_jobs else [],
+        # 1 Dec (her review: "That's everyone who fits" was said under the first 10 even when more fit): the list is
+        # still the first FIT_SHOWN; graduates_total is how many fit in all, so the page says only what is true
+        "graduates": fits[:FIT_SHOWN], "graduates_total": len(fits),
         "activity": _activity(jobs, db),
         "attention": _attention(employer, open_jobs, db),
     }

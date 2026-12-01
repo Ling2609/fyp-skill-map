@@ -67,14 +67,16 @@ def clear_reason(a: Application):
 
 
 def job_stats(job_ids: list[int], db: Session) -> dict[int, dict]:
-    """Per job: how many applied, how many were shortlisted (shortlisted or accepted now), how many have a decision."""
-    out = {j: {"applied": 0, "shortlisted": 0, "decided": 0} for j in job_ids}
+    """Per job: how many applied, how many were shortlisted (shortlisted or accepted now), how many have a decision,
+    how many were accepted (1 Dec: an employer who left may already have accepted someone; My Applications says so)."""
+    out = {j: {"applied": 0, "shortlisted": 0, "decided": 0, "accepted": 0} for j in job_ids}
     if job_ids:
         for job_id, status in db.query(Application.job_id, Application.status).filter(Application.job_id.in_(job_ids)):
             s = out[job_id]
             s["applied"] += 1
             s["shortlisted"] += status in ("shortlisted", "accepted")
             s["decided"] += status in DECIDED
+            s["accepted"] += status == "accepted"
     return out
 
 

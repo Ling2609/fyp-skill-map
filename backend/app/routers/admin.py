@@ -404,6 +404,31 @@ def deactivate_user(user_id: int, body: Reason | None = None, db: Session = Depe
     return _record(db, admin, user, "deactivate", reason)
 
 
+def _employer_effects(user: User, db: Session) -> dict:
+    """1 Dec (her review: no fixed sentences; the form must say what WILL happen to THIS employer). Counted with the
+    same rules delete_employer applies, so the numbers in the form are the numbers changed."""
+    from app.models.application import Application, JobInvitation
+    from app.services.transparency import WAITING, DECIDED
+    jobs = db.query(Job).filter(Job.posted_by_user_id == user.id).all()
+    ids = [j.id for j in jobs]
+    apps = db.query(Application.status).filter(Application.job_id.in_(ids)).all() if ids else []
+    return {"jobs": len(jobs), "open_jobs": sum(1 for j in jobs if not j.closed_at),
+            "waiting": sum(1 for (st,) in apps if st in WAITING),
+            "decided": sum(1 for (st,) in apps if st in DECIDED),
+            "invitations": db.query(JobInvitation).filter(JobInvitation.job_id.in_(ids),
+                                                          JobInvitation.dismissed_at.is_(None)).count() if ids else 0,
+            "has_website": bool(user.company_website), "has_ssm": bool(user.company_ssm)}
+
+
+@router.get("/users/{user_id}/delete-employer")
+def delete_employer_preview(user_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
+    """What deleting this employer would change, for the confirmation form (nothing is changed here)."""
+    user = _target(user_id, db, admin)
+    if user.role != UserRole.employer:
+        raise HTTPException(status_code=400, detail="Only employer accounts are deleted here. Students delete their own.")
+    return _employer_effects(user, db)
+
+
 @router.post("/users/{user_id}/delete-employer")
 def delete_employer(user_id: int, body: Reason | None = None, db: Session = Depends(get_db),
                     admin: User = Depends(require_admin)):
@@ -424,6 +449,7 @@ def delete_employer(user_id: int, body: Reason | None = None, db: Session = Depe
     if user.role != UserRole.employer:
         raise HTTPException(status_code=400, detail="Only employer accounts are deleted here. Students delete their own.")
     reason = _reason(body, required=True)
+    effects = _employer_effects(user, db)     # what is about to change, returned so the admin is told exactly that
     now = datetime.now(timezone.utc)
     for job in db.query(Job).filter(Job.posted_by_user_id == user.id):
         if not job.closed_at:
@@ -446,7 +472,7 @@ def delete_employer(user_id: int, body: Reason | None = None, db: Session = Depe
     db.query(LoginThrottle).filter(LoginThrottle.identifier.in_(old_names)).delete(synchronize_session=False)
     db.add(AdminAction(admin_id=admin.id, target_user_id=user.id, action="delete", reason=reason))
     db.commit()
-    return {"deleted": user.id}
+    return {"deleted": user.id, **effects}
 
 
 @router.post("/users/{user_id}/reactivate")

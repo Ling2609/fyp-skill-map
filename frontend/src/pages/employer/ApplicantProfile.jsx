@@ -61,7 +61,7 @@ export default function ApplicantProfile() {
       <PageHeader strong>
         <div className="pb-4 flex items-end justify-between gap-4 max-sm:flex-wrap max-sm:gap-3">
           <div className="min-w-0 flex-1 max-sm:basis-full">
-            {s ? <ApplicantHeading s={s} note={data.application && !s.contact ? 'Email and phone appear after you shortlist this applicant.' : ''} />
+            {s ? <ApplicantHeading s={s} note={data.application && !s.contact ? 'Contact details (email, and phone if given) appear after you shortlist this applicant.' : ''} />
               : <h1 className="text-2xl font-semibold tracking-tight text-slate-900 mt-2">Applicant</h1>}
             {data && !data.application && <p className="text-xs text-slate-500 mt-2">
               They haven't applied. Invite them to apply; their contact details appear only if you shortlist them.

@@ -58,6 +58,50 @@ def test_admin_deletes_an_employer_and_students_are_told(client, users, post_job
     assert sql(db, "select action from admin_actions where target_user_id=:i order by id desc limit 1", i=emp_id).scalar() == "delete"
 
 
+def test_students_are_told_whether_someone_was_already_accepted(client, users, post_job, db):
+    """1 Dec (her review): "No one was selected" is only true when no one was accepted. My Applications chooses its
+    words from job_stats.accepted; an accepted student keeps their offer."""
+    admin, employer = users.admin(), users.employer()
+    hired, waiting = users.student(), users.student()
+    job = post_job(employer, title="Data Analyst")
+    hired_id, waiting_id = _apply(client, users, hired, job), _apply(client, users, waiting, job)
+    sql(db, "update applications set status='accepted' where id=:i", i=hired_id)
+    db.commit()
+
+    r = client.post(f"/admin/users/{users.ids[employer]}/delete-employer", headers=users.h(admin), json={"reason": "Asked by email"})
+    assert r.status_code == 200, r.text
+    told = next(a for a in client.get("/applications/mine", headers=users.h(waiting)).json() if a["id"] == waiting_id)
+    assert told["status"] == "rejected" and told["reason"] == "employer_left" and told["job_stats"]["accepted"] == 1
+    kept = next(a for a in client.get("/applications/mine", headers=users.h(hired)).json() if a["id"] == hired_id)
+    assert kept["status"] == "accepted" and kept["employer_left"] is True
+
+
+def test_the_form_shows_the_real_effects_and_the_deletion_does_exactly_that(client, users, post_job, db):
+    """1 Dec (her review: no fixed sentences): the preview counts what will change for THIS employer, changes nothing,
+    and the deletion returns the same counts."""
+    admin, employer = users.admin(), users.employer()
+    emp_id = users.ids[employer]
+    open_job, closed_job = post_job(employer, title="Open role"), post_job(employer, title="Old role")
+    waiting_id = _apply(client, users, users.student(), open_job)
+    hired_id = _apply(client, users, users.student(), closed_job)
+    sql(db, "update applications set status='accepted' where id=:i", i=hired_id)
+    sql(db, "update jobs set closed_at=now(), close_reason='filled_skillmap' where job_id=:j", j=closed_job["job_ref"])
+    db.commit()
+
+    url = f"/admin/users/{emp_id}/delete-employer"
+    preview = client.get(url, headers=users.h(admin))
+    assert preview.status_code == 200, preview.text
+    p = preview.json()
+    assert (p["jobs"], p["open_jobs"], p["waiting"], p["decided"], p["invitations"]) == (2, 1, 1, 1, 0)
+    assert sql(db, "select status from applications where id=:i", i=waiting_id).scalar() == "applied"   # nothing changed
+
+    done = client.post(url, headers=users.h(admin), json={"reason": "Asked by email"}).json()
+    assert {k: done[k] for k in ("jobs", "open_jobs", "waiting", "decided", "invitations")} == \
+        {k: p[k] for k in ("jobs", "open_jobs", "waiting", "decided", "invitations")}
+    assert sql(db, "select status from applications where id=:i", i=waiting_id).scalar() == "rejected"
+    assert client.get(f"/admin/users/{users.ids[users.student()]}/delete-employer", headers=users.h(admin)).status_code == 400
+
+
 def test_only_employers_are_deleted_by_an_admin(client, users):
     admin, student = users.admin(), users.student()
     r = client.post(f"/admin/users/{users.ids[student]}/delete-employer", headers=users.h(admin), json={"reason": "test"})

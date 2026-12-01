@@ -4,12 +4,13 @@
 // Citizenship is not shown (E6 found 0 of 2 real cases). Display only: nothing here changes the % or the ranking.
 
 const FIELD_MAX = 100
+const LANG_MAX = 3
 
 // 19 Oct (her review, mock-up C2-blue A): a faint blue tint so the row is seen at a glance, but dark text, round ends
 // and no arrow, so it doesn't look like the clickable chips (blue text, white, "→")
 const pillCls = 'text-xs text-slate-800 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full'
 
-export function AdRequirementPills({ req }) {
+export function AdRequirementPills({ req, className = '' }) {
   if (!req) return null
   const pills = []
   if (req.qualification) pills.push({ key: 'q', text: req.qualification.level === 'phd' ? 'PhD' : req.qualification.level === 'other' ? req.qualification.name : `${req.qualification.name} or above`, quote: req.qualification.quote })
@@ -17,15 +18,46 @@ export function AdRequirementPills({ req }) {
     const f = req.field.field
     pills.push({ key: 'f', text: f.length > FIELD_MAX ? `${f.slice(0, FIELD_MAX).replace(/[\s,]+\S*$/, '')}…` : f, quote: req.field.quote })
   }
-  if (req.languages) pills.push({ key: 'l', text: req.languages.languages.join(', '), quote: req.languages.quote })
+  // 1 Dec (her review: very long values made the header tall): more than 3 languages show as "A, B, C +4 more"
+  if (req.languages) {
+    const ls = req.languages.languages
+    pills.push({ key: 'l', text: ls.length > LANG_MAX ? `${ls.slice(0, LANG_MAX).join(', ')} +${ls.length - LANG_MAX} more` : ls.join(', '),
+      full: ls.join(', '), quote: req.languages.quote })
+  }
   if (pills.length === 0) return null
   return (
-    <div className="flex flex-wrap items-center gap-1.5 mt-4 pt-4 border-t border-slate-200">
+    <div className={className || 'flex flex-wrap items-center gap-1.5 mt-4 pt-4 border-t border-slate-200'}>
       <span className="text-xs font-medium text-slate-700 mr-1">The ad asks for</span>
       {pills.map(p => (
-        <span key={p.key} className={pillCls} title={p.quote ? `From the ad: “${p.quote}”` : undefined}>{p.text}</span>
+        // 1 Dec: one line each from 640px (.ad-pill, ends with "…"); the hover text always has the whole value
+        <span key={p.key} className={`ad-pill ${pillCls}`}
+          title={[p.full || p.text, p.quote ? `From the ad: “${p.quote}”` : ''].filter(Boolean).join(' · ')}>{p.text}</span>
       ))}
     </div>
+  )
+}
+
+// 1 Dec (her review: pills cut with "…" beside empty space): in the job description card, what the ad asks for is a
+// short list, one requirement per line with its label and its full text, wrapping as needed. The hover text quotes the ad.
+export function AdRequirementList({ req }) {
+  if (!req) return null
+  const rows = []
+  if (req.qualification) rows.push({ key: 'q', label: 'Qualification', quote: req.qualification.quote,
+    text: req.qualification.level === 'phd' ? 'PhD' : req.qualification.level === 'other' ? req.qualification.name : `${req.qualification.name} or above` })
+  if (req.field) rows.push({ key: 'f', label: 'Field of study', text: req.field.field, quote: req.field.quote })
+  if (req.languages) rows.push({ key: 'l', label: req.languages.languages.length === 1 ? 'Language' : 'Languages', text: req.languages.languages.join(', '), quote: req.languages.quote })
+  if (rows.length === 0) return null
+  return (
+    <section className="jd-req" aria-label="What the ad asks for">
+      <p className="jd-req-h">The ad asks for</p>
+      <dl>
+        {rows.map(r => (
+          <div key={r.key} title={r.quote ? `From the ad: “${r.quote}”` : undefined}>
+            <dt>{r.label}</dt><dd>{r.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
   )
 }
 

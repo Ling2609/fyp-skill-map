@@ -155,7 +155,7 @@ def test_job_numbers_and_where_you_stand(client, users, db):
     _apply(client, users, users.student(skills=("Excel",)), job)
     m = _mine(client, users, best, best_app)
     assert m["stand"] == {"have": 2, "total": 2, "others": 4, "ahead_of": 4}
-    assert m["job_stats"] == {"applied": 5, "shortlisted": 0, "decided": 0}
+    assert m["job_stats"] == {"applied": 5, "shortlisted": 0, "decided": 0, "accepted": 0}
 
 
 def test_employer_record_of_deciding_on_time(client, users, db):
@@ -179,3 +179,19 @@ def test_employer_record_of_deciding_on_time(client, users, db):
     assert gap.json()["job"]["employer_record"] == {"on_time": 0, "of": 1, "shown": False}
     attention = client.get("/employer/dashboard", headers=users.h(employer)).json()["attention"]
     assert [p["waiting"] for p in attention["past_date"]] == [1]
+
+
+def test_job_detail_says_who_posted_it_only_while_true(client, users, post_job, db):
+    """1 Dec (her review: students saw nothing about who posted a SkillMap job): "Approved by the career office" and the
+    company website come from the employer's account as it is now; a deactivated employer's job claims neither."""
+    admin, employer, student = users.admin(), users.employer(), users.student()
+    sql(db, "update users set company_website='https://kayu.com.my' where id=:i", i=users.ids[employer])
+    db.commit()
+    job = post_job(employer)
+    def gap():
+        return client.post("/skillgap/", headers=users.h(student), json={"job_id": job["job_ref"]}).json()["job"]["employer"]
+    assert gap() == {"approved": True, "website": "https://kayu.com.my"}
+
+    r = client.post(f"/admin/users/{users.ids[employer]}/deactivate", headers=users.h(admin), json={"reason": "Test"})
+    assert r.status_code == 200, r.text
+    assert gap() == {"approved": False, "website": None}

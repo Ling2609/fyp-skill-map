@@ -51,7 +51,7 @@ export function ApplicantHeading({ s, note }) {
         // 20 Nov (her review: easy to miss): a blue notice with a lock, not grey small print
         <p className="mt-2 inline-flex items-center gap-2 rounded-[10px] border border-line-strong bg-white px-3 py-1.5 text-[13px] text-ink-soft shadow-card">
           <svg aria-hidden="true" className="h-[15px] w-[15px] shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
-          <span><b className="font-extrabold text-ink">Email and phone are hidden</b> until you shortlist {s.name.split(' ')[0]}.</span>
+          <span><b className="font-extrabold text-ink">Contact details are hidden</b> until you shortlist {s.name.split(' ')[0]}.</span>
         </p>)}
     </>
   )

@@ -5,7 +5,8 @@ import { AuthIntro } from './AuthIntro'
 // 19 Nov (her approved mock review/auth-intro.html): left, the SkillMap story on one still map stage (AuthIntro);
 // right, the card. A soft divider between them; typing in the card leans the split toward it. Sits on the page's own
 // colour wash (index.css --grad-page), like every other screen.
-// intro: { story: 's' | 'e', headline } — the employer story on Register when "Employer" is picked.
+// intro: { story: 's' | 'e', headline, lede } — the employer story on Register when "Employer" is picked; lede = one line
+// shown under the headline on a phone, where the story is hidden.
 // formFirst: on a phone, the card comes before the story (Sign in: returning people never wait; Register shows the
 // story first, so new people see what SkillMap does).
 export function AuthShell({ title, sub, steps, step = 0, wide = false, intro, formFirst = false, children }) {
@@ -19,12 +20,12 @@ export function AuthShell({ title, sub, steps, step = 0, wide = false, intro, fo
     <main className={`auth2 ${formFirst ? 'form-first' : ''}`}>
       <section className="auth2-intro" aria-label="What SkillMap does">
         <div className="auth2-brand">{brand}</div>
-        <AuthIntro story={intro?.story} headline={intro?.headline ?? <>Your degree, mapped to <em>real jobs</em>.</>} />
+        <AuthIntro story={intro?.story} lede={intro?.lede} headline={intro?.headline ?? <>Your degree, mapped to <em>real jobs</em>.</>} />
       </section>
 
       <section className="auth2-form">
         <div className="auth2-brand auth2-mbrand">{brand}</div>
-        <div className={`auth-card auth-rise flex w-full flex-col rounded-[24px] border border-white/90 bg-card p-5 pb-4 shadow-[0_2px_4px_rgb(20_30_60/.05),0_22px_44px_-22px_rgb(20_30_60/.32)] sm:p-7 sm:pb-5 ${wide ? 'max-w-[460px]' : 'max-w-[440px]'} lg:max-h-[calc(100dvh-2rem)]`}>
+        <div className={`auth-card auth-rise flex w-full flex-col rounded-[24px] border border-white/90 bg-card p-5 pb-4 shadow-[0_2px_4px_rgb(20_30_60/.05),0_22px_44px_-22px_rgb(20_30_60/.32)] sm:p-7 sm:pb-5 ${wide ? 'max-w-115' : 'max-w-115'} lg:max-h-[calc(100dvh-2rem)]`}>
           <h2 className="m-0 font-display text-[30px] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink">{title}</h2>
           {sub && <p className="m-0 mb-4 mt-1.5 text-body text-muted">{sub}</p>}
           {steps && (

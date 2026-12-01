@@ -1,3 +1,4 @@
+import { siteOf } from './siteOf'
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import InfoTip from '../../components/InfoTip'
@@ -12,9 +13,22 @@ import { Busy } from '../../components/Spinner'
 import BackLink from '../../components/BackLink'
 import { OutsideBanner, OutsideStatus } from '../../components/OutsideApply'
 import { useOutsideApplication } from '../../components/useOutsideApplication'
-import { AdRequirementPills, SalaryFromAd } from '../../components/AdRequirements'
+import { AdRequirementList, SalaryFromAd } from '../../components/AdRequirements'
 import { markRanges, norm } from './jdMarks'
 
+// 1 Dec: the "approved" seal: a 12-point rosette with a tick inside (the shape people know from verified badges)
+const SEAL = Array.from({ length: 24 }, (_, i) => {
+  const a = (i * Math.PI) / 12, r = i % 2 ? 6.6 : 8
+  return `${(8 + r * Math.sin(a)).toFixed(2)},${(8 - r * Math.cos(a)).toFixed(2)}`
+}).join(' ')
+function ApprovedSeal() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true" className="jd-seal-svg">
+      <polygon points={SEAL} />
+      <path d="M5.1 8.2l2 2 3.8-4.2" />
+    </svg>
+  )
+}
 // 19 Nov: the company's initials in the header's tile (as the Job Matches cards)
 const initials = (name = '') => (w => w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || '').slice(0, 2))(name.replace(/\b(sdn|bhd|berhad|ltd|limited|plc|inc)\b\.?/gi, '').trim().split(/\s+/).filter(Boolean).slice(0, 2)).toUpperCase() || '·'
 // 19 Nov: mark the job's skill words inside a line of the ad. 29 Nov (her review: counted skills not marked, either-or
@@ -183,7 +197,8 @@ function useSkillMapApplication(jobRef, onSkillMap) {
 // applications (or closed) can't be applied to ("Applications closed", as Homerun's closed jobs)
 // 19 Oct (her pick of the mock-up): before applying, the employer's promised reply date, its reply record and who
 // sees what sit in one left-aligned box under the title (beside the button they wrapped badly: "reply by 17 / Nov")
-function ApplyInfo({ a, company, closed: closedCached, taking: takingCached, decideBy: dateCached, record }) {
+// 1 Dec (her review: a row holding only "Reply by" wasted a line): inline = a plain part of the salary line, no chip
+function ApplyInfo({ a, company, closed: closedCached, taking: takingCached, decideBy: dateCached, record, inline = false }) {
   const { app, now } = a
   const closed = now ? now.closed : closedCached
   const taking = now ? now.taking_applications : takingCached
@@ -193,7 +208,9 @@ function ApplyInfo({ a, company, closed: closedCached, taking: takingCached, dec
     // 20 Nov (her review: the header pushed the content down): one compact line instead of a three-line box
     // 20 Nov (her review: "show the date directly"): one chip; the record and who sees what sit in its info tip
     decideBy ? (
-      <span className="jd-chip">Reply by <b>{fmtDay(decideBy)}</b>
+      <span className={inline ? 'jd-reply' : 'jd-chip'}>
+        {inline && <svg aria-hidden="true" viewBox="0 0 16 16" className="jd-cal"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="2" /><path d="M2.2 6.6h11.6M5.4 1.8v2.6M10.6 1.8v2.6" /></svg>}
+        Reply by <b>{fmtDay(decideBy)}</b>
         <InfoTip label="About this date">{company || 'The employer'} promises to reply by this date.{' '}
           {record?.shown ? `They replied on time on ${record.on_time} of ${record.of} past jobs.` : 'New on SkillMap, so no reply record yet.'}{' '}
           They see your profile and match; your contact details only if they shortlist you.</InfoTip>
@@ -306,7 +323,7 @@ function ApplyAction({ a, closed: closedCached, taking: takingCached, fromApps, 
 function ApplicationProgress({ a, company }) {
   const { app, invite } = a
   if (!app && invite) return (
-    <span className="jd-chip invite" title="Applying shares your profile and email with them">Invited <b>{fmtDay(invite.invited_at)}</b></span>
+    <span className="jd-chip invite" title="Applying shares your profile and match; your contact details only if they shortlist you">Invited <b>{fmtDay(invite.invited_at)}</b></span>
   )
   if (!app?.progress) return null
   const p = app.progress
@@ -352,7 +369,16 @@ export default function JobDetail() {
   // student picked a tab (or came back to one)
   const [chosenTab] = useState(location.state?.tab || null)
   // 19 Nov (her review): on a phone the two tiles stacked made a very long page, so a switch shows one at a time
-  const [phoneView, setPhoneView] = useState(location.state?.tab === 'description' ? 'ad' : 'gap')
+  // 1 Dec (her pick): phones open the view the student chose last time (skill gap the first time); a link that asks
+  // for the description still opens it. Kept in this browser only; nothing is sent anywhere
+  const [phoneView, setPhoneViewState] = useState(() => {
+    if (location.state?.tab === 'description') return 'ad'
+    try { return localStorage.getItem('jobDetailView') === 'ad' ? 'ad' : 'gap' } catch { return 'gap' }
+  })
+  const setPhoneView = (view) => {
+    setPhoneViewState(view)
+    try { localStorage.setItem('jobDetailView', view) } catch { /* not saved: fine */ }
+  }
   // 25 Nov (her phone mock): phones open the gap on the list (what to learn), not the chart
   const [gapView, setGapView] = useState(() => location.state?.gapView === 'list'
     || (typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches) ? 'list' : 'chart')
@@ -481,22 +507,45 @@ export default function JobDetail() {
                 <p className="jd-eb">Job{gap?.job?.category ? ` · ${gap.job.category}` : ''}</p>
                 <h1 id="jd-title" className="m-0">{gap?.job?.job_title}</h1>
                 <p className="jd-meta">
-                  <span>{[gap?.job?.company, gap?.job?.location].filter(Boolean).join(' · ')}</span>
+                  {/* 1 Dec (her review): who posted it. A SkillMap post whose employer is approved right now gets the seal
+                      after the company name (hover, tap or focus explains it); the name links to their website, if they gave
+                      one (skillgap.py _employer). Jobs from other sites get neither: SkillMap knows nothing about them */}
                   <span>
-                    {gap?.job?.salary && gap.job.salary !== 'nan'
-                      ? <span className="font-medium text-have-strong">{gap.job.salary}</span>
-                      : gap?.job?.requirements?.salary
-                        ? <SalaryFromAd salary={gap.job.requirements.salary} />
-                        : 'Salary not disclosed'}
-                    {gap?.job?.source === 'live'
-                      ? (postedAgo(gap.job.listing_date) ? ` · Posted ${postedAgo(gap.job.listing_date)}` : '')
-                      : gap?.job?.source === 'employer'
-                        ? ` · Posted on SkillMap${postedAgo(gap.job.listing_date) ? ` ${postedAgo(gap.job.listing_date)}` : ''}`
-                        : ' · Past posting from JobStreet (2024)'}
-                    {/* F8: most postings close within about a month (references.md). 20 Oct (her pick H1): next to the date */}
-                    {gap?.job?.source === 'live' && !gap.job.gone && daysSince(gap.job.listing_date) > 30 && (
-                      <span className="text-partial-strong"> · it may have closed</span>
+                    {/* the company name opens its website when they gave one (approved posts only); ↗ = leaves SkillMap */}
+                    {siteOf(gap?.job?.employer?.website)
+                      ? <a className="jd-co-link" href={siteOf(gap.job.employer.website).href} target="_blank" rel="noopener noreferrer"
+                          title={`${siteOf(gap.job.employer.website).host} (opens in a new tab)`}>{gap.job.company}<span aria-hidden="true"> ↗</span><span className="sr-only"> website, opens in a new tab</span></a>
+                      : gap?.job?.company}
+                    {gap?.job?.employer?.approved && (
+                      <InfoTip label="Approved by the career office" icon={<ApprovedSeal />} iconClass="jd-seal">
+                        <b>Approved by the career office.</b> The university&apos;s career office checked this company before it could post jobs on SkillMap.
+                      </InfoTip>
                     )}
+                    {gap?.job?.location ? ` · ${gap.job.location}` : ''}
+                  </span>
+                  {/* 1 Dec (her review: a "·" was left at a line end): each part keeps its words together, and the dot
+                      before a part that starts a new line is hidden (.jd-parts) */}
+                  <span className="jd-parts">
+                    <span className="jd-parts-in">
+                      <span>
+                        {gap?.job?.salary && gap.job.salary !== 'nan'
+                          ? <span className="font-medium text-have-strong">{gap.job.salary}</span>
+                          : gap?.job?.requirements?.salary
+                            ? <SalaryFromAd salary={gap.job.requirements.salary} />
+                            : 'Salary not disclosed'}
+                      </span>
+                      {gap?.job?.source === 'live'
+                        ? postedAgo(gap.job.listing_date) && <span>Posted {postedAgo(gap.job.listing_date)}</span>
+                        : gap?.job?.source === 'employer'
+                          ? <span>Posted on SkillMap{postedAgo(gap.job.listing_date) ? ` ${postedAgo(gap.job.listing_date)}` : ''}</span>
+                          : <span>Past posting from JobStreet (2024)</span>}
+                      {/* F8: most postings close within about a month (references.md). 20 Oct (her pick H1): next to the date */}
+                      {gap?.job?.source === 'live' && !gap.job.gone && daysSince(gap.job.listing_date) > 30 && (
+                        <span className="text-partial-strong">it may have closed</span>
+                      )}
+                      {gap?.job?.source === 'employer' && <ApplyInfo inline a={skillmapApp} company={gap.job.company} closed={gap.job.closed}
+                        taking={gap.job.taking_applications} decideBy={gap.job.decide_by} record={gap.job.employer_record} />}
+                    </span>
                   </span>
                 </p>
               </div>
@@ -532,11 +581,10 @@ export default function JobDetail() {
 
             {gap?.job?.source === 'live' && <OutsideBanner o={outside} site={gap.job.publisher} company={gap.job.company} />}
             {/* 19 Nov (her review): what the ad asks for and the application's steps share one line */}
+            {/* 1 Dec (her review + research: LinkedIn and Indeed keep the header to who/where/when and show what the
+                job asks for with the job's details): this row now holds only the application's steps */}
             <div className="jd-strip empty:hidden">
-              <AdRequirementPills req={gap?.job?.requirements} />
               <span className="jd-chips empty:hidden">
-                {gap?.job?.source === 'employer' && <ApplyInfo a={skillmapApp} company={gap.job.company} closed={gap.job.closed}
-              taking={gap.job.taking_applications} decideBy={gap.job.decide_by} record={gap.job.employer_record} />}
                 {gap?.job?.source === 'employer' && <ApplicationProgress a={skillmapApp} company={gap.job.company} />}
               </span>
             </div>
@@ -556,6 +604,9 @@ export default function JobDetail() {
               <p className="jd-key"><span><u />You have</span><span><u className="m" />To learn</span></p>
             </div>
             <div className="jd-tbody" tabIndex={0} aria-label="Job description text">
+              {/* 1 Dec: what the ad asks for besides skills, first in the ad's own tile (moved from the header); it
+                  scrolls with the ad, so a long list never squeezes the text */}
+              <AdRequirementList req={gap?.job?.requirements} />
               {bulletsLoading || (bullets === null && gap) ? (
                 <div>
                   <p role="status" className="text-xs text-muted mb-4">Tidying the job description into points. This takes a few seconds.</p>

@@ -555,8 +555,30 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-ic { font-family: var(--font-display); font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
 .jd-head .jd-eb { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--color-accent); }
 .jd-head h1 { margin: 2px 0 4px; }
-.jd-meta { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; color: var(--color-muted); font-size: 14px; }
-.jd-meta > span:not(:last-child)::after { content: "·"; margin: 0 7px; }
+/* 1 Dec: one part per line (company · location, then salary · posted); side by side they wrapped and left a "·" at a
+   line end */
+.jd-meta { display: flex; flex-direction: column; gap: 2px; margin: 0; color: var(--color-muted); font-size: 14px; }
+/* 1 Dec: parts of a line joined by "·" that never leave a dot at a line end or start: each part draws its dot before
+   itself and the row is shifted 15px left inside a clipping box, so the dot of a part that starts a line is cut off */
+.jd-parts { display: block; overflow: clip; }   /* clip, not hidden: a box that hides can still be scrolled sideways (by focus), which would show the clipped dots */
+.jd-parts-in { display: flex; flex-wrap: wrap; margin-left: -15px; }
+.jd-parts-in > span { white-space: nowrap; }
+.jd-parts-in > span::before { content: "·"; display: inline-block; width: 15px; text-align: center; }
+.jd-reply b { color: var(--color-ink); font-weight: 600; }
+.jd-cal { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }   /* 1 Dec: "Reply by" as a part of the salary line */
+.jd-reply .info-tip { vertical-align: -2px; }
+/* 1 Dec: who posted it: the "approved" seal after the company name (a button: hover, tap or focus explains it) and the
+   company website, when given */
+.jd-seal { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -3px 0 -3px 3px;
+  vertical-align: -5px; border: 0; padding: 0; border-radius: 999px; background: none; color: var(--color-have); cursor: help; }
+.jd-seal:hover { color: var(--color-have-strong); }
+.jd-seal:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.jd-seal-svg { width: 17px; height: 17px; }
+.jd-seal-svg polygon { fill: currentColor; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+.jd-seal-svg path { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.jd-co-link { color: inherit; text-decoration: underline; text-decoration-color: rgb(37 87 196 / 45%); text-underline-offset: 3px; }
+.jd-co-link:hover { color: var(--color-accent); text-decoration-color: currentColor; }
+.jd-co-link > span[aria-hidden] { color: var(--color-accent); font-size: 12px; }
 .jd-fit { display: flex; align-items: center; gap: 14px; padding: 10px 16px; border-radius: 16px; background: #fff; border: 1px solid rgb(20 30 60 / 8%); box-shadow: 0 1px 2px rgb(20 30 60 / 6%), 0 10px 24px -14px rgb(20 30 60 / 35%); }
 .jd-n { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.05em; line-height: 1; white-space: nowrap; }
 .jd-n b { font-size: 32px; color: var(--color-have-strong); } .jd-n span { font-size: 18px; color: var(--color-muted); }
@@ -596,7 +618,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .jd-tbody { overflow: visible; }
   .jd-fit, .jd-head .head-cta { width: 100%; justify-content: center; }
 }
-@media (max-width: 639px) { .jd-meta { flex-direction: column; } .jd-meta > span::after { display: none; } }
+
 
 /* ── AI Assistant (19 Nov, approved mock review/student-pages.html) ─────────────────────────────────────────── */
 .chat-ib { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--color-line-strong); background: #fff; display: grid; place-items: center; color: var(--color-ink-soft); transition: background .15s; }
@@ -624,8 +646,21 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (max-width: 767px) { .chat-keys { display: none; } }
 
 /* Job Detail: the ad's requirements and the application's steps on one line (19 Nov) */
-.jd-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(20 30 60 / 7%); }
+.jd-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(20 30 60 / 7%); }
 .jd-strip > div { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+/* 1 Dec: what the ad asks for, at the top of the job description tile, above the ad's text */
+.jd-req { margin: 2px 0 14px; padding: 10px 14px; border-radius: 12px; background: #f4f8ff; border: 1px solid #e3ecfb; }
+.jd-req-h { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
+.jd-req dl { margin: 0; display: grid; gap: 4px; }
+.jd-req dl > div { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 10px; font-size: 13px; line-height: 1.45; }
+.jd-req dt { color: var(--color-muted); }
+.jd-req dd { margin: 0; color: var(--color-ink); overflow-wrap: anywhere; }
+@media (max-width: 420px) { .jd-req dl > div { grid-template-columns: 1fr; gap: 0; } .jd-req dl { gap: 8px; } }
+/* 1 Dec: a requirement pill is one line from 640px (the whole value is in its hover text); phones wrap it in full */
+.ad-pill { display: inline-block; max-width: 100%; }
+@media (min-width: 640px) { .ad-pill { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } }
+/* 1 Dec: a live job has nothing for this row (no requirements read, no SkillMap steps): no divider over an empty row */
+.jd-strip:not(:has(> :not(.jd-chips:empty))) { display: none; }
 .jd-progress { margin-left: auto; }
 .app-steps-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--color-muted); }
 .app-steps-line li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }

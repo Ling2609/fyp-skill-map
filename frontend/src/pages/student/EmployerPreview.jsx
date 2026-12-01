@@ -62,7 +62,7 @@ export default function EmployerPreview() {
       {/* 21 Oct (her pick D): a thicker line, apart from the CV below */}
       <PageHeader strong>
         <div className="pb-4">
-          {s ? <ApplicantHeading s={s} note={jobId ? 'Email and phone appear after you shortlist this applicant.' : ''} />
+          {s ? <ApplicantHeading s={s} note={jobId ? 'Contact details (email, and phone if given) appear after you shortlist this applicant.' : ''} />
             : <h1 className="text-2xl font-semibold tracking-tight text-slate-900 mt-2">{jobId ? `What ${company} will see` : 'Preview as employer'}</h1>}
         </div>
       </PageHeader>

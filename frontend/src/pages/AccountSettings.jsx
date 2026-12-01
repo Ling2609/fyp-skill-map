@@ -35,14 +35,14 @@ function Field({ label, children }) {
 // the privacy contact set at build time (VITE_PRIVACY_CONTACT, required in production: docker-compose.prod.yml)
 const CONTACT = import.meta.env.VITE_PRIVACY_CONTACT || 'careers@university.example'
 
-function Row({ label, value, valueShort, action, short, onAction, note, open, children, danger, wide }) {
+function Row({ label, value, valueShort, action, short, onAction, note, open, children, danger, wide, wrap }) {
   return (
     <div className="acct-row py-4 border-t border-slate-200 first:border-t-0">
       {/* 25 Nov (her phone review): the value never cut off. 29 Nov (her review: the action sat by the label, not the row):
           on a phone the label and value stack on the left and the action sits at the right, centred on the row */}
       <div className="flex items-center gap-4 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:gap-y-0.5">
         <p className="w-32 shrink-0 text-sm text-slate-500 max-sm:w-auto max-sm:row-start-1">{label}</p>
-        <p className="flex-1 min-w-0 text-sm text-slate-800 truncate max-sm:col-start-1 max-sm:row-start-2 max-sm:whitespace-normal max-sm:break-words">{valueShort ? <><span className="max-sm:hidden">{value}</span><span className="sm:hidden">{valueShort}</span></> : value}</p>
+        <p className={`flex-1 min-w-0 text-sm text-slate-800 ${wrap ? 'wrap-break-word' : 'truncate'} max-sm:col-start-1 max-sm:row-start-2 max-sm:whitespace-normal max-sm:wrap-break-word`}>{valueShort ? <><span className="max-sm:hidden">{value}</span><span className="sm:hidden">{valueShort}</span></> : value}</p>
         {action && !open && (
           <button onClick={onAction}
             className={`max-sm:col-start-2 max-sm:row-start-1 max-sm:row-span-2 max-sm:self-center max-sm:justify-self-end text-sm font-semibold focus:outline-none focus-visible:ring-2 ${danger
@@ -290,20 +290,25 @@ export default function AccountSettings() {
             onAction={() => navigate('/privacy?from=account')} />
 
           {/* 30 Nov (audit: the privacy notice offered every role a Delete button only students had): an employer asks
-              the career office by email, which removes their details (Admin > Users > Delete account); an admin asks
-              another admin. Their jobs and decisions are part of students' records, so they aren't deleted with one click */}
+              the career office by email, which removes their details (Admin > Users > Delete account); an admin
+              account is removed on the server (no screen does it). Their jobs and decisions are part of students' records, so they aren't deleted with one click */}
           {user?.role === 'employer' && (
-            <Row label="Delete account" value="Email the career office; they remove your details" valueShort="Ask the career office"
+            // 1 Dec (her review): the address is shown too, for a computer with no mail app set up (the button then does nothing)
+            <Row label="Delete account" value={<>Email the career office at <span className="font-medium select-all">{CONTACT}</span>; they remove your details</>}
+              valueShort={<>Email the career office at <span className="font-medium select-all">{CONTACT}</span></>} wrap
               action="Ask to delete…" short="Ask" onAction={() => { window.location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Delete my SkillMap employer account')}&body=${encodeURIComponent(`Please delete the SkillMap account of ${user?.company_name || 'our company'} (username ${user?.username || ''}).`)}` }} />
           )}
           {user?.role === 'admin' && (
-            <Row label="Delete account" value="Another administrator removes admin accounts" valueShort="Ask another admin" />
+            // 1 Dec (her review): SkillMap has no screen that removes an admin (Users won't deactivate or delete one);
+            // whoever runs the server does it with scripts/tools/remove_admin.py (refused for the last admin)
+            <Row label="Delete account" value="Ask whoever runs the SkillMap server; admin accounts are removed there, not on this page"
+              valueShort="Ask whoever runs the server" wrap />
           )}
           {user?.role === 'student' && (
             <Row label="Delete account" value="Remove your account and your data" valueShort="Removes everything" action="Delete account…" danger wide
               onAction={() => start('delete')} open={open === 'delete'}>
               <form onSubmit={deleteAccount} className="space-y-3">
-                <p className="text-sm text-slate-700">This deletes your profile, grades, projects, certificates, awards, applications and AI Assistant chats.<br className="max-sm:hidden" /> Employers no longer see you. It can&apos;t be undone.</p>
+                <p className="text-sm text-slate-700">This deletes your profile, grades, projects, experience, certificates, awards, applications, invitations and AI Assistant chats.<br className="max-sm:hidden" /> Employers no longer see you. It can&apos;t be undone.</p>
                 <div className="max-w-md"><Field label="Your password"><input type="password" className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field></div>
                 {errorBox}
                 <div className="flex items-center gap-2 pt-1">

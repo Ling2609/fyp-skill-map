@@ -48,3 +48,29 @@ describe('InfoTip: opens on click, never on hover only', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
+
+// 1 Dec: an icon mode (Job Detail's "approved" seal) that also opens on hover; the ⓘ above must not change
+describe('InfoTip with an icon', () => {
+  const icon = () => render(<p><InfoTip label="Approved by the career office" icon={<svg />} iconClass="jd-seal">Checked.</InfoTip></p>)
+  const seal = () => screen.getByRole('button', { name: 'Approved by the career office' })
+  it('the ⓘ still does not open on hover', () => {
+    setup()
+    fireEvent.mouseEnter(button())
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+  it('opens on hover and closes when the mouse leaves', () => {
+    icon()
+    fireEvent.mouseEnter(seal())
+    expect(screen.getByRole('status')).toHaveTextContent('Checked.')
+    fireEvent.mouseLeave(seal())
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+  it('a click (or tap) keeps it open after the mouse leaves; Escape closes it', async () => {
+    icon()
+    await userEvent.click(seal())
+    fireEvent.mouseLeave(seal())
+    expect(screen.getByRole('status')).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+})

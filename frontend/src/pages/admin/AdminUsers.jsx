@@ -8,6 +8,7 @@ import ReasonDialog from './ReasonDialog'
 import { CompanyChecks } from './CompanyChecks'
 import HistoryDialog from './HistoryDialog'
 import RowMenu from './RowMenu'
+import { happened, willHappen } from './deleteEffects'
 import { TableRowsSkeleton } from '../../components/Skeleton'
 import { DECISIONS } from './decisions'
 import { useLatest } from '../../components/useLatest'
@@ -122,7 +123,7 @@ export default function AdminUsers() {
           const gone = users.find(u => u.id === id)
           setUsers(list => list.filter(u => u.id !== id))
           setReloadTick(t => t + 1)
-          toast.show(`${gone ? display(gone) : 'The employer'}'s account was deleted.`)
+          toast.show(happened(gone ? display(gone) : 'The employer', res.data))   // what really changed (1 Dec)
           setAsking(null)
           loadCounts()
           window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
@@ -144,7 +145,20 @@ export default function AdminUsers() {
       .finally(() => setBusy(null))
   }
 
-  const ask = (user, action) => { setAskError(''); setAsking({ user, action }) }
+  // 1 Dec: a decision with preview: true first asks the backend what it would change for this account
+  // 1 Dec: a decision's message may depend on the account (role, approval), so it is worked out for this one
+  const decisionFor = ({ user, action }) => {
+    const d = DECISIONS[action]
+    return typeof d.message === 'function' ? { ...d, message: d.message(user) } : d
+  }
+  const ask = (user, action) => {
+    setAskError(''); setAsking({ user, action })
+    if (DECISIONS[action].preview) {
+      api.get(`/admin/users/${user.id}/${action}`)
+        .then(res => setAsking(a => (a?.user.id === user.id ? { ...a, details: willHappen(res.data) } : a)))
+        .catch(() => setAsking(a => (a?.user.id === user.id ? { ...a, details: null } : a)))
+    }
+  }
   const DONE_WORD = { approve: 'approved', reject: 'not approved', deactivate: 'deactivated', reactivate: 'reactivated' }
   const display = (u) => (u.role === 'employer' && u.company_name ? u.company_name : u.name)
   const active = FILTERS.find(f => f.role === role && f.status === status)?.key
@@ -170,7 +184,7 @@ export default function AdminUsers() {
           <div className="min-w-0 flex-1 basis-80">
           <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">Admin · Users</p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Users</h1>
-          <p className="text-sm text-slate-500 mt-1">Approve employers, and deactivate accounts that shouldn't sign in.</p>
+          <p className="text-sm text-slate-500 mt-1">Approve employers, deactivate accounts that shouldn't sign in, and delete an employer's account when they ask.</p>
           </div>
           {counts && <HeadStats items={[[counts.students, 'Students', 'blue'], [counts.employers, 'Employers'], [counts.waiting, 'Waiting', counts.waiting ? 'todo' : '']]} />}
         </div>
@@ -275,8 +289,8 @@ export default function AdminUsers() {
       </div>
 
       {asking && (
-        <ReasonDialog decision={DECISIONS[asking.action]} name={display(asking.user)} busy={busy === asking.user.id}
-          error={askError} onConfirm={reason => act(asking.user.id, asking.action, reason)} onCancel={() => setAsking(null)} />
+        <ReasonDialog decision={decisionFor(asking)} name={display(asking.user)} busy={busy === asking.user.id}
+          error={askError} details={asking.details} onConfirm={reason => act(asking.user.id, asking.action, reason)} onCancel={() => setAsking(null)} />
       )}
       {history && <HistoryDialog user={history} name={display(history)} onClose={() => setHistory(null)} />}
       {toast.ui}

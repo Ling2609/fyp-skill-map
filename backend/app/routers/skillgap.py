@@ -26,6 +26,18 @@ def _record(job: Job, db: Session) -> dict | None:
     return employer_record(job.posted_by_user_id, db)
 
 
+def _employer(job: Job, db: Session) -> dict | None:
+    """1 Dec (her review: students saw nothing about who posted a job). For a SkillMap post: whether its employer's
+    account is approved by the career office right now (a deleted or deactivated employer's old job says nothing), and
+    the company website they gave at sign-up, only while approved (it is optional, and the office looks at it when
+    approving). None for jobs from other sites: SkillMap knows nothing about those employers."""
+    if job.source != "employer" or not job.posted_by_user_id:
+        return None
+    owner = db.get(User, job.posted_by_user_id)
+    approved = bool(owner and owner.is_active and owner.employer_status == "approved")
+    return {"approved": approved, "website": owner.company_website if approved else None}
+
+
 class SkillGapRequest(BaseModel):
     job_id: str
 
@@ -150,6 +162,7 @@ def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
             # 18 Oct (improvement #1): the employer's on-time record BEFORE applying (it was only in My applications);
             # SkillMap posts only: for a job on another site SkillMap never sees the replies
             "employer_record": _record(job, db),
+            "employer": _employer(job, db),
             # 19 Oct (E6): what the ad asks besides skills, read by fixed rules, shown as pills under the title.
             # Qualification, field, languages and a salary written in the text (when the salary field is empty);
             # citizenship left out (found 0 of 2 in E6). Display only: not part of the % or the ranking.

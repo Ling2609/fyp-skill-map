@@ -129,7 +129,7 @@ export default function Applicants() {
         const n = res.data.updated
         toast.show(st === 'rejected'
           ? `${n} marked Not selected. They see it on My Applications${why.reason ? ', with your reason' : ''}.`
-          : `${n} shortlisted. Their email and phone now show on their profiles.`)
+          : `${n} shortlisted. Their contact details now show on their profiles.`)
         setPicked([]); setAskMany(null); load(); window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
       .catch(err => { setAskMany(null); setError(errText(err, "Couldn't save. Try again.")) })
@@ -252,7 +252,7 @@ export default function Applicants() {
         {data && see !== 'graduates' && (
           <section aria-labelledby="apps-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : ''}`}>
             <SectionHead id="apps-h" title={see ? `Applicants · ${shown.length}` : 'Applicants'}
-              note={people.length ? 'Best match first. Email and phone show once you shortlist.'
+              note={people.length ? 'Best match first. Contact details show once you shortlist.'
                 : 'Students see this job in Job Matches, marked "Apply on SkillMap", and apply with their SkillMap profile.'}
               short={people.length ? 'Best match first.' : 'Students apply from Job Matches.'}
               more={!see && <MoreButton total={shown.length} shown={appsNow.length} onClick={() => seeAll('applicants')} />} />
