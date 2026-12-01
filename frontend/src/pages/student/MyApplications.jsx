@@ -345,8 +345,11 @@ function AppCard({ r, open, onToggle }) {
         {/* opened, the steps and the numbers below say these, so the row doesn't repeat them */}
         {open ? <span className="hidden lg:block" /> : <MiniSteps steps={steps} />}
         {open ? <span className="hidden lg:block" />
+          // 1 Dec (her review: advice and warnings were the same amber): colour only when something needs attention
+          // (the words say what is wrong, so colour is never the only signal); after a shortlist the advice is plain,
+          // like "Reply by", and short enough for this column's 136px
           : warn ? <p className="text-[13px] text-amber-700 whitespace-nowrap">{warn[0]} <b className="font-semibold">{warn[1]}</b></p>
-          : r.status === 'shortlisted' ? <p className="text-[13px] leading-tight text-amber-800"><b className="block font-semibold">Get ready</b>Watch your email</p>
+          : r.status === 'shortlisted' ? <Labelled label="Next:" value="check email" />
           : <Labelled label="Reply by" value={when} />}
         <div className="flex items-center gap-3 lg:justify-between">
           <span data-pill={r.id} className={`shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold rounded-full px-2.5 py-0.5 ${PILL[key]}`}>

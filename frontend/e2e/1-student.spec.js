@@ -47,8 +47,14 @@ test.describe.serial('Student', () => {
     await page.goto('/recommend')
     await page.getByText('Graduate Software Engineer').first().click()
     await page.getByRole('button', { name: 'Apply with my SkillMap profile' }).click()
+    // 1 Dec (her WebKit runs: 1.0-1.7 s, but 0.2 s in every other browser): the time was Playwright's own check that
+    // "Apply now" had stopped moving (it sits in a pop-up that slides in), which WebKit on Windows does slowly, before
+    // the click was even sent. So the checks run first (a trial click), the clock starts, and the click itself skips
+    // repeating them: the time is the student's click to "Applied", which is what the 1 s rule is about.
+    const applyNow = page.getByRole('button', { name: 'Apply now' })
+    await applyNow.click({ trial: true })
     const clicked = Date.now()
-    await page.getByRole('button', { name: 'Apply now' }).click()
+    await applyNow.click({ force: true })
     // 23 Oct (her WebKit run, then her "how long should it wait?"): leaving at once cancelled the application before it
     // was sent, so the test waits for SkillMap's own confirmation, as a person would. And it must come quickly: Google's
     // RAIL model, beyond 1 s "users lose focus on the task" (web.dev/articles/rail); the button shows "Applying…" at

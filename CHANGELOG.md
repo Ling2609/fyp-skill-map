@@ -3,6 +3,30 @@
 What changed, when, and in which commit. Newest first. Built from `git log` (full detail: `git log --oneline`).
 Planning, reasoning and research behind each decision are in the project roadmap and references.
 
+## 1 Dec 2026 — Messages from real data, who posted a job, seed data in every state, test hardening
+
+- **No fixed claims (rule: every factual sentence is chosen from real data, unknown = claim nothing):** the "employer
+  left" and "closed without filling" notes say whether someone was already accepted (`job_stats.accepted`; `EmployerLeft.jsx`);
+  the Delete-employer form and its confirmation show THIS employer's real effects (`GET /admin/users/{id}/delete-employer`,
+  `deleteEffects.js`), and the form stays off if they can't be loaded; deactivate/reactivate explain what happens for the
+  account's role; the employer Dashboard says "everyone who fits" only when the list holds everyone (`graduates_total`);
+  "Similar jobs" became "More {category} jobs" (hidden without a category); a sweep of all 1,056 sentences fixed 11 more
+  (email vs phone after shortlisting, "decisions are not emailed", "no live jobs right now", grades are not the only source).
+- **Who posted a job (Job Detail):** an "Approved by the career office" seal after the company name (hover, tap or focus
+  explains it; only while the employer is approved), the company name links to its website when given (`siteOf.js`); what the
+  ad asks for is a labelled list in the job description card; "Reply by" joins the salary line; phones remember the last view.
+- **Admin accounts:** `scripts/tools/remove_admin.py` removes one on the server (details replaced, decisions keep an author,
+  never the last admin); Account settings says so.
+- **UI:** the sign-in story keeps playing while you type (pauses on hover, keyboard focus on the chapters, or a chapter
+  click); My Profile's tabs and tools stay on one line (icons below about 1,070px); My Applications' note column is amber only
+  for warnings ("Next: check email" after a shortlist).
+- **Seed data:** `scripts/tools/seed_states.py`: 2 admins, 7 employers and 9 named + N generated students in every state
+  (`--students N`, `--remove`); no AI calls.
+- **Dependencies:** react-router 7.18.7 and cross-spawn 7.1.2 (npm advisories published 1 Dec); `npm audit` 0.
+- **Tests:** sign-in helper waits for the Dashboard to finish loading (Firefox aborted navigations); TC-28 times the real click
+  (WebKit's pre-click check had been counted). Evidence: pytest 325 (78% coverage), Vitest 166, e2e 18/18 on Chromium,
+  Firefox, WebKit, Edge and Chrome (WebKit apply 171 ms), pip-audit, bandit and npm audit clean.
+
 ## 26–30 Nov 2026 — Deployment, final evidence, UI review rounds, and the 30 Nov audit fixes
 
 - **Deployment (`bd94bc5`, `a548518`, 26 Nov):** Google Cloud VM (Singapore) with Caddy (HTTPS, Let's Encrypt), nginx serving

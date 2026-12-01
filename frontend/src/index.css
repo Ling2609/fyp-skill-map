@@ -2622,3 +2622,17 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .row-menu-trigger { width: 36px; min-width: 36px; height: 36px; }
   *:has(> .row-menu-trigger) > :is(a, button):not(.row-menu-trigger) { min-height: 36px; height: 36px; }
 }
+
+
+/* 1 Dec (her review: the tabs and the three tools wrapped onto two lines at 1366): when the row is narrower than
+   the tabs plus the labelled buttons (about 1,070px), Preview and Profile & privacy show as icons (their names stay
+   in the tooltip and for screen readers); narrower still, the tabs tighten as on phones */
+.profile-tabs { container: proftabs / inline-size; }
+@container proftabs (max-width: 1079px) {
+  .ph-icon { width: 36px; padding: 0 !important; justify-content: center; }
+  .ph-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container proftabs (max-width: 899px) {
+  .profile-tabs [role="tablist"] { gap: 2px; }
+  .profile-tabs [role="tablist"] > button { padding: 0 10px; gap: 6px; }
+}

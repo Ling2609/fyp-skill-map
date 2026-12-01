@@ -5,8 +5,8 @@ import Logo from './Logo'
 
 // ── The SkillMap intro on the entry screens (19 Nov, her approved mock review/auth-intro.html) ─────────────────────
 // Apple's product pages keep one object still while the words change around it, one idea per beat: here the map
-// stage stays and SkillMap's own story plays on it. Sign-up research: the intro never blocks the form, so it pauses
-// while you type, while you hover it, or when you press the chapter you are on (WCAG 2.2.2: moving content can be
+// stage stays and SkillMap's own story plays on it. Sign-up research: the intro never blocks the form. It pauses
+// while you hover it or when you press the chapter you are on (1 Dec: no longer while typing, her request) (WCAG 2.2.2: moving content can be
 // stopped; her request: no separate pause button). Each chapter lasts as long as its animation plus a short read, and
 // the story loops. Reduced motion: nothing plays; the chapters still step through it.
 // [chapter label, title, sentence, stage beat, seconds]
@@ -32,10 +32,10 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 export function AuthIntro({ story = 's', headline, lede }) {
   const list = STORIES[story] || STORIES.s
   const [beat, setBeat] = useState(1)
-  const [held, setHeld] = useState({ hover: false, typing: false, user: false })
+  const [held, setHeld] = useState({ hover: false, focus: false, user: false })
   const [still] = useState(reducedMotion)
   const box = useRef(null), stage = useRef(null)
-  const paused = still || held.hover || held.typing || held.user
+  const paused = still || held.hover || held.focus || held.user
 
   // a new story (Register's Student / Employer switch) starts at its first chapter
   const [shownStory, setShownStory] = useState(story)
@@ -64,14 +64,9 @@ export function AuthIntro({ story = 's', headline, lede }) {
     return () => cancelAnimationFrame(id)
   }, [beat, list, story])
 
-  // typing in the form holds the story; leaving the form lets it carry on
-  useEffect(() => {
-    const onIn = (e) => { if (e.target.closest?.('.auth-card')) setHeld(h => ({ ...h, typing: true })) }
-    const onOut = (e) => { if (!e.relatedTarget?.closest?.('.auth-card')) setHeld(h => ({ ...h, typing: false })) }
-    document.addEventListener('focusin', onIn)
-    document.addEventListener('focusout', onOut)
-    return () => { document.removeEventListener('focusin', onIn); document.removeEventListener('focusout', onOut) }
-  }, [])
+  // 1 Dec (her review: the story stopped as soon as she clicked into the form): it keeps playing while you type; it
+  // still pauses on hover, on keyboard focus on the chapters, or on the current chapter (WCAG 2.2.2), and never
+  // moves with reduced motion
 
   const next = () => setBeat(b => (b < list.length ? b + 1 : 1))
   const pick = (i) => {
@@ -108,7 +103,10 @@ export function AuthIntro({ story = 's', headline, lede }) {
         onMouseEnter={() => setHeld(h => ({ ...h, hover: true }))} onMouseLeave={() => setHeld(h => ({ ...h, hover: false }))}>
         <div ref={stage} className="sm-stage" data-story={story} data-beat="0" dangerouslySetInnerHTML={{ __html: STAGE_HTML }} />
       </div>
-      <ol className={`sm-chapters ${paused ? 'paused' : ''}`}>
+      {/* 1 Dec (W3C carousel pattern): keyboard focus on the chapters holds the story, like hovering it does */}
+      <ol className={`sm-chapters ${paused ? 'paused' : ''}`}
+        onFocus={() => setHeld(h => ({ ...h, focus: true }))}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(h => ({ ...h, focus: false })) }}>
         {list.map((b, i) => {
           const n = i + 1, now = n === beat
           // 25 Nov (Lighthouse, WCAG 2.5.3 Label in Name): the spoken name starts with the words on screen
