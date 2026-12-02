@@ -64,7 +64,7 @@ jobs:
             backend/requirements.txt
             backend/requirements-dev.txt
       - name: Sentence model cache (all-MiniLM-L6-v2, downloaded once)
-        uses: actions/cache@v4
+        uses: actions/cache@v5   # 2 Dec: v5 runs on Node 24 (v4 targeted Node 20)
         with:
           path: ~/.cache/huggingface
           key: hf-all-MiniLM-L6-v2

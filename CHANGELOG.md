@@ -21,6 +21,9 @@ Planning, reasoning and research behind each decision are in the project roadmap
   on local Docker the script marks its own new test account as email-verified (required since 23 Nov), so checks 6-8
   run again instead of failing. The other scripts that wait for the backend (`all_browsers.sh`, the load and
   response-time runs) also ask `/` now.
+- **After the first CI run:** `test_evaluation_runs.py` names the run-6 (DeBERTa) summary instead of taking the first
+  of two files (file order differs on Linux); `ws` 8.23.1 / 7.5.14 (advisory GHSA-37g9-w4hg-h9qr, published 2 Dec; only
+  the Lighthouse tool uses it); `actions/cache@v5` (Node 24).
 - **Setup** now ends on the Dashboard (the intro and the five ways to add evidence) instead of My Profile › Modules.
 
 ## 1 Dec 2026 — Messages from real data, who posted a job, seed data in every state, test hardening
