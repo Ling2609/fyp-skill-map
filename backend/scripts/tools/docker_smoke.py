@@ -67,7 +67,7 @@ def keep_alive_check(api, idle_seconds):
     # 26 Nov: https and a path prefix too (the live site answers on https://<site>/api; port 80 only redirects)
     conn = (http.client.HTTPSConnection(u.hostname, u.port or 443, timeout=30) if u.scheme == "https"
             else http.client.HTTPConnection(u.hostname, u.port or 80, timeout=30))
-    path = u.path.rstrip("/") + "/openapi.json"
+    path = u.path.rstrip("/") + "/"   # 2 Dec: / answers in every mode; production has no /openapi.json
     try:
         conn.request("GET", path)
         conn.getresponse().read()
