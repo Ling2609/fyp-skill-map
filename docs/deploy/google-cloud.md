@@ -100,6 +100,7 @@ Finally, **delete the files from the bucket** (they hold real data) and the GitH
 | Backend log | `docker compose -f docker-compose.prod.yml logs -f backend` |
 | Deploy a code change (pushed to GitHub) | `git pull && docker compose -f docker-compose.prod.yml up -d --build` |
 | Fetch live jobs | `docker compose -f docker-compose.prod.yml exec backend python scripts/live_jobs/fetch_live_jobs.py --use-cache` (new jobs show on the next Job Matches; both caches update themselves) |
+| Copy live jobs the laptop already has (0 credits, no AI) | laptop, from `backend/`: `python scripts/tools/transfer_live_jobs.py export data/live_jobs_export.json`; upload it to `backend/data/` on the VM (SSH window → ⋮ → Upload file, then `mv ~/live_jobs_export.json ~/skillmap/backend/data/`); then `docker compose -f docker-compose.prod.yml exec backend python scripts/tools/transfer_live_jobs.py import data/live_jobs_export.json` (add `--dry-run` first to see the counts). New ads show on the next Job Matches. |
 | Back up the database | `docker compose -f docker-compose.prod.yml exec -T db pg_dump -U skillmap -Fc skillmap > backup-$(date +%F).dump` |
 
 **Before the trial ends** (90 days after sign-up): make a backup, download it (SSH window → ⋮ → Download file), then

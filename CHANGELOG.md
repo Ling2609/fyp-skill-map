@@ -24,6 +24,10 @@ Planning, reasoning and research behind each decision are in the project roadmap
 - **After the first CI run:** `test_evaluation_runs.py` names the run-6 (DeBERTa) summary instead of taking the first
   of two files (file order differs on Linux); `ws` 8.23.1 / 7.5.14 (advisory GHSA-37g9-w4hg-h9qr, published 2 Dec; only
   the Lighthouse tool uses it); `actions/cache@v5` (Node 24).
+- **Copy finished live ads between databases** (`scripts/tools/transfer_live_jobs.py export|import`): live JSearch ads
+  with their checked skills, from the laptop to the server, so the server spends no JSearch credits or AI tokens on them
+  again; adds only ads the database doesn't have (same id, or same title + company + location), `--dry-run`,
+  `--hide-missing`; employer posts and anything about a person are never copied. 4 tests.
 - **Setup** now ends on the Dashboard (the intro and the five ways to add evidence) instead of My Profile › Modules.
 
 ## 1 Dec 2026 — Messages from real data, who posted a job, seed data in every state, test hardening
