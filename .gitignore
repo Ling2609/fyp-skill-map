@@ -5,6 +5,7 @@ backend/**/__pycache__/
 backend/.env
 backend/data/*.csv
 !backend/data/learning_resources_curated.csv
+
 # Public reference data downloaded by hand (ESCO, O*NET): large, re-downloadable, see README
 backend/data/external/
 backend/data/relation_model*/
@@ -20,6 +21,8 @@ Thumbs.db
 
 # Live job API cache (third-party data, regenerate with fetch_live_jobs.py)
 backend/data/live_jobs_cache.json
+backend/data/live_jobs_export.json
+
 # Job skill extraction evaluation sample (E1): full ad text copied from the JSearch cache (same reason as the cache); gold/scores keep the job refs
 docs/evidence/job_skill_extraction/ads.json
 docs/evidence/job_skill_extraction/ads.md
