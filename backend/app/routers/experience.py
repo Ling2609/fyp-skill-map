@@ -12,7 +12,7 @@ and not a plan). A skill the AI can't point to in her words is dropped, so nothi
 Routes sit under /profile like the other evidence: /profile/experiences, /profile/experiences/suggest.
 """
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.services.rate_limit import ai_limit
@@ -75,8 +75,7 @@ class ExperienceOut(BaseModel):
     mapped_skills: list[str]
     added_skills: list[str] | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
 
 
 def experience_prompt(kind: str, role: str, organisation: str, description: str) -> str:

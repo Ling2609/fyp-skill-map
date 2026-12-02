@@ -2636,3 +2636,87 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .profile-tabs [role="tablist"] { gap: 2px; }
   .profile-tabs [role="tablist"] > button { padding: 0 10px; gap: 6px; }
 }
+
+/* 2 Dec: the empty Dashboard's intro (StartScene.jsx): two mascots fuse into the SkillMap mark and pop back out.
+   Base styles are the finished picture; each animation runs from its start state into it, once (about 4.5 s).
+   Reduced motion: no animation, the still picture stays. */
+.start-scene svg { font-family: inherit; overflow: visible; }
+.ss-stage { background: none; border: 0; padding: 0; }
+.ss-stage.paused * { animation-play-state: paused !important; }
+.ss-tile { fill: var(--color-accent); transform-box: fill-box; transform-origin: center; }
+.ss-map { fill: #fff; animation: ss-map-fill 4.5s both; }
+.ss-map-mid { fill: var(--color-accent); fill-opacity: .18; }
+.ss-fold-in { transform-box: fill-box; transform-origin: center; animation: ss-fold 4.5s cubic-bezier(.5, 0, .2, 1) both; }
+.ss-route { fill: none; stroke: var(--color-accent); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 100 100;
+  animation: ss-draw .6s cubic-bezier(.45, 0, .3, 1) 2.5s both; }
+.ss-end { fill: var(--color-accent); } .ss-end.hollow { fill: #fff; stroke: var(--color-accent); stroke-width: 2.4; }
+.ss-head { fill: #fff; }
+.ss-blush { fill: #f4a3a0; opacity: .7; }
+.ss-eyes-open { fill: var(--color-ink); animation: ss-out .1s 3.4s both; }
+.ss-eyes-happy { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; animation: ss-show .1s 3.4s both; }
+.ss-mouth { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; }
+.ss-spark { fill: var(--color-partial); }
+.ss-word { font-size: 30px; font-weight: 800; letter-spacing: -.03em; fill: var(--color-ink); }
+.ss-tag { font-size: 14px; font-weight: 500; fill: var(--color-muted); }
+.ss-name { font-size: 14px; font-weight: 600; fill: var(--color-muted); }
+.ss-in { animation: ss-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
+.ss-pop { transform-box: fill-box; transform-origin: center; animation: ss-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d); }
+/* each one shows its part, then shrinks into the logo's dot, gone; then pops back out where it stands */
+.ss-morph { transform-box: fill-box; transform-origin: center; animation: ss-morph 4.5s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes ss-morph {
+  0%   { opacity: 0; transform: scale(.5); }
+  7%   { opacity: 1; transform: scale(1.1); }
+  11%  { transform: none; }
+  38%  { opacity: 1; transform: none; }
+  50%  { opacity: 1; transform: translate(var(--hx), var(--hy)) scale(.12); }
+  52%  { opacity: 0; transform: translate(var(--hx), var(--hy)) scale(.12); }
+  72%  { opacity: 0; transform: scale(0); }
+  86%  { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 1; transform: none; }
+}
+/* their things (book + stars, job ad + slots) fold away with them and come back with them */
+.ss-prop { animation: ss-prop 4.5s ease-in-out both; }
+/* 2 Dec: they don't come back; the speech bubbles take their place */
+@keyframes ss-prop { 0%, 38% { opacity: 1; } 46%, 100% { opacity: 0; } }
+.ss-prop { opacity: 0; }
+.ss-bubble { fill: #fff; stroke: var(--color-line-strong); stroke-width: 1.5; stroke-linejoin: round; }
+.ss-say { font-size: 12px; font-weight: 500; fill: var(--color-ink-soft); } .ss-say.strong { font-weight: 800; fill: var(--color-ink); }
+/* "matches them by skills" gives way to the thank-you */
+.ss-tag-first { opacity: 0; animation: ss-tag-swap 6.2s both; }
+@keyframes ss-tag-swap { 0%, 55% { opacity: 0; transform: translateY(8px); } 62%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+.ss-thanks { fill: var(--color-accent-strong); font-weight: 700; animation: ss-show .5s 6s both; }
+.ss-talk-line { display: none; }
+@media (max-width: 639px) {
+  .start-scene .ss-talk, .start-scene .ss-name { display: none; }
+  .ss-talk-line { display: block; margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--color-ink-soft);
+    animation: ss-show .5s 4.5s both; }
+  .ss-talk-line b { color: var(--color-ink); }
+  .ss-stage.paused + .ss-talk-line { animation-play-state: paused; }
+}
+.ss-fly { animation: ss-fly .55s cubic-bezier(.3, 0, .2, 1) both; animation-delay: var(--d); }
+@keyframes ss-fly { from { transform: translate(var(--fx), var(--fy)) scale(.3); } }
+.ss-book { fill: #fff; stroke: var(--color-accent); stroke-width: 2.5; stroke-linejoin: round; }
+.ss-book-line { stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; opacity: .5; }
+.ss-star { fill: var(--color-partial); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+.ss-ad { fill: #fff; stroke: var(--color-line-strong); stroke-width: 1.5; }
+.ss-ad-line { fill: var(--color-line-strong); } .ss-ad-line.soft { fill: var(--color-line); }
+.ss-slot { fill: #fff; stroke: var(--color-have); stroke-width: 2; stroke-dasharray: 3 2.5; }
+/* the map lies big and flat under them, then folds up into the logo as they arrive */
+@keyframes ss-fold {
+  0%   { opacity: 0; transform: translateY(30px) scale(2.2, .9); }
+  10%  { opacity: 1; transform: translateY(30px) scale(2.2, .9); }
+  36%  { transform: translateY(30px) scale(2.2, .9); }
+  50%  { transform: translateY(-2px) scale(.94); }
+  56%  { transform: none; }
+}
+@keyframes ss-map-fill { 0%, 44% { fill: var(--color-accent-soft); } 50%, 100% { fill: #fff; } }
+@keyframes ss-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes ss-pop { from { opacity: 0; transform: scale(0); } }
+@keyframes ss-draw { from { stroke-dashoffset: 100; opacity: 0; } 2% { opacity: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ss-out { to { opacity: 0; } }
+@keyframes ss-show { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .start-scene * { animation: none !important; }
+  .ss-eyes-open { opacity: 0; }
+  .ss-stage { cursor: default; }
+}

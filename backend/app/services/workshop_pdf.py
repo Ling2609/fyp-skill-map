@@ -1,6 +1,6 @@
 """A workshop proposal (routers/workshop.py) as an A4 PDF, in the same type and margins as the learning plan PDF."""
 from io import BytesIO
-from xml.sax.saxutils import escape  # nosec B406
+from xml.sax.saxutils import escape  # escape() only escapes text for the PDF; no XML is parsed  # nosec B406
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_JUSTIFY

@@ -272,7 +272,7 @@ def change_password(payload: PasswordChange, background: BackgroundTasks, db: Se
     background.add_task(send_email, current_user.email, *account_emails.password_changed(
         current_user.first_name, current_user.username))
     # Bandit B105: reviewed, the OAuth2 token type, not a password
-    return {"access_token": _login_token(current_user), "token_type": "bearer"}  # nosec B105
+    return {"access_token": _login_token(current_user), "token_type": "bearer"}  # "bearer" is the OAuth token type, not a secret  # nosec B105
 
 
 # The privacy notice a new user accepts: the date of the newest entry in frontend/src/pages/privacyText.js VERSIONS
@@ -604,7 +604,7 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
                                                          user, via="login", pwd=_pw_stamp(user)),
                                                      "verification": jsonable_encoder(state)})
     # Bandit B105: reviewed, the OAuth2 token type, not a password
-    return {"access_token": _login_token(user), "token_type": "bearer"}  # nosec B105
+    return {"access_token": _login_token(user), "token_type": "bearer"}  # "bearer" is the OAuth token type, not a secret  # nosec B105
 
 
 # ── Registration email verification (23 Nov) ─────────────────────────────────────────────────────────────────────
@@ -637,7 +637,7 @@ def verify_email(payload: VerifyEmailIn, db: Session = Depends(get_db)):
     db.refresh(user)
     out = {"verified": True, "role": user.role.value}
     if claims.get("via") == "login" and claims.get("pwd") == _pw_stamp(user) and user.is_active:
-        out.update(access_token=_login_token(user), token_type="bearer")  # nosec B106 (token type, not a password)
+        out.update(access_token=_login_token(user), token_type="bearer")  # "bearer" is the token type, not a password  # nosec B106
     return out
 
 
@@ -667,7 +667,7 @@ FORGOT_REPLY = {"message": "If an account exists, a 6-digit code has been sent t
 INVALID_CODE = "Wrong or expired code."
 RESET_PASS_MINUTES = 10
 # Bandit B105: reviewed, a message to the user, not a password
-EXPIRED_PASS = "This reset has expired. Please start again."  # nosec B105
+EXPIRED_PASS = "This reset has expired. Please start again."  # a message shown to the user, not a password  # nosec B105
 
 
 def _reset_key() -> str:

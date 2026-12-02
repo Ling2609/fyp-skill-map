@@ -108,7 +108,7 @@ def start_server():
         if proc.poll() is not None:
             sys.exit(f"The server stopped while starting:\n{open(path('server.log'), encoding='utf-8').read()[-2000:]}")
         try:
-            if httpx.get(BASE + "/openapi.json", timeout=2).status_code == 200:
+            if httpx.get(BASE + "/", timeout=2).status_code == 200:
                 return proc, time.perf_counter() - t0
         except httpx.HTTPError:
             pass

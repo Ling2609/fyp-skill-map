@@ -1,7 +1,8 @@
 # 30 Nov 2026 (audit item 10: no CI, so "0 findings" files went stale): the checks that need no database, no AI key
-# and no model files run on every push and pull request. The integration suite (backend/tests, ~9 minutes, a
-# PostgreSQL database and the skill-relationship model) and the browser tests (e2e/) are run locally before a release,
-# as docs/testing describes.
+# and no model files run on every push and pull request.
+# 2 Dec (code audit item 2): the integration suite (backend/tests, ~11 minutes) runs here too, on a throwaway
+# PostgreSQL 18 (the version the app uses). It needs no AI key, no MongoDB and no relationship model: tests/conftest.py
+# turns those off. The browser tests (e2e/) are still run locally before a release, as docs/testing describes.
 # 30 Nov: action versions that run on Node 24 (v4/v5 targeted Node 20, which GitHub retires)
 name: checks
 
@@ -32,6 +33,45 @@ jobs:
         run: python -m bandit -r app -q
       - name: Unit tests (no database, no network)
         run: python -m pytest tests_unit -q
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: skillmap
+          POSTGRES_PASSWORD: ci-only-throwaway-password   # a database that exists only for this run
+          POSTGRES_DB: skillmap_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U skillmap" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      # tests/conftest.py wipes TEST_DATABASE_URL and refuses to run if it is the same database as DATABASE_URL
+      DATABASE_URL: postgresql://skillmap:ci-only-throwaway-password@localhost:5432/skillmap_not_used
+      TEST_DATABASE_URL: postgresql+psycopg2://skillmap:ci-only-throwaway-password@localhost:5432/skillmap_test
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-dev.txt
+      - name: Sentence model cache (all-MiniLM-L6-v2, downloaded once)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+      - name: Install (CPU-only PyTorch, as the Docker image)
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt -r requirements-dev.txt
+      - name: Integration tests (API + PostgreSQL)
+        run: python -m pytest tests -q
 
   frontend:
     runs-on: ubuntu-latest

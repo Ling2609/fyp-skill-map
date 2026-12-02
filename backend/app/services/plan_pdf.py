@@ -14,7 +14,7 @@ import re
 from datetime import date
 from io import BytesIO
 # Bandit B406: reviewed, escapes text written INTO the PDF; no XML is read or parsed
-from xml.sax.saxutils import escape  # nosec B406
+from xml.sax.saxutils import escape  # escape() only escapes text for the PDF; no XML is parsed  # nosec B406
 
 from markdown_it import MarkdownIt
 from reportlab.lib import colors

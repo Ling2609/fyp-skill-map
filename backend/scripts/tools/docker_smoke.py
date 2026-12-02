@@ -20,12 +20,18 @@ What it checks, in this order (each prints PASS or FAIL; the exit code is 1 if a
   4. the built JavaScript file is served             9. idle connections stay open past 5 s (keep-alive 15 s;
   5. the database holds job data                        the load test's dropped connections came from the 5 s default)
 Check 5 fails on an empty database: restore the dump (README, "Run with Docker") or load jobs first.
+
+2 Dec: check 1 asks / (the API's status), not /openapi.json, which PRODUCTION=1 no longer serves (code audit item 1).
+Since 23 Nov a new account must verify its email before it can sign in. On local Docker (not --live) the script marks
+ITS OWN test account as verified in the Docker database (`docker compose exec db psql`), the step a person does by
+typing the emailed code, then signs in; if that isn't possible, checks 6-8 are skipped with the reason.
 """
 import argparse
 import http.client
 import json
 import re
 import secrets
+import subprocess  # runs only `docker compose exec` with fixed arguments (verify_in_docker)  # nosec B404
 import sys
 import time
 import urllib.error
@@ -74,6 +80,19 @@ def keep_alive_check(api, idle_seconds):
         conn.close()
 
 
+def verify_in_docker(username: str) -> bool:
+    """Marks the script's own new test account as email-verified in the Docker database (local Docker only)."""
+    if not re.fullmatch(r"dockersmoke[0-9a-f]{6}", username):     # only ever the account this script just made
+        return False
+    sql = f"update users set email_verified_at = now() where username = '{username}' and email_verified_at is null"  # name checked against a fixed pattern above  # nosec B608
+    try:
+        r = subprocess.run(["docker", "compose", "exec", "-T", "db", "psql", "-U", "skillmap", "-d", "skillmap", "-c", sql],
+                           capture_output=True, text=True, timeout=60)  # fixed docker command, no shell  # nosec B603 B607
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return r.returncode == 0 and "UPDATE 1" in r.stdout
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--api", default="http://localhost:8000")
@@ -83,7 +102,7 @@ def main():
     a = ap.parse_args()
     api, web = a.api.rstrip("/"), a.web.rstrip("/")
 
-    status, _, why = call("GET", api + "/openapi.json")
+    status, _, why = call("GET", api + "/")
     if status == 0:
         sys.exit(f"FAIL  the API does not answer at {api}: {why}\nIs `docker compose up` finished? Check `docker compose ps` and `docker compose logs backend`.")
     check("1. the API answers", status == 200, f"HTTP {status}")
@@ -129,6 +148,18 @@ def main():
     token = None
     if registered:
         s2, _, body2 = call("POST", api + "/auth/login", {"email": user, "password": password})
+        if s2 != 200:
+            # a new account waits for email verification (23 Nov): do the person's step for this test account only
+            if not verify_in_docker(user):
+                for n in ("6. a student can register and sign in", "7. a signed-in call reads the database (/profile/skills)",
+                          "8. the student can delete their account again"):
+                    print(f"SKIP  {n}  (couldn't mark the test account verified with `docker compose exec db psql`; "
+                          "do it by hand in the browser)", flush=True)
+                ok, why = keep_alive_check(api, a.idle)
+                check(f"9. an idle connection stays open for {a.idle:g} s (uvicorn --timeout-keep-alive 15)", ok, why)
+                print(f"\n{sum(results)} of {len(results)} checks passed (3 skipped).")
+                sys.exit(0 if all(results) else 1)
+            s2, _, body2 = call("POST", api + "/auth/login", {"email": user, "password": password})
         if s2 == 200:
             token = json.loads(body2).get("access_token")
     check("6. a student can register and sign in", bool(token), f"register HTTP {s}" + ("" if registered else f": {body[:120]}"))

@@ -403,7 +403,7 @@ class SkillExtractor:
             reached = reached or got is not None
             got = got or {}
             # Bandit B105: reviewed, "pass" = reading pass 1 or 2, not a password
-            items += [{**sk, "pass": 1, "sentence_id": sid}  # nosec B105
+            items += [{**sk, "pass": 1, "sentence_id": sid}  # "pass" is the extraction pass number, not a password  # nosec B105
                        for sid, sks in got.items() if sid in batch for sk in sks]
             answered |= set(got) & set(batch)
         if ids and not reached:
@@ -417,7 +417,7 @@ class SkillExtractor:
                 batch = missing[start:start + SENTENCES_PER_CALL]
                 got = self._ask_sentences(title, [lines[i] for i in batch], retries) or {}
                 # Bandit B105: reviewed, reading pass 2, not a password
-                items += [{**sk, "pass": 2, "sentence_id": sid}  # nosec B105
+                items += [{**sk, "pass": 2, "sentence_id": sid}  # "pass" is the extraction pass number, not a password  # nosec B105
                           for sid, sks in got.items() if sid in batch for sk in sks]
                 answered |= set(got) & set(batch)
         self.last_coverage = (len(answered), len(ids))     # sentences answered / sentences in the ad

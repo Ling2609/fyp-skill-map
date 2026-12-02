@@ -28,7 +28,7 @@ from app.models.profile import UserCertification, UserProject
 from app.models.programme import AdminAction
 from app.models.user import User, UserRole
 from app.models.user_module import UserModule
-from app.routers.auth import get_current_user
+from app.auth.guards import require_admin   # 2 Dec (code audit): the one shared copy of the role check
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -40,12 +40,6 @@ GAPS_TOP = 8
 # server that has never worked it out (just started) makes a request wait; warm_gaps() does that at start-up.
 _gaps_cache = {"at": 0.0, "value": None}
 _gaps_busy = threading.Lock()
-
-
-def require_admin(current_user: User = Depends(get_current_user)) -> User:
-    if current_user.role != UserRole.admin:
-        raise HTTPException(status_code=403, detail="Admins only.")
-    return current_user
 
 
 def check_admin_schema():

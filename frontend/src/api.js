@@ -1,5 +1,16 @@
 import axios from 'axios'
 
+// 2 Dec (code audit item 4): every request has a time limit, so a hung backend ends in the page's own "Couldn't
+// load" message instead of a spinner that never stops. Reading a page: 20 s; the matching pages, which can be slow
+// on a server that has just started: 60 s; anything that saves or asks the AI (chat, plans, PDFs, reading a job ad,
+// skill suggestions): 120 s. A call that sets its own timeout keeps it.
+export const TIMEOUT_READ = 20000, TIMEOUT_MATCHING = 60000, TIMEOUT_WRITE = 120000
+const MATCHING = /^\/(recommend|skillgap)/
+export function timeoutFor(method = 'get', url = '') {
+  if (method.toLowerCase() !== 'get') return TIMEOUT_WRITE
+  return MATCHING.test(url) ? TIMEOUT_MATCHING : TIMEOUT_READ
+}
+
 const api = axios.create({
   // Set VITE_API_URL in frontend/.env for Docker/deployment; falls back to local dev
   baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8000',
@@ -9,6 +20,7 @@ const api = axios.create({
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
   if (token) config.headers.Authorization = `Bearer ${token}`
+  if (!config.timeout) config.timeout = timeoutFor(config.method, config.url)
   return config
 })
 

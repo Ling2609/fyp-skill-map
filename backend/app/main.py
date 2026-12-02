@@ -20,6 +20,9 @@ async def lifespan(app: FastAPI):
     check_outbox()           # 23 Nov: E2E_OUTBOX only on the skillmap_e2e database
     from app.services.production import check_production
     check_production()       # 24 Nov (deployment audit): PRODUCTION=1 refuses unsafe settings
+    from app.config import setting_typos
+    for typo in setting_typos():   # 2 Dec (code audit item 7): e.g. PRODCUTION=1 would be ignored without a word
+        print(f"WARNING: {typo}", flush=True)
     from app.routers.profile import check_profile_schema
     check_profile_schema()   # the same for migrate_profile_skill_evidence.py
     from app.routers.jobs import check_jobs_schema
@@ -64,7 +67,10 @@ async def lifespan(app: FastAPI):
 
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="FYP Skill Map API", version="0.1.0", lifespan=lifespan)
+# 2 Dec (code audit item 1 + re-audit): no Swagger UI, ReDoc or /openapi.json on the real server (nginx passes /api/
+# through, so /api/docs and /api/openapi.json listed every endpoint to anyone). The healthchecks read / instead.
+from app.config import docs_urls  # noqa: E402
+app = FastAPI(title="FYP Skill Map API", version="0.1.0", lifespan=lifespan, **docs_urls(settings.production))
 
 
 @app.middleware("http")

@@ -12,6 +12,7 @@ import { greeting } from '../../greeting'
 import { NOT_VIEWED_TIP } from './statuses'
 import InviteLabel from '../../components/InviteLabel'
 import InfoTip from '../../components/InfoTip'
+import StartScene from '../../components/StartScene'
 import { RECORD_TIP } from '../../components/EmployerRecord'
 
 // Employer dashboard (12 Oct, her pick E after mock-ups A-E; references.md "Employer dashboard layout"; left column
@@ -389,13 +390,15 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
       )}
 
       {noJobs && (
-        <div className="flex-1 px-8 py-6">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6">
           {/* 19 Oct (her review: "make it fit screen"): the card fills the width; the three steps sit side by side
               (they are a real sequence, so they keep their numbers) and stack on a narrow screen */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-8">
+          <div className="flex min-h-0 flex-1 flex-col bg-white border border-slate-200 rounded-2xl p-8">
             <h2 className="text-lg font-semibold text-slate-900">Welcome, {user?.first_name}</h2>
             <p className="text-sm text-slate-600 mt-1">Three steps to your first graduate hire on SkillMap:</p>
-            <ol className="mt-5 grid gap-4 md:grid-cols-3">
+            {/* 2 Dec: the same first-use intro as the student's empty Dashboard, told from the employer's side */}
+            <StartScene role="employer" />
+            <ol className="mt-5 grid shrink-0 gap-4 md:grid-cols-3">
               {[['Write your job ad', 'SkillMap reads the skills it asks for.'],
                 ['Check the skills', 'They decide which graduates match.'],
                 ['Publish', 'Students see it in Job Matches and apply with their SkillMap profile.']].map(([t, d], i) => (

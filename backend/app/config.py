@@ -1,4 +1,8 @@
-from pydantic_settings import BaseSettings
+import difflib
+import os
+
+from dotenv import dotenv_values
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     database_url: str
@@ -57,8 +61,37 @@ class Settings(BaseSettings):
     # Where the frontend runs: GitHub sends the student back to <frontend_url>/github/callback after connecting
     frontend_url: str = "http://localhost:5173"
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"   # unknown keys in .env won't crash the app
+    # 2 Dec (code audit item 5): model_config replaces the inner "class Config", which Pydantic v3 removes.
+    # Unknown keys in .env are still ignored (it also holds E2E_DATABASE_URL and other keys for scripts), so a typo
+    # is caught by setting_typos() below instead of by refusing to start.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
 
 settings = Settings()
+
+
+def docs_urls(production: bool) -> dict:
+    """2 Dec (code audit item 1, and the re-audit): on the real server no API description at all, neither the
+    Swagger page nor /openapi.json (the endpoint list); on a developer's computer Swagger at /docs. Never ReDoc.
+    The healthchecks read / instead (docker-compose*.yml)."""
+    if production:
+        return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    return {"docs_url": "/docs", "redoc_url": None, "openapi_url": "/openapi.json"}
+
+
+def setting_typos(env_file: str = ".env") -> list[str]:
+    """2 Dec (code audit item 7): a key in .env or the environment that is almost, but not exactly, a setting's
+    name, e.g. PRODCUTION=1 for PRODUCTION. Such a key is ignored, so the check it was meant to turn on never runs;
+    the backend names it in the log at start-up (app/main.py)."""
+    known = {name.upper() for name in Settings.model_fields}
+    keys = set(os.environ)
+    if os.path.exists(env_file):
+        keys |= set(dotenv_values(env_file))
+    out = []
+    for key in sorted(k.upper() for k in keys):
+        if key in known or any(name in key for name in known):   # E2E_DATABASE_URL, TEST_DATABASE_URL: meant
+            continue
+        near = difflib.get_close_matches(key, known, n=1, cutoff=0.85)
+        if near:
+            out.append(f"{key} is not a setting; did you mean {near[0]}?")
+    return out

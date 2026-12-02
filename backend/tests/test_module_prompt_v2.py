@@ -23,6 +23,10 @@ def test_app_uses_v2_and_v1_is_kept_for_the_evaluations(monkeypatch):
     assert se.MODULE_EXTRACTED_BY == se.MODULE_EXTRACTED_BY_V2
 
 
+# 2 Dec (CI runs this suite now): v2b reads the O*NET tool list in data/external/, a download that is not in git
+@pytest.mark.skipif(not os.path.exists(os.path.join(os.path.dirname(__file__), "..", "data", "external",
+                                                    "onet_software_skills.csv")),
+                    reason="needs data/external/onet_software_skills.csv (downloaded, not in git)")
 def test_new_round_extracts_both_and_scores_v1_v2_v2b(tmp_path, monkeypatch):
     for attr in ("OUT", "load", "QWEN_PROMPT"):
         monkeypatch.setattr(v2.e1, attr, getattr(v2.e1, attr))

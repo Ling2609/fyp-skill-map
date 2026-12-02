@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session
 from app.database import engine, get_db
 from app.models.application import Application, JobInvitation, OutsideApplication
 from app.models.job import Job, JobSkill
-from app.models.user import User, UserRole
-from app.routers.auth import get_current_user
+from app.models.user import User
+from app.auth.guards import require_student   # 2 Dec (code audit): the one shared copy of the role check
 from app.services.employer_availability import employer_available, new_applications_open, decision_window_open
 
 router = APIRouter(prefix="/applications", tags=["applications"])
@@ -37,12 +37,6 @@ def check_applications_schema():
             "decline_reason" not in {c["name"] for c in inspect(engine).get_columns("job_invitations")}:
         raise RuntimeError("Database not updated: run  python migrations/migrate_invitation_replies.py  "
                            "from the backend folder, then start the backend again.")
-
-
-def require_student(current_user: User = Depends(get_current_user)) -> User:
-    if current_user.role != UserRole.student:
-        raise HTTPException(status_code=403, detail="Students only.")
-    return current_user
 
 
 def _job_open(job: Job) -> bool:

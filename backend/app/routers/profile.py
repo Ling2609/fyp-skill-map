@@ -22,7 +22,7 @@ import json
 import re
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from groq import Groq
 
 from app.services.rate_limit import AILimitReached, ai_create, ai_limit
@@ -116,8 +116,7 @@ class ProjectOut(BaseModel):
     outcome: str | None = None
     demo_url: str | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
 
 
 class CertOut(BaseModel):
@@ -129,8 +128,7 @@ class CertOut(BaseModel):
     added_skills: list[str] | None = None
     credly_url: str | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
 
 
 class AwardIn(BaseModel):
@@ -157,8 +155,7 @@ class AwardOut(BaseModel):
     mapped_skills: list[str]
     added_skills: list[str] | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
 
 
 class AboutIn(BaseModel):

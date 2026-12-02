@@ -1,0 +1,63 @@
+20 test students from 10 programme profiles.
+Server ready after 21.5 s. Warming up ...
+Stage 1/5: 5 students (190 s) ...
+   ... 30 s of 190 s, server CPU 6%
+   ... 61 s of 190 s, server CPU 1%
+   ... 91 s of 190 s, server CPU 0%
+   ... 122 s of 190 s, server CPU 0%
+   ... 152 s of 190 s, server CPU 0%
+   ... 183 s of 190 s, server CPU 54%
+Stage 2/5: 10 students (190 s) ...
+   ... 30 s of 190 s, server CPU 8%
+   ... 61 s of 190 s, server CPU 58%
+   ... 91 s of 190 s, server CPU 36%
+   ... 122 s of 190 s, server CPU 91%
+   ... 152 s of 190 s, server CPU 15%
+   ... 183 s of 190 s, server CPU 8%
+Stage 3/5: 20 students (190 s) ...
+   ... 30 s of 190 s, server CPU 364%
+   ... 61 s of 190 s, server CPU 73%
+   ... 91 s of 190 s, server CPU 75%
+   ... 122 s of 190 s, server CPU 103%
+   ... 152 s of 190 s, server CPU 174%
+   ... 183 s of 190 s, server CPU 59%
+Stage 4/5: 40 students (190 s) ...
+   ... 31 s of 190 s, server CPU 178%
+   ... 61 s of 190 s, server CPU 625%
+   ... 92 s of 190 s, server CPU 284%
+   ... 122 s of 190 s, server CPU 43%
+   ... 153 s of 190 s, server CPU 88%
+   ... 183 s of 190 s, server CPU 342%
+Stage 5/5: stress: 20 students, no reading time (190 s) ...
+   ... 31 s of 190 s, server CPU 705%
+   ... 61 s of 190 s, server CPU 827%
+   ... 92 s of 190 s, server CPU 806%
+   ... 122 s of 190 s, server CPU 600%
+   ... 153 s of 190 s, server CPU 938%
+   ... 183 s of 190 s, server CPU 554%
+
+Load test: students using SkillMap at the same time (one uvicorn process, client on the same machine)
+Each stage 180 s counted after 10 s of starting users; server start until it answered: 21.5 s
+
+Stage                                       calls  calls/s  failed   server CPU mean/max %   result
+5 students                                    439      2.4       0                24 / 121   pass
+10 students                                   921      5.1       0                51 / 189   pass
+20 students                                  1797     10.0       0               102 / 374   pass
+40 students                                  3458     19.2       0              307 / 1448   pass
+stress: 20 students, no reading time         4394     24.3       0              790 / 1562   no rule (stress)
+
+p95 per call (seconds)
+Call                              5 students   10 students   20 students   40 students        stress
+GET /auth/me                           0.013         0.013         0.015         0.066         0.560
+POST /recommend/                       0.370         0.520         0.800         3.100         4.200
+GET /profile/skills                    0.013         0.018         0.019         0.045         0.440
+GET /jobs/subcategories                0.007         0.009         0.009         0.027         0.460
+POST /skillgap/                        0.029         0.033         0.100         0.460         0.960
+GET /jobs/{id}/description             0.008         0.009         0.012         0.034         0.440
+GET /recommend/goal                    0.160         0.250         0.380         1.200         3.100
+GET /recommend/fit                     0.043         0.050         0.110         0.490         1.500
+
+PASS: every rule stage met its limit (1 s up to 20 students, 10 s at 40); every call's p95 stayed under 1 s up to 20 students (the rule fixed beforehand)
+Machine: os Windows-11-10.0.26300-SP0, cpu Intel64 Family 6 Model 170 Stepping 4, GenuineIntel, cores 22, python 3.13.7, ram_gb 31.5, locust 2.47.0
+[evaluation_runs] saved run 0dd791c4 at commit 90842bf (files changed since this commit: not exactly repeatable)
+Written ../docs/evidence/performance/load\summary.txt and the Locust tables in ../docs/evidence/performance/load.

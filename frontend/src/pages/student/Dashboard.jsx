@@ -13,6 +13,7 @@ import DeclineInvite from '../../components/DeclineInvite'
 import { FitStrip } from '../../components/FitBars'
 import { HALF_OR_MORE, shareOf } from '../../fitBands'
 import { errText } from './profileUtils'
+import StartScene from '../../components/StartScene'
 
 // Dashboard (9 Oct redesign, her choice after the "Dashboard on One Screen" mock-ups). A dashboard tells the student
 // what she doesn't know yet (NN/g: "communicating critical information"), so:
@@ -597,11 +598,12 @@ function StartCard({ onGo }) {
     { tab: 'awards', icon: '🏆', title: 'Awards', text: 'Competitions, scholarships, dean\'s list.' },
   ]
   return (
-    <Card>
-      <div className="px-4 sm:px-8 py-8">
+    <Card className="md:flex-1">
+      <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-8 py-8">
         <p className="text-title font-semibold tracking-tight text-ink">Add what you've done to see your matches</p>
         <p className="text-body text-faint mt-1">SkillMap turns your modules, projects, experience, certificates and awards into skills, then compares them with live jobs.</p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-6">
+        <StartScene />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-6 shrink-0">
           {steps.map(s => (
             <button key={s.tab} type="button" onClick={() => onGo(s.tab)}
               className="text-left border border-line rounded-panel p-4 hover:border-accent/40 hover:bg-accent-soft/40 transition">

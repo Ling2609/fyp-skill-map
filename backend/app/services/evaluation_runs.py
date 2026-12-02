@@ -19,7 +19,7 @@ import hashlib
 import os
 import platform
 # Bandit B404: reviewed, only to run "git" with fixed arguments (below)
-import subprocess  # nosec B404
+import subprocess  # only runs git with fixed arguments (below)  # nosec B404
 import uuid
 from datetime import datetime, timezone
 
@@ -41,7 +41,7 @@ def _git() -> dict:
     """The commit the code was at, and whether files had changed since (a dirty run can't be repeated exactly)."""
     def run(*args):
         # fixed "git" arguments chosen here, never user input; git is found on PATH, as in a terminal
-        return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, timeout=10).stdout.strip()  # nosec B603 B607
+        return subprocess.run(["git", *args], cwd=REPO, capture_output=True, text=True, timeout=10).stdout.strip()  # fixed git command, no shell, no user input  # nosec B603 B607
     try:
         return {"commit": run("rev-parse", "--short", "HEAD") or None,
                 "dirty": bool(run("status", "--porcelain", "--untracked-files=no"))}

@@ -68,7 +68,7 @@
     },
     {
       "name": "Job Detail (ad + skill gap)",
-      "passes": 41,
+      "passes": 39,
       "problems": 0
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "name": "Employer Dashboard",
-      "passes": 42,
+      "passes": 34,
       "problems": 0
     },
     {
@@ -138,7 +138,7 @@
     },
     {
       "name": "Career office Dashboard",
-      "passes": 44,
+      "passes": 33,
       "problems": 0
     },
     {

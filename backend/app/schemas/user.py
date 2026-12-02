@@ -1,6 +1,6 @@
 import re
 from typing import Literal
-from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 from app.models.user import UserRole
 from app.services.password_policy import MAX_BYTES, MIN_LENGTH
 
@@ -101,8 +101,7 @@ class UserOut(BaseModel):
     # 21 Oct: which privacy notice they agreed to (the notice's date); older than the newest -> "We updated" pop-up
     privacy_version: str | None = None
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
 
 class Token(BaseModel):
     access_token: str

@@ -1,6 +1,6 @@
 import { AxiosError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import api, { PAGE_CACHE, memoryCache } from './api'
+import api, { PAGE_CACHE, memoryCache, TIMEOUT_MATCHING, TIMEOUT_READ, TIMEOUT_WRITE, timeoutFor } from './api'
 
 // A stand-in for the server: the adapter answers every request, so the real interceptors in api.js run.
 let seen
@@ -114,5 +114,27 @@ describe('a change to the profile drops the saved slow answers at once', () => {
     save()
     await api.post('/profile/projects', {}).catch(() => {})
     expect(memoryCache.size).toBe(1)
+  })
+})
+
+// 2 Dec (code audit item 4): every request gets a time limit, longer for matching and for saves / AI
+describe('request time limits', () => {
+  it('gives reads 20 s, the matching pages 60 s and saves / AI calls 120 s', async () => {
+    api.defaults.adapter = answer()
+    await api.get('/profile/showcase')
+    await api.get('/recommend/goal')
+    await api.post('/chatbot/', { message: 'hi' })
+    expect(seen.map(c => c.timeout)).toEqual([TIMEOUT_READ, TIMEOUT_MATCHING, TIMEOUT_WRITE])
+    expect([TIMEOUT_READ, TIMEOUT_MATCHING, TIMEOUT_WRITE]).toEqual([20000, 60000, 120000])
+  })
+  it('keeps a time limit the call sets itself', async () => {
+    api.defaults.adapter = answer()
+    await api.get('/auth/me', { timeout: 10000 })
+    expect(seen[0].timeout).toBe(10000)
+  })
+  it('works out the limit from the method and the address', () => {
+    expect(timeoutFor('GET', '/skillgap/job/1')).toBe(TIMEOUT_MATCHING)
+    expect(timeoutFor('delete', '/profile/projects/3')).toBe(TIMEOUT_WRITE)
+    expect(timeoutFor(undefined, '/applications/mine')).toBe(TIMEOUT_READ)
   })
 })

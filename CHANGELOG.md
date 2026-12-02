@@ -3,6 +3,26 @@
 What changed, when, and in which commit. Newest first. Built from `git log` (full detail: `git log --oneline`).
 Planning, reasoning and research behind each decision are in the project roadmap and references.
 
+## 2 Dec 2026 — Code audit fixes, first-use intro
+
+- **Code audit (read-only review, 7 items):** no Swagger page, ReDoc or `/openapi.json` on the real server
+  (`docs_urls()`; nginx also answers 404 for `/api/openapi.json`, `/api/docs`, `/api/redoc`; the healthchecks read `/`); every frontend request has a time limit (20 s reads, 60 s matching, 120 s saves and AI;
+  `timeoutFor()` in `api.js`); the integration suite now runs in CI on a throwaway PostgreSQL 18 (`checks.yml`, job
+  `integration`); 4 tests for the Academics routes (add / edit / remove a module, a graded module can't be removed, an
+  intake students picked can't be deleted, admins only); `model_config` / `ConfigDict` replace every Pydantic `class Config` (settings and 5 response models) and
+  `declarative_base` comes from `sqlalchemy.orm`; the three role checks are one module (`app/auth/guards.py`); a
+  mistyped setting (e.g. `PRODCUTION=1`) is named in the log at start-up (`setting_typos()`); every `# nosec` says why.
+  The three ways the schema is updated (create_all, migration scripts, start-up checks) are kept and noted as a limitation.
+- **First-use intro:** on a new student's empty Dashboard and a new employer's Dashboard before their first job, the
+  graduate and employer show their part, fuse into the SkillMap mark, and talk to the person ("Let's get started! Add what
+  you've done below." / "Glad you're here! Post your first job below.", the other wishes them luck, then a thank-you). Loops; a click, Enter or hover pauses
+  it; still under reduced motion; phones show the talk as one line of text (`components/StartScene.jsx`).
+- **Docker smoke test** (`scripts/tools/docker_smoke.py`): check 1 asks `/` (production no longer serves `/openapi.json`);
+  on local Docker the script marks its own new test account as email-verified (required since 23 Nov), so checks 6-8
+  run again instead of failing. The other scripts that wait for the backend (`all_browsers.sh`, the load and
+  response-time runs) also ask `/` now.
+- **Setup** now ends on the Dashboard (the intro and the five ways to add evidence) instead of My Profile › Modules.
+
 ## 1 Dec 2026 — Messages from real data, who posted a job, seed data in every state, test hardening
 
 - **No fixed claims (rule: every factual sentence is chosen from real data, unknown = claim nothing):** the "employer

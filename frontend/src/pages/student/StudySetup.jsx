@@ -58,7 +58,9 @@ export default function StudySetup() {
         await api.put('/profile/goal', { category: goal })
         setUser(u => ({ ...u, target_category: goal }))
       }
-      navigate('/profile?tab=modules', { replace: true })
+      // 2 Dec (her review): to the Dashboard, where a new student's empty state shows the welcome intro and the five
+      // ways to add evidence (Modules and grades first); it turns into the normal Dashboard once anything is added
+      navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(errText(err, "Couldn't save. Please try again."))
       setBusy(false)

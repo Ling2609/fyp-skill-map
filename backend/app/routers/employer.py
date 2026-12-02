@@ -32,7 +32,7 @@ from app.models.application import Application, ApplicationEvent, JobInvitation
 from app.models.job import Job, JobSkill
 from app.services.employer_availability import new_applications_open, decision_window_open
 from app.models.user import User, UserRole
-from app.routers.auth import get_current_user
+from app.auth.guards import require_employer   # 2 Dec (code audit): the one shared copy of the role check
 from app.services.invitations import answered_by as invite_answered, state as invite_state
 from app.services.job_skill_store import check_job_skills, skill_key
 from app.services.transparency import (CLOSE_REASONS, DEFAULT_DECIDE_DAYS, EXTEND_DAYS, WAITING, clear_reason,
@@ -44,15 +44,6 @@ MIN_TITLE, MIN_DESCRIPTION, MAX_DESCRIPTION = 3, 80, 12000
 MAX_SKILLS = 40
 LEVELS = ("required", "preferred", "trained")
 ADDED_BY_EMPLOYER = "added by employer"      # extracted_by for a skill the employer typed (no quote from the ad)
-
-
-def require_employer(current_user: User = Depends(get_current_user)) -> User:
-    """Approved employers only. A pending or rejected employer gets 403 with their status (the page explains it)."""
-    if current_user.role != UserRole.employer:
-        raise HTTPException(status_code=403, detail="Employers only.")
-    if current_user.employer_status != "approved":
-        raise HTTPException(status_code=403, detail=f"Employer account {current_user.employer_status or 'pending'}.")
-    return current_user
 
 
 def _status(job: Job) -> str:
