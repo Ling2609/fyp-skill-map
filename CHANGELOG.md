@@ -15,7 +15,13 @@ Planning, reasoning and research behind each decision are in the project roadmap
   The three ways the schema is updated (create_all, migration scripts, start-up checks) are kept and noted as a limitation.
 - **First-use intro:** on a new student's empty Dashboard and a new employer's Dashboard before their first job, the
   graduate and employer show their part, fuse into the SkillMap mark, and talk to the person ("Let's get started! Add what
-  you've done below." / "Glad you're here! Post your first job below.", the other wishes them luck, then a thank-you). Loops; a click, Enter or hover pauses
+  you've done below." / "Glad you're here! Post your first job below.", the other wishes them luck, then "Welcome to SkillMap"). The intro has its own card above what to add or the
+  three steps (her review), and runs 1.4 times slower (one factor, `--ss-k`). Less repetition: the employer's card is
+  "Your first graduate hire in three steps" (the header already greets), each step has an icon; the student's
+  bubble says "Pick one below". Both welcome cards use the page header's glass (`.start-glass`); while an employer has
+  no jobs, "Post your first job" under the steps is the one action (the header's Post a job and its line return with
+  the first job). "+ Post your first job" has the header button's style (3px press); the five add boxes lift 2px on hover
+  and press on click; no movement under reduced motion. Loops; a click, Enter or hover pauses
   it; still under reduced motion; phones show the talk as one line of text (`components/StartScene.jsx`).
 - **Docker smoke test** (`scripts/tools/docker_smoke.py`): check 1 asks `/` (production no longer serves `/openapi.json`);
   on local Docker the script marks its own new test account as email-verified (required since 23 Nov), so checks 6-8

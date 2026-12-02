@@ -2640,29 +2640,47 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 /* 2 Dec: the empty Dashboard's intro (StartScene.jsx): two mascots fuse into the SkillMap mark and pop back out.
    Base styles are the finished picture; each animation runs from its start state into it, once (about 4.5 s).
    Reduced motion: no animation, the still picture stays. */
+/* 2 Dec (her review): the welcome cards in the page header's glass (map contour lines, soft glows, blur) */
+.start-glass { position: relative; isolation: isolate; border-radius: 24px; border: 1px solid rgb(255 255 255 / 90%);
+  background: rgb(255 255 255 / 55%); -webkit-backdrop-filter: blur(16px) saturate(130%); backdrop-filter: blur(16px) saturate(130%);
+  box-shadow: 0 1px 2px rgb(20 30 60 / 5%), 0 22px 44px -26px rgb(20 30 60 / 35%); }
+.start-glass::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: url("/topo.svg") 0 0 / 420px 320px; }
+.start-glass::after { content: ""; position: absolute; inset: 0; z-index: -2; border-radius: inherit;
+  background: radial-gradient(300px 220px at 10% 0%, rgb(37 87 196 / 14%), transparent 70%),
+              radial-gradient(320px 240px at 75% 110%, rgb(19 153 140 / 14%), transparent 70%),
+              radial-gradient(260px 220px at 100% 0%, rgb(233 121 90 / 12%), transparent 70%); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .start-glass { background-color: rgb(244 248 255 / 92%); } }
+@media (prefers-reduced-transparency: reduce) { .start-glass { background-color: #f4f8ff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
+/* 2 Dec (her review): the five "add" boxes lift 2px on hover and settle when pressed, as the job cards do */
+.start-add { transition: transform .18s ease, box-shadow .18s ease, background-color .2s, border-color .2s; }
+.start-add:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(20 30 60 / 6%), 0 18px 34px -20px rgb(20 30 60 / 32%); }
+.start-add:active { transform: translateY(1px); box-shadow: none; transition-duration: .06s; }   /* the press, as other buttons */
+@media (prefers-reduced-motion: reduce) { .start-add, .start-add:hover, .start-add:active, .start-glass .head-cta:active { transform: none; } }
+/* 2 Dec (her review: "a bit quick"): every time below is multiplied by --ss-k; StartScene.jsx's loop uses the same number */
+.start-scene { --ss-k: 1.4; }
 .start-scene svg { font-family: inherit; overflow: visible; }
 .ss-stage { background: none; border: 0; padding: 0; }
 .ss-stage.paused * { animation-play-state: paused !important; }
 .ss-tile { fill: var(--color-accent); transform-box: fill-box; transform-origin: center; }
-.ss-map { fill: #fff; animation: ss-map-fill 4.5s both; }
+.ss-map { fill: #fff; animation: ss-map-fill calc(4.5s * var(--ss-k)) both; }
 .ss-map-mid { fill: var(--color-accent); fill-opacity: .18; }
-.ss-fold-in { transform-box: fill-box; transform-origin: center; animation: ss-fold 4.5s cubic-bezier(.5, 0, .2, 1) both; }
+.ss-fold-in { transform-box: fill-box; transform-origin: center; animation: ss-fold calc(4.5s * var(--ss-k)) cubic-bezier(.5, 0, .2, 1) both; }
 .ss-route { fill: none; stroke: var(--color-accent); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 100 100;
-  animation: ss-draw .6s cubic-bezier(.45, 0, .3, 1) 2.5s both; }
+  animation: ss-draw calc(.6s * var(--ss-k)) cubic-bezier(.45, 0, .3, 1) calc(2.5s * var(--ss-k)) both; }
 .ss-end { fill: var(--color-accent); } .ss-end.hollow { fill: #fff; stroke: var(--color-accent); stroke-width: 2.4; }
 .ss-head { fill: #fff; }
 .ss-blush { fill: #f4a3a0; opacity: .7; }
-.ss-eyes-open { fill: var(--color-ink); animation: ss-out .1s 3.4s both; }
-.ss-eyes-happy { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; animation: ss-show .1s 3.4s both; }
+.ss-eyes-open { fill: var(--color-ink); animation: ss-out calc(.1s * var(--ss-k)) calc(3.4s * var(--ss-k)) both; }
+.ss-eyes-happy { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; animation: ss-show calc(.1s * var(--ss-k)) calc(3.4s * var(--ss-k)) both; }
 .ss-mouth { fill: none; stroke: var(--color-ink); stroke-width: 3; stroke-linecap: round; }
 .ss-spark { fill: var(--color-partial); }
 .ss-word { font-size: 30px; font-weight: 800; letter-spacing: -.03em; fill: var(--color-ink); }
 .ss-tag { font-size: 14px; font-weight: 500; fill: var(--color-muted); }
 .ss-name { font-size: 14px; font-weight: 600; fill: var(--color-muted); }
-.ss-in { animation: ss-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d); }
-.ss-pop { transform-box: fill-box; transform-origin: center; animation: ss-pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d); }
+.ss-in { animation: ss-in calc(.45s * var(--ss-k)) cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d) * var(--ss-k)); }
+.ss-pop { transform-box: fill-box; transform-origin: center; animation: ss-pop calc(.5s * var(--ss-k)) cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d) * var(--ss-k)); }
 /* each one shows its part, then shrinks into the logo's dot, gone; then pops back out where it stands */
-.ss-morph { transform-box: fill-box; transform-origin: center; animation: ss-morph 4.5s cubic-bezier(.4, 0, .2, 1) both; }
+.ss-morph { transform-box: fill-box; transform-origin: center; animation: ss-morph calc(4.5s * var(--ss-k)) cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes ss-morph {
   0%   { opacity: 0; transform: scale(.5); }
   7%   { opacity: 1; transform: scale(1.1); }
@@ -2675,25 +2693,25 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   100% { opacity: 1; transform: none; }
 }
 /* their things (book + stars, job ad + slots) fold away with them and come back with them */
-.ss-prop { animation: ss-prop 4.5s ease-in-out both; }
+.ss-prop { animation: ss-prop calc(4.5s * var(--ss-k)) ease-in-out both; }
 /* 2 Dec: they don't come back; the speech bubbles take their place */
 @keyframes ss-prop { 0%, 38% { opacity: 1; } 46%, 100% { opacity: 0; } }
 .ss-prop { opacity: 0; }
 .ss-bubble { fill: #fff; stroke: var(--color-line-strong); stroke-width: 1.5; stroke-linejoin: round; }
 .ss-say { font-size: 12px; font-weight: 500; fill: var(--color-ink-soft); } .ss-say.strong { font-weight: 800; fill: var(--color-ink); }
 /* "matches them by skills" gives way to the thank-you */
-.ss-tag-first { opacity: 0; animation: ss-tag-swap 6.2s both; }
+.ss-tag-first { opacity: 0; animation: ss-tag-swap calc(6.2s * var(--ss-k)) both; }
 @keyframes ss-tag-swap { 0%, 55% { opacity: 0; transform: translateY(8px); } 62%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-.ss-thanks { fill: var(--color-accent-strong); font-weight: 700; animation: ss-show .5s 6s both; }
+.ss-thanks { fill: var(--color-accent-strong); font-weight: 700; animation: ss-show calc(.5s * var(--ss-k)) calc(6s * var(--ss-k)) both; }
 .ss-talk-line { display: none; }
 @media (max-width: 639px) {
   .start-scene .ss-talk, .start-scene .ss-name { display: none; }
   .ss-talk-line { display: block; margin: 8px 0 0; text-align: center; font-size: 14px; color: var(--color-ink-soft);
-    animation: ss-show .5s 4.5s both; }
+    animation: ss-show calc(.5s * var(--ss-k)) calc(4.5s * var(--ss-k)) both; }
   .ss-talk-line b { color: var(--color-ink); }
   .ss-stage.paused + .ss-talk-line { animation-play-state: paused; }
 }
-.ss-fly { animation: ss-fly .55s cubic-bezier(.3, 0, .2, 1) both; animation-delay: var(--d); }
+.ss-fly { animation: ss-fly calc(.55s * var(--ss-k)) cubic-bezier(.3, 0, .2, 1) both; animation-delay: calc(var(--d) * var(--ss-k)); }
 @keyframes ss-fly { from { transform: translate(var(--fx), var(--fy)) scale(.3); } }
 .ss-book { fill: #fff; stroke: var(--color-accent); stroke-width: 2.5; stroke-linejoin: round; }
 .ss-book-line { stroke: var(--color-accent); stroke-width: 2; stroke-linecap: round; opacity: .5; }

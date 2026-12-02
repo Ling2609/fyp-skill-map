@@ -13,6 +13,13 @@ import { NOT_VIEWED_TIP } from './statuses'
 import InviteLabel from '../../components/InviteLabel'
 import InfoTip from '../../components/InfoTip'
 import StartScene from '../../components/StartScene'
+
+// 2 Dec: the first-hire steps' icons (write the ad, check the skills, publish)
+const STEP_ICONS = {
+  write: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>,
+  check: <><path d="M9 11l2 2 4-4" /><rect x="4" y="4" width="16" height="16" rx="3" /></>,
+  publish: <><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4Z" /></>,
+}
 import { RECORD_TIP } from '../../components/EmployerRecord'
 
 // Employer dashboard (12 Oct, her pick E after mock-ups A-E; references.md "Employer dashboard layout"; left column
@@ -369,14 +376,16 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{greeting(user?.first_name)} 👋</h1>
             <p className="text-sm text-slate-500 mt-1">
               {user?.company_name}
-              {sum && (noJobs ? ' · post a job to start receiving applications' : ` · hiring for ${sum.open_jobs} open job${sum.open_jobs === 1 ? '' : 's'}`)}
+              {/* 2 Dec (her review): no jobs yet = the welcome below says what to do, so this line doesn't repeat it */}
+              {sum && !noJobs && ` · hiring for ${sum.open_jobs} open job${sum.open_jobs === 1 ? '' : 's'}`}
             </p>
           </div>
           {sum && !noJobs && <HeadStats items={[[sum.open_jobs, 'Open jobs', 'blue'], [sum.new, 'To review', sum.new > 0 ? 'todo' : ''], [sum.applicants, 'Applicants']]} />}
-          <Link to="/employer/post" className="head-cta max-sm:order-2">{/* phones: at the title's right (her review) */}
+          {/* 2 Dec (her review: "repeating"): with no jobs yet, "Post your first job" under the steps is the one action */}
+          {!noJobs && <Link to="/employer/post" className="head-cta max-sm:order-2">{/* phones: at the title's right (her review) */}
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             Post a job
-          </Link>
+          </Link>}
         </div>
       </PageHeader>
 
@@ -393,25 +402,37 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6">
           {/* 19 Oct (her review: "make it fit screen"): the card fills the width; the three steps sit side by side
               (they are a real sequence, so they keep their numbers) and stack on a narrow screen */}
-          <div className="flex min-h-0 flex-1 flex-col bg-white border border-slate-200 rounded-2xl p-8">
-            <h2 className="text-lg font-semibold text-slate-900">Welcome, {user?.first_name}</h2>
-            <p className="text-sm text-slate-600 mt-1">Three steps to your first graduate hire on SkillMap:</p>
-            {/* 2 Dec: the same first-use intro as the student's empty Dashboard, told from the employer's side */}
+          {/* 2 Dec: the same first-use intro as the student's empty Dashboard, told from the employer's side; its own
+              card above the welcome (her review: two cards) */}
+          <div className="start-glass flex min-h-0 flex-1 flex-col px-8 py-5 [&_.start-scene]:mt-0">
             <StartScene role="employer" />
-            <ol className="mt-5 grid shrink-0 gap-4 md:grid-cols-3">
-              {[['Write your job ad', 'SkillMap reads the skills it asks for.'],
-                ['Check the skills', 'They decide which graduates match.'],
-                ['Publish', 'Students see it in Job Matches and apply with their SkillMap profile.']].map(([t, d], i) => (
-                <li key={t} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-semibold">{i + 1}</span>
-                  <p className="mt-3 text-sm font-semibold text-slate-900">{t}</p>
+          </div>
+          <div className="start-glass mt-4 shrink-0 px-8 py-5">
+            {/* 2 Dec (her review: "keeps repeating"): the header already greets them, so this card names the task */}
+            <h2 className="text-lg font-semibold text-slate-900">Your first graduate hire in three steps</h2>
+            <ol className="mt-4 grid gap-4 md:grid-cols-3">
+              {[['Write your job ad', 'SkillMap reads the skills it asks for.', STEP_ICONS.write],
+                ['Check the skills', 'They decide which graduates match.', STEP_ICONS.check],
+                ['Publish', 'Students see it in Job Matches and apply with their SkillMap profile.', STEP_ICONS.publish]].map(([t, d, icon], i) => (
+                <li key={t} className="flex gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                  {/* 2 Dec (her review): an icon for each step, in the line style of the sidebar's icons */}
+                  <span aria-hidden="true" className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+                  </span>
+                  <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Step {i + 1}</p>
+                  <p className="mt-0.5 text-sm font-semibold text-slate-900">{t}</p>
                   <p className="mt-1 text-sm text-slate-600">{d}</p>
+                  </div>
                 </li>
               ))}
             </ol>
             {/* 19 Oct (her review): the next step sits at the end of the steps, on the right */}
-            <div className="mt-6 flex justify-end">
-              <Link to="/employer/post" className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800">Post your first job</Link>
+            <div className="mt-4 flex justify-end">
+              <Link to="/employer/post" className="head-cta">{/* the header's Post a job style: solid, the 3px press */}
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                Post your first job
+              </Link>
             </div>
           </div>
         </div>

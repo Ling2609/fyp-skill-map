@@ -1,0 +1,17 @@
+
+> frontend@0.0.0 test
+> vitest run
+
+
+ RUN  v5.0.5 C:/Users/Ling/Desktop/fyp-skill-map/frontend
+
+
+ Test Files  24 passed (24)
+      Tests  169 passed (169)
+   Start at  18:29:08
+   Duration  15.95s (environment 82%, setup 12%, tests 3%, import 2%, transform 1%)
+
+Environment  jsdom was created 24 times · 218.46s total, 82% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

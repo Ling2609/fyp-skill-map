@@ -26,26 +26,6 @@ import StartScene from '../../components/StartScene'
 const pct = (share) => `${Math.round(share * 100)}%`
 const listAnd = (items) => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 
-// Card title on white with a clear line under it and a stronger title (9 Oct, her review: a grey band matched the
-// page, a blue band read as "selected" like the active sidebar item); the action ("View all") sits on the subtitle
-// line (items-end)
-function Card({ title, sub, action, className = '', children }) {
-  return (
-    <section className={`bg-card rounded-card border border-line shadow-card flex flex-col min-h-0 overflow-hidden ${className}`}>
-      {title && (
-        <div className="shrink-0 flex items-start justify-between gap-3 px-4 pt-3 pb-2">
-          <div className="min-w-0">
-            <h2 className="font-display text-lead font-bold text-ink m-0 tracking-[-0.015em]">{title}</h2>
-            {sub && <p className="text-label font-mono uppercase tracking-[0.08em] text-muted m-0 mt-1 leading-snug">{sub}</p>}
-          </div>
-          {action && <div className="shrink-0 flex items-center gap-2">{action}</div>}
-        </div>
-      )}
-      {children}
-    </section>
-  )
-}
-
 // The goal picker at the top of the goal card (13 Oct, replaces the separate market page; references.md "Market
 // page and student sidebar"): every career, best fit first, each with how many of its 10 most-asked skills she has, so
 // she can compare careers when she picks or changes a goal. A plain <select> can't draw the bars, so it is a button and
@@ -597,16 +577,20 @@ function StartCard({ onGo }) {
     { tab: 'certs', icon: '🎓', title: 'Certificates', text: 'Courses and badges you earned.' },
     { tab: 'awards', icon: '🏆', title: 'Awards', text: 'Competitions, scholarships, dean\'s list.' },
   ]
+  // 2 Dec (her review): two cards, the welcome intro on its own above, then what to add
   return (
-    <Card className="md:flex-1">
-      <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-8 py-8">
+    <>
+      <div className="start-glass flex min-h-0 flex-col md:flex-1">
+        <div className="flex min-h-0 flex-1 flex-col px-4 py-5 sm:px-8 [&_.start-scene]:mt-0"><StartScene /></div>
+      </div>
+      <div className="start-glass mt-4 shrink-0">
+      <div className="px-4 sm:px-8 py-6">
         <p className="text-title font-semibold tracking-tight text-ink">Add what you've done to see your matches</p>
         <p className="text-body text-faint mt-1">SkillMap turns your modules, projects, experience, certificates and awards into skills, then compares them with live jobs.</p>
-        <StartScene />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-6 shrink-0">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 mt-5">
           {steps.map(s => (
             <button key={s.tab} type="button" onClick={() => onGo(s.tab)}
-              className="text-left border border-line rounded-panel p-4 hover:border-accent/40 hover:bg-accent-soft/40 transition">
+              className="start-add text-left border border-line bg-card rounded-panel p-4 hover:border-accent/40 hover:bg-accent-soft/40">
               <span aria-hidden="true" className="text-display">{s.icon}</span>
               <p className="text-body font-semibold text-ink mt-2">{s.title}</p>
               <p className="text-small text-faint mt-0.5">{s.text}</p>
@@ -614,7 +598,8 @@ function StartCard({ onGo }) {
           ))}
         </div>
       </div>
-    </Card>
+      </div>
+    </>
   )
 }
 

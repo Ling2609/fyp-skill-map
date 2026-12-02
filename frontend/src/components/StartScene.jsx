@@ -21,13 +21,13 @@ const LABELS = {
   employer: { grad: 'Graduates add their skills', emp: 'You post a job' },
 }
 // 2 Dec (her idea): at the end the two talk to the person looking: "you" is invited to start with what is below the
-// picture (the five boxes / Post your first job), the other wishes them luck, and SkillMap thanks them. Wishes and an
+// picture (the five boxes / Post your first job), the other wishes them luck, and SkillMap welcomes them (2 Dec: "Welcome to", not "thanks"). Wishes and an
 // invitation only: no claim about jobs, employers or numbers.
 const TALK = {
-  student: { you: 'grad', grad: ['Let’s get started!', 'Add what you’ve done below.'], emp: ['Best of luck!', 'Can’t wait to meet you.'],
-             thanks: 'Thanks for joining SkillMap' },
+  student: { you: 'grad', grad: ['Let’s get started!', 'Pick one below.'], emp: ['Best of luck!', 'Can’t wait to meet you.'],
+             thanks: 'Welcome to SkillMap' },
   employer: { you: 'emp', emp: ['Glad you’re here!', 'Post your first job below.'], grad: ['Best of luck!', 'Can’t wait to meet you.'],
-              thanks: 'Thanks for choosing SkillMap' },
+              thanks: 'Welcome to SkillMap' },
 }
 
 // a speech bubble over a mascot: two short lines, the tail pointing at its head
@@ -121,7 +121,8 @@ function EmpPart() {
   )
 }
 
-const PLAY_MS = 6200, REST_MS = 5000                    // one run with the talk, then time to read it
+const SLOW = 1.4                                         // = --ss-k in index.css (2 Dec: "a bit quick")
+const PLAY_MS = 6200 * SLOW, REST_MS = 5000             // one run with the talk, then time to read it
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export default function StartScene({ role = 'student' }) {
