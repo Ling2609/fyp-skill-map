@@ -363,6 +363,24 @@ export default function JobDetail() {
   const skillmapApp = useSkillMapApplication(gap?.job?.job_id, gap?.job?.source === 'employer')
   // 20 Oct: a job on another site: did she apply there? (recorded by her, shown only to her)
   const outside = useOutsideApplication(gap?.job?.job_id, gap?.job?.source === 'live')
+  // 3 Dec (her review): is the Apply button beside the fit card right now? Then the "Record it" line hangs under the
+  // button (out of the flow) so it doesn't push the button up; when the button has wrapped below, the line stays in the
+  // flow so the header grows to hold it. Measured, not a breakpoint: wrapping depends on the title, dots and site name
+  const fitRef = useRef(null)
+  const applyRef = useRef(null)
+  const [applyBeside, setApplyBeside] = useState(false)
+  useEffect(() => {
+    const fit = fitRef.current, apply = applyRef.current
+    if (!fit || !apply) return
+    const check = () => {
+      const f = fit.getBoundingClientRect(), a = apply.getBoundingClientRect()
+      setApplyBeside(a.left >= f.right && a.top < f.bottom)
+    }
+    check()
+    const ro = new ResizeObserver(check)
+    ro.observe(fit.parentElement)
+    return () => ro.disconnect()
+  }, [gap?.job?.source, gap?.job?.source_url, gap?.job?.gone])
   const [loading, setLoading] = useState(() => !gap)
   const [error, setError] = useState('')
   // 12 Oct (her review): a rejected application opens on Skill Gap Analysis (what to work on next) unless the
@@ -551,7 +569,7 @@ export default function JobDetail() {
               </div>
 
               {/* the fit: integers from the API (her rule: 6/13, never a %), one dot per skill counted */}
-              <div className="jd-fit" role="img" aria-label={`You have ${gap?.summary?.matched_skills ?? 0} of the ${gap?.summary?.job_skills_total ?? 0} ${basisWord} skills`}>
+              <div ref={fitRef} className="jd-fit" role="img" aria-label={`You have ${gap?.summary?.matched_skills ?? 0} of the ${gap?.summary?.job_skills_total ?? 0} ${basisWord} skills`}>
                 <p className="m-0 jd-n"><b>{gap?.summary?.matched_skills ?? 0}</b><span>/{gap?.summary?.job_skills_total ?? 0}</span></p>
                 <div>
                   <p className="m-0 jd-lbl">{basisWord} skills you have</p>
@@ -564,17 +582,18 @@ export default function JobDetail() {
               {gap?.job?.source === 'employer' && <ApplyAction a={skillmapApp} job={gap.job} summary={gap.summary} missing={(gap.missing_skills || []).map(m => skillName(m.job_skill))} fromApps={backLabel === 'My Applications'} closed={gap.job.closed}
                 taking={gap.job.taking_applications} />}
               {gap?.job?.source === 'live' && gap.job.source_url && (
-                <div className="shrink-0 flex flex-col items-start gap-1 sm:items-end">
+                <div ref={applyRef} className="relative shrink-0 flex flex-col items-start gap-1 sm:items-end">
                   {/* 20 Oct: the latest job search no longer returns this ad, so its link may be dead */}
                   {gap.job.gone ? (
                     <span className="text-sm text-slate-600 bg-slate-100 px-4 py-2 rounded-lg">This ad is no longer listed</span>
                   ) : (
-                    <a href={gap.job.source_url} target="_blank" rel="noopener noreferrer" onClick={outside.leaving} className="head-cta">
+                    <a href={gap.job.source_url} target="_blank" rel="noopener noreferrer" onClick={outside.leaving} onAuxClick={e => { if (e.button === 1) outside.leaving() }} className="head-cta">
                       Apply on {gap.job.publisher || 'employer site'}
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
                     </a>
                   )}
-                  <OutsideStatus o={outside} />
+                  {/* 3 Dec (her review): beside the fit card the line hangs under the button (applyBeside, measured above) */}
+                  <div className={`empty:hidden ${applyBeside ? 'absolute top-full right-0 mt-1.5 whitespace-nowrap' : ''}`}><OutsideStatus o={outside} /></div>
                 </div>
               )}
             </div>

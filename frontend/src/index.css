@@ -887,6 +887,10 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .preview-note { background: #fff6dc; border: 1px solid #f2c75c; box-shadow: 0 10px 24px -18px rgb(125 86 0 / 45%); }
 .preview-ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; background: #e0a21a; color: #fff; }
 .preview-ic svg { width: 16px; height: 16px; }
+/* 3 Dec: "Did you apply on …?" slides in once so it is noticed (still under reduced motion, like every animation) */
+.outside-ask { animation: outside-ask-in .35s ease-out both; }
+@keyframes outside-ask-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .outside-ask { animation: none; } }
 /* My Jobs row buttons: compact, so the Skills column keeps its room */
 .job-acts .head-cta, .job-acts .acad-btn { height: 32px !important; padding: 0 11px !important; font-size: 13px !important; }
 /* the Dashboard's step track: number and label on one line (20 Nov, so the goal card can set the row's height) */
