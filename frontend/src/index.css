@@ -587,6 +587,17 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-width: 260px; }
 .jd-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--color-have); }
 .jd-dots i.m { background: #fff; border: 2px dashed var(--color-missing); }
+/* 3 Dec (her review, phones): many skills -> one bar in place of rows of dots; company and location on one line */
+.jd-bar { display: flex; gap: 3px; width: 200px; max-width: 100%; height: 12px; margin-top: 8px; }
+.jd-bar i { min-width: 6px; border-radius: 6px; background: var(--color-have); }
+.jd-bar i.m { background: #fff; border: 2px dashed var(--color-missing); }
+@media (min-width: 640px) { .jd-bar { display: none; } }
+@media (max-width: 639px) {
+  .jd-dots.many { display: none; }
+  .jd-who { display: flex; min-width: 0; white-space: nowrap; }
+  .jd-co-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .jd-who > :not(.jd-co-name) { flex: none; }
+}
 .head-cta svg { width: 16px; height: 16px; }
 .jd-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px; }
 .jd-tile { display: flex; flex-direction: column; min-height: 0; background: #fff; border-radius: 20px; box-shadow: var(--shadow-card); border: 1px solid rgb(20 30 60 / 5%); }

@@ -528,18 +528,26 @@ export default function JobDetail() {
                   {/* 1 Dec (her review): who posted it. A SkillMap post whose employer is approved right now gets the seal
                       after the company name (hover, tap or focus explains it); the name links to their website, if they gave
                       one (skillgap.py _employer). Jobs from other sites get neither: SkillMap knows nothing about them */}
-                  <span>
+                  {/* 3 Dec (her review, phones): company and location on one line. The location shows only its first part
+                      ("Kuala Lumpur, Federal Territory of Kuala Lumpur" -> "Kuala Lumpur") and a long company name ends in "…"
+                      (full name on hover, and read in full by screen readers). Wider screens are unchanged */}
+                  <span className="jd-who" title={[gap?.job?.company, gap?.job?.location].filter(Boolean).join(' · ')}>
+                    <span className="jd-co-name">
                     {/* the company name opens its website when they gave one (approved posts only); ↗ = leaves SkillMap */}
                     {siteOf(gap?.job?.employer?.website)
                       ? <a className="jd-co-link" href={siteOf(gap.job.employer.website).href} target="_blank" rel="noopener noreferrer"
                           title={`${siteOf(gap.job.employer.website).host} (opens in a new tab)`}>{gap.job.company}<span aria-hidden="true"> ↗</span><span className="sr-only"> website, opens in a new tab</span></a>
                       : gap?.job?.company}
+                    </span>
                     {gap?.job?.employer?.approved && (
                       <InfoTip label="Approved by the career office" icon={<ApprovedSeal />} iconClass="jd-seal">
                         <b>Approved by the career office.</b> The university&apos;s career office checked this company before it could post jobs on SkillMap.
                       </InfoTip>
                     )}
-                    {gap?.job?.location ? ` · ${gap.job.location}` : ''}
+                    {gap?.job?.location && <>
+                      <span className="max-sm:hidden"> · {gap.job.location}</span>
+                      <span className="jd-loc sm:hidden">{' · '}{gap.job.location.split(',')[0].trim()}</span>
+                    </>}
                   </span>
                   {/* 1 Dec (her review: a "·" was left at a line end): each part keeps its words together, and the dot
                       before a part that starts a new line is hidden (.jd-parts) */}
@@ -573,9 +581,17 @@ export default function JobDetail() {
                 <p className="m-0 jd-n"><b>{gap?.summary?.matched_skills ?? 0}</b><span>/{gap?.summary?.job_skills_total ?? 0}</span></p>
                 <div>
                   <p className="m-0 jd-lbl">{basisWord} skills you have</p>
-                  <p className="m-0 jd-dots" aria-hidden="true">
+                  <p className={`m-0 jd-dots ${(gap?.summary?.job_skills_total || 0) > 12 ? 'many' : ''}`} aria-hidden="true">
                     {Array.from({ length: gap?.summary?.job_skills_total || 0 }, (_, i) => <i key={i} className={i < (gap?.summary?.matched_skills || 0) ? '' : 'm'} />)}
                   </p>
+                  {/* 3 Dec (her review): on phones, more than 12 dots wrap into rows that are hard to count; one bar instead
+                      (have | still to learn, same colours as the dots). The count beside it stays the number to read */}
+                  {(gap?.summary?.job_skills_total || 0) > 12 && (
+                    <p className="m-0 jd-bar" aria-hidden="true">
+                      {(gap?.summary?.matched_skills || 0) > 0 && <i style={{ flexGrow: gap.summary.matched_skills }} />}
+                      {gap.summary.job_skills_total > (gap.summary.matched_skills || 0) && <i className="m" style={{ flexGrow: gap.summary.job_skills_total - (gap.summary.matched_skills || 0) }} />}
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -593,7 +609,7 @@ export default function JobDetail() {
                     </a>
                   )}
                   {/* 3 Dec (her review): beside the fit card the line hangs under the button (applyBeside, measured above) */}
-                  <div className={`empty:hidden ${applyBeside ? 'absolute top-full right-0 mt-1.5 whitespace-nowrap' : ''}`}><OutsideStatus o={outside} /></div>
+                  <div className={`empty:hidden ${applyBeside ? 'absolute top-full inset-x-0 mt-1.5 text-center whitespace-nowrap' : ''}`}><OutsideStatus o={outside} /></div>
                 </div>
               )}
             </div>

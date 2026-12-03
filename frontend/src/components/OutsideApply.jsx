@@ -5,8 +5,9 @@ import { Link } from 'react-router-dom'
 export function OutsideStatus({ o }) {
   if (o.rec) {
     return (
-      <p className="m-0 text-[13px] text-emerald-700">
-        ✓ You recorded applying · <Link to="/applications" state={{ from: 'Job Detail' }} className="font-medium underline underline-offset-2">My Applications</Link>
+      <p className="m-0 whitespace-nowrap text-[13px] text-emerald-700">
+        {/* 3 Dec (her review): short enough to sit under the Apply button */}
+        ✓ Recorded · <Link to="/applications" state={{ from: 'Job Detail' }} className="font-medium underline underline-offset-2">My Applications</Link>
       </p>
     )
   }
@@ -15,7 +16,7 @@ export function OutsideStatus({ o }) {
   if (o.asking || !o.clicked) return null      // her pick: only after she has clicked "Apply on …" for this job
   return (
     <button type="button" onClick={o.record} disabled={o.busy}
-      className="text-[13px] text-ink-soft hover:text-blue-700 disabled:opacity-40">
+      className="whitespace-nowrap text-[13px] text-ink-soft hover:text-blue-700 disabled:opacity-40">
       {/* 3 Dec (her review): a little larger and darker, so it is seen without competing with Apply */}
       Already applied? <span className="font-semibold text-blue-700 underline underline-offset-2">Record it</span>
     </button>
