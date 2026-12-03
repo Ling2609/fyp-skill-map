@@ -12,11 +12,13 @@ const websiteOk = (v) => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.tes
 const ssmOk = (v) => /^(\d{12}|\d{1,7}-?[A-Z])$/i.test(v.replace(/\s+/g, ''))
 
 const validateName = (name) => {
-  if (!name || name.trim().length < 1) return 'This field is required'
-  if (name.trim().length > 50) return 'Must be under 50 characters'
+  if (!name || name.trim().length < 1) return 'Type your name'
+  if (name.trim().length > 50) return '50 characters at most'
   if (!/^[a-zA-Z\s\-']+$/.test(name.trim())) return 'Only letters, spaces, hyphens and apostrophes allowed'
   return ''
 }
+
+const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/      // something@something.something (as Forgot password)
 
 export default function Register() {
   const navigate = useNavigate()
@@ -109,7 +111,7 @@ export default function Register() {
     return (usernameStatus === 'available' || usernameStatus === 'unknown') &&
       !validateName(form.first_name) &&
       !validateName(form.last_name) &&
-      form.email.length > 0 &&
+      EMAIL_SHAPE.test(form.email.trim()) &&
       form.password.length >= 8 &&
       form.password === form.confirm_password &&
       (form.role !== 'employer' || (form.company_name.trim().length >= 2 && (!form.company_website.trim() || websiteOk(form.company_website)) && ssmOk(form.company_ssm))) &&
@@ -173,7 +175,7 @@ export default function Register() {
   const usernameNote =
     usernameStatus === 'available' ? { text: usernameMessage, tone: 'ok' }
     : usernameStatus === 'checking' || usernameStatus === 'unknown' ? { text: usernameMessage, tone: 'idle' }
-    : usernameBad ? { text: usernameMessage || 'Please enter a valid available username', tone: 'bad' }
+    : usernameBad ? { text: usernameMessage || 'Choose a username', tone: 'bad' }
     : focused === 'username' ? { text: 'Letters, numbers, dots and underscores only', tone: 'idle' }
     : null
 
@@ -199,7 +201,8 @@ export default function Register() {
         </Notice>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+      {/* 4 Dec (her form check): the form's own red messages, not the browser's grey bubble (which hid them) */}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
         {/* Role first: it decides which fields exist, so it is the first decision */}
         <div>
           <span className="mb-1.5 block text-small font-semibold text-ink-soft">I am a</span>
@@ -272,7 +275,7 @@ export default function Register() {
           )}
         </div>
 
-        <Field label="Email" id="reg-email" required error={attemptedSubmit && !form.email ? 'Email is required' : ''}>
+        <Field label="Email" id="reg-email" required error={!attemptedSubmit ? '' : !form.email ? 'Email is required' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Use a full email, e.g. jane@example.com' : ''}>
           <Input
             id="reg-email" autoComplete="email" type="email"
             value={form.email}
@@ -285,7 +288,7 @@ export default function Register() {
         </div>
 
         <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
-        <Field label="Password" id="reg-password" required error={attemptedSubmit && pass.length < 8 ? 'Use at least 8 characters' : ''}>
+        <Field label="Password" id="reg-password" required error={attemptedSubmit && !pass ? 'Use at least 8 characters' : ''}>
           <div className="relative">
             <input
               id="reg-password" autoComplete="new-password"
@@ -327,7 +330,7 @@ export default function Register() {
           <div className="min-w-0 flex-1 [&>div]:mt-0"><PasswordStrength password={pass} username={form.username} email={form.email} /></div>
           {(confirm && pass !== confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong" aria-live="polite">The passwords don&apos;t match</p>}
           {(confirm && pass === confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-have-strong" aria-live="polite">✓ Passwords match</p>}
-          {(attemptedSubmit && !confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong">Please confirm your password</p>}
+          {(attemptedSubmit && !confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong">Type the password again</p>}
         </div>
 
         {/* Company (12 Oct): employers only; the career office checks it before approving the account */}

@@ -8,6 +8,14 @@ import { CATEGORIES } from './experienceKinds'
 
 // 25 Nov: a form's error sits near the foot of a scrolling dialog, where it was easy to miss (and faded by the scroll
 // cue). It now scrolls itself into view whenever it changes, and is announced.
+// 4 Dec (her ask: check every form): the forms check their own boxes (noValidate) with the server's rules, so a
+// mistake shows as the same red line as every other message, never the browser's grey bubble
+const FULL_URL = /^https?:\/\/[^\s/]+\.\S+$/i
+const MONTH_NOW = () => new Date().toISOString().slice(0, 7)
+// 4 Dec (her review): messages sit under their own box (Field `note`), shown once the main button is pressed;
+// the cursor goes to the first box that needs work
+const focusNote = (notes, order) => { const id = order.find(k => notes[k]); if (id) document.getElementById(id)?.focus() }
+
 function FormError({ text }) {
   const ref = useRef(null)
   useEffect(() => {
@@ -96,36 +104,47 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
       else setError(errText(err, editing ? "Couldn't save the project" : "Couldn't add the project"))
     } finally { setBusy('') }
   }
+  const [tried, setTried] = useState(false)
+  const gh = form.github_url.trim(), demo = ctx.demo_url.trim(), team = ctx.team_size === '' ? null : Number(ctx.team_size)
+  const boxNotes = {
+    'pf-name': !form.name.trim() && 'Type the project name',
+    'pf-description': descLength < MIN_DESCRIPTION && `Write at least ${MIN_DESCRIPTION} characters (${descLength} so far)`,
+    'pf-github': gh && !/^(https?:\/\/)?(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i.test(gh) && 'Use the address of one repository, e.g. https://github.com/your-name/your-project',
+    'pf-team': team !== null && !(Number.isInteger(team) && team >= 1 && team <= 50) && 'A number from 1 (on your own) to 50',
+    'pf-demo': demo && !FULL_URL.test(demo) && 'Use the full address, e.g. https://your-app.com',
+  }
+  const boxNote = (id) => (tried && boxNotes[id]) || ''
   const submit = (e) => {
     e.preventDefault()
-    if (!ready || busy) return
+    if (busy) return
+    if (Object.values(boxNotes).some(Boolean)) { setTried(true); focusNote(boxNotes, ['pf-name', 'pf-description', 'pf-github', 'pf-team', 'pf-demo']); return }
     if (!found || stale) find()
     else if (skills.length) save()
   }
   const label = !found ? 'Find skills' : stale ? 'Find skills again' : editing ? 'Save' : 'Add project'
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <Field label="Project name">
-        <input type="text" value={form.name} onChange={set('name')}
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <Field label="Project name" note={boxNote('pf-name')}>
+        <input id="pf-name" type="text" value={form.name} onChange={set('name')}
           placeholder="e.g. Inventory Management System" className={inputCls} maxLength={100} required autoFocus />
       </Field>
       <div>
-        <Field label="What you built and the tools you used">
-          <textarea value={form.description} onChange={set('description')}
+        <Field label="What you built and the tools you used" note={boxNote('pf-description')}>
+          <textarea id="pf-description" value={form.description} onChange={set('description')}
             placeholder="e.g. A booking app for the campus library in React, with a FastAPI backend and PostgreSQL" rows={6}
             className={`${inputCls} resize-none`} maxLength={3000} required />
         </Field>
         <p className="flex justify-between text-xs mt-1.5">
           {/* 14 Oct (her FYP project found no skills: its description said what it does, not what it's built with) */}
-          <span className={descLength < MIN_DESCRIPTION ? 'text-amber-700' : 'text-gray-500'}>{descLength < MIN_DESCRIPTION
+          <span className={boxNote('pf-description') ? 'invisible' : descLength < MIN_DESCRIPTION ? 'text-amber-700' : 'text-gray-500'}>{descLength < MIN_DESCRIPTION
             ? `Write at least ${MIN_DESCRIPTION} characters so skills can be found.`
             : 'Name the tools you used (the language, framework, database) so SkillMap can find them in your words.'}</span>
           <span className="text-gray-500 tabular-nums shrink-0 ml-3">{form.description.length} / 3000</span>
         </p>
       </div>
       <div>
-        <Field label="GitHub link" optional>
-          <input type="url" value={form.github_url} onChange={set('github_url')} onBlur={checkRepo}
+        <Field label="GitHub link" optional note={boxNote('pf-github')}>
+          <input id="pf-github" type="url" value={form.github_url} onChange={set('github_url')} onBlur={checkRepo}
             placeholder="https://github.com/username/repo" className={inputCls} maxLength={500} />
         </Field>
         {/* 14 Oct (her review: three lines were repetitive): ONE line under the link, by situation. The check never
@@ -148,8 +167,8 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
           <input value={ctx.role} onChange={e => setCtx(c => ({ ...c, role: e.target.value }))} maxLength={80}
             placeholder="e.g. Back-end developer, team lead" className={inputCls} />
         </Field>
-        <Field label="Team size" optional>
-          <input type="number" min={1} max={50} value={ctx.team_size} onChange={e => setCtx(c => ({ ...c, team_size: e.target.value }))}
+        <Field label="Team size" optional note={boxNote('pf-team')}>
+          <input id="pf-team" type="number" min={1} max={50} value={ctx.team_size} onChange={e => setCtx(c => ({ ...c, team_size: e.target.value }))}
             placeholder="1 = solo" className={inputCls} />
         </Field>
       </div>
@@ -158,8 +177,8 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
           <input value={ctx.outcome} onChange={e => setCtx(c => ({ ...c, outcome: e.target.value }))} maxLength={300}
             placeholder="e.g. Used by 120 club members; grade A" className={inputCls} />
         </Field>
-        <Field label="Demo link" optional>
-          <input type="url" value={ctx.demo_url} onChange={e => setCtx(c => ({ ...c, demo_url: e.target.value }))} maxLength={500}
+        <Field label="Demo link" optional note={boxNote('pf-demo')}>
+          <input id="pf-demo" type="url" value={ctx.demo_url} onChange={e => setCtx(c => ({ ...c, demo_url: e.target.value }))} maxLength={500}
             placeholder="A live site or a video" className={inputCls} />
         </Field>
       </div>
@@ -185,7 +204,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
         ? <DuplicateAsk message={dupe} yesLabel={editing ? 'Yes, save it' : 'Yes, add it'} busy={!!busy}
             onYes={() => save(true)} onBack={() => setDupe('')} />
         : <FormButtons loading={!!busy} busyText={busy === 'find' ? 'Finding skills…' : 'Saving…'} label={label} onCancel={onCancel}
-            disabled={!ready || (found && !stale && !skills.length)} />}
+            disabled={found && !stale && !skills.length} />}
     </form>
   )
 }
@@ -237,7 +256,20 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
       || JSON.stringify(skills) !== JSON.stringify(cert?.mapped_skills || []))
   }, [form, initial, draft, skills, cert, onDirty])
   const [dupe, setDupe] = useState('')
-  const submit = (e) => { e.preventDefault(); if (needsSuggest) suggest(); else save() }
+  const [tried, setTried] = useState(false)
+  const credly = form.credly_url.trim()
+  const notes = {
+    'cf-name': !form.cert_name.trim() && 'Type the certificate name',
+    'cf-issuer': !form.issuer.trim() && 'Type who issued it',
+    'cf-credly': credly && !/^https:\/\/(www\.)?credly\.com\/\S+$/i.test(credly) && 'Use a credly.com badge link, e.g. https://www.credly.com/badges/..., or leave it empty',
+  }
+  const boxNote = (id) => (tried && notes[id]) || ''
+  const submit = (e) => {
+    e.preventDefault()
+    if (busy) return
+    if (Object.values(notes).some(Boolean)) { setTried(true); focusNote(notes, ['cf-name', 'cf-issuer', 'cf-credly']); return }
+    if (needsSuggest) suggest(); else save()
+  }
   const save = async (allowDuplicate = false) => {
     const finalSkills = draft.trim() ? [...skills, ...splitSkills(draft).filter(n => !skills.some(s => s.toLowerCase() === n.toLowerCase()))] : skills
     setBusy('save'); setError('')
@@ -253,13 +285,13 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <Field label="Certificate name">
-        <input type="text" value={form.cert_name} onChange={e => { setForm(c => ({ ...c, cert_name: e.target.value })); setDupe('') }}
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <Field label="Certificate name" note={boxNote('cf-name')}>
+        <input id="cf-name" type="text" value={form.cert_name} onChange={e => { setForm(c => ({ ...c, cert_name: e.target.value })); setDupe('') }}
           placeholder="e.g. AWS Certified Cloud Practitioner" className={inputCls} maxLength={150} required autoFocus />
       </Field>
-      <Field label="Issuer">
-        <input type="text" value={form.issuer} onChange={e => { setForm(c => ({ ...c, issuer: e.target.value })); setDupe('') }}
+      <Field label="Issuer" note={boxNote('cf-issuer')}>
+        <input id="cf-issuer" type="text" value={form.issuer} onChange={e => { setForm(c => ({ ...c, issuer: e.target.value })); setDupe('') }}
           placeholder="e.g. Amazon Web Services" className={inputCls} maxLength={100} required />
       </Field>
       <div>
@@ -289,8 +321,8 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
         <p className="text-xs text-gray-500 mt-1.5">Press Enter after each skill, or paste a list separated by commas.</p>
         {note && <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mt-2">{note}</p>}
       </div>
-      <Field label="Credly badge link" optional hint="Adds a link to the badge on your certificate card.">
-        <input type="url" value={form.credly_url} onChange={e => setForm(c => ({ ...c, credly_url: e.target.value }))}
+      <Field label="Credly badge link" optional note={boxNote('cf-credly')} hint="Adds a link to the badge on your certificate card.">
+        <input id="cf-credly" type="url" value={form.credly_url} onChange={e => setForm(c => ({ ...c, credly_url: e.target.value }))}
           placeholder="https://www.credly.com/badges/..." className={inputCls} maxLength={500} />
       </Field>
       <FormError text={error} />
@@ -298,7 +330,7 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
         ? <DuplicateAsk message={dupe} yesLabel={editing ? 'Yes, save it' : 'Yes, add it'} busy={busy !== ''}
             onYes={() => save(true)} onBack={() => setDupe('')} />
         : <FormButtons loading={busy !== ''} busyText={busy === 'suggest' ? 'Finding skills…' : 'Saving…'}
-            label={needsSuggest ? 'Suggest skills' : editing ? 'Save' : 'Add certificate'} onCancel={onCancel} disabled={!canSuggest} />}
+            label={needsSuggest ? 'Suggest skills' : editing ? 'Save' : 'Add certificate'} onCancel={onCancel} />}
     </form>
   )
 }
@@ -350,7 +382,19 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
       || JSON.stringify(skills) !== JSON.stringify(award?.mapped_skills || []))
   }, [form, initial, draft, skills, award, onDirty])
 
-  const submit = (e) => { e.preventDefault(); if (needsSuggest) suggest(); else save() }
+  const [tried, setTried] = useState(false)
+  const notes = {
+    'af-title': !form.title.trim() && 'Type the award title',
+    'af-issuer': !form.issuer.trim() && 'Type who gave it',
+    'af-date': form.award_date && form.award_date > MONTH_NOW() && 'Pick a month that has already started',
+  }
+  const boxNote = (id) => (tried && notes[id]) || ''
+  const submit = (e) => {
+    e.preventDefault()
+    if (busy) return
+    if (Object.values(notes).some(Boolean)) { setTried(true); focusNote(notes, ['af-title', 'af-issuer', 'af-date']); return }
+    if (needsSuggest) suggest(); else save()
+  }
   const save = async (allowDuplicate = false) => {
     const finalSkills = draft.trim() ? [...skills, ...splitSkills(draft).filter(n => !skills.some(s => s.toLowerCase() === n.toLowerCase()))] : skills
     setBusy('save'); setError('')
@@ -366,21 +410,21 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <Field label="Award title">
-        <input type="text" value={form.title} onChange={set('title')} placeholder="e.g. Champion, APU Hackathon 2025"
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <Field label="Award title" note={boxNote('af-title')}>
+        <input id="af-title" type="text" value={form.title} onChange={set('title')} placeholder="e.g. Champion, APU Hackathon 2025"
           className={inputCls} maxLength={150} required autoFocus />
       </Field>
       <div className="flex gap-3">
         <div className="flex-1 min-w-0">
-          <Field label="Given by">
-            <input type="text" value={form.issuer} onChange={set('issuer')} placeholder="e.g. Asia Pacific University"
+          <Field label="Given by" note={boxNote('af-issuer')}>
+            <input id="af-issuer" type="text" value={form.issuer} onChange={set('issuer')} placeholder="e.g. Asia Pacific University"
               className={inputCls} maxLength={100} required />
           </Field>
         </div>
         <div className="w-40 shrink-0">
-          <Field label="Date" optional>
-            <input type="month" value={form.award_date} onChange={set('award_date')} className={inputCls} />
+          <Field label="Date" optional note={boxNote('af-date')}>
+            <input id="af-date" type="month" max={MONTH_NOW()} value={form.award_date} onChange={set('award_date')} className={inputCls} />
           </Field>
         </div>
       </div>
@@ -418,7 +462,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
         ? <DuplicateAsk message={dupe} yesLabel={editing ? 'Yes, save it' : 'Yes, add it'} busy={busy !== ''}
             onYes={() => save(true)} onBack={() => setDupe('')} />
         : <FormButtons loading={busy !== ''} busyText={busy === 'suggest' ? 'Finding skills…' : 'Saving…'}
-            label={needsSuggest ? 'Suggest skills' : editing ? 'Save' : 'Add award'} onCancel={onCancel} disabled={!canSuggest} />}
+            label={needsSuggest ? 'Suggest skills' : editing ? 'Save' : 'Add award'} onCancel={onCancel} />}
     </form>
   )
 }
@@ -551,8 +595,6 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
 // references.md "What employers look for in graduates". The same flow as an award: fill in, "Suggest skills" (the AI
 // reads what you did; each skill must be in your words, or it is dropped), check the chips, then add.
 
-const MONTH_NOW = () => new Date().toISOString().slice(0, 7)
-
 export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty }) {
   const editing = !!item
   const kind = item?.kind || newKind
@@ -577,7 +619,6 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
   }
   const takeDraft = () => { if (draft.trim()) { addChips(splitSkills(draft), true); setDraft('') } }
   const ready = form.role.trim() && form.organisation.trim()
-  const datesOk = form.start_month && (form.ongoing || form.end_month)
   const work = kind === 'work'
 
   useEffect(() => {
@@ -617,18 +658,34 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
       else setError(errText(err, "Couldn't save. Please try again."))
     } finally { setBusy('') }
   }
-  const submit = (e) => { e.preventDefault(); if (!ready || !datesOk || busy) return; if (needsSuggest) suggest(); else save() }
+  const [tried, setTried] = useState(false)
+  const now = MONTH_NOW(), end = form.ongoing ? '' : form.end_month, still = work ? 'I still work here' : 'I still do this'
+  const notes = {
+    'xf-role': !form.role.trim() && (work ? 'Type the job title' : 'Type your role'),
+    'xf-org': !form.organisation.trim() && (work ? 'Type the company' : 'Type the club, event or organisation'),
+    'xf-start': !form.start_month ? 'Pick the month you started' : form.start_month > now && 'Pick a month that has already started',
+    'xf-end': !form.ongoing && (!end ? `Pick the month you finished, or tick '${still}'`
+      : end < form.start_month ? 'This is before the start month'
+      : end > now && `Pick a month that has already started, or tick '${still}'`),
+  }
+  const boxNote = (id) => (tried && notes[id]) || ''
+  const submit = (e) => {
+    e.preventDefault()
+    if (busy) return
+    if (Object.values(notes).some(Boolean)) { setTried(true); focusNote(notes, ['xf-role', 'xf-org', 'xf-start', 'xf-end']); return }
+    if (needsSuggest) suggest(); else save()
+  }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} noValidate className="space-y-4">
       <div className="grid sm:grid-cols-[12rem_1fr] gap-3">
         <Field label="Type">
           <select value={form.category} onChange={set('category')} className={inputCls}>
             {CATEGORIES[kind].map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </Field>
-        <Field label={work ? 'Job title' : 'Your role'}>
-          <input value={form.role} onChange={set('role')} maxLength={120} required autoFocus className={inputCls}
+        <Field label={work ? 'Job title' : 'Your role'} note={boxNote('xf-role')}>
+          <input id="xf-role" value={form.role} onChange={set('role')} maxLength={120} required autoFocus className={inputCls}
             placeholder={work ? 'e.g. Software Engineering Intern' : 'e.g. Vice President, Participant, Volunteer'} />
         </Field>
       </div>
@@ -636,19 +693,19 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
       {['hackathon', 'competition'].includes(form.category) && (
         <p className="-mt-2 text-xs text-slate-500">Add it here for taking part, win or not. If you won a prize, add that under Awards too.</p>
       )}
-      <Field label={work ? 'Company' : 'Club, event or organisation'}>
-        <input value={form.organisation} onChange={set('organisation')} maxLength={120} required className={inputCls}
+      <Field label={work ? 'Company' : 'Club, event or organisation'} note={boxNote('xf-org')}>
+        <input id="xf-org" value={form.organisation} onChange={set('organisation')} maxLength={120} required className={inputCls}
           placeholder={work ? 'e.g. NTT DATA Payment Services' : 'e.g. APU Google Developer Student Club'} />
       </Field>
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="w-44"><Field label="From">
-          <input type="month" value={form.start_month} max={MONTH_NOW()} onChange={set('start_month')} required className={inputCls} />
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="w-44"><Field label="From" note={boxNote('xf-start')}>
+          <input id="xf-start" type="month" value={form.start_month} max={MONTH_NOW()} onChange={set('start_month')} required className={inputCls} />
         </Field></div>
-        <div className="w-44"><Field label="To">
-          <input type="month" value={form.ongoing ? '' : form.end_month} min={form.start_month || undefined} disabled={form.ongoing}
+        <div className="w-44"><Field label="To" note={boxNote('xf-end')}>
+          <input id="xf-end" type="month" value={form.ongoing ? '' : form.end_month} min={form.start_month || undefined} disabled={form.ongoing}
             onChange={set('end_month')} className={`${inputCls} disabled:bg-gray-50`} />
         </Field></div>
-        <label className="flex items-center gap-2 text-sm text-gray-700 pb-2.5">
+        <label className="flex items-center gap-2 text-sm text-gray-700 sm:mt-[30px]">
           <input type="checkbox" checked={form.ongoing} onChange={e => setForm(f => ({ ...f, ongoing: e.target.checked }))} />
           {work ? 'I still work here' : 'I still do this'}
         </label>
@@ -685,7 +742,7 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
         ? <DuplicateAsk message={dupe} yesLabel={editing ? 'Yes, save it' : 'Yes, add it'} busy={busy !== ''}
             onYes={() => save(true)} onBack={() => setDupe('')} />
         : <FormButtons loading={busy !== ''} busyText={busy === 'suggest' ? 'Finding skills…' : 'Saving…'}
-            label={needsSuggest ? 'Suggest skills' : editing ? 'Save' : 'Add'} onCancel={onCancel} disabled={!ready || !datesOk} />}
+            label={needsSuggest ? 'Suggest skills' : editing ? 'Save' : 'Add'} onCancel={onCancel} />}
     </form>
   )
 }

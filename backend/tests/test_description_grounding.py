@@ -86,3 +86,34 @@ def test_a_gemini_outage_is_not_saved(client, users, db, monkeypatch):
     r = client.get("/jobs/live_busy_t/description", headers=users.h(users.student()))
     assert r.status_code == 200 and any("Python and SQL" in b for b in r.json()["bullets"])
     assert sql(db, "select formatted_description from jobs where job_id='live_busy_t'").scalar() is None
+
+
+def test_the_ads_own_headings_are_found():
+    """4 Dec (FINEXUS ad): headings the fixed keyword list doesn't know become headings; skill lists stay lists"""
+    from app.routers.jobs import format_description_rules
+    ad = ("Why This Role Matters\nWe build the systems that keep payments running every day.\n"
+          "Education & Experience:\nBachelor's degree in Computer Science.\n"
+          "Preferred / Good-to-Have\nExposure to automated testing concepts.\n"
+          "Required Skills\nJava\nPython\nExperience Requirement:\nMinimum 2 years of experience.\n"
+          "Location: Selangor, Malaysia\nYou will work from our office in Petaling Jaya every day.")
+    out = format_description_rules(ad)
+    assert "## Why This Role Matters" in out
+    assert "### Education & Experience" in out
+    assert "## Preferred / Good-to-Have" in out
+    assert "Python" in out and "## Python" not in out           # an item in a list, not a heading
+    assert "Location: Selangor, Malaysia" in out                # a fact with a colon, not a heading
+
+
+def test_a_layout_saved_before_the_wider_rule_gets_headings(client, users, db, monkeypatch):
+    """4 Dec: an ad saved as its own text before the new rule gets its headings without another Gemini call"""
+    from app.routers.jobs import format_description_rules
+    ad = "Technical Scope\nBackend work in Java and SQL every day.\nPreferred / Good-to-Have\nExposure to testing."
+    old = ["Technical Scope", "Backend work in Java and SQL every day.", "Preferred / Good-to-Have", "Exposure to testing."]
+    sql(db, "insert into jobs (job_id, job_title, company, location, description, formatted_description, source) "
+            "values ('live_old_layout_t', 'Developer', 'Acme', 'Kuala Lumpur', :d, :f, 'live')",
+        d=ad, f=json.dumps(old))
+    monkeypatch.setattr(jobs_router, "get_extractor", lambda: Boom())
+    r = client.get("/jobs/live_old_layout_t/description", headers=users.h(users.student()))
+    assert r.status_code == 200, r.text
+    assert r.json() == {"bullets": format_description_rules(ad), "cached": True}
+    assert "## Technical Scope" in r.json()["bullets"]

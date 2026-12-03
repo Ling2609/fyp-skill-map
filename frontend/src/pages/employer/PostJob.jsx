@@ -4,6 +4,8 @@ import api from '../../api'
 import PageHeader from '../../components/PageHeader'
 import { errText } from '../student/profileUtils'
 import { Busy } from '../../components/Spinner'
+import { FieldNote } from '../../components/ui/FieldNote'
+import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 import { Bar, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 
 // Employer > Post a Job (11 Oct; mock-up 9 Oct board 2; one form since 13 Oct). "Read the skills" adds what SkillMap
@@ -62,7 +64,7 @@ const LANGUAGES = ['English', 'Malay', 'Mandarin', 'Cantonese', 'Tamil', 'Japane
 // "Other" is always there (her rule, 19 Oct): a qualification or languages in the employer's own words
 const KNOWN_QUALS = QUALIFICATIONS.map(([v]) => v)
 
-function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, setLangOther, langText, setLangText }) {
+function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, setLangOther, langText, setLangText, note }) {
   const listed = reqs.languages.filter(l => LANGUAGES.includes(l))
   const setLangs = (picked, text) => setReqs(r => ({ ...r, languages: [...new Set([...picked,
     ...text.split(',').map(x => x.trim()).filter(Boolean)])] }))
@@ -92,9 +94,10 @@ function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, 
           {qualOther && (
             <div>
               <label htmlFor="pj-other-qualification" className={label}>Other qualification <span className="text-rose-700" aria-hidden="true">*</span></label>
-              <input id="pj-other-qualification" value={reqs.min_qualification} maxLength={40} required aria-describedby="pj-other-qualification-help"
+              <input id="pj-other-qualification" value={reqs.min_qualification} maxLength={40} required aria-describedby="pj-other-qualification-help pj-other-qualification-note" aria-invalid={!!note('pj-other-qualification') || undefined}
                 placeholder="e.g. SPM, professional certificate" className={field}
                 onChange={e => setReqs(r => ({ ...r, min_qualification: e.target.value }))} />
+              <FieldNote id="pj-other-qualification-note" text={note('pj-other-qualification')} />
               <p id="pj-other-qualification-help" className="mt-1 text-xs text-slate-500">Required when Other is selected. Choose Not required to leave this unspecified.</p>
             </div>
           )}
@@ -118,9 +121,10 @@ function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, 
         {langOther && (
           <div>
             <label htmlFor="pj-other-languages" className={label}>Other languages <span className="text-rose-700" aria-hidden="true">*</span></label>
-            <input id="pj-other-languages" value={langText} maxLength={120} required aria-describedby="pj-other-languages-help"
+            <input id="pj-other-languages" value={langText} maxLength={120} required aria-describedby="pj-other-languages-help pj-other-languages-note" aria-invalid={!!note('pj-other-languages') || undefined}
               placeholder="e.g. Hokkien, French (separate with commas)" className={field}
               onChange={e => { setLangText(e.target.value); setLangs(listed, e.target.value) }} />
+            <FieldNote id="pj-other-languages-note" text={note('pj-other-languages')} />
             <p id="pj-other-languages-help" className="mt-1 text-xs text-slate-500">Enter at least one language, or deselect Other.</p>
           </div>
         )}
@@ -215,6 +219,30 @@ export default function PostJob() {
   ].filter(Boolean)
   const required = skills.filter(s => s.level === 'required').length
   const canPublish = read && !stale && !tooLong && required > 0 && !detailsMissing.length && !publishing
+  // 4 Dec (her review: "the hint should be put on the input field respectively"): each missing detail is said under its
+  // own box once Read the skills / Publish is pressed; the buttons stay usable so pressing them shows what to fix
+  const [tried, setTried] = useState('')          // '' | 'read' | 'publish'
+  const notes = {
+    'pj-title': !editing && ad.title.trim().length < 3 && 'Type the job title (3+ characters)',
+    'pj-location': !editing && ad.location.trim().length < 2 && 'Type where the job is based',
+    'pj-category': !editing && !ad.category && 'Choose a job category',
+    'pj-description': tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters`
+      : desc < MIN_DESCRIPTION && `Write at least ${MIN_DESCRIPTION} characters (${desc} so far)`,
+    'pj-other-qualification': qualOther && !reqs.min_qualification.trim() && 'Type the qualification, or choose Not required',
+    'pj-other-languages': langOther && !otherLanguageText.split(',').some(language => language.trim()) && 'Type at least one language, or deselect Other',
+  }
+  const READ_IDS = ['pj-title', 'pj-description']
+  const PUBLISH_IDS = ['pj-title', 'pj-location', 'pj-category', 'pj-description', 'pj-other-qualification', 'pj-other-languages']
+  const note = (id) => (id === 'pj-description' && tooLong && notes[id])
+    || ((tried === 'publish' ? PUBLISH_IDS : tried === 'read' ? READ_IDS : []).includes(id) && notes[id]) || ''
+  const tryRead = () => {
+    if (READ_IDS.some(id => notes[id])) { setTried(t => t || 'read'); focusFirst(notes, READ_IDS); return }
+    readSkills()
+  }
+  const tryPublish = () => {
+    if (PUBLISH_IDS.some(id => notes[id])) { setTried('publish'); focusFirst(notes, PUBLISH_IDS); return }
+    publish()
+  }
 
   const readSkills = () => {
     setReading(true); setError('')
@@ -322,13 +350,15 @@ export default function PostJob() {
           <div>
             <label htmlFor="pj-title" className={label}>Job title</label>
             <input id="pj-title" value={ad.title} onChange={set('title')} maxLength={120} placeholder="e.g. Junior Backend Developer"
-              disabled={editing} className={`${field} ${editing ? lockedCls : ''}`} />
+              disabled={editing} className={`${field} ${editing ? lockedCls : ''}`} {...noteProps('pj-title-note', note('pj-title'))} />
+            <FieldNote id="pj-title-note" text={note('pj-title')} />
           </div>
           <div className="flex flex-wrap gap-3">
             <div className="flex-1 basis-48">
               <label htmlFor="pj-location" className={label}>Location</label>
               <input id="pj-location" value={ad.location} onChange={set('location')} maxLength={120} placeholder="e.g. Kuala Lumpur"
-                disabled={editing} className={`${field} ${editing ? lockedCls : ''}`} />
+                disabled={editing} className={`${field} ${editing ? lockedCls : ''}`} {...noteProps('pj-location-note', note('pj-location'))} />
+              <FieldNote id="pj-location-note" text={note('pj-location')} />
             </div>
             <div className="flex-1 basis-48">
               <label htmlFor="pj-salary" className={label}>Salary <span className="font-normal text-slate-500">(optional)</span></label>
@@ -337,10 +367,11 @@ export default function PostJob() {
           </div>
           <div>
             <label htmlFor="pj-category" className={label}>Job category</label>
-            <select id="pj-category" value={ad.category} onChange={set('category')} disabled={editing} className={`${field} ${editing ? lockedCls : ''}`}>
+            <select id="pj-category" value={ad.category} onChange={set('category')} disabled={editing} className={`${field} ${editing ? lockedCls : ''}`} {...noteProps('pj-category-note', note('pj-category'))}>
               <option value="">Choose a category</option>
               {[...new Set([...categories, ...(ad.category ? [ad.category] : [])])].map(c => <option key={c} value={c}>{c}</option>)}
             </select>
+            <FieldNote id="pj-category-note" text={note('pj-category')} />
             {editing && <p className="text-xs text-slate-500 mt-1.5">Title, location and category can't change once a job is posted. To change them, close this job and post a new one.</p>}
           </div>
           {!editing && (
@@ -380,13 +411,13 @@ export default function PostJob() {
               <label htmlFor="pj-description" className={label}>Description</label>
               <p className={`text-xs tabular-nums shrink-0 ${tooLong ? 'text-rose-700 font-medium' : 'text-slate-500'}`}>{ad.description.length.toLocaleString()} / {MAX_DESCRIPTION.toLocaleString()}</p>
             </div>
-            <textarea id="pj-description" aria-describedby="pj-read-help" rows={read ? 10 : undefined} value={ad.description} onChange={set('description')}
+             <textarea id="pj-description" aria-describedby="pj-read-help pj-description-note" aria-invalid={!!note('pj-description') || undefined} rows={read ? 10 : undefined} value={ad.description} onChange={set('description')}
               placeholder="What the graduate will do, and the skills you ask for, prefer, or will teach"
               className={`${field} leading-relaxed ${read ? 'resize-y' : 'flex-1 min-h-40 resize-none'}`} />
+            <FieldNote id="pj-description-note" text={note('pj-description')} />
           </div>
           </div>
 
-          {read && (tooLong || missing.length > 0) && <p id="pj-read-help" className="text-xs text-rose-700">{tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters.` : `To read the skills, add ${missing.join(' and ')}.`}</p>}
           {!read && (
             <div className="post-form-actions shrink-0 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <Link to="/employer/jobs" className="pj-cancel text-sm text-slate-600 hover:underline">Cancel</Link>
@@ -394,11 +425,10 @@ export default function PostJob() {
               {/* 25 Nov: a reading error (incl. the AI usage limit) shows here, beside the button, instead of below the
                   card where a short laptop screen cut it off */}
               {error ? <p id="pj-read-help" role="alert" className="post-read-help text-sm font-medium text-rose-700">{error}</p> : (
-              <p id="pj-read-help" className={`post-read-help text-xs ${tooLong ? 'text-rose-700' : 'text-muted'}`}>
-                {tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters.`
-                  : missing.length > 0 ? `To read the skills, add ${missing.join(' and ')}.` : 'Your ad is ready for the skills check.'}
+              <p id="pj-read-help" className="post-read-help text-xs text-muted">
+                {cantRead ? 'SkillMap reads the skills from your ad for you to check.' : 'Your ad is ready for the skills check.'}
               </p>)}
-              <button type="button" onClick={readSkills} disabled={reading || cantRead}
+              <button type="button" onClick={tryRead} disabled={reading}
                 className="head-cta disabled:opacity-40 disabled:cursor-not-allowed">
                 {reading ? <Busy>Reading the skills…</Busy> : 'Read the skills'}
               </button>
@@ -410,7 +440,7 @@ export default function PostJob() {
             <div ref={skillsRef} className="pt-5 border-t border-slate-200 flex flex-col gap-5 scroll-mt-4">
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h2 className="text-[15px] font-semibold text-slate-900">Skills students are matched on</h2>
-                <button type="button" onClick={readSkills} disabled={reading || cantRead}
+                <button type="button" onClick={tryRead} disabled={reading}
                   className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-45 disabled:cursor-not-allowed">
                   {reading ? <Busy>Reading the skills…</Busy> : <>
                     <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5" /><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17" /></svg>
@@ -430,7 +460,7 @@ export default function PostJob() {
                 </p>
               )}
               {BOXES.map(b => <ChipBox key={b.level} box={b} skills={byLevel[b.level]} onRemove={remove} onAdd={add(b.level)} />)}
-              <OtherRequirements key={editJob ? `edit-${editJob.id}` : 'new'} reqs={reqs} setReqs={setReqs} qualOther={qualOther} setQualOther={setQualOther} langOther={langOther} setLangOther={setLangOther} langText={otherLanguageText} setLangText={setOtherLanguageText} />
+              <OtherRequirements key={editJob ? `edit-${editJob.id}` : 'new'} reqs={reqs} setReqs={setReqs} qualOther={qualOther} setQualOther={setQualOther} langOther={langOther} setLangOther={setLangOther} langText={otherLanguageText} setLangText={setOtherLanguageText} note={note} />
               {error && (asksMore ? (
                 <div role="alert" className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-3">
                   <p>{error}</p>
@@ -443,12 +473,11 @@ export default function PostJob() {
               <div className="pj-pub-actions pt-4 border-t border-slate-200">
                 <Link to="/employer/jobs" className="pj-cancel text-sm text-slate-600 hover:underline">Cancel</Link>
                 <div className="contents">
-                  {!stale && (required === 0 || detailsMissing.length > 0) && (
-                    <span className="pj-pub-hint text-xs text-amber-800">
-                      {required === 0 ? 'Add at least one required skill.' : `Add ${detailsMissing.join(' and ')}.`}
-                    </span>
+                  {/* the skill boxes have no single input, so this one note stays beside the button */}
+                  {!stale && required === 0 && (
+                    <span className="pj-pub-hint text-xs text-amber-800">Add at least one required skill.</span>
                   )}
-                  <button type="button" onClick={publish} disabled={!canPublish}
+                  <button type="button" onClick={tryPublish} disabled={publishing || !read || stale || required === 0}
                     className="pj-pub-btn head-cta disabled:opacity-40 disabled:pointer-events-none">
                     {editing ? (publishing ? <Busy>Saving…</Busy> : 'Save changes') : publishing ? <Busy>Publishing…</Busy> : 'Publish job'}
                   </button>

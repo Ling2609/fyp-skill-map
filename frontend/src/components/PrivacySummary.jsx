@@ -16,7 +16,7 @@ export default function PrivacySummary({ accepted, onChange, showError }) {
           <Link to="/privacy?from=signup" target="_blank" rel="noopener" className="text-accent underline hover:no-underline">Privacy notice</Link>.</span>
       </label>
       {showError && !accepted && (
-        <p className="m-0 mt-1 text-small text-missing-strong">Please accept the privacy notice to create an account.</p>
+        <p className="m-0 mt-1 text-small text-missing-strong">Tick this to create an account.</p>
       )}
     </div>
   )

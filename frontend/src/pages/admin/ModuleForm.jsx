@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import api from '../../api'
 import { errText } from '../student/profileUtils'
 import { Busy } from '../../components/Spinner'
+import { FieldNote } from '../../components/ui/FieldNote'
+import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 
 // Pop-up to add a new module to the list being looked at, or edit a module's name, year and type (7 Oct).
 // Adding (10 Oct, her flow, the same as a student's certificate): fill in the details, "Find skills" in the
@@ -35,11 +37,14 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
   const detailsReady = name.trim().length >= 3 && (editing || (code.trim().length >= 3 && description.trim().length >= 20))
   // What still stops "Find skills" (10 Oct: her test with a 1-letter name and a 2-letter description gave a greyed-out
   // button and no reason)
-  const missing = [
-    !editing && code.trim().length < 3 && 'a module code (3+ characters)',
-    name.trim().length < 3 && 'a name (3+ characters)',
-    !editing && description.trim().length < 20 && `a description of at least one sentence (${description.trim().length} / 20 characters)`,
-  ].filter(Boolean)
+  // 4 Dec (her review): each one under its own box, shown once the main button is pressed
+  const [tried, setTried] = useState(false)
+  const notes = {
+    'mf-code': !editing && code.trim().length < 3 && 'Type the module code (3+ characters)',
+    'mf-name': name.trim().length < 3 && 'Type the module name (3+ characters)',
+    'mf-description': !editing && description.trim().length < 20 && `Write at least 20 characters (${description.trim().length} so far)`,
+  }
+  const note = (id) => (tried && notes[id]) || ''
   const found = foundFor !== null
   const stale = found && foundFor !== description.trim()
 
@@ -77,7 +82,8 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
   const canAdd = detailsReady && found && !stale && finalSkills().length > 0
   const submit = (e) => {
     e.preventDefault()
-    if (working || !detailsReady) return
+    if (working) return
+    if (!detailsReady) { setTried(true); focusFirst(notes, ['mf-code', 'mf-name', 'mf-description']); return }
     if (editing) return onSave({ name, year: Number(year), type })
     if (!found || stale) return findSkills()           // the main button finds skills first
     if (canAdd) onSave({ code, name, year: Number(year), type, description, skills: finalSkills(), record_id: recordId })
@@ -101,12 +107,14 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
             {!editing && (
               <div className="w-40">
                 <label htmlFor="mf-code" className="block text-sm font-medium text-slate-700 mb-1">Module code</label>
-                <input id="mf-code" autoFocus value={code} onChange={e => setCode(e.target.value)} maxLength={20} placeholder="e.g. SE-L2-014" className={field} />
+                <input id="mf-code" autoFocus value={code} onChange={e => setCode(e.target.value)} maxLength={20} placeholder="e.g. SE-L2-014" className={field} {...noteProps('mf-code-note', note('mf-code'))} />
+                <FieldNote id="mf-code-note" text={note('mf-code')} />
               </div>
             )}
             <div className="flex-1">
               <label htmlFor="mf-name" className="block text-sm font-medium text-slate-700 mb-1">Name</label>
-              <input id="mf-name" autoFocus={editing} value={name} onChange={e => setName(e.target.value)} maxLength={120} placeholder="e.g. Cloud Computing" className={field} />
+              <input id="mf-name" autoFocus={editing} value={name} onChange={e => setName(e.target.value)} maxLength={120} placeholder="e.g. Cloud Computing" className={field} {...noteProps('mf-name-note', note('mf-name'))} />
+              <FieldNote id="mf-name-note" text={note('mf-name')} />
             </div>
           </div>
           <div className="flex gap-3">
@@ -127,11 +135,9 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
             <div>
               <label htmlFor="mf-description" className="block text-sm font-medium text-slate-700 mb-1">Description</label>
               <textarea id="mf-description" rows={4} value={description} onChange={e => setDescription(e.target.value)} maxLength={4000}
-                placeholder="What the module teaches, e.g. from its module descriptor or learning outcomes" className={`${field} resize-none leading-relaxed`} />
+                placeholder="What the module teaches, e.g. from its module descriptor or learning outcomes" className={`${field} resize-none leading-relaxed`} {...noteProps('mf-description-note', note('mf-description'))} />
+              <FieldNote id="mf-description-note" text={note('mf-description')} />
               {!found && <p className="text-xs text-slate-500 mt-1">SkillMap finds the skills in this text for you to check before adding.</p>}
-              {!found && missing.length > 0 && (
-                <p className="text-xs text-amber-800 mt-1">To find skills, add {missing.join(', ')}.</p>
-              )}
             </div>
           )}
           {!editing && found && (
@@ -170,7 +176,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
           )}
           <button type="button" onClick={onCancel} disabled={working}
             className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button type="submit" disabled={working || !detailsReady || (!editing && found && !stale && !canAdd)}
+          <button type="submit" disabled={working || (!editing && found && !stale && !canAdd)}
             className="px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40">
             {mainLabel}
           </button>

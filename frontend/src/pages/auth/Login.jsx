@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { FieldNote } from '../../components/ui/FieldNote'
 import { useNavigate, Link, useLocation } from 'react-router-dom'
 import api from '../../api'
 import { useAuth } from '../../context/useAuth'
@@ -33,9 +34,13 @@ export default function Login() {
     if (sessionExpired || deleted) navigate('/login', { replace: true, state: deleted ? { message: toastMessage } : undefined })
   }, [sessionExpired, deleted, toastMessage, navigate])
 
+  const [notes, setNotes] = useState({})          // 4 Dec: what's missing, under its box
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
+    const notes = { email: !form.email.trim() && 'Type your username or email', password: !form.password && 'Type your password' }
+    setNotes(notes)
+    if (notes.email || notes.password) { document.getElementById(notes.email ? 'login-email' : 'login-password')?.focus(); return }
     setLoading(true)
     try {
       const res = await api.post('/auth/login', form)
@@ -72,7 +77,8 @@ export default function Login() {
 
       {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+      {/* 4 Dec (her form check): the form's own red messages, not the browser's grey bubble (which hid them) */}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
         {/* 22 Oct (found by the browser tests): each box updates from the latest form (f => ...), so filling both
             at once (a password manager, autofill) no longer empties the other; labels linked for screen readers */}
         <div className="flex flex-col gap-1.5">
@@ -82,9 +88,11 @@ export default function Login() {
             value={form.email}
             onChange={e => { const v = e.target.value; setForm(f => ({ ...f, email: v })) }}
             placeholder="Enter your username or email"
-            className={`${AUTH_FIELD} ${AUTH_TONE.idle}`}
+            className={`${AUTH_FIELD} ${notes.email ? AUTH_TONE.bad : AUTH_TONE.idle}`}
+            aria-invalid={!!notes.email || undefined} aria-describedby={notes.email ? 'login-email-note' : undefined}
             required
           />
+          <FieldNote id="login-email-note" text={notes.email} />
         </div>
 
         <div className="flex flex-col gap-1.5">
@@ -97,12 +105,14 @@ export default function Login() {
               id="login-password" type={showPassword ? 'text' : 'password'} autoComplete="current-password"
               value={form.password}
               onChange={e => { const v = e.target.value; setForm(f => ({ ...f, password: v })) }}
-              className={`${AUTH_FIELD} ${AUTH_TONE.idle} pr-11`}
+              className={`${AUTH_FIELD} ${notes.password ? AUTH_TONE.bad : AUTH_TONE.idle} pr-11`}
+              aria-invalid={!!notes.password || undefined} aria-describedby={notes.password ? 'login-password-note' : undefined}
               placeholder="••••••••"
               required
             />
             <RevealButton shown={showPassword} onToggle={() => setShowPassword(v => !v)} />
           </div>
+          <FieldNote id="login-password-note" text={notes.password} />
         </div>
 
         <PressButton type="submit" disabled={loading} className="mt-1.5">

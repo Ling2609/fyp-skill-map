@@ -65,6 +65,7 @@ export default function ForgotPassword() {
   const verifyCode = async (e) => {
     e.preventDefault()
     setError('')
+    if (!/^\d{6}$/.test(form.code.trim())) { setError('Type the 6-digit code from the email'); return }
     setLoading(true)
     try {
       const res = await api.post('/auth/verify-reset-code', { identifier: form.identifier.trim(), code: form.code })
@@ -80,6 +81,7 @@ export default function ForgotPassword() {
   const resetPassword = async (e) => {
     e.preventDefault()
     setError('')
+    if (form.new_password.length < 8) { setError('Use at least 8 characters'); return }    // 4 Dec: as Register
     if (form.new_password !== form.confirm) { setError("The passwords don't match."); return }
     setLoading(true)
     try {
@@ -113,7 +115,7 @@ export default function ForgotPassword() {
       {step === 'ask' && (
         <>
           {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
-          <form onSubmit={sendCode} className="flex flex-col gap-4">
+          <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">
             <Field label="Username or Email" id="fp-identifier" required>
               <Input id="fp-identifier" type="text" value={form.identifier} onChange={set('identifier')}
                 placeholder="Enter your username or email" required autoFocus />
@@ -132,7 +134,7 @@ export default function ForgotPassword() {
             <button type="button" onClick={changeAccount} className="font-medium text-accent hover:underline">Change</button>
           </p>
           {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
-          <form onSubmit={verifyCode} className="flex flex-col gap-4">
+          <form onSubmit={verifyCode} noValidate className="flex flex-col gap-4">
             <Field label="Code" id="fp-code" required hint="Expires in 15 minutes · one code a minute">
               <input
                 id="fp-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
@@ -156,7 +158,7 @@ export default function ForgotPassword() {
       {step === 'password' && (
         <>
           {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
-          <form onSubmit={resetPassword} className="flex flex-col gap-4">
+          <form onSubmit={resetPassword} noValidate className="flex flex-col gap-4">
             <Field label="New password" id="fp-password" required>
               <input
                 id="fp-password" type="password" autoComplete="new-password" value={form.new_password}

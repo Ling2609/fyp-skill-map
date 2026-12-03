@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { FieldNote } from '../components/ui/FieldNote'
 import { useNavigate } from 'react-router-dom'
 import api from '../api'
 import PageHeader from '../components/PageHeader'
@@ -22,11 +23,13 @@ const errorText = (err) => {
 
 const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
 
-function Field({ label, children }) {
+// 4 Dec (her review): `note` is the box's own message, under it
+function Field({ label, note, children }) {
   return (
     <label className="block">
       <span className="block text-xs font-medium text-slate-500 mb-1">{label}</span>
       {children}
+      <FieldNote text={note} />
     </label>
   )
 }
@@ -105,6 +108,7 @@ export default function AccountSettings() {
   }, [resendAt])
   const wait = Math.max(0, Math.ceil((resendAt - now) / 1000))
 
+  const [pwNotes, setPwNotes] = useState({})     // 4 Dec: password messages under their boxes
   const start = (what) => {
     setOpen(what)
     setError('')
@@ -112,8 +116,8 @@ export default function AccountSettings() {
     setEmailStep('form')
     setForm(what === 'name' ? { first_name: user?.first_name || '', last_name: user?.last_name || '' } : {})
   }
-  const cancel = () => { setOpen(''); setError(''); setEmailStep('form') }
-  const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }))
+  const cancel = () => { setOpen(''); setError(''); setEmailStep('form'); setPwNotes({}) }
+  const set = (key) => (e) => { setForm(f => ({ ...f, [key]: e.target.value })); setPwNotes({}) }   // typing clears the red notes
 
   const save = async (e, request, message) => {
     e.preventDefault()
@@ -156,11 +160,15 @@ export default function AccountSettings() {
     'Email changed. We let your old address know.')
   const countdown = `${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
   const savePassword = (e) => {
-    if (form.new_password !== form.confirm_password) {
-      e.preventDefault()
-      setError("The new passwords don't match")
-      return
+    // 4 Dec (her ask: check every form): the same rules as Register, before anything is sent
+    const notes = {
+      current: !form.current_password && 'Type your current password',
+      // too short: the strength line under the box already says "Use at least 8 characters" in red, so no second note
+      new: !form.new_password ? 'Type a new password' : form.new_password.length < 8 && ' ',
+      confirm: form.new_password !== form.confirm_password && "This doesn't match the new password",
     }
+    if (Object.values(notes).some(Boolean)) { e.preventDefault(); setError(''); setPwNotes(notes); return }
+    setPwNotes({})
     return save(e, () => api.put('/auth/me/password', {
       current_password: form.current_password, new_password: form.new_password,
     }), 'Password changed. Other devices were signed out.')
@@ -264,13 +272,13 @@ export default function AccountSettings() {
           <h2 className="acct-h text-sm font-semibold text-slate-800 pt-4 pb-1"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Zm-3 9 2 2 4-4" /></svg></i>Security</h2>
 
           <Row label="Password" value="••••••••••" action="Change password" short="Change" onAction={() => start('password')} open={open === 'password'}>
-            <form onSubmit={savePassword} className="space-y-3">
-              <Field label="Current password"><input type="password" className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field>
+            <form onSubmit={savePassword} noValidate className="space-y-3">
+              <Field label="Current password" note={pwNotes.current}><input type="password" aria-invalid={!!pwNotes.current || undefined} className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field>
               <div className="[&>div[aria-live]]:mt-1.5">
-                <Field label="New password"><input type="password" className={inputClass} value={form.new_password || ''} onChange={set('new_password')} autoComplete="new-password" /></Field>
+                <Field label="New password" note={pwNotes.new}><input type="password" aria-invalid={!!pwNotes.new || undefined} className={inputClass} value={form.new_password || ''} onChange={set('new_password')} autoComplete="new-password" /></Field>
                 <PasswordStrength password={form.new_password} username={user?.username} email={user?.email} />
               </div>
-              <Field label="Confirm new password"><input type="password" className={inputClass} value={form.confirm_password || ''} onChange={set('confirm_password')} autoComplete="new-password" /></Field>
+              <Field label="Confirm new password" note={pwNotes.confirm}><input type="password" aria-invalid={!!pwNotes.confirm || undefined} className={inputClass} value={form.confirm_password || ''} onChange={set('confirm_password')} autoComplete="new-password" /></Field>
               {errorBox}
               <FormButtons saving={saving} onCancel={cancel} label="Change password" />
             </form>

@@ -11,6 +11,8 @@ and not a plan). A skill the AI can't point to in her words is dropped, so nothi
 
 Routes sit under /profile like the other evidence: /profile/experiences, /profile/experiences/suggest.
 """
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
@@ -117,6 +119,12 @@ def _check_full(data: ExperienceIn, user: User, db: Session, current: UserExperi
         raise HTTPException(status_code=400, detail="Pick the month you finished, or tick 'I still do this'")
     if data.end_month and data.end_month < data.start_month:
         raise HTTPException(status_code=400, detail="The end month is before the start month")
+    # 4 Dec (her form check): a month that hasn't come yet can't be in a record of what you did
+    now = date.today().strftime("%Y-%m")
+    if data.start_month > now:
+        raise HTTPException(status_code=400, detail="From: pick a month that has already started")
+    if data.end_month and data.end_month > now:
+        raise HTTPException(status_code=400, detail="To: pick a month that has already started, or tick 'I still do this'")
     if data.allow_duplicate or (current and _same(current.role, data.role) and _same(current.organisation, data.organisation)):
         return
     for other in db.query(UserExperience).filter(UserExperience.user_id == user.id,

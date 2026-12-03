@@ -69,6 +69,60 @@ def is_section_header(text: str) -> bool:
     return False
 
 
+# 4 Dec (her review, FINEXUS ad): ads name their own sections ("Preferred / Good-to-Have", "Why This Role Matters",
+# "Technical Scope"), which the fixed list above can't know, so they showed as bullets. A line is also a heading when
+# it reads like one: short, every main word capitalised, no sentence punctuation, and followed by a longer line
+# (so a list of short items such as "Medical Insurance", "Annual Leave" stays a list).
+_SMALL_WORDS = {'a', 'an', 'and', 'or', 'of', 'to', 'the', 'for', 'in', 'on', 'at', 'with', 'by', 'you', 'we', '&', '/', '-'}
+
+
+_ONE_WORD_HEADINGS = {'summary', 'notes', 'experience', 'education', 'skills', 'disclaimer', 'required', 'preferred',
+                      'essential', 'desirable', 'location', 'about'}
+
+
+def _looks_like_heading(text: str) -> bool:
+    t = text.strip()
+    words = t.split()
+    if not 1 <= len(words) <= 6 or len(t) > 50 or not t[0].isalpha() or t[-1] in '.,;:!?'             or any(c.isdigit() or c in ',:' for c in t):
+        return False                                   # "- Web API", "Location: Selangor, Malaysia" are not headings
+    if len(words) == 1 and t.lower() not in _ONE_WORD_HEADINGS:
+        return False                                   # "Python", "Java" in a skills list
+    return all(w.lower() in _SMALL_WORDS or w[0].isupper() or not w[0].isalpha() for w in words)
+
+
+def _is_sub_heading(text: str) -> bool:
+    """'Education & Experience:' - a short label ending in a colon, with nothing after it."""
+    t = text.strip()
+    return t[:1].isalpha() and t.endswith(':') and t.count(':') == 1 and len(t.split()) <= 7 and len(t) <= 60 and not any(c.isdigit() for c in t)
+
+
+def _is_body(text: str) -> bool:
+    return len(text.split()) >= 6 or text.rstrip().endswith('.')
+
+
+def _is_list_item(text: str) -> bool:
+    return len(text.split()) <= 3 and not text.rstrip().endswith('.')
+
+
+def mark_headings(parts: list[str]) -> list[str]:
+    """Turn the ad's own heading lines into "## " (section) / "### " (sub-section) lines; never changes a word.
+    Lines already marked are kept. Used on fresh text and on layouts saved before 4 Dec, so those get headings too."""
+    result = []
+    for i, part in enumerate(parts):
+        nxt = parts[i + 1] if i + 1 < len(parts) else ''
+        if part.startswith('#'):
+            result.append(part)
+        elif is_section_header(part):
+            result.append(f"## {part.strip().rstrip(':').rstrip('&').strip().title()}")
+        elif _looks_like_heading(part) and nxt and not nxt.startswith('#') and _is_body(nxt)                 and not (i and not result[-1].startswith('#') and _is_list_item(parts[i - 1])):
+            result.append(f'## {part.strip()}')
+        elif _is_sub_heading(part) and nxt and not nxt.startswith('#'):
+            result.append(f"### {part.strip().rstrip(':')}")
+        else:
+            result.append(part)
+    return result
+
+
 def format_description_rules(text: str) -> list[str]:
     """Format using deterministic rules — fast fallback. Splits on line breaks (an employer's own post, 18 Oct) and on
     the double spaces scraped ads use between parts; never changes a word."""
@@ -78,14 +132,7 @@ def format_description_rules(text: str) -> list[str]:
     raw_parts = [p for p in raw_parts if len(p) > 3]
     if len(raw_parts) <= 1:
         return [text.strip()]
-    result = []
-    for part in raw_parts:
-        if is_section_header(part):
-            header = part.strip().rstrip(':').rstrip('&').strip()
-            result.append(f'## {header.title()}')
-        else:
-            result.append(part)
-    return result
+    return mark_headings(raw_parts)
 
 
 @router.get("/stats")
@@ -129,8 +176,9 @@ def cached_bullets(job: Job) -> list[str] | None:
         return None
     # 25 Nov: the ad's own text laid out by rules (saved when Gemini's version isn't safe) is final too; before, it
     # had no headings, so every visit asked Gemini again (5-21 s each, counted in the student's AI allowance)
-    if bullets and bullets == format_description_rules(job.description or ""):
-        return bullets
+    # 4 Dec: a layout saved before the wider heading rule gets its headings marked here, with no new AI call
+    if bullets and mark_headings(bullets) == format_description_rules(job.description or ""):
+        return format_description_rules(job.description or "")
     has_headers = any(b.startswith('## ') for b in bullets)
     is_wall = len(bullets) <= 1 and any(len(b) > 300 for b in bullets)
     return bullets if bullets and has_headers and not is_wall else None

@@ -18,6 +18,7 @@ Profile router — user's personal skill profile built from:
 
 GET /profile/skills returns the shared Graduate Skill Profile (app/services/skill_profile.py).
 """
+from datetime import date
 import json
 import re
 from fastapi import APIRouter, Depends, HTTPException
@@ -883,6 +884,8 @@ def _check_award(data: AwardIn, user: User, db: Session, current: UserAward | No
         _check_length(label, value)
     if data.award_date and not MONTH.match(data.award_date):
         raise HTTPException(status_code=400, detail="Pick the month and year from the date box, or leave it empty")
+    if data.award_date and data.award_date > date.today().strftime("%Y-%m"):     # 4 Dec: not a month still to come
+        raise HTTPException(status_code=400, detail="Date: pick a month that has already started, or leave it empty")
     if data.allow_duplicate or (current and _same(current.title, data.title) and _same(current.issuer, data.issuer)):
         return
     for other in db.query(UserAward).filter(UserAward.user_id == user.id, UserAward.id != (current.id if current else 0)):
@@ -1056,7 +1059,7 @@ def _other_links(items: list[dict]) -> list[dict]:
         if len(label) > 40:
             raise HTTPException(status_code=400, detail="Link name: 40 characters at most")
         if len(url) > 300 or not re.match(r"^https?://[^\s/]+\.[^\s]+$", url, re.I):
-            raise HTTPException(status_code=400, detail=f"{label}: use the full address, e.g. https://scholar.google.com/citations?user=...")
+            raise HTTPException(status_code=400, detail=f"{label}: use the full address, starting with https://")   # 4 Dec: was a Scholar example for every link
         if url.lower() in seen:
             raise HTTPException(status_code=400, detail=f"{label}: this address is listed twice")
         seen.add(url.lower())

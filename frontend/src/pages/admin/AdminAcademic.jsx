@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { FieldNote } from '../../components/ui/FieldNote'
+import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api'
 import PageHeader from '../../components/PageHeader'
@@ -394,8 +396,13 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
   const [copyFrom, setCopyFrom] = useState(intakes[0]?.id ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [tried, setTried] = useState(false)       // 4 Dec: notes under each box after Add intake is pressed
+  const notes = { 'intake-code': code.trim().length < 3 && 'Type the intake code (3+ characters)', 'intake-start': !start && 'Pick the start date' }
+  const note = (id) => (tried && notes[id]) || ''
   const add = (e) => {
-    e.preventDefault(); setBusy(true); setError('')
+    e.preventDefault()
+    if (notes['intake-code'] || notes['intake-start']) { setTried(true); focusFirst(notes, ['intake-code', 'intake-start']); return }
+    setBusy(true); setError('')
     api.post('/admin/intakes', { programme_id: programmeId, code, start_date: start, other_codes: others,
       copy_from: copyFrom === '' ? null : Number(copyFrom) })
       .then(res => onAdded(res.data.intakes))
@@ -407,15 +414,17 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/30" onMouseDown={() => { if (!busy) onCancel() }}>
       <div role="dialog" aria-modal="true" aria-labelledby="add-intake-title" onMouseDown={e => e.stopPropagation()}
         onKeyDown={e => { if (e.key === 'Escape' && !busy) onCancel() }} className="bg-white rounded-2xl shadow-xl w-full max-w-md">
-      <form onSubmit={add} className="p-6 flex flex-col gap-3">
+      <form onSubmit={add} noValidate className="p-6 flex flex-col gap-3">
         <h2 id="add-intake-title" className="text-lg font-bold text-ink m-0">Add an intake</h2>
         <div>
           <label htmlFor="intake-code" className="block text-xs font-medium text-slate-600 mb-1">Intake code (Year 1)</label>
-          <input id="intake-code" value={code} onChange={e => setCode(e.target.value)} placeholder="e.g. APU1F2609CS(DA)" maxLength={30} className={field} autoFocus />
+          <input id="intake-code" value={code} onChange={e => setCode(e.target.value)} placeholder="e.g. APU1F2609CS(DA)" maxLength={30} className={field} autoFocus {...noteProps('intake-code-note', note('intake-code'))} />
+          <FieldNote id="intake-code-note" text={note('intake-code')} />
         </div>
         <div>
           <label htmlFor="intake-start" className="block text-xs font-medium text-slate-600 mb-1">Starts</label>
-          <input id="intake-start" type="date" value={start} onChange={e => setStart(e.target.value)} className={field} />
+          <input id="intake-start" type="date" value={start} onChange={e => setStart(e.target.value)} className={field} {...noteProps('intake-start-note', note('intake-start'))} />
+          <FieldNote id="intake-start-note" text={note('intake-start')} />
         </div>
         <div>
           <label htmlFor="intake-others" className="block text-xs font-medium text-slate-600 mb-1">Later codes of this group <span className="font-normal text-slate-500">(optional)</span></label>
@@ -431,8 +440,8 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
         <p className="m-0 text-xs text-slate-500">Change the copied list with Edit list; other intakes keep their own lists.</p>
         {error && <p role="alert" className="m-0 text-sm text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-control border border-line-strong bg-white hover:bg-well">Cancel</button>
-          <button type="submit" disabled={busy || code.trim().length < 3 || !start} className="head-cta h-10 px-4 text-sm disabled:opacity-40">
+          <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-[10px] border border-line-strong bg-white hover:bg-well">Cancel</button>
+          <button type="submit" disabled={busy} className="head-cta h-10 px-4 text-sm disabled:opacity-40">
             {busy ? <Busy>Adding…</Busy> : 'Add intake'}</button>
         </div>
       </form>
@@ -701,7 +710,7 @@ export default function AdminAcademic() {
               <label htmlFor="programme" className="pl-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Programme</label>
               <select id="programme" value={programmeId} onChange={e => { setQ(''); set({ p: e.target.value, i: '', m: '' }) }}
                 title={data.programmes.find(p => String(p.id) === String(programmeId))?.name}
-                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-lg px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-[32rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 {data.programmes.map(p => (
                   <option key={p.id} value={p.id}>{shortProgramme(p.name, narrow)}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
                 ))}
@@ -711,7 +720,7 @@ export default function AdminAcademic() {
               {tab === 'modules' && data.intakes.length > 0 && (<>
                 <label htmlFor="intake" className="ml-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Intake</label>
                 <select id="intake" value={intake?.id ?? ''} onChange={e => set({ i: e.target.value, m: '' })}
-                  className="min-w-0 lg:max-w-68 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="min-w-0 lg:max-w-[17rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   {data.intakes.map(i => (
                     <option key={i.id} value={i.id}>{i.code}{!narrow && i.start_date ? ` · ${monthYear(i.start_date)}` : ''}{i.latest && !phoneW ? ' · latest' : ''}</option>
                   ))}
