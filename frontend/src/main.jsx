@@ -7,10 +7,12 @@ import './index.css'
 import { startScrollFade } from './scrollFade'
 import { startKeepInView } from './keepInView'
 import { startKeyboardWatch } from './keyboardWatch'
+import { startDimBehind } from './dimBehind'
 
 startScrollFade()
 startKeepInView()
 startKeyboardWatch()
+startDimBehind()
 
 const router = createBrowserRouter([{
   path: '*',

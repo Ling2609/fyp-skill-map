@@ -171,9 +171,9 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
 
       {/* Year tabs + save status */}
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="year-row flex flex-wrap items-center gap-2">
           {/* 29 Nov (her review: consistency): the year switch is a tab track like the profile tabs above it */}
-          <div role="tablist" aria-label="Year of study" className="tab-track flex gap-1">
+          <div role="tablist" aria-label="Year of study" className="tab-track year-track flex gap-1">
           {[1, 2, 3].map(year => (
             <button key={year} type="button" role="tab" aria-selected={selectedYear === year} onClick={() => setSelectedYear(year)}
               className={`h-8 px-4 rounded-full text-sm font-semibold transition-colors ${

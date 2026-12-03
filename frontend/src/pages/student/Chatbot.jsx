@@ -492,7 +492,7 @@ export default function Chatbot() {
   ].filter(([, list]) => list.length)
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-var(--bar-h))]">
+    <div className="keep-h flex flex-col h-[calc(100dvh-var(--bar-h))]">
 
       {/* The shared back link, same as Job Detail's (20 Oct) */}
       {backTo && <BackLink label={backTo} onClick={() => navigate(-1)} />}

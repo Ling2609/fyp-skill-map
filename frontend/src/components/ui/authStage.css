@@ -205,7 +205,9 @@
 .sm-caption b { display: block; font-size: 19px; letter-spacing: -0.02em; color: var(--color-ink); }
 .sm-caption p > span { color: var(--color-muted); font-size: 15px; }
 .sm-caption .n { font-family: var(--font-mono); font-size: 12px; color: var(--color-accent); margin-right: 8px; font-weight: 500; }
-.sm-stagebox { position: relative; width: 100%; max-width: var(--stage-w); aspect-ratio: 560 / 400; overflow: clip; }
+/* 3 Dec: overflow visible (was clip): the clip cut the stage shadow into a grey square behind its rounded corners. The stage
+   is scaled to fit this box and clips its own content, so nothing else spills. */
+.sm-stagebox { position: relative; width: 100%; max-width: var(--stage-w); aspect-ratio: 560 / 400; overflow: visible; }
 .sm-chapters { display: flex; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; width: 100%; max-width: var(--stage-w); }
 .sm-chapters li { flex: 1; min-width: 0; }
 .sm-chapters button { display: block; width: 100%; padding: 10px 0; border-radius: 6px; text-align: left; }

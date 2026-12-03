@@ -451,7 +451,8 @@ function JobsTile({ matches, others = [], scope, onOpen, onSee }) {
   )
 }
 
-// Skills employers want most: her own skills, as chips; deeper teal = more of these ads ask for it
+// Skills employers want most: her own skills, as chips; deeper teal = more of these ads ask for it.
+// 3 Dec (her review: a wide blank on the right of each row): the chips grow to fill their row
 const wantTone = (s) => (s >= 0.3 ? 'bg-fit3' : s >= 0.19 ? 'bg-fit2' : s >= 0.15 ? 'bg-fit1' : 'bg-have-soft')
 function WantTile({ wanted }) {
   return (
@@ -460,7 +461,7 @@ function WantTile({ wanted }) {
         <>
           <ul aria-label="Your skills employers want, with how often these ads ask for each" tabIndex={0} className="dash-want-list m-0 mt-2.5 flex list-none flex-wrap content-start gap-1.5 p-0">
             {wanted.map(w => (
-              <li key={w.skill} className={`inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[13px] font-semibold text-ink ${wantTone(w.share)}`}>
+              <li key={w.skill} className={`inline-flex grow items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[13px] font-semibold text-ink ${wantTone(w.share)}`}>
                 <b className="rounded-full bg-card px-1.5 text-[11.5px] tabular-nums">{pct(w.share)}</b><span className="min-w-0 truncate" title={skillName(w.skill)}>{skillName(w.skill)}</span>
               </li>
             ))}
@@ -527,7 +528,9 @@ function ChooseTile({ data, busy, onGoal, onCounsellor }) {
       <div className="dash-frost mt-4 flex min-h-0 flex-1 flex-col rounded-2xl px-4 py-3">
         <h3 className="m-0 text-body font-bold text-ink">Where the {data.categories.reduce((a, c) => a + c.jobs, 0)} live ICT jobs are</h3>
         <p className="m-0 text-small text-muted">Deeper blue = more jobs of that type</p>
-        <ul aria-label="Live ICT jobs by job type" className="m-0 mt-2 flex min-h-0 flex-1 list-none flex-col justify-evenly gap-1.5 p-0">
+        {/* 3 Dec (her report: the last rows spilled out of the card when there are many job types): on a laptop the list
+            scrolls inside its box (rows spread with auto margins, which never push a row out of reach) */}
+        <ul tabIndex={0} aria-label="Live ICT jobs by job type" className="m-0 mt-2 flex min-h-0 flex-1 list-none flex-col gap-1.5 p-0 lg:overflow-y-auto lg:pr-1 [&>li]:my-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-lg">
           {data.categories.map((c, k) => (
             <li key={c.name} className="grid grid-cols-[minmax(0,210px)_minmax(0,1fr)_28px] items-center gap-3 text-body max-sm:grid-cols-[minmax(0,1fr)_72px_24px]">
               <span className="truncate font-medium text-ink" title={c.name}>{c.name}</span>

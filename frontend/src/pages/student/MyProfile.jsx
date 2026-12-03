@@ -161,9 +161,30 @@ export default function MyProfile() {
           <HeadStats items={[[data.total_skills, data.total_skills === 1 ? 'Skill found' : 'Skills found', 'blue'], [data.module_count, 'Modules'], [projects.length, projects.length === 1 ? 'Project' : 'Projects']]} />
           {/* 29 Nov (her phone review: the checklist, Preview and Privacy sat between the tabs and the year row): on a
               phone they belong to the profile itself, so they sit in its header card, under the counts */}
-          {phone && <div className="prof-tools prof-tools-head w-full flex items-center">{actions}</div>}
+          {/* 3 Dec (her phone review: the "3 of 5 · eye · card" pill felt squeezed): on a phone, Preview and Profile & privacy
+              are two round icon buttons at the card's top right, and the checklist is a full-width row under the card */}
+          {phone && (
+            <div className="prof-head-icons">
+              <Link to="/profile/preview" aria-label="Preview as employer" title="Preview as employer" className="prof-round">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </Link>
+              <Link to="/profile/settings" aria-label="Profile and privacy" title="Profile & privacy" className="prof-round">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3 4c.5-1.6 1.7-2.5 3-2.5s2.5.9 3 2.5M14 9h4M14 12h4M14 15h2.5" />
+                </svg>
+              </Link>
+            </div>
+          )}
         </div>
       </PageHeader>
+      {phone && (
+        <div className="shrink-0 px-4 pt-3">
+          <ProfileTracker row done={doneFrom({ ...data, projects, experiences, certifications: certs, awards })} onGo={chooseTab} />
+        </div>
+      )}
 
       {/* 20 Nov (her review): the tabs sit under the header card, left-aligned with its edge, and the profile's three
           buttons on the same line at the right (outside the card, so the tracker's pop-up is no longer clipped) */}

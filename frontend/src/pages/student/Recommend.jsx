@@ -231,7 +231,12 @@ export default function Recommend() {
     if (results && restoreScroll.current !== null) {
       const y = restoreScroll.current
       restoreScroll.current = null
-      requestAnimationFrame(() => { if (listRef.current) listRef.current.scrollTop = y })
+      // 3 Dec: on a phone the page scrolls, not the list (index.css), so the window's position is put back instead
+      requestAnimationFrame(() => {
+        const el = listRef.current
+        if (el && el.scrollHeight > el.clientHeight + 1) el.scrollTop = y
+        else window.scrollTo(0, y)
+      })
     }
   }, [results])
 
@@ -239,7 +244,7 @@ export default function Recommend() {
   const openJob = (jobId) => {
     try {
       sessionStorage.setItem(VIEW, JSON.stringify({ role: sessionStorage.getItem('lastRoleFilter') || '', category: activeCategory, sortBy,
-                                                    visible: visibleCount, scrollY: listRef.current?.scrollTop || 0 }))
+                                                    visible: visibleCount, scrollY: listRef.current?.scrollTop || window.scrollY || 0 }))
     } catch { /* storage blocked: start at the top */ }
     navigate(`/jobs/${encodeURIComponent(jobId)}`, { state: { from: 'Job Matches' } })
   }
@@ -417,13 +422,14 @@ export default function Recommend() {
               </p>
             </div>
             {/* A visible button: matches come from the profile, so updating it is the main way to change them */}
-            <button onClick={() => navigate('/profile')}
-              className="acad-btn edit shrink-0 rounded-full! active:scale-95">
+            {/* 3 Dec (mobile audit): on a phone a round icon button, so the title keeps one line */}
+            <button onClick={() => navigate('/profile')} aria-label="Update profile" title="Update profile"
+              className="acad-btn edit rec-upd shrink-0 rounded-full! active:scale-95">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                   d="M15.232 5.232l3.536 3.536M9 13l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 16.536 8 18l1.464-4.536z" />
               </svg>
-              Update profile
+              <span className="rec-upd-t">Update profile</span>
             </button>
           </div>
 

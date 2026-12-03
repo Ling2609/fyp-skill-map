@@ -2074,6 +2074,8 @@ button.skillgap-token { cursor: pointer; }
   /* the ? sits at the title's right, not on a line of its own */
   .page-glass:has(.how-pill) h1 { padding-right: 44px; }
   .page-glass .how-pill { position: absolute; right: 16px; top: 18px; }
+  /* 3 Dec (her review: the ? sat off-centre in an oval): an icon-only round button, the icon in the middle */
+  .how-pill { width: 40px; height: 40px; padding: 0; gap: 0; justify-content: center; }
 }
 @media (max-width: 639px) {
   .jd-eb { display: none; }                               /* Job Detail: "Job · category" (the title says it) */
@@ -2753,3 +2755,68 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .ss-eyes-open { opacity: 0; }
   .ss-stage { cursor: default; }
 }
+
+/* ── 3 Dec (her phone review of My Profile: the "3 of 5 done · eye · card" pill felt squeezed and not phone-like) ──
+   Preview and Profile & privacy become two round icon buttons at the header card's top right; the checklist becomes a
+   full-width "Complete your profile · 3 of 5 ›" row with step bars under the card (ProfileTracker row). The count strip
+   in every phone header fills the card's width with equal columns (it stopped short, leaving a blank end). */
+.prof-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 10px 12px; text-align: left;
+  background: #fff; border: 1px solid rgb(20 30 60 / 8%); border-radius: 16px; box-shadow: 0 1px 2px rgb(20 30 60 / 5%), 0 12px 26px -18px rgb(20 30 60 / 35%);
+  transition: transform .12s; }
+.prof-row:active { transform: translateY(2px); }
+.prof-row-ic { width: 36px; height: 36px; flex: none; border-radius: 11px; display: grid; place-items: center; background: var(--color-accent-soft); color: var(--color-accent); }
+.prof-row-t { font-size: 15px; font-weight: 700; color: var(--color-ink); }
+.prof-row-n { font-size: 14px; font-weight: 700; color: var(--color-accent); white-space: nowrap; }
+.prof-row-steps { display: flex; gap: 4px; margin-top: 7px; }
+.prof-row-steps i { flex: 1; height: 5px; border-radius: 3px; background: var(--color-line); }
+.prof-row-steps i.d { background: linear-gradient(90deg, var(--color-accent), var(--color-have)); }
+.prof-row-chev { flex: none; font-size: 24px; line-height: 1; color: var(--color-accent); transition: transform .2s; }
+.prof-row-chev.open { transform: rotate(90deg); }
+.prof-head-icons { position: absolute; top: 14px; right: 14px; display: flex; gap: 8px; }
+.prof-round { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--color-accent);
+  background: rgb(255 255 255 / 80%); border: 1px solid rgb(255 255 255 / 95%); box-shadow: 0 2px 10px -4px rgb(20 30 60 / 30%); transition: transform .12s; }
+.prof-round:active { transform: translateY(2px); }
+@media (max-width: 639px) {
+  .page-glass:has(.prof-head-icons) h1 { padding-right: 96px; }
+  .page-glass .head-stats { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .page-glass .head-stats > div { min-width: 0; align-items: center; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .prof-row, .prof-round, .prof-row-chev { transition: none; } .prof-row:active, .prof-round:active { transform: none; } }
+/* 3 Dec (her phone review): on a phone the year switch is a full-width segmented control (three equal parts), and the
+   "Skills set by your programme" hint is hidden as intended on 29 Nov (.src-note's own display beat max-sm:hidden) */
+@media (max-width: 639px) {
+  .year-row { width: 100%; }
+  .year-track { width: 100%; padding: 4px; border-radius: 14px; }
+  .year-track > button { flex: 1 1 0; height: 40px !important; border-radius: 10px !important; font-size: 15px; display: flex; align-items: center; justify-content: center; text-align: center; padding-inline: 0 !important; }
+  .year-row .src-note { display: none; }
+}
+
+/* 3 Dec (her phone review, mobile audit): on a phone the PAGE scrolls and lists grow to full length. The laptop rule
+   (every list screen fits one window, long lists scroll inside their card) left boxes of 230-500px on a phone, inside
+   a page that also scrolls. Pages keep at least the window's height; the AI Assistant (.keep-h) keeps its fixed height
+   so its message box stays at the bottom. Job Matches puts the window's scroll back when you return (Recommend.jsx). */
+@media (max-width: 639px) {
+  #main .h-\[calc\(100dvh-var\(--bar-h\)\)\]:not(.keep-h) { height: auto; min-height: calc(100dvh - var(--bar-h)); }
+}
+/* 3 Dec (mobile audit: headers took up to a quarter of a phone screen): the count strip is slimmer on a phone */
+@media (max-width: 639px) {
+  .page-glass .head-stats { padding: 3px; border-radius: 14px; }
+  .page-glass .head-stats > div { padding: 4px 8px; }
+  .page-glass .head-stats dd { font-size: 20px; }
+  .page-glass .head-stats dt { font-size: 11.5px; }
+}
+@media (max-width: 639px) {
+  .rec-upd { width: 42px; height: 42px; padding: 0 !important; justify-content: center; }
+  .rec-upd svg { width: 20px; height: 20px; }
+  .rec-upd-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* 3 Dec (mobile audit: tap targets of 13-16px): on a phone every tick box is 22px and small text links get a taller
+   tap area (.tap-pad) without moving anything */
+@media (max-width: 639px) {
+  input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
+  .tap-pad { display: inline-block; padding-block: 6px; margin-block: -6px; }
+}
+/* 3 Dec (her request): the page behind an open dropdown, menu or pop-over darkens a little (dimBehind.js) */
+.dim-scrim { position: fixed; inset: 0; z-index: 50; background: rgb(16 20 43 / 28%); opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.dim-scrim.on { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .dim-scrim { transition: none; } }

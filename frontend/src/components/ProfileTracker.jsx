@@ -15,7 +15,8 @@ const ITEMS = [
 ]
 
 // done: which items are added (profileDone.js). onGo(tab): switches My Profile's tab instead of following the link.
-export default function ProfileTracker({ done, onGo }) {
+// row (3 Dec, her phone review): a full-width "Complete your profile · 3 of 5 ›" card with step bars, for My Profile on a phone
+export default function ProfileTracker({ done, onGo, row = false }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
   useEffect(() => {
@@ -32,6 +33,22 @@ export default function ProfileTracker({ done, onGo }) {
 
   return (
     <div ref={box} className="relative">
+      {row ? (
+        <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={`Complete your profile: ${count} of ${ITEMS.length} done`}
+          className="prof-row">
+          <span className="prof-row-ic" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l4 4 10-10" /></svg>
+          </span>
+          <span className="flex-1 min-w-0">
+            <span className="flex items-baseline justify-between gap-2">
+              <span className="prof-row-t">Complete your profile</span>
+              <span className="prof-row-n">{count} of {ITEMS.length}</span>
+            </span>
+            <span className="prof-row-steps" aria-hidden="true">{ITEMS.map((i, n) => <i key={i.key} className={n < count ? 'd' : ''} />)}</span>
+          </span>
+          <span className={`prof-row-chev ${open ? 'open' : ''}`} aria-hidden="true">›</span>
+        </button>
+      ) : (
       <button type="button" onClick={() => setOpen(v => !v)} aria-expanded={open} aria-label={`Your profile: ${count} of ${ITEMS.length} done`}
         className="flex items-center gap-2 h-8.5 text-[13px] font-semibold text-blue-700 bg-white border border-slate-300 rounded-control px-3 hover:bg-slate-50">
         <span className="flex gap-0.5" aria-hidden="true">
@@ -39,8 +56,9 @@ export default function ProfileTracker({ done, onGo }) {
         </span>
         {count} of {ITEMS.length} done <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
+      )}
       {open && (
-        <div data-keep-in-view className="absolute right-0 top-full mt-2 z-30 w-[24rem] bg-white border border-slate-200 rounded-xl shadow-lg p-2">
+        <div data-keep-in-view className={`absolute top-full mt-2 z-30 bg-white border border-slate-200 rounded-xl shadow-lg p-2 ${row ? 'left-0 right-0' : 'right-0 w-[24rem]'}`}>
           {ITEMS.map(i => done[i.key] ? (
             <p key={i.key} className="flex items-center gap-3 px-3 py-2 text-sm text-slate-500">
               <span className="w-5 text-emerald-600 font-semibold" aria-hidden="true">✓</span>{i.title}

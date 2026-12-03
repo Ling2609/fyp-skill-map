@@ -245,7 +245,7 @@ export default function Register() {
 
         {/* 19 Nov (approved mock): Username | Email and Password | Confirm side by side, so the whole form fits one
             laptop screen even with every message showing */}
-        <div className="grid grid-cols-2 items-start gap-3">
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
         {/* Username — its own block: the live availability answer needs a colour the shared Field can't carry */}
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="reg-username" className="text-small font-medium text-ink-soft">Username</label>
@@ -284,7 +284,7 @@ export default function Register() {
         </Field>
         </div>
 
-        <div className="grid grid-cols-2 items-start gap-3">
+        <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
         <Field label="Password" id="reg-password" required error={attemptedSubmit && pass.length < 8 ? 'Use at least 8 characters' : ''}>
           <div className="relative">
             <input
@@ -348,7 +348,7 @@ export default function Register() {
         {/* 20 Nov (her call, as real systems do): website and SSM number, so the career office can check the
             company is real before approving it; side by side so the form still fits one screen */}
         {form.role === 'employer' && (<>
-          <div className="grid grid-cols-2 items-start gap-3">
+          <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
             {/* 20 Nov (her review): optional, as a small company may have no website */}
             <Field label="Company website (optional)" id="reg-website"
               error={form.company_website.trim() && !websiteOk(form.company_website) && (attemptedSubmit || form.company_website.length > 4) ? 'e.g. kayu.com.my' : ''}>

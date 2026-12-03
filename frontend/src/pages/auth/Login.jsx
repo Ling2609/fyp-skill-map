@@ -90,7 +90,7 @@ export default function Login() {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-2">
             <label htmlFor="login-password" className="text-small font-semibold text-ink-soft">Password</label>
-            <Link to="/forgot-password" className="text-small font-semibold text-accent hover:underline">Forgot password?</Link>
+            <Link to="/forgot-password" className="tap-pad text-small font-semibold text-accent hover:underline">Forgot password?</Link>
           </div>
           <div className="relative">
             <input
