@@ -411,7 +411,7 @@ export default function PostJob() {
               <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <h2 className="text-[15px] font-semibold text-slate-900">Skills students are matched on</h2>
                 <button type="button" onClick={readSkills} disabled={reading || cantRead}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-45 disabled:cursor-not-allowed">
+                  className="ml-auto inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-45 disabled:cursor-not-allowed">
                   {reading ? <Busy>Reading the skills…</Busy> : <>
                     <svg aria-hidden="true" className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 7v5h-5M4 17v-5h5" /><path d="M6.1 7a7 7 0 0 1 11.6-1L20 9M4 15l2.3 3A7 7 0 0 0 17.9 17" /></svg>
                     Read the skills again

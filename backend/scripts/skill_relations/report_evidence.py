@@ -49,7 +49,9 @@ def chart(table, path):
     W, H, L, R, T, B = 760, 420, 64, 24, 92, 72
     pw, ph = W - L - R, H - T - B
     gw, bw, gap = pw / len(BANDS), 34, 2
-    y = lambda v: T + ph * (1 - v)
+    def y(v):
+        return T + ph * (1 - v)
+
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
          'font-family="Segoe UI, Arial, sans-serif" role="img">',
          '<title>Accuracy per cosine band, blind set v4</title>', f'<rect width="{W}" height="{H}" fill="#ffffff"/>',

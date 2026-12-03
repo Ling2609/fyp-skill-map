@@ -58,7 +58,9 @@ def main():
 
     rng = random.Random(0)
     boots = [[rng.randrange(len(pids)) for _ in pids] for _ in range(10_000)]
-    mean = lambda xs: sum(xs) / len(xs)
+    def mean(xs):
+        return sum(xs) / len(xs)
+
     def ci(xs):
         bs = [[rng2.randrange(len(xs)) for _ in xs] for _ in range(10_000)] if len(xs) != len(pids) else boots
         return tuple(sorted(mean([xs[i] for i in b]) for b in bs)[j] for j in (249, 9749))
@@ -79,7 +81,7 @@ def main():
             out_rows.append({"order": name, "metric": lab, "mean": round(mean(xs), 3), "ci95_low": round(lo, 3), "ci95_high": round(hi, 3)})
         lines.append(f"{name:<32}" + "".join(f"{c:>24}" for c in cells))
     none = [pid for pid, m in zip(pids, rows['S']) if not m['good_in_pool']]
-    lines += ["", f"Good fits found by the judges per profile: "
+    lines += ["", "Good fits found by the judges per profile: "
                   + ", ".join(f"{pid} {m['good_in_pool']}" for pid, m in zip(pids, rows['S'])),
               f"Recall@10 and F1@10 are averaged over the {len(pids) - len(none)} profiles with at least one good fit "
               f"(none for {', '.join(none) or '-'}, so recall is undefined there); P@10, MRR and hit rate over all {len(pids)}."]

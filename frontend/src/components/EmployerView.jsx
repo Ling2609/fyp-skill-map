@@ -316,7 +316,7 @@ export function VersionBar({ versions, onView, you, name }) {
   return (
     <div role="status" className="version-bar shrink-0 mx-4 sm:mx-8 mt-3 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
       <p className="text-amber-900">{text}</p>
-      <button type="button" onClick={() => onView(sent ? 'latest' : 'sent')} className="font-semibold text-blue-700 hover:underline whitespace-nowrap">
+      <button type="button" onClick={() => onView(sent ? 'latest' : 'sent')} className="ml-auto font-semibold text-blue-700 hover:underline whitespace-nowrap">
         {sent ? 'See latest' : 'See what was sent'}</button>
     </div>
   )

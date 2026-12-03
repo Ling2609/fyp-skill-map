@@ -131,7 +131,7 @@ export default function ProfilePrivacy() {
               <Switch checked={form.visible_to_employers} onChange={v => set('visible_to_employers', v)} />
               Visible to employers
             </label>
-            <Link to="/profile/preview" className="tap-pad text-sm font-medium text-blue-700 hover:underline whitespace-nowrap">Preview as employer</Link>
+            <Link to="/profile/preview" className="max-sm:ml-auto tap-pad text-sm font-medium text-blue-700 hover:underline whitespace-nowrap">Preview as employer</Link>
           </div>
           <p className="text-xs text-slate-500 mt-1">{form.visible_to_employers
             ? 'Employers whose jobs fit you can find you and invite you to apply.'
