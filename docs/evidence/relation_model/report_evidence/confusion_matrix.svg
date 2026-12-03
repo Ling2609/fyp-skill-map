@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 486" width="510" height="486" font-family="Segoe UI, Arial, sans-serif" role="img">
+<title>Confusion matrix, final model, blind set v4</title>
+<rect width="510" height="486" fill="#ffffff"/>
+<text x="20" y="28" font-size="16" font-weight="600" fill="#191919">Confusion matrix (majority labels, n = 132)</text>
+<text x="315.0" y="66" font-size="12.5" fill="#666666" text-anchor="middle">Model (top class)</text>
+<text transform="translate(24 261.0) rotate(-90)" font-size="12.5" fill="#666666" text-anchor="middle">Judges (majority)</text>
+<text x="205.0" y="86" font-size="12.5" fill="#191919" text-anchor="middle">SATISFIES</text>
+<text x="140" y="155.0" font-size="12.5" fill="#191919" text-anchor="end">SATISFIES</text>
+<text x="315.0" y="86" font-size="12.5" fill="#191919" text-anchor="middle">RELATED</text>
+<text x="140" y="265.0" font-size="12.5" fill="#191919" text-anchor="end">RELATED</text>
+<text x="425.0" y="86" font-size="12.5" fill="#191919" text-anchor="middle">NOT</text>
+<text x="140" y="375.0" font-size="12.5" fill="#191919" text-anchor="end">NOT</text>
+<rect x="151" y="97" width="108" height="108" fill="#9dc8f7" stroke="#191919" stroke-width="2"><title>SATISFIES judged, model said SATISFIES: 19</title></rect>
+<text x="205.0" y="159.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">19</text>
+<rect x="261" y="97" width="108" height="108" fill="#cce3fd"><title>SATISFIES judged, model said RELATED: 10</title></rect>
+<text x="315.0" y="159.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">10</text>
+<rect x="371" y="97" width="108" height="108" fill="#eaf2fc"><title>SATISFIES judged, model said NOT: 1</title></rect>
+<text x="425.0" y="159.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">1</text>
+<rect x="151" y="207" width="108" height="108" fill="#9dc8f7"><title>RELATED judged, model said SATISFIES: 17</title></rect>
+<text x="205.0" y="269.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">17</text>
+<rect x="261" y="207" width="108" height="108" fill="#1757ac" stroke="#191919" stroke-width="2"><title>RELATED judged, model said RELATED: 56</title></rect>
+<text x="315.0" y="269.0" font-size="22" font-weight="600" fill="#ffffff" text-anchor="middle">56</text>
+<rect x="371" y="207" width="108" height="108" fill="#cce3fd"><title>RELATED judged, model said NOT: 5</title></rect>
+<text x="425.0" y="269.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">5</text>
+<rect x="151" y="317" width="108" height="108" fill="#eaf2fc"><title>NOT judged, model said SATISFIES: 2</title></rect>
+<text x="205.0" y="379.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">2</text>
+<rect x="261" y="317" width="108" height="108" fill="#cce3fd"><title>NOT judged, model said RELATED: 6</title></rect>
+<text x="315.0" y="379.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">6</text>
+<rect x="371" y="317" width="108" height="108" fill="#9dc8f7" stroke="#191919" stroke-width="2"><title>NOT judged, model said NOT: 16</title></rect>
+<text x="425.0" y="379.0" font-size="22" font-weight="600" fill="#191919" text-anchor="middle">16</text>
+<text x="20" y="468" font-size="11.5" fill="#666666">Outlined = correct. Darker = more pairs.</text></svg>

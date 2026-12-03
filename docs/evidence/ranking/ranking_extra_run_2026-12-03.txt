@@ -1,0 +1,12 @@
+Ranking metrics from the E2 judgements: 10 profiles, relevant = grade 2 (good fit), median of 3 judges; 95% bootstrap CI over profiles
+
+                                                    P@10      Recall@10 (pooled)                   F1@10                     MRR             Hit rate@10
+SkillMap (Job Matches)                 0.440 (0.31-0.56)       0.705 (0.59-0.82)       0.555 (0.47-0.65)       0.750 (0.55-0.95)       0.900 (0.70-1.00)
+Keyword match                          0.230 (0.14-0.32)       0.321 (0.21-0.42)       0.282 (0.19-0.37)       0.337 (0.21-0.45)       0.800 (0.50-1.00)
+Keyword match + level penalty          0.380 (0.24-0.51)       0.536 (0.37-0.68)       0.468 (0.32-0.58)       0.658 (0.38-0.93)       0.800 (0.50-1.00)
+Random order                           0.120 (0.04-0.20)       0.156 (0.06-0.26)       0.143 (0.05-0.24)       0.206 (0.05-0.41)       0.500 (0.20-0.80)
+
+Good fits found by the judges per profile: CS 8, CS-AI 8, CS-CY 8, CS-DA 9, GD 0, IMIT 2, IT 10, IT-BIS 7, IT-CE 9, SE 5
+Recall@10 and F1@10 are averaged over the 9 profiles with at least one good fit (none for GD, so recall is undefined there); P@10, MRR and hit rate over all 10.
+
+Saved ranking_extra.txt and ranking_extra.csv to ../docs/evidence/ranking

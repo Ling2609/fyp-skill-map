@@ -1,0 +1,21 @@
+order,metric,mean,ci95_low,ci95_high
+SkillMap (Job Matches),P@10,0.44,0.31,0.56
+SkillMap (Job Matches),Recall@10 (pooled),0.705,0.593,0.822
+SkillMap (Job Matches),F1@10,0.555,0.466,0.648
+SkillMap (Job Matches),MRR,0.75,0.55,0.95
+SkillMap (Job Matches),Hit rate@10,0.9,0.7,1.0
+Keyword match,P@10,0.23,0.14,0.32
+Keyword match,Recall@10 (pooled),0.321,0.21,0.418
+Keyword match,F1@10,0.282,0.186,0.369
+Keyword match,MRR,0.337,0.207,0.45
+Keyword match,Hit rate@10,0.8,0.5,1.0
+Keyword match + level penalty,P@10,0.38,0.24,0.51
+Keyword match + level penalty,Recall@10 (pooled),0.536,0.367,0.677
+Keyword match + level penalty,F1@10,0.468,0.321,0.584
+Keyword match + level penalty,MRR,0.658,0.383,0.925
+Keyword match + level penalty,Hit rate@10,0.8,0.5,1.0
+Random order,P@10,0.12,0.04,0.2
+Random order,Recall@10 (pooled),0.156,0.056,0.257
+Random order,F1@10,0.143,0.05,0.235
+Random order,MRR,0.206,0.05,0.412
+Random order,Hit rate@10,0.5,0.2,0.8

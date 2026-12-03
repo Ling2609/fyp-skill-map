@@ -1,0 +1,14 @@
+id,student skill,job skill,cosine,p_satisfies,majority,unanimous,claude,gpt_oss,qwen,judges_disagree,error_type
+88,embedded computing,computer architecture,0.609,0.97,RELATED,-,RELATED,NARROWER,RELATED,yes,neighbouring skill in the same area
+10,Software quality metrics,Quality metrics reporting,0.744,0.94,RELATED,RELATED,RELATED,BROADER,RELATED,no,neighbouring skill in the same area
+22,concurrency fundamentals,Concurrency patterns,0.815,0.91,RELATED,RELATED,RELATED,BROADER,BROADER,no,same topic at a different depth
+19,middleware integration,Integration Tools,0.562,0.90,RELATED,-,RELATED,NARROWER,RELATED,yes,neighbouring skill in the same area
+20,database normalisation,database queries,0.564,0.86,RELATED,-,RELATED,RELATED,DIFFERENT,yes,neighbouring skill in the same area
+18,CSS styling,CSS System,0.789,0.85,RELATED,RELATED,RELATED,RELATED,BROADER,no,same topic at a different depth
+77,layered architecture,Architectural modeling,0.64,0.82,RELATED,RELATED,RELATED,RELATED,RELATED,no,neighbouring skill in the same area
+83,system-level programming,Programmability,0.618,0.81,RELATED,-,RELATED,NARROWER,RELATED,yes,"shared word, different meaning"
+36,requirements gathering,Requirement Tracking,0.753,0.74,RELATED,RELATED,RELATED,RELATED,RELATED,no,neighbouring skill in the same area
+55,System testing,Test systems operation,0.807,0.72,RELATED,-,DIFFERENT,RELATED,RELATED,yes,"shared word, different meaning"
+29,Software project management,Software Management,0.837,0.68,RELATED,-,RELATED,NARROWER,RELATED,yes,same topic at a different depth
+8,mathematical optimisation,System Optimization,0.717,0.63,NOT,-,DIFFERENT,RELATED,DIFFERENT,yes,"shared word, different meaning"
+31,Requirements analysis,Requirements Specification,0.835,0.61,RELATED,RELATED,RELATED,BROADER,RELATED,no,neighbouring skill in the same area
