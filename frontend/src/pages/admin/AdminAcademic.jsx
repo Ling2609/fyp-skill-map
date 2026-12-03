@@ -431,7 +431,7 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
         <p className="m-0 text-xs text-slate-500">Change the copied list with Edit list; other intakes keep their own lists.</p>
         {error && <p role="alert" className="m-0 text-sm text-rose-600">{error}</p>}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-[10px] border border-line-strong bg-white hover:bg-well">Cancel</button>
+          <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-control border border-line-strong bg-white hover:bg-well">Cancel</button>
           <button type="submit" disabled={busy || code.trim().length < 3 || !start} className="head-cta h-10 px-4 text-sm disabled:opacity-40">
             {busy ? <Busy>Adding…</Busy> : 'Add intake'}</button>
         </div>
@@ -701,7 +701,7 @@ export default function AdminAcademic() {
               <label htmlFor="programme" className="pl-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Programme</label>
               <select id="programme" value={programmeId} onChange={e => { setQ(''); set({ p: e.target.value, i: '', m: '' }) }}
                 title={data.programmes.find(p => String(p.id) === String(programmeId))?.name}
-                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-[32rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                className="w-96 max-w-full min-w-0 lg:w-auto lg:flex-1 lg:max-w-lg px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                 {data.programmes.map(p => (
                   <option key={p.id} value={p.id}>{shortProgramme(p.name, narrow)}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
                 ))}
@@ -711,7 +711,7 @@ export default function AdminAcademic() {
               {tab === 'modules' && data.intakes.length > 0 && (<>
                 <label htmlFor="intake" className="ml-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Intake</label>
                 <select id="intake" value={intake?.id ?? ''} onChange={e => set({ i: e.target.value, m: '' })}
-                  className="min-w-0 lg:max-w-[17rem] px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="min-w-0 lg:max-w-68 px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   {data.intakes.map(i => (
                     <option key={i.id} value={i.id}>{i.code}{!narrow && i.start_date ? ` · ${monthYear(i.start_date)}` : ''}{i.latest && !phoneW ? ' · latest' : ''}</option>
                   ))}
