@@ -41,8 +41,8 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
   // 4 Dec (her review): each one under its own box, shown once the main button is pressed
   const [tried, setTried] = useState(false)
   const notes = {
-    'mf-code': !editing && code.trim().length < 3 && 'Enter the module code (at least 3 characters).',
-    'mf-name': name.trim().length < 3 && 'Enter the module name (at least 3 characters).',
+    'mf-code': !editing && code.trim().length < 3 && 'Enter at least 3 characters.',
+    'mf-name': name.trim().length < 3 && 'Enter at least 3 characters.',
     'mf-description': !editing && description.trim().length < 20 && `Enter at least 20 characters (${description.trim().length} entered).`,
   }
   const note = (id) => (tried && notes[id]) || ''

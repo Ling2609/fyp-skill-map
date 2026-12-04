@@ -111,7 +111,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
     'pf-name': !form.name.trim() && 'Enter the project name.',
     'pf-description': descLength < MIN_DESCRIPTION && `Enter at least ${MIN_DESCRIPTION} characters (${descLength} entered).`,
     'pf-github': gh && !/^(https?:\/\/)?(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i.test(gh) && 'Enter the address of a single repository, for example https://github.com/your-name/your-project.',
-    'pf-team': team !== null && !(Number.isInteger(team) && team >= 1 && team <= 50) && 'Enter a number from 1 (on your own) to 50.',
+    'pf-team': team !== null && !(Number.isInteger(team) && team >= 1 && team <= 50) && 'Enter 1 to 50.',
     'pf-demo': demo && !FULL_URL.test(demo) && 'Enter the full web address, for example https://your-app.com.',
   }
   const boxNote = (id) => (tried && boxNotes[id]) || ''
@@ -386,7 +386,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
   const [tried, setTried] = useState(false)
   const notes = {
     'af-title': !form.title.trim() && 'Enter the award title.',
-    'af-issuer': !form.issuer.trim() && 'Enter the awarding organisation.',
+    'af-issuer': !form.issuer.trim() && 'Enter the organisation.',
     'af-date': form.award_date && form.award_date > MONTH_NOW() && 'Select an earlier month.',
   }
   const boxNote = (id) => (tried && notes[id]) || ''
@@ -660,14 +660,14 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
     } finally { setBusy('') }
   }
   const [tried, setTried] = useState(false)
-  const now = MONTH_NOW(), end = form.ongoing ? '' : form.end_month, still = work ? 'I still work here' : 'I still do this'
+  const now = MONTH_NOW(), end = form.ongoing ? '' : form.end_month
   const notes = {
     'xf-role': !form.role.trim() && (work ? 'Enter the job title.' : 'Enter your role.'),
     'xf-org': !form.organisation.trim() && (work ? 'Enter the company name.' : 'Enter the club, event or organisation.'),
     'xf-start': !form.start_month ? 'Select the month you started.' : form.start_month > now && 'Select an earlier month.',
-    'xf-end': !form.ongoing && (!end ? `Select the month you finished, or tick '${still}'.`
+    'xf-end': !form.ongoing && (!end ? 'Select the end month.'
       : end < form.start_month ? 'The end month cannot be before the start month.'
-      : end > now && `Select an earlier month, or tick '${still}'.`),
+      : end > now && 'Select an earlier month.'),
   }
   const boxNote = (id) => (tried && notes[id]) || ''
   const submit = (e) => {

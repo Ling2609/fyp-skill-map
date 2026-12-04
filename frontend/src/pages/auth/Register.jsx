@@ -317,7 +317,7 @@ export default function Register() {
             <RevealButton shown={showPassword} onToggle={() => setShowPassword(v => !v)} />
           </div>
           {attemptedSubmit && !pass
-            ? <p id="reg-password-note" className="m-0 text-small leading-snug text-missing-strong">Enter a password of at least 8 characters.</p>
+            ? <p id="reg-password-note" className="m-0 text-small leading-snug text-missing-strong">Enter at least 8 characters.</p>
             : <div className="[&>div]:mt-0 [&>p]:mt-0"><PasswordStrength id="reg-password-note" password={pass} username={form.username} email={form.email} /></div>}
         </div>
 
