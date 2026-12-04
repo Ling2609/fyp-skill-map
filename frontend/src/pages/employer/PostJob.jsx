@@ -40,7 +40,7 @@ function ChipBox({ box, skills, onRemove, onAdd }) {
               ? 'bg-blue-50 border-blue-200 text-blue-800' : 'bg-white border-slate-300 text-slate-700'}`}>
             {s.name}
             <button type="button" aria-label={`Remove ${s.name}`} onClick={() => onRemove(s)}
-              className="w-5 h-5 inline-flex items-center justify-center rounded-full hover:bg-black/10">×</button>
+              className="touch24 w-5 h-5 inline-flex items-center justify-center rounded-full hover:bg-black/10">×</button>
           </span>
         ))}
         <input aria-label={`Add a skill to ${box.title}`} value={draft} onChange={e => setDraft(e.target.value)} onBlur={take} maxLength={200}

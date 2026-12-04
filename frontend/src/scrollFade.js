@@ -7,6 +7,16 @@ const isScroller = (el) => {
   return (oy === 'auto' || oy === 'scroll') && el.scrollHeight - el.clientHeight > 2
 }
 
+// 4 Dec (review): a box with its own solid background is not faded (the mask would fade the background too). Any colour
+// format counts (rgb(), oklch() from a Tailwind v4 colour class...): only transparent or a see-through alpha is not solid
+function opaqueBg(el) {
+  const c = getComputedStyle(el).backgroundColor.replace(/\s/g, '')
+  if (!c || c === 'transparent') return false
+  const alpha = c.match(/^rgba\((?:[^,]+,){3}([\d.]+%?)\)$/) || c.match(/\/([\d.]+%?)\)$/)
+  if (!alpha) return true
+  return parseFloat(alpha[1]) >= (alpha[1].endsWith('%') ? 100 : 1)
+}
+
 function mark(el) {
   if (!(el instanceof HTMLElement)) return
   // 20 Nov (her review: "things blurry"): only lists inside a card fade; a page-level area that scrolls whole cards
@@ -17,7 +27,7 @@ function mark(el) {
   // list; and a mask fades the area's OWN background too, so one with a background of its own (a white panel) would
   // let the page behind show through. Those never fade
   if (!isScroller(el) || el.closest('.auth2, [role="dialog"], [aria-modal="true"], form') || el.querySelector('form')
-    || getComputedStyle(el).backgroundColor.replace(/\s/g, '').match(/^rgba?\((\d+,){2}\d+(,1)?\)$/)
+    || opaqueBg(el)
     || el.querySelector('section, .emp-tile, [class*="rounded-2xl"], [class*="rounded-[24px]"]')) {
     if (el.dataset.fade) delete el.dataset.fade
     return

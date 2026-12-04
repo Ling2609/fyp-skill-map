@@ -252,7 +252,7 @@ export function Toggle({ id, checked, onChange, label, hint, disabled = false })
   return (
     <div className="flex items-start gap-3">
       <button type="button" id={id} role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}
-        className={`mt-0.5 relative w-9 h-5 rounded-full shrink-0 transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${checked ? 'bg-blue-600' : 'bg-gray-300'}`}>
+        className={`touch24 mt-0.5 relative w-9 h-5 rounded-full shrink-0 transition disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${checked ? 'bg-blue-600' : 'bg-gray-300'}`}>
         <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all ${checked ? 'left-4.5' : 'left-0.5'}`} />
       </button>
       <label htmlFor={id} className="cursor-pointer">

@@ -372,7 +372,7 @@ export default function Recommend() {
           if (e.key === 'Escape' && roleFilter) { setRoleFilter(''); doSearch('', activeCategory) }
         }}
         placeholder="Job title, skill or company"
-        className="flex-1 min-w-0 bg-transparent text-sm focus:outline-none text-ink-soft placeholder-slate-400" />
+        className="flex-1 min-w-0 -my-2.5 py-2.5 bg-transparent text-sm focus:outline-none text-ink-soft placeholder-slate-400" />   {/* 4 Dec: the whole bar height is tappable */}
       {roleFilter && (
         <button onClick={() => { setRoleFilter(''); doSearch('', activeCategory) }} aria-label="Clear search"
           className="text-muted hover:text-ink-soft text-label">✕</button>

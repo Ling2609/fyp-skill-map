@@ -18,8 +18,8 @@ import { LANGUAGE_LEVELS } from './experienceKinds'
 // Profile & privacy (21 Oct, her rename of "Links & visibility"; mock-up pp.png). It became a page, not a pop-up:
 // six groups are too much for a dialog ("If there is too much information for a user to consume in a dialog context,
 // consider using a full page instead", Carbon; references.md "Profile & privacy: a page, not a pop-up").
-// One Save for the whole page, in an amber bar fixed at the bottom while something is unsaved; Discard asks first
-// (her pick: the red button is inside the question, not on the bar). The two columns end on the same line.
+// One Save for the whole page, in an amber bar fixed at the bottom while something is unsaved; Discard acts at once and
+// offers Undo in the app's toast (4 Dec, her review; it asked first before). The two columns end on the same line.
 
 const ABOUT_MAX = 300
 const BLANK_LANG = { language: '', level: 'professional_working', test: '' }
@@ -320,7 +320,7 @@ export default function ProfilePrivacy() {
 function Switch({ checked, onChange }) {
   return (
     <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
-      className={`relative w-9 h-5 rounded-full transition-colors ${checked ? 'bg-blue-600' : 'bg-slate-300'}`}>
+      className={`touch24 relative w-9 h-5 rounded-full transition-colors ${checked ? 'bg-blue-600' : 'bg-slate-300'}`}>
       <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-all ${checked ? 'right-0.5' : 'left-0.5'}`} />
     </button>
   )

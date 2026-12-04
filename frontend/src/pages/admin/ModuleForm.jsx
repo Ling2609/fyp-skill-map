@@ -153,7 +153,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
                     title={s.added_by_admin ? 'Typed by you' : 'Found in the description'}>
                     {s.name}
                     <button type="button" aria-label={`Remove ${s.name}`} onClick={() => setSkills(prev => prev.filter(x => x !== s))}
-                      className="w-5 h-5 inline-flex items-center justify-center rounded-full hover:bg-black/10">×</button>
+                      className="touch24 w-5 h-5 inline-flex items-center justify-center rounded-full hover:bg-black/10">×</button>
                   </span>
                 ))}
                 <input id="mf-skill" value={draft} onChange={e => setDraft(e.target.value)} onBlur={takeDraft} maxLength={200}

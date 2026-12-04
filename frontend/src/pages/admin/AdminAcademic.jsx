@@ -193,7 +193,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
               {s.name}
               <button type="button" aria-label={`Remove ${s.name}`} disabled={!!busy}
                 onClick={() => run('remove', () => api.post(`/admin/modules/${id}/skills/remove`, { name: s.name }))}
-                className="w-5 h-5 inline-flex items-center justify-center rounded-full hover:bg-black/10">×</button>
+                className="touch24 w-5 h-5 inline-flex items-center justify-center rounded-full hover:bg-black/10">×</button>
             </li>
           ))}
           <li>
