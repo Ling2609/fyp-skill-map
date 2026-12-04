@@ -51,6 +51,6 @@
 <text x="322" y="377" text-anchor="end" font-weight="700">Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL</text>
 <rect x="330" y="362" width="246.8" height="10" fill="#2557c4"/>
 <text x="580.8" y="371" font-size="10">0.67</text>
-<rect x="330" y="373" width="185.0" height="10" fill="#13998c"/>
-<text x="519.0" y="382" font-size="10">0.50</text>
+<rect x="330" y="373" width="215.0" height="10" fill="#13998c"/>
+<text x="549.0" y="382" font-size="10">0.58</text>
 </svg>

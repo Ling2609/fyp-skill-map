@@ -17,5 +17,5 @@ Run 5 - + SkillMap v3 (RoBERTa),majority,132,0.593,0.652,0.462,0.4,14,0.613,0.35
 Run 5 - + SkillMap v3 (RoBERTa),unanimous,91,0.71,0.758,0.533,0.444,7,0.775,0.406,0.21,0.277
 "Run 6a - soft labels, 3 seeds (RoBERTa)",majority,132,0.567,0.636,0.464,0.433,15,0.603,0.337,0.256,0.291
 "Run 6a - soft labels, 3 seeds (RoBERTa)",unanimous,91,0.656,0.714,0.529,0.5,8,0.668,0.291,0.223,0.252
-"Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL",majority,132,0.667,0.689,0.5,0.633,19,0.578,0.454,0.5,0.476
-"Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL",unanimous,91,0.815,0.824,0.609,0.778,9,0.8,0.691,0.913,0.787
+"Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL",majority,132,0.667,0.689,0.581,0.6,13,0.578,0.454,0.5,0.476
+"Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL",unanimous,91,0.815,0.824,0.7,0.778,6,0.8,0.691,0.913,0.787

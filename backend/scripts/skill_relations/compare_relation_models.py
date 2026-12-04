@@ -127,6 +127,13 @@ def main():
             s = df[df[col].notna() & (df[col] != "")]
             r = scores(s[col], s.pred)
             has = (s.pred == "SATISFIES") if p is None or "FINAL" not in name else pd.Series(p[s.index, 0] >= args.cutoff, index=s.index)
+            if p is not None and "FINAL" in name:
+                # 4 Dec (audit): the final model's "has it" columns use the app's cut-off, as the table's note says;
+                # before, they used the top class (about p >= 0.5), which counted 19 false "has it" on v4, not 13
+                t = s[col] == "SATISFIES"
+                tp, fp, fn = int((t & has).sum()), int((~t & has).sum()), int((t & ~has).sum())
+                r.update(has_precision=round(tp / (tp + fp), 3) if tp + fp else 0.0,
+                         has_recall=round(tp / (tp + fn), 3) if tp + fn else 0.0, false_has=fp)
             r["weighted_has"] = weighted_has(s, col, has)
             r["weighted_accuracy"] = weighted_accuracy(s, col, "pred")
             result["models"][name][labels] = r

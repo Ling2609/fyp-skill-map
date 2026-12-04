@@ -256,8 +256,10 @@ def dashboard(db: Session = Depends(get_db), admin: User = Depends(require_admin
 
 @router.get("/skill-gaps")
 def skill_gaps(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """Its own call: it runs the matching for every student, so the dashboard opens first and this panel fills in."""
-    return common_skill_gaps(db)
+    """Its own call: it runs the matching for every student, so the dashboard opens first and this panel fills in.
+    4 Dec: `full` is the long name of a short form ("DNS" -> "Domain Name System"), else null (skill_names.long_name)."""
+    from app.services.skill_names import long_name
+    return [{**g, "full": long_name(g["skill"])} for g in common_skill_gaps(db)]
 
 
 @router.get("/skill-gaps/history")

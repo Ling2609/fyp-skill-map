@@ -15,3 +15,7 @@ export const skillName = (text) => {
     return word.charAt(0).toUpperCase() + word.slice(1)
   }).join(' ')
 }
+
+// 4 Dec (her review: "DNS" said nothing): a short form the API gives a long name for (`full`, from the project's own
+// labelled abbreviation pairs) is shown long first, short form after: "Domain Name System (DNS)"
+export const fullSkillName = (skill, full) => (full ? `${skillName(full)} (${skill})` : skillName(skill))

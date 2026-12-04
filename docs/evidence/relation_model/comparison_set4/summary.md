@@ -17,7 +17,7 @@ Weighted = population-weighted over the cosine bands >= 0.55 (the bands were sam
 | Run 4 - NLI start (RoBERTa) | 0.620 | 0.667 | 0.469 | 0.500 | 17 | 0.430 |
 | Run 5 - + SkillMap v3 (RoBERTa) | 0.593 | 0.652 | 0.462 | 0.400 | 14 | 0.340 |
 | Run 6a - soft labels, 3 seeds (RoBERTa) | 0.567 | 0.636 | 0.464 | 0.433 | 15 | 0.291 |
-| **Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL** | 0.667 | 0.689 | 0.500 | 0.633 | 19 | 0.476 |
+| **Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL** | 0.667 | 0.689 | 0.581 | 0.600 | 13 | 0.476 |
 
 ## Unanimous labels (n = 91)
 
@@ -32,7 +32,7 @@ Weighted = population-weighted over the cosine bands >= 0.55 (the bands were sam
 | Run 4 - NLI start (RoBERTa) | 0.688 | 0.725 | 0.450 | 0.500 | 11 | 0.242 |
 | Run 5 - + SkillMap v3 (RoBERTa) | 0.710 | 0.758 | 0.533 | 0.444 | 7 | 0.277 |
 | Run 6a - soft labels, 3 seeds (RoBERTa) | 0.656 | 0.714 | 0.529 | 0.500 | 8 | 0.252 |
-| **Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL** | 0.815 | 0.824 | 0.609 | 0.778 | 9 | 0.787 |
+| **Run 6 - soft labels, 3 seeds (DeBERTa-v3) = FINAL** | 0.815 | 0.824 | 0.700 | 0.778 | 6 | 0.787 |
 
 ## Accuracy per cosine band (majority labels)
 

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" font-family="Arial" font-size="12">
+<rect width="640" height="340" fill="#fff"/>
+<text x="56" y="22" font-size="14" font-weight="700" fill="#1f2937">"Has it" F1 by cut-off (population-weighted)</text>
+<line x1="56" x2="620" y1="292" y2="292" stroke="#e5e7eb"/><text x="48" y="296" text-anchor="end" fill="#6b7280">0.00</text>
+<line x1="56" x2="620" y1="229.0" y2="229.0" stroke="#e5e7eb"/><text x="48" y="233.0" text-anchor="end" fill="#6b7280">0.25</text>
+<line x1="56" x2="620" y1="166.0" y2="166.0" stroke="#e5e7eb"/><text x="48" y="170.0" text-anchor="end" fill="#6b7280">0.50</text>
+<line x1="56" x2="620" y1="103.0" y2="103.0" stroke="#e5e7eb"/><text x="48" y="107.0" text-anchor="end" fill="#6b7280">0.75</text>
+<line x1="56" x2="620" y1="40" y2="40" stroke="#e5e7eb"/><text x="48" y="44" text-anchor="end" fill="#6b7280">1.00</text>
+<text x="56.0" y="310" text-anchor="middle" fill="#6b7280">0.50</text>
+<text x="118.66666666666671" y="310" text-anchor="middle" fill="#6b7280">0.55</text>
+<text x="181.33333333333331" y="310" text-anchor="middle" fill="#6b7280">0.60</text>
+<text x="244.00000000000003" y="310" text-anchor="middle" fill="#6b7280">0.65</text>
+<text x="306.66666666666663" y="310" text-anchor="middle" fill="#6b7280">0.70</text>
+<text x="369.33333333333337" y="310" text-anchor="middle" fill="#6b7280">0.75</text>
+<text x="432.00000000000006" y="310" text-anchor="middle" fill="#6b7280">0.80</text>
+<text x="494.66666666666663" y="310" text-anchor="middle" fill="#6b7280">0.85</text>
+<text x="557.3333333333334" y="310" text-anchor="middle" fill="#6b7280">0.90</text>
+<text x="619.9999999999999" y="310" text-anchor="middle" fill="#6b7280">0.95</text>
+<text x="338.0" y="332" text-anchor="middle" fill="#374151">cut-off (p_satisfies)</text>
+<line x1="181.33333333333331" x2="181.33333333333331" y1="40" y2="292" stroke="#9ca3af" stroke-dasharray="4 3"/><text x="185.33333333333331" y="52" fill="#374151">chosen 0.60</text>
+<polyline points="56.0,133.2 118.7,132.2 181.3,129.6 244.0,129.7 306.7,130.5 369.3,140.5 432.0,149.6 494.7,157.3 557.3,189.1 620.0,214.4" fill="none" stroke="#2557c4" stroke-width="2.5"/>
+<circle cx="56.0" cy="133.2" r="3" fill="#2557c4"/>
+<circle cx="118.7" cy="132.2" r="3" fill="#2557c4"/>
+<circle cx="181.3" cy="129.6" r="3" fill="#2557c4"/>
+<circle cx="244.0" cy="129.7" r="3" fill="#2557c4"/>
+<circle cx="306.7" cy="130.5" r="3" fill="#2557c4"/>
+<circle cx="369.3" cy="140.5" r="3" fill="#2557c4"/>
+<circle cx="432.0" cy="149.6" r="3" fill="#2557c4"/>
+<circle cx="494.7" cy="157.3" r="3" fill="#2557c4"/>
+<circle cx="557.3" cy="189.1" r="3" fill="#2557c4"/>
+<circle cx="620.0" cy="214.4" r="3" fill="#2557c4"/>
+<polyline points="56.0,186.7 118.7,177.6 181.3,172.0 244.0,190.2 306.7,189.9 369.3,196.0 432.0,203.0 494.7,194.7 557.3,220.2 620.0,221.4" fill="none" stroke="#e9795a" stroke-width="2.5" stroke-dasharray="6 4"/>
+<circle cx="56.0" cy="186.7" r="3" fill="#e9795a"/>
+<circle cx="118.7" cy="177.6" r="3" fill="#e9795a"/>
+<circle cx="181.3" cy="172.0" r="3" fill="#e9795a"/>
+<circle cx="244.0" cy="190.2" r="3" fill="#e9795a"/>
+<circle cx="306.7" cy="189.9" r="3" fill="#e9795a"/>
+<circle cx="369.3" cy="196.0" r="3" fill="#e9795a"/>
+<circle cx="432.0" cy="203.0" r="3" fill="#e9795a"/>
+<circle cx="494.7" cy="194.7" r="3" fill="#e9795a"/>
+<circle cx="557.3" cy="220.2" r="3" fill="#e9795a"/>
+<circle cx="620.0" cy="221.4" r="3" fill="#e9795a"/>
+<rect x="390" y="42" width="14" height="4" fill="#2557c4"/><text x="410" y="48" fill="#374151">v1-v3 mean (used to choose)</text>
+<rect x="390" y="60" width="14" height="4" fill="#e9795a"/><text x="410" y="66" fill="#374151">v4 blind (not used to choose)</text>
+</svg>

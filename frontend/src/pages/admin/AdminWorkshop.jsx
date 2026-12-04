@@ -7,7 +7,7 @@ import { useAuth } from '../../context/useAuth'
 import PageHeader from '../../components/PageHeader'
 import BackLink from '../../components/BackLink'
 import { Busy } from '../../components/Spinner'
-import { skillName } from '../../skillName'
+import { fullSkillName } from '../../skillName'
 import RowMenu from './RowMenu'
 import { AUTOSAVE_MS, copyTitle, factsFor, saveState, statusText } from './autosave'
 
@@ -351,7 +351,7 @@ function WorkshopEditor() {
                 <li key={g.skill}><label className={skills.includes(g.skill) ? 'on' : ''}>
                   <input type="checkbox" checked={skills.includes(g.skill)} onChange={() => toggle(g.skill)}
                     disabled={!skills.includes(g.skill) && skills.length >= 4} />
-                  <span className="min-w-0 flex-1 truncate">{skillName(g.skill)}</span>
+                  <span className="min-w-0 flex-1 truncate" title={fullSkillName(g.skill, g.full)}>{fullSkillName(g.skill, g.full)}</span>
                   <span className="ws-n">{g.students} of {g.of_students} lack it</span>
                 </label></li>
               ))}

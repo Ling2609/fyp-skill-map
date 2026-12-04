@@ -143,3 +143,39 @@ def dedupe_skills(names: list[str]) -> list[str]:
             seen.add(k)
             out.append(n)
     return out
+
+
+# ── Long names for short forms (4 Dec, her review: "DNS" on the skill-gap card said nothing to the career office) ──
+# The pairs are the project's own labelled abbreviation pairs (data/skill_relations/pairs_skillmap_v2.csv, source
+# "skillmap_abbrev", each one labelled SAME), so no long name is made up here. Only a name that IS a short form
+# gets one ("DNS" -> "Domain Name System"); "DNS Management" or a name not in the file gets none.
+ABBREV_FILE = DATA_DIR / "skill_relations" / "pairs_skillmap_v2.csv"
+_long: dict[str, str] | None = None
+
+
+def _is_short_form(name: str) -> bool:
+    letters = name.replace("&", "")
+    return " " not in name and len(name) <= 8 and sum(c.isupper() for c in letters) >= 2
+
+
+def _build_long() -> dict[str, str]:
+    import csv
+    out = {}
+    try:
+        with open(ABBREV_FILE, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                a, b = row["a"].strip(), row["b"].strip()
+                if row.get("source") == "skillmap_abbrev" and row.get("label5") == "SAME" \
+                        and _is_short_form(a) and not _is_short_form(b):
+                    out.setdefault(skill_key(a), b)
+    except (OSError, KeyError):
+        return {}          # no file: short forms are shown as they are
+    return out
+
+
+def long_name(name: str) -> str | None:
+    """The long name of a short-form skill name, or None."""
+    global _long
+    if _long is None:
+        _long = _build_long()
+    return _long.get(skill_key(name)) if name and _is_short_form(name.strip()) else None

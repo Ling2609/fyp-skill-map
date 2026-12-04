@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { skillName } from '../../skillName'
+import { fullSkillName } from '../../skillName'
 
 // 22 Nov (her call: Recharts on the admin dashboard): the most common skill gaps as a bar chart. A bar is clicked to
 // pick it for a workshop (up to 4); a visually hidden checkbox list does the same for keyboard and screen readers.
@@ -62,6 +62,32 @@ function Tip({ active, payload }) {
   )
 }
 
+// 4 Dec: a long name ("Security Information and Event Management (SIEM)") is cut with "…" where it would run into the
+// count on a narrow card; the whole name stays in the tooltip and the screen-reader list
+function FitName({ x, y, max, text, ...rest }) {
+  const ref = useRef(null)
+  const [cut, setCut] = useState(0)          // characters kept; 0 = the whole name fits
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !text) return
+    let n = 0
+    try {
+      if (el.getSubStringLength(0, text.length) > max) {
+        const dots = 10                                   // room for "…"
+        n = text.length
+        while (n > 4 && el.getSubStringLength(0, n) + dots > max) n--
+      }
+    } catch { n = 0 }
+    setCut(n)
+  }, [text, max])
+  return (
+    <>
+      <text ref={ref} x={x} y={y} {...rest} visibility="hidden" aria-hidden="true">{text}</text>
+      <text x={x} y={y} {...rest}>{cut ? text.slice(0, cut).trimEnd() + '…' : text}</text>
+    </>
+  )
+}
+
 // the count and its change mark at the row's right; "new" also gets the rays, placed by measuring the text
 function Count({ x, y, r }) {
   const ref = useRef(null)
@@ -81,7 +107,7 @@ function Count({ x, y, r }) {
 export default function GapsChart({ gaps, before, since, picked, onToggle }) {
   const top = Math.max(1, ...gaps.map(g => g.students))
   const rows = gaps.map(g => ({
-    skill: g.skill, name: skillName(g.skill), students: g.students, of: g.of_students, since,
+    skill: g.skill, name: fullSkillName(g.skill, g.full), students: g.students, of: g.of_students, since,
     picked: picked.includes(g.skill),
     trend: before ? trendOf(g.students, before.gaps.find(x => x.skill.toLowerCase() === g.skill.toLowerCase())?.students) : null,
   }))
@@ -96,7 +122,8 @@ export default function GapsChart({ gaps, before, since, picked, onToggle }) {
         <rect x={x + 0.75} y={y - 20.25} width={14.5} height={14.5} rx={4} fill={r.picked ? '#2557c4' : '#fff'}
           stroke={r.picked ? '#2557c4' : full ? '#d5dae5' : '#8a93a8'} strokeWidth={1.5} />
         {r.picked && <path d={`M${x + 4} ${y - 13} l3 3 l5.5 -6`} fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
-        <text x={x + 23} y={y - 8} fontSize={13} fill={!r.picked && full ? '#8a93a8' : '#2d3348'} fontWeight={r.picked ? 700 : 500}>{r.name}</text>
+        <FitName x={x + 23} y={y - 8} max={right - x - 23 - (r.trend ? 96 : 52)} text={r.name} fontSize={13}
+          fill={!r.picked && full ? '#8a93a8' : '#2d3348'} fontWeight={r.picked ? 700 : 500} />
         <Count x={right} y={y - 7} r={r} />
       </g>
     )
