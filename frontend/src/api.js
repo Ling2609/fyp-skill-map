@@ -11,15 +11,23 @@ export function timeoutFor(method = 'get', url = '') {
   return MATCHING.test(url) ? TIMEOUT_MATCHING : TIMEOUT_READ
 }
 
+// 5 Dec (audit: the sign-in token sat in localStorage, where any script on the page could read it): the backend now
+// keeps it in an httpOnly cookie that page scripts cannot read, and the browser sends it with every request
+// (withCredentials). The app only remembers THAT someone is signed in (SIGNED_IN, no secret in it). Every request
+// carries the X-SkillMap header: the backend refuses a change signed in by the cookie without it, which another
+// website cannot add (backend/app/routers/auth.py, SESSION_COOKIE).
+export const SIGNED_IN = 'signedIn'
+export const isSignedIn = () => { try { return !!localStorage.getItem(SIGNED_IN) } catch { return false } }
+export const signedInAs = () => { try { return localStorage.getItem(SIGNED_IN) } catch { return null } }
+
 const api = axios.create({
   // Set VITE_API_URL in frontend/.env for Docker/deployment; falls back to local dev
   baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8000',
+  withCredentials: true,
+  headers: { 'X-SkillMap': '1' },
 })
 
-// Attach JWT to every request automatically
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
   if (!config.timeout) config.timeout = timeoutFor(config.method, config.url)
   return config
 })
@@ -52,8 +60,8 @@ api.interceptors.response.use(
     // On public pages (e.g. an old token while opening Register) just drop the token;
     // AuthContext handles that case, no need to reload the page to /login
     const onPublicPage = ['/', '/login', '/register', '/forgot-password', '/verify-email'].includes(window.location.pathname)
-    if (error.response?.status === 401 && !isLoginCall && !onPublicPage && localStorage.getItem('token')) {
-      localStorage.removeItem('token')
+    if (error.response?.status === 401 && !isLoginCall && !onPublicPage && isSignedIn()) {
+      localStorage.removeItem(SIGNED_IN)
       try { sessionStorage.clear() } catch { /* storage blocked */ }
       memoryCache.clear()
       // Password changed on another device (4 Oct): say so, instead of "session expired"

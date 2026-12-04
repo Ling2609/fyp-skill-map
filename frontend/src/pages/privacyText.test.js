@@ -22,6 +22,12 @@ describe('privacy notice versions', () => {
     expect(text(VERSIONS[0], 'ms')).toContain('**log teknikal permintaan**')
     expect(text(VERSIONS.find(v => v.date === '2026-11-30'), 'en')).not.toContain('technical log')
   })
+  it('the newest version names the one sign-in cookie and what it is not used for (5 Dec)', () => {
+    expect(text(VERSIONS[0], 'en')).toContain('**one cookie**, only to keep you signed in')
+    expect(text(VERSIONS[0], 'en')).toContain('not used for tracking or advertising')
+    expect(text(VERSIONS[0], 'ms')).toContain('**satu kuki**')
+    expect(text(VERSIONS.find(v => v.date === '2026-11-30'), 'en')).not.toContain('cookie')
+  })
   it('older versions keep the text people agreed to', () => {
     const v1127 = VERSIONS.find(v => v.date === '2026-11-27')
     expect(text(v1127, 'en')).toContain('its data: Account settings → Delete account.')

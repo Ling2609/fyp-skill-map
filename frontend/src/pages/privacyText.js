@@ -265,9 +265,12 @@ SECTIONS_1205 = revise(SECTIONS_1205, 'ms', [
 ])
 SECTIONS_1205 = addItems(SECTIONS_1205, 'en', 'keep', [
   'The technical log of requests is used only to keep SkillMap secure and to find and fix faults. It has a fixed size limit, so the oldest entries are overwritten by new ones.',
+  // 5 Dec (audit: the sign-in token moved from the browser's storage to an httpOnly cookie)
+  'SkillMap uses **one cookie**, only to keep you signed in. It is needed for the site to work, so it is not asked for separately; it holds a coded sign-in key, is not used for tracking or advertising, and ends when you sign out or your sign-in expires. Your browser also keeps a note of your account number, so the app knows someone is signed in.',
 ])
 SECTIONS_1205 = addItems(SECTIONS_1205, 'ms', 'keep', [
   'Log teknikal permintaan digunakan hanya untuk memastikan SkillMap selamat dan untuk mencari serta membaiki kerosakan. Saiznya terhad, jadi entri paling lama ditulis ganti oleh entri baharu.',
+  'SkillMap menggunakan **satu kuki**, hanya untuk mengekalkan log masuk anda. Kuki ini diperlukan supaya laman berfungsi, jadi kebenaran tidak diminta secara berasingan; ia menyimpan kunci log masuk berkod, tidak digunakan untuk penjejakan atau pengiklanan, dan tamat apabila anda log keluar atau log masuk anda tamat tempoh. Pelayar anda juga menyimpan nota nombor akaun anda, supaya aplikasi tahu seseorang telah log masuk.',
 ])
 
 // Every version of the notice, newest first (14 Oct, her question: are old versions kept and can they be seen?).
@@ -278,9 +281,9 @@ export const VERSIONS = [
   {
     date: '2026-12-05',
     label: { en: '5 December 2026', ms: '5 Disember 2026' },
-    short: 'the server\'s technical log of requests.',
-    changes: { en: 'The notice now says that SkillMap\'s server keeps a short technical log of requests (the time, the page or action asked for, and the internet (IP) address), used only for security and fixing faults; the oldest entries are overwritten.',
-               ms: 'Notis ini kini menyatakan bahawa pelayan SkillMap menyimpan log teknikal permintaan yang ringkas (masa, halaman atau tindakan yang diminta, dan alamat internet (IP)), yang digunakan hanya untuk keselamatan dan membaiki kerosakan; entri paling lama ditulis ganti.' },
+    short: 'the server\'s technical log of requests, and the sign-in cookie.',
+    changes: { en: 'The notice now says that SkillMap\'s server keeps a short technical log of requests (the time, the page or action asked for, and the internet (IP) address), used only for security and fixing faults; the oldest entries are overwritten. It also says that SkillMap uses one cookie, only to keep you signed in.',
+               ms: 'Notis ini kini menyatakan bahawa pelayan SkillMap menyimpan log teknikal permintaan yang ringkas (masa, halaman atau tindakan yang diminta, dan alamat internet (IP)), yang digunakan hanya untuk keselamatan dan membaiki kerosakan; entri paling lama ditulis ganti. Ia juga menyatakan bahawa SkillMap menggunakan satu kuki, hanya untuk mengekalkan log masuk anda.' },
     text: { inShort: IN_SHORT_1127, table: DATA_TABLE_1127, sections: SECTIONS_1205 },
   },
   {

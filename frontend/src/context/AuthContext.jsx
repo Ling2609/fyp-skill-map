@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { AuthContext } from './useAuth'
-import api from '../api'
+import api, { SIGNED_IN, isSignedIn } from '../api'
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -19,8 +19,10 @@ export function AuthProvider({ children }) {
     let cancelled = false
 
     const init = async () => {
-      const token = localStorage.getItem('token')
-      if (!token) {
+      // 5 Dec: the token is an httpOnly cookie now; a token left in localStorage by the old app is removed (that
+      // person signs in once more). No SIGNED_IN mark = nobody signed in on this browser, so /auth/me isn't asked.
+      try { localStorage.removeItem('token') } catch { /* storage blocked */ }
+      if (!isSignedIn()) {
         if (!cancelled) { setUser(null); setLoading(false); setRetrying(false) }
         return
       }
@@ -31,10 +33,11 @@ export function AuthProvider({ children }) {
         try {
           const res = await api.get('/auth/me', { timeout: 10000 })
           if (!cancelled) { setUser(res.data); setServerDown(false) }
+          localStorage.setItem(SIGNED_IN, String(res.data.id))
           break
         } catch (err) {
           if (err.response?.status === 401) {
-            localStorage.removeItem('token')
+            localStorage.removeItem(SIGNED_IN)
             if (!cancelled) setUser(null)
             break
           }
@@ -49,22 +52,24 @@ export function AuthProvider({ children }) {
     return () => { cancelled = true }
   }, [retryAttempt])
 
-  const login = async (token) => {
+  // 5 Dec: the sign-in answer has already set the httpOnly cookie; this only loads the account
+  const login = async () => {
     sessionStorage.clear()   // don't show a previous user's cached job matches
-    localStorage.setItem('token', token)
     try {
       const res = await api.get('/auth/me')
+      localStorage.setItem(SIGNED_IN, String(res.data.id))
       setUser(res.data)
       setServerDown(false)
     } catch (err) {
-      localStorage.removeItem('token')
+      localStorage.removeItem(SIGNED_IN)
       setUser(null)
       throw err   // let Login show an error instead of moving to a page that bounces back (F22)
     }
   }
 
   const logout = () => {
-    localStorage.removeItem('token')
+    api.post('/auth/logout').catch(() => {})   // 5 Dec: the server removes the httpOnly cookie (scripts cannot)
+    localStorage.removeItem(SIGNED_IN)
     localStorage.removeItem('moduleSelections')
     localStorage.removeItem('selectedModules')
     localStorage.removeItem('extraSkills')

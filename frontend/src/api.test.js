@@ -19,16 +19,14 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-describe('every request carries the sign-in token', () => {
-  it('adds it when there is one', async () => {
-    localStorage.setItem('token', 'abc')
+// 5 Dec: the token is an httpOnly cookie the browser sends; the app never holds it
+describe('every request is sent with the sign-in cookie, never a stored token', () => {
+  it('asks the browser to send the cookie, with the header a change needs', async () => {
+    localStorage.setItem('token', 'abc')               // left by the old app: never sent again
     api.defaults.adapter = answer()
-    await api.get('/profile/skills')
-    expect(seen[0].headers.Authorization).toBe('Bearer abc')
-  })
-  it('sends none when nobody is signed in', async () => {
-    api.defaults.adapter = answer()
-    await api.get('/jobs/subcategories')
+    await api.post('/profile/skills', {})
+    expect(seen[0].withCredentials).toBe(true)
+    expect(seen[0].headers['X-SkillMap']).toBe('1')
     expect(seen[0].headers.Authorization).toBeUndefined()
   })
 })
@@ -47,12 +45,12 @@ describe('an input check that fails (422) never blanks a page', () => {
 })
 
 describe('an expired sign-in (401) sends the student back to sign in', () => {
-  beforeEach(() => { localStorage.setItem('token', 'old'); sessionStorage.setItem('x', '1') })
+  beforeEach(() => { localStorage.setItem('signedIn', '7'); sessionStorage.setItem('x', '1') })
 
-  it('clears the token and everything saved, then goes to /login', async () => {
+  it('clears the signed-in mark and everything saved, then goes to /login', async () => {
     api.defaults.adapter = answer(401, { detail: 'Could not validate credentials' })
     await api.get('/recommend/goal').catch(() => {})
-    expect(localStorage.getItem('token')).toBeNull()
+    expect(localStorage.getItem('signedIn')).toBeNull()
     expect(sessionStorage.getItem('x')).toBeNull()
     expect(loginRedirect()).toBe('/login?expired=1')
   })
@@ -69,7 +67,7 @@ describe('an expired sign-in (401) sends the student back to sign in', () => {
   it('leaves a wrong password on the sign-in form alone (also a 401)', async () => {
     api.defaults.adapter = answer(401, { detail: 'Incorrect username or password' })
     await api.post('/auth/login', {}).catch(() => {})
-    expect(localStorage.getItem('token')).toBe('old')
+    expect(localStorage.getItem('signedIn')).toBe('7')
     expect(loginRedirect()).toBe('')
   })
   it.each(['/', '/login', '/register', '/forgot-password'])('does not redirect on the public page %s', async (path) => {
@@ -77,7 +75,7 @@ describe('an expired sign-in (401) sends the student back to sign in', () => {
     api.defaults.adapter = answer(401)
     await api.get('/auth/me').catch(() => {})
     expect(loginRedirect()).toBe('')
-    expect(localStorage.getItem('token')).toBe('old')
+    expect(localStorage.getItem('signedIn')).toBe('7')
   })
   it('does nothing when nobody was signed in', async () => {
     localStorage.clear()

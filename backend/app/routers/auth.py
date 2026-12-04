@@ -29,7 +29,29 @@ from app.services.mailer import send_email
 from app.services.password_policy import common_passwords, password_problem
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)
+
+# 5 Dec (audit: the sign-in token sat in localStorage, where any script on the page can read it): the browser now keeps
+# it in an httpOnly cookie, which page scripts cannot read. Sign-in, the signed-in code check and a password change set
+# it; /auth/logout removes it. SameSite=Strict: the browser never sends it with a request started by another site.
+# Secure on the real server (HTTPS). The Authorization header still works (tests, scripts), so the token is also
+# returned in the answer as before; the app no longer stores it.
+# Forged requests: a change (anything but GET/HEAD/OPTIONS) signed in by the cookie must also carry the X-SkillMap
+# header. A page on another site cannot add that header without the browser asking this server first (CORS), and
+# CORS_ORIGINS only allows SkillMap's own address, so such a request is refused even where SameSite would not stop it
+# (other *.sslip.io names count as the same site).
+SESSION_COOKIE = "skillmap_session"
+CSRF_HEADER = "x-skillmap"
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+def set_session(response: Response, token: str) -> None:
+    response.set_cookie(SESSION_COOKIE, token, max_age=settings.access_token_expire_minutes * 60, httponly=True,
+                        secure=settings.production, samesite="strict", path="/")
+
+
+def clear_session(response: Response) -> None:
+    response.delete_cookie(SESSION_COOKIE, httponly=True, secure=settings.production, samesite="strict", path="/")
 
 # Reserved usernames that cannot be registered
 RESERVED_USERNAMES = {
@@ -83,9 +105,15 @@ def _password_changed(user: User):
     user.password_changed_at = datetime.now(timezone.utc)
 
 
-def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
+def get_current_user(request: Request, token: str | None = Depends(oauth2_scheme), db: Session = Depends(get_db)):
     # Only a bad/expired token is a 401. A database error must NOT look like
     # "session expired", or the frontend would log the user out for a server problem.
+    if not token:                                   # 5 Dec: the browser's httpOnly cookie
+        token = request.cookies.get(SESSION_COOKIE)
+        if not token:
+            raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
+        if request.method not in SAFE_METHODS and request.headers.get(CSRF_HEADER) != "1":
+            raise HTTPException(status_code=403, detail="This request was refused. Please reload the page and try again.")
     try:
         payload = decode_token(token)
         user_id = int(payload.get("sub"))
@@ -258,8 +286,8 @@ def verify_email_change(payload: EmailCodeIn, background: BackgroundTasks, db: S
 
 
 @router.put("/me/password", response_model=Token)
-def change_password(payload: PasswordChange, background: BackgroundTasks, db: Session = Depends(get_db),
-                    current_user: User = Depends(get_current_user)):
+def change_password(payload: PasswordChange, background: BackgroundTasks, response: Response,
+                    db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     """Signs out every other device (their tokens carry the old stamp); this one gets a new token."""
     _check_current_password(current_user, payload.current_password)
     if verify_password(payload.new_password, current_user.hashed_password):
@@ -271,8 +299,10 @@ def change_password(payload: PasswordChange, background: BackgroundTasks, db: Se
     db.refresh(current_user)
     background.add_task(send_email, current_user.email, *account_emails.password_changed(
         current_user.first_name, current_user.username))
+    token = _login_token(current_user)
+    set_session(response, token)                    # 5 Dec: this device stays signed in with the new stamp
     # Bandit B105: reviewed, the OAuth2 token type, not a password
-    return {"access_token": _login_token(current_user), "token_type": "bearer"}  # "bearer" is the OAuth token type, not a secret  # nosec B105
+    return {"access_token": token, "token_type": "bearer"}  # "bearer" is the OAuth token type, not a secret  # nosec B105
 
 
 # The privacy notice a new user accepts: the date of the newest entry in frontend/src/pages/privacyText.js VERSIONS
@@ -423,7 +453,7 @@ def export_my_data(db: Session = Depends(get_db), current_user: User = Depends(g
 
 
 @router.post("/me/delete", status_code=204)
-def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
+def delete_my_account(payload: DeleteAccountIn, response: Response, db: Session = Depends(get_db),
                       current_user: User = Depends(get_current_user)):
     """A student deletes their account and everything in it: profile, grades, projects, certificates, awards,
     applications, invitations and AI Assistant chats. The password is asked again; it can't be undone.
@@ -452,6 +482,7 @@ def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
         db.rollback()
         raise HTTPException(status_code=500, detail="Your AI Assistant chats were deleted, but the rest of your account "
                                                     "could not be. Please try again.")
+    clear_session(response)                         # 5 Dec: the account is gone, so is its cookie
 
 
 @router.get("/common-passwords", response_class=PlainTextResponse)
@@ -570,7 +601,7 @@ def _client_ip(request: Request) -> str:
 
 
 @router.post("/login", response_model=Token)
-def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
+def login(payload: UserLogin, request: Request, response: Response, db: Session = Depends(get_db)):
     ip_limit(request, "login")   # 24 Nov: per-address limit (deployment audit item 3)
     # Try email first, then username; both case-insensitive (usernames are stored in lower case, emails compared
     # with lower() so accounts saved before this fix still match)
@@ -603,14 +634,22 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
                                                      "ticket": email_verification.make_ticket(
                                                          user, via="login", pwd=_pw_stamp(user)),
                                                      "verification": jsonable_encoder(state)})
+    token = _login_token(user)
+    set_session(response, token)                    # 5 Dec: kept by the browser as an httpOnly cookie
     # Bandit B105: reviewed, the OAuth2 token type, not a password
-    return {"access_token": _login_token(user), "token_type": "bearer"}  # "bearer" is the OAuth token type, not a secret  # nosec B105
+    return {"access_token": token, "token_type": "bearer"}  # "bearer" is the OAuth token type, not a secret  # nosec B105
+
+
+@router.post("/logout", status_code=204)
+def logout(response: Response):
+    """5 Dec: signing out removes the httpOnly cookie (page scripts cannot). Needs no sign-in: it only clears."""
+    clear_session(response)
 
 
 # ── Registration email verification (23 Nov) ─────────────────────────────────────────────────────────────────────
 
 @router.post("/verify-email")
-def verify_email(payload: VerifyEmailIn, db: Session = Depends(get_db)):
+def verify_email(payload: VerifyEmailIn, response: Response, db: Session = Depends(get_db)):
     """The right code verifies the account.
     After Create account: no session; the page sends the owner to Sign in (one sign-in, as for anyone new).
     24 Nov (her review: password, code, then the password AGAIN felt wrong): when the ticket came from Sign in, the
@@ -637,7 +676,9 @@ def verify_email(payload: VerifyEmailIn, db: Session = Depends(get_db)):
     db.refresh(user)
     out = {"verified": True, "role": user.role.value}
     if claims.get("via") == "login" and claims.get("pwd") == _pw_stamp(user) and user.is_active:
-        out.update(access_token=_login_token(user), token_type="bearer")  # "bearer" is the token type, not a password  # nosec B106
+        token = _login_token(user)
+        set_session(response, token)                # 5 Dec: the httpOnly cookie, as for Sign in
+        out.update(access_token=token, token_type="bearer")  # "bearer" is the token type, not a password  # nosec B106
     return out
 
 

@@ -128,8 +128,9 @@ export default function AccountSettings() {
     setError('')
     try {
       const res = await request()
-      if (res.data?.access_token) localStorage.setItem('token', res.data.access_token)   // password change
-      else if (res.data) setUser(res.data)
+      // a password change answers with a token (5 Dec: it has also set this device's new sign-in cookie, nothing to
+      // store here); the other changes answer with the account
+      if (res.data && !res.data.access_token) setUser(res.data)
       setOpen('')
       setEmailStep('form')
       setDone(message)

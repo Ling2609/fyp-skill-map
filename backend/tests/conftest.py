@@ -127,6 +127,34 @@ def run_migration(name: str) -> str:
     return out.stdout
 
 
+# 5 Dec (audit; her run and another at the same time deadlocked on DROP SCHEMA): two runs on one test database wipe
+# each other's tables. Her database user may not create databases, so each run can't have its own; instead a run
+# holds a PostgreSQL advisory lock for as long as it lasts, and a second run waits for it before touching anything.
+# The lock belongs to this connection, so PostgreSQL releases it by itself when the run ends, crashes or is stopped.
+RUN_LOCK = 80089_0512        # any fixed number; the same in every run
+_lock_conn = None
+
+
+def _hold_run_lock():
+    global _lock_conn
+    from sqlalchemy.exc import OperationalError
+    for target in (_url, _url.set(database="postgres")):   # the test database may not exist yet on a first run
+        try:
+            _lock_conn = create_engine(target, isolation_level="AUTOCOMMIT").connect()
+            break
+        except OperationalError:
+            continue
+    if _lock_conn is None:
+        return                                        # no server: the run fails with the usual connection error
+    if not _lock_conn.execute(text("SELECT pg_try_advisory_lock(:k)"), {"k": RUN_LOCK}).scalar():
+        sys.__stderr__.write(f'\nAnother test run is using the database "{_url.database}". This run waits until it '
+                             f'ends (Ctrl+C to stop waiting).\n')
+        sys.__stderr__.flush()
+        _lock_conn.execute(text("SELECT pg_advisory_lock(:k)"), {"k": RUN_LOCK})
+        sys.__stderr__.write("The other run has ended. Starting.\n")
+
+
+_hold_run_lock()
 _fresh_database()
 from fastapi.testclient import TestClient  # noqa: E402  (after the settings above)
 from app.main import app  # noqa: E402  (creates the tables: the "empty database" install path)
@@ -167,6 +195,9 @@ class Users:
         r = self.client.post("/auth/login", json={"email": email, "password": PASSWORD})
         assert r.status_code == 200, r.text
         self.tokens[email] = {"Authorization": f"Bearer {r.json()['access_token']}"}
+        # 5 Dec: sign-in also sets the browser's httpOnly cookie, and the test client keeps cookies; dropped here so
+        # every test says who it is with the header, and a request without one is still nobody
+        self.client.cookies.clear()
         return self.tokens[email]
 
     def h(self, email):
