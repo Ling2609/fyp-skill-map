@@ -258,7 +258,7 @@ export default function EmployerDashboard() {
         graduates: d.graduates.map(x => x.student_id === g.student_id && x.job_id === g.job_id ? { ...x, invited_at: res.data.invited_at,
           invite: { state: 'invited', label: 'Invited', at: res.data.invited_at, invited_at: res.data.invited_at } } : x),
         activity: [{ kind: 'invited', at: res.data.invited_at, job: g.job_title, job_id: g.job_id, student: g.name, student_id: g.student_id }, ...d.activity] })))
-      .catch(err => setError(errText(err, "Could not send the invitation. Try again.")))
+      .catch(err => setError(errText(err, "Could not send the invitation. Please try again.")))
       .finally(() => setInviting(null))
   }
   // 25 Oct: one row each, shared by the card and its "Show all" pop-up

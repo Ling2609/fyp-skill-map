@@ -20,7 +20,7 @@ const RESEND_SECONDS = 60
 const errorText = (err) => {
   const detail = err.response?.data?.detail
   if (Array.isArray(detail)) return (detail[0]?.msg || 'Check the form and try again.').replace(/^Value error, /, '')
-  return detail || 'Something went wrong. Try again.'
+  return detail || 'Something went wrong. Please try again.'
 }
 
 const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
@@ -99,7 +99,7 @@ export default function AccountSettings() {
       link.click()
       URL.revokeObjectURL(link.href)
     } catch {
-      setDownloadError("Could not prepare your data. Try again.")
+      setDownloadError("Could not prepare your data. Please try again.")
     } finally { setDownloading(false) }
   }
 

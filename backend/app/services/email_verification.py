@@ -46,7 +46,7 @@ TICKET_MINUTES = 30
 COOLDOWN_SECONDS = 60
 DAILY_CAP = 5
 MAX_WRONG = 5                   # = auth.RESET_MAX_ATTEMPTS
-TICKET_EXPIRED = "This page has expired. Sign in again to get a new code."
+TICKET_EXPIRED = "This page has expired. Please sign in again to get a new code."
 
 
 def _now() -> datetime:

@@ -580,14 +580,14 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
             last_error = e
             if _is_rate_limit(e):
                 continue                     # this model's daily limit is used up: try the next one
-            raise HTTPException(status_code=502, detail="The assistant is not available right now. Try again.")
+            raise HTTPException(status_code=502, detail="The assistant is not available right now. Please try again.")
         choice = response.choices[0]
         u = getattr(response, "usage", None)
         print(f"[chatbot] {req.mode}: profile + gap {t_context:.1f} s, {model} {time.perf_counter() - t_model:.1f} s, "
               f"{getattr(u, 'completion_tokens', '?')} tokens written (incl. reasoning)")
         reply = (choice.message.content or "").strip()
         if not reply:
-            raise HTTPException(status_code=502, detail="The assistant could not finish an answer. Try again.")
+            raise HTTPException(status_code=502, detail="The assistant could not finish an answer. Please try again.")
         if choice.finish_reason == "length":
             reply += "\n\n(Answer cut short. Ask me to continue.)"
         if model != MODEL:
@@ -597,7 +597,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         # Both models at their daily limit: say when to try again, not "something went wrong"
         wait = re.search(r"try again in ([\d.hms]+)", str(last_error))
         when = f" in about {_minutes(wait.group(1))}" if wait else " later"
-        raise HTTPException(status_code=429, detail=f"The assistant has reached its daily usage limit. Try again{when}.")
+        raise HTTPException(status_code=429, detail=f"The assistant has reached its daily usage limit. Please try again{when}.")
     reply, removed = learning_resources.strip_unlisted_links(reply)
     if removed:
         print(f"[chatbot] removed {removed} link(s) not on the checked list")

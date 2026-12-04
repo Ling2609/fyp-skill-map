@@ -73,7 +73,7 @@ export function useOutsideApplication(jobRef, live) {
             .catch(() => toast.show("Could not undo. Remove it in My Applications.", null, true))
         })
       })
-      .catch(() => toast.show("Could not record it. Try again.", null, true))
+      .catch(() => toast.show("Could not record it. Please try again.", null, true))
       .finally(() => setBusy(false))
   }
   const notYet = () => { setAsking(false); forget() }

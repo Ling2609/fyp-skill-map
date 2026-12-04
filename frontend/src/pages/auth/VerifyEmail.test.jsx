@@ -96,7 +96,7 @@ describe('Check your email', () => {
   })
 
   it('an expired ticket while on the page switches to "This page has expired"', async () => {
-    api.post.mockRejectedValue({ response: { status: 400, data: { detail: 'This page has expired. Sign in again to get a new code.' } } })
+    api.post.mockRejectedValue({ response: { status: 400, data: { detail: 'This page has expired. Please sign in again to get a new code.' } } })
     open({ ticket: 't', verification: SENT })
     await userEvent.type(screen.getByLabelText('6-digit code'), '123456{Enter}')
     expect(await screen.findByText('This page has expired')).toBeInTheDocument()

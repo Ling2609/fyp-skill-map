@@ -34,7 +34,7 @@ export default function EmployerPreview() {
     setSending(true); setError('')
     api.post('/applications', { job_id: jobId })
       .then(() => { window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED)); back() })
-      .catch(err => { setError(errText(err, "Could not send your application. Try again.")); setSending(false) })
+      .catch(err => { setError(errText(err, "Could not send your application. Please try again.")); setSending(false) })
   }
   const s = data?.student
   const company = data?.company || 'the employer'

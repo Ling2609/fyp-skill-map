@@ -2859,3 +2859,34 @@ input[type="checkbox"][aria-invalid="true"] { box-shadow: none !important; outli
 
 /* 4 Dec: the page heading takes focus after a page change (pageTitle.js); it needs no ring, it is not a control */
 h1[tabindex="-1"]:focus { outline: none; }
+
+/* 5 Dec (her review: toasts wrapped onto 2+ lines; on phones all of them): one toast box for the whole app (ToastBox in
+   Toast.jsx). It sat at left 50% with no width, so it only ever had half the screen; now it is as wide as its text up to
+   760px, centred, and on phones the screen less 16px a side, above the bottom tabs. A teal tick (done), red ! (failed)
+   or blue i (a note) says what kind of message it is; it rises in once (none with reduced motion) */
+.toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(760px, calc(100vw - 32px));
+  padding: 10px 10px 10px 12px; border-radius: 14px; background: #172033; color: #fff; font-size: 14px; line-height: 1.45;
+  box-shadow: 0 14px 34px -12px rgb(15 23 42 / 55%), 0 0 0 1px rgb(255 255 255 / 6%) inset; }
+.toast.err { background: #9f1239; }
+.toast-i { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: #2dd4bf; color: #0b3b36; font-style: normal; font-weight: 800; font-size: 13px; }
+.toast-i svg { width: 13px; height: 13px; }
+.toast.err .toast-i { background: #fff; color: #9f1239; }
+.toast:not(.err) .toast-i:not(:has(svg)) { background: #93b4ff; color: #14306e; }
+.toast-t { min-width: 0; text-wrap: pretty; }
+.toast-undo { flex: none; padding: 4px 10px; border-radius: 8px; font-weight: 700; color: #9cc0ff; }
+.toast-undo:hover { background: rgb(255 255 255 / 12%); color: #c7dbff; }
+.toast-undo:focus-visible { outline: 2px solid #9ab8ff; outline-offset: 2px; }
+.toast .toast-x { margin: -4px 0 -4px 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: toast-in .22s ease-out; }
+  @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
+}
+@media (max-width: 639px) {
+  .toast { left: 16px; right: 16px; transform: none; width: auto; max-width: none; bottom: calc(var(--bar-h) - var(--top-h) + 14px); }
+  /* phones: Undo goes under the text (right), so the message has the whole row */
+  .toast { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; }
+  .toast-undo { grid-column: 2 / 4; grid-row: 2; justify-self: end; margin: 0 -2px -4px 0; }
+  @media (prefers-reduced-motion: no-preference) { @keyframes toast-in-phone { from { opacity: 0; transform: translateY(8px); } } .toast { animation-name: toast-in-phone; } }
+}

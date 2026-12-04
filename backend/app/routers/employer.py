@@ -191,7 +191,7 @@ def read_skills(data: AdIn, employer: User = Depends(require_employer)):
         mentions = get_extractor().extract_job_skills_with_evidence(data.title.strip(), data.description, retries=2)
     except Exception as e:      # Groq down or its daily limit: the employer can type the skills themselves
         print(f"[employer] skill reading failed: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=503, detail="SkillMap could not read the skills just now. Try again in a "
+        raise HTTPException(status_code=503, detail="SkillMap could not read the skills just now. Please try again in a "
                                                     "few minutes, or add the skills yourself.")
     checked = check_job_skills(mentions, data.description)
     # 14 Oct: what the AI proposed and what the checks kept / rejected (MongoDB extraction_records); what the employer

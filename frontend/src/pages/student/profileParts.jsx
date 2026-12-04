@@ -105,7 +105,7 @@ export function ConfirmDelete({ name, onCancel, onDelete }) {
   return (
     <Modal title={`Delete “${name}”?`} onClose={onCancel}>
       <p className="text-sm text-ink-soft">Its skills will leave your profile. This cannot be undone.</p>
-      {failed && <ErrorNotice className="mt-3">Could not delete it. Try again.</ErrorNotice>}
+      {failed && <ErrorNotice className="mt-3">Could not delete it. Please try again.</ErrorNotice>}
       <div className="flex justify-end gap-2 pt-5">
         <button type="button" onClick={onCancel} autoFocus className="acad-btn plain">Cancel</button>
         <button type="button" disabled={busy} onClick={del}

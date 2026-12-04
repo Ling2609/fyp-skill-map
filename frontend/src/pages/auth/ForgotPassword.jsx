@@ -20,7 +20,7 @@ const STEP_OF = { ask: 0, code: 1, password: 2 }
 const errorText = (err) => {
   const detail = err.response?.data?.detail
   if (Array.isArray(detail)) return (detail[0]?.msg || 'Check the form and try again.').replace(/^Value error, /, '')
-  return detail || (err.response ? 'Something went wrong. Try again.' : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
+  return detail || (err.response ? 'Something went wrong. Please try again.' : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
 }
 
 export default function ForgotPassword() {

@@ -91,7 +91,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
       setSelections(saved)
       setSavedSelections(saved)
     }).catch(() => {
-      if (!cancelled) setLoadError("Could not load your modules and grades. Try again.")
+      if (!cancelled) setLoadError("Could not load your modules and grades. Please try again.")
     }).finally(() => {
       if (!cancelled) setLoading(false)
     })
@@ -201,7 +201,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
             <span className={`save-dot ${saveStatus === 'error' ? 'error' : ''}`} aria-hidden="true" />
             <p className="m-0 text-sm font-semibold">
               {changed.size} {changed.size === 1 ? 'grade' : 'grades'} not saved<span className="max-sm:hidden"> yet</span>
-              {saveStatus === 'error' && <span role="alert" className="ml-2 font-normal text-rose-700">Could not save. Try again.</span>}
+              {saveStatus === 'error' && <span role="alert" className="ml-2 font-normal text-rose-700">Could not save. Please try again.</span>}
             </p>
             <button type="button" onClick={undo} disabled={saving}
               className="h-8 px-3 rounded-lg text-sm font-semibold border border-[#e2c26a] bg-white text-ink hover:bg-[#fffaf0] disabled:opacity-50">Undo</button>
@@ -211,7 +211,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
         ) : saveStatus === 'saved' && (
           <span role="status" className="save-bar saved">
             <svg aria-hidden="true" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>
-            Grades saved · your skills and matches are updated
+            Grades saved. Skills and matches updated.
           </span>
         )}
       </div>

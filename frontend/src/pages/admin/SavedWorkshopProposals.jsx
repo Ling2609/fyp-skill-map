@@ -11,7 +11,7 @@ import { ErrorNotice } from '../../components/ui'
 const FOLDER = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
 const updatedDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'medium' })
 const newProposal = '/admin/workshop?new=1'
-const unavailable = 'Saving is not available right now. Try again in a moment.'
+const unavailable = 'Saving is not available right now. Please try again in a moment.'
 
 export default function SavedWorkshopProposals() {
   const { confirm, confirmation } = useConfirmation()
@@ -51,7 +51,7 @@ export default function SavedWorkshopProposals() {
       setProposals(items => items.filter(item => item.id !== proposal.id))
       setNotice(`Deleted “${proposal.title}”.`)
     } catch (err) {
-      setError(err.response?.status === 503 ? unavailable : 'Could not delete the proposal. Try again.')
+      setError(err.response?.status === 503 ? unavailable : 'Could not delete the proposal. Please try again.')
     } finally {
       setDeleting(null)
     }
@@ -70,7 +70,7 @@ export default function SavedWorkshopProposals() {
       document.body.appendChild(a); a.click(); a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
-      setError(err.response?.status === 503 ? unavailable : 'Could not make the PDF. Try again.')
+      setError(err.response?.status === 503 ? unavailable : 'Could not make the PDF. Please try again.')
     } finally { setExporting(null) }
   }
 

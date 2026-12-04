@@ -117,3 +117,28 @@ def test_a_layout_saved_before_the_wider_rule_gets_headings(client, users, db, m
     assert r.status_code == 200, r.text
     assert r.json() == {"bullets": format_description_rules(ad), "cached": True}
     assert "## Technical Scope" in r.json()["bullets"]
+
+
+class Tidy:
+    def format_job_description(self, *a):             # an answer made only of the ad's own sentences
+        return ["## Responsibilities", "Map current and future customer journeys.",
+                "Write user stories and acceptance criteria.", "Work with product managers and engineers."]
+
+
+def test_one_block_saved_as_the_ads_layout_is_asked_again(client, users, db, monkeypatch):
+    """5 Dec (her report: the bp ad stayed one block of text after signing out and in): an ad with no line breaks was
+    saved as one block, and the 4 Dec shortcut took that block as final, so the AI was never asked again"""
+    from app.routers.jobs import format_description_rules
+    ad = ("About the role we are seeking an analyst for our partner network.This is not a requirements-only role."
+          "What you will do;Map current and future customer journeys.Write user stories and acceptance criteria."
+          "Work with product managers and engineers.") * 2
+    assert len(format_description_rules(ad)) == 1                      # the rules give one block
+    sql(db, "insert into jobs (job_id, job_title, company, location, description, formatted_description, source) "
+            "values ('live_one_block_t', 'Analyst', 'Acme', 'Kuala Lumpur', :d, :f, 'live')",
+        d=ad, f=json.dumps(format_description_rules(ad)))
+    monkeypatch.setattr(jobs_router, "get_extractor", lambda: Tidy())
+    r = client.get("/jobs/live_one_block_t/description", headers=users.h(users.student()))
+    assert r.status_code == 200, r.text
+    assert r.json()["cached"] is False and r.json()["bullets"][0] == "## Responsibilities"
+    saved = json.loads(sql(db, "select formatted_description from jobs where job_id='live_one_block_t'").scalar())
+    assert saved[0] == "## Responsibilities"                           # the tidy version is kept from now on

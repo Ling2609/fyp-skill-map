@@ -523,7 +523,7 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
   useEffect(() => {
     api.get('/profile/study')
       .then(res => { setOptions(res.data); setStudy({ programme_id: res.data.programme_id, intake_id: res.data.intake_id }) })
-      .catch(() => setError("Could not load the programmes. Try again."))
+      .catch(() => setError("Could not load the programmes. Please try again."))
   }, [])
 
   const changed = !!options && (study.programme_id !== options.programme_id || study.intake_id !== options.intake_id)
@@ -542,7 +542,7 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
     try { await api.put('/profile/study', { ...study, remove_grades: removeGrades }); onDone(study) }
     catch (err) {
       if (err.response?.status === 409 && err.response.data?.detail?.modules) setLeaving(err.response.data.detail)
-      else setError(errText(err, "Could not save. Try again."))
+      else setError(errText(err, "Could not save. Please try again."))
     }
     finally { setBusy(false) }
   }
@@ -656,7 +656,7 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
       onDone(res.data)
     } catch (err) {
       if (err.response?.status === 409) setDupe(err.response.data.detail)
-      else setError(errText(err, "Could not save. Try again."))
+      else setError(errText(err, "Could not save. Please try again."))
     } finally { setBusy('') }
   }
   const [tried, setTried] = useState(false)

@@ -47,7 +47,7 @@ export default function ApplicantProfile() {
     api.post('/employer/invitations', { job_id: data.job.id, student_id: Number(studentId) })
       .then(res => setData(d => ({ ...d, invited_at: res.data.invited_at,
         invite: { state: 'invited', label: 'Invited', at: res.data.invited_at, invited_at: res.data.invited_at } })))
-      .catch(err => setError(errText(err, "Could not send the invitation. Try again.")))
+      .catch(err => setError(errText(err, "Could not send the invitation. Please try again.")))
       .finally(() => setInviting(false))
   }
   const s = data?.student, fit = data?.fit

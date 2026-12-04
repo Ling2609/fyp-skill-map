@@ -88,7 +88,7 @@ export default function ProfilePrivacy() {
     if (!body.languages.length) body.languages = [{ ...BLANK_LANG }]
     if (!body.other_links.length) body.other_links = [{ ...BLANK_LINK }]
     setInitial(body); setForm(body)
-  }).catch(() => setError("Could not load your profile. Refresh the page.")), [])
+  }).catch(() => setError("Could not load your profile. Please refresh the page.")), [])
   useEffect(() => { load() }, [load])
 
   const changed = !!form && JSON.stringify(form) !== JSON.stringify(initial)
@@ -120,7 +120,7 @@ export default function ProfilePrivacy() {
       await api.put('/profile/about', body)
       await load()          // what was saved, as the server tidied it (spaces, CGPA to two decimals)
       setSaved(true)
-    } catch (err) { setError(errText(err, "Could not save. Try again.")) }
+    } catch (err) { setError(errText(err, "Could not save. Please try again.")) }
     finally { setBusy(false) }
   }
 

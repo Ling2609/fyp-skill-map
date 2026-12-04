@@ -79,7 +79,7 @@ export default function AdminDashboard() {
 
   const load = useCallback(() => {
     return api.get('/admin/dashboard').then(res => setData(res.data))
-      .catch(() => setError("Could not load the dashboard. Refresh the page, or try again later."))
+      .catch(() => setError("Could not load the dashboard. Please refresh the page, or try again later."))
   }, [])
 
   useEffect(() => {
@@ -93,7 +93,7 @@ export default function AdminDashboard() {
     api.post(`/admin/users/${id}/${action}`, reason === undefined ? undefined : { reason })
       .then(() => { setRejecting(null); window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED)); return load() })
       .catch(err => {
-        const msg = err.response?.data?.detail || "Could not save that. Try again."
+        const msg = err.response?.data?.detail || "Could not save that. Please try again."
         if (reason === undefined) setError(msg); else setAskError(msg)
       })
       .finally(() => setBusy(null))

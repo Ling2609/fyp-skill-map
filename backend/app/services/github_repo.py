@@ -68,8 +68,8 @@ _USERNAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 NOT_ACCOUNT = "Type your GitHub username or profile link, e.g. https://github.com/your-name"
 NO_ACCOUNT = "No GitHub account has that name. Check the spelling."
-LIST_UNREACHABLE = "Could not reach GitHub (no internet, or GitHub was slow). Try again."
-LIST_RATE_LIMITED = "GitHub's limit of 60 reads an hour was reached. Try again in an hour."
+LIST_UNREACHABLE = "Could not reach GitHub (no internet, or GitHub was slow). Please try again."
+LIST_RATE_LIMITED = "GitHub's limit of 60 reads an hour was reached. Please try again in an hour."
 
 
 def parse_account(text: str) -> str | None:
@@ -207,15 +207,15 @@ def exchange_code(code: str, redirect_uri: str) -> dict:
                               data={"client_id": settings.github_client_id, "client_secret": settings.github_client_secret,
                                     "code": code, "redirect_uri": redirect_uri}).json().get("access_token")
         if not token:
-            raise ValueError("GitHub did not confirm the sign-in (the link may have expired). Try again.")
+            raise ValueError("GitHub did not confirm the sign-in (the link may have expired). Please try again.")
         me = requests.get("https://api.github.com/user", timeout=TIMEOUT,
                           headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                                    "User-Agent": "SkillMap-FYP"}).json()
     except requests.RequestException as e:
         print(f"[github] sign-in: {e}")
-        raise ValueError("Could not reach GitHub. Try again.") from e
+        raise ValueError("Could not reach GitHub. Please try again.") from e
     if not me.get("id") or not me.get("login"):
-        raise ValueError("GitHub did not say which account signed in. Try again.")
+        raise ValueError("GitHub did not say which account signed in. Please try again.")
     return {"id": int(me["id"]), "login": str(me["login"])}
 
 

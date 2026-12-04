@@ -222,7 +222,7 @@ export function MyJobs() {
     setBusy(job.id); setError(''); setNotice('')
     return api.patch(`/employer/jobs/${job.id}`, body)
       .then(res => { setJobs(prev => prev.map(j => j.id === job.id ? res.data : j)); toast.show(done); setAskClose(null) })
-      .catch(err => setError(errText(err, "Could not change the job. Try again.")))
+      .catch(err => setError(errText(err, "Could not change the job. Please try again.")))
       .finally(() => setBusy(null))
   }
   const close = (job, reason) => change(job, { closed: true, reason },
@@ -236,7 +236,7 @@ export function MyJobs() {
     api.post(`/employer/jobs/${job.id}/extend`, { days, reason })
       .then(res => { setJobs(prev => prev.map(j => j.id === job.id ? res.data : j)); setAskExtend(null)
         toast.show(`New decision date for "${job.title}": ${fmtDate(res.data.decide_by)}. Applicants see it with your reason.`) })
-      .catch(err => { setAskExtend(null); setError(errText(err, "Could not move the date. Try again.")) })
+      .catch(err => { setAskExtend(null); setError(errText(err, "Could not move the date. Please try again.")) })
       .finally(() => setBusy(null))
   }
   const open = (jobs || []).filter(j => j.status === 'open')

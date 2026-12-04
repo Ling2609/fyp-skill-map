@@ -23,7 +23,7 @@ describe('Modules tab: when the modules and grades cannot be loaded', () => {
   it('says so with an alert and a Retry button, instead of failing silently', async () => {
     api.get.mockImplementation(answers({ modules: fail, grades: ok({ grades: [] }) }))
     render(<ModulesEditor />)
-    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your modules and grades. Try again.")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your modules and grades. Please try again.")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.queryByText('Programming Fundamentals')).not.toBeInTheDocument()
   })

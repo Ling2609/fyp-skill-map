@@ -3,6 +3,7 @@ import api from '../../api'
 import { ADMIN_COUNTS_CHANGED } from '../../components/Sidebar'
 import { errText } from '../student/profileUtils'
 import ConfirmDecision from './ConfirmDecision'
+import { ToastBox } from '../../components/ToastBox'
 
 // Changing an applicant's status with clear feedback (12 Oct, her review: the status changed with nothing said).
 // Research (references.md "Status change feedback"): ask first only when the change is serious, and for a change
@@ -37,7 +38,7 @@ export function useStatusChange(onSaved) {
     setBusy(app.id)
     return api.patch(`/employer/applications/${app.id}`, { status, undo, ...why })
       .then(res => { onSaved(app.id, res.data); window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED)); return res.data })
-      .catch(err => { show({ text: errText(err, "Could not change the status. Try again."), error: true }); throw err })
+      .catch(err => { show({ text: errText(err, "Could not change the status. Please try again."), error: true }); throw err })
       .finally(() => setBusy(null))
   }
   const request = (app, next) => {
@@ -59,15 +60,7 @@ export function useStatusChange(onSaved) {
   const ui = (
     <>
       {ask && <ConfirmDecision app={ask.app} d={DECISION[ask.next]} busy={busy === ask.app.id} onConfirm={confirm} onCancel={() => setAsk(null)} />}
-      {toast && (
-        <div role={toast.error ? 'alert' : 'status'}
-          className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-5 rounded-xl px-4 py-3 text-sm shadow-lg ${
-            toast.error ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'}`}>
-          <span>{toast.text}</span>
-          {toast.undo && <button onClick={undo} className="font-semibold text-blue-300 hover:text-blue-200">Undo</button>}
-          <button onClick={() => setToast(null)} aria-label="Close" className="text-slate-500 hover:text-white">×</button>
-        </div>
-      )}
+      {toast && <ToastBox text={toast.text} error={toast.error} onUndo={toast.undo && undo} onClose={() => setToast(null)} />}
     </>
   )
   return { request, busy, ui }

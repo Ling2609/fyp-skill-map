@@ -102,7 +102,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
     setBusy(what); setError('')
     return request()
       .then(res => { setMod(res.data); setDraft(res.data.description); onChanged(res.data); after?.(res.data) })
-      .catch(err => setError(errText(err, "Could not save that. Try again.")))
+      .catch(err => setError(errText(err, "Could not save that. Please try again.")))
       .finally(() => setBusy(''))
   }
 
@@ -606,7 +606,7 @@ export default function AdminAcademic() {
     return api.get('/admin/academic', {
       params: intakeParam ? { intake_id: intakeParam } : programmeParam ? { programme_id: programmeParam } : {} })
       .then(res => { if (isLatest()) setData(res.data); return res.data })
-      .catch(err => { if (isLatest()) setError(errText(err, "Could not load the academic structure. Refresh the page, or try again later.")) })
+      .catch(err => { if (isLatest()) setError(errText(err, "Could not load the academic structure. Please refresh the page, or try again later.")) })
   }, [programmeParam, intakeParam, startLoad])
   useEffect(() => { reload() }, [reload])
   const programmeId = data?.programme.id

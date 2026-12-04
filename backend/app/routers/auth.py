@@ -65,7 +65,7 @@ def validate_username_format(username: str) -> tuple[bool, str]:
 # moves the stamp, so older tokens no longer match and are refused. An exact match instead of comparing the token's
 # issue time (iat, whole seconds) with the change time: no rounding window where an old token from the same second
 # still works or a new one is refused. The device that made the change gets a fresh token with the new stamp.
-SIGNED_OUT = "Your password was changed. Sign in again."
+SIGNED_OUT = "Your password was changed. Please sign in again."
 DEACTIVATED = "This account has been deactivated. Contact the career office."
 
 
@@ -181,7 +181,7 @@ def agree_to_privacy_notice(payload: PrivacyAgreeIn, db: Session = Depends(get_d
     notice sees what changed and clicks "I agree". Only the newest version can be agreed to (the page sends the one it
     showed, so an out-of-date page can't record a version the person didn't see)."""
     if payload.version != PRIVACY_VERSION:
-        raise HTTPException(status_code=409, detail="The privacy notice has changed again. Reload the page.")
+        raise HTTPException(status_code=409, detail="The privacy notice has changed again. Please reload the page.")
     current_user.privacy_version = PRIVACY_VERSION
     current_user.privacy_accepted_at = datetime.now(timezone.utc)
     db.commit()
@@ -393,12 +393,12 @@ def export_my_data(db: Session = Depends(get_db), current_user: User = Depends(g
         chats = [_iso({k: v for k, v in d.items() if k not in ("_id", "user_id")})
                  for d in chat_sessions().find({"user_id": u.id}).sort("created_at", 1)]
     except PyMongoError:
-        chats = "Chat history could not be reached when this file was made. Try again later."
+        chats = "Chat history could not be reached when this file was made. Please try again later."
     from app.services.extraction_records import for_user
     try:                    # what the AI suggested for her projects, what the checks dropped, what she kept (14 Oct)
         suggestions = [_iso(d) for d in for_user(u.id)]
     except PyMongoError:
-        suggestions = "These records could not be reached when this file was made. Try again later."
+        suggestions = "These records could not be reached when this file was made. Please try again later."
     data = {
         "about": "Everything SkillMap holds about you, as of the date below. Security data (your password hash, "
                  "reset codes, sign-in counters) is not included.",
@@ -441,7 +441,7 @@ def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
         delete_for_user(current_user.id)
     except PyMongoError:
         raise HTTPException(status_code=503, detail="Your chat history cannot be reached right now, so nothing was "
-                                                    "deleted. Try again later.")
+                                                    "deleted. Please try again later.")
     # 14 Oct audit: the two databases can't be deleted from in one transaction. Chats go first (above); if PostgreSQL
     # then fails, nothing in it is deleted (rollback) and the student is told to try again, which finishes the job
     # (deleting chats that are already gone does nothing). So the worst case is "chats gone, account still there".
@@ -451,7 +451,7 @@ def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
     except Exception:
         db.rollback()
         raise HTTPException(status_code=500, detail="Your AI Assistant chats were deleted, but the rest of your account "
-                                                    "could not be. Try again.")
+                                                    "could not be. Please try again.")
 
 
 @router.get("/common-passwords", response_class=PlainTextResponse)
@@ -583,7 +583,7 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
     throttle = db.get(LoginThrottle, (key, _client_ip(request)))
     if throttle and throttle.locked_until and throttle.locked_until > now:
         minutes = max(1, -(-int((throttle.locked_until - now).total_seconds()) // 60))
-        raise HTTPException(status_code=429, detail=f"Too many failed sign-ins. Try again in {minutes} "
+        raise HTTPException(status_code=429, detail=f"Too many failed sign-ins. Please try again in {minutes} "
                             f"minute{'s' if minutes != 1 else ''}, or reset your password.")
     password_ok = verify_password(payload.password, user.hashed_password if user else _DUMMY_HASH)
     if not user or not password_ok:

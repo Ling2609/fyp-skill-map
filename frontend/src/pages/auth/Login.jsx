@@ -19,9 +19,9 @@ export default function Login() {
   const expiredReason = new URLSearchParams(location.search).get('expired')
   const sessionExpired = !!expiredReason
   const [error, setError] = useState(!sessionExpired ? ''
-    : expiredReason === 'password' ? 'Your password was changed, so you were signed out. Sign in again.'
+    : expiredReason === 'password' ? 'Your password was changed, so you were signed out. Please sign in again.'
     : expiredReason === 'deactivated' ? 'This account has been deactivated. Contact the career office.'
-    : 'Your session has expired. Sign in again.')
+    : 'Your session has expired. Please sign in again.')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   // 13 Oct: after "Delete my account" the page opens as /login?deleted=1 (a fresh load, so no navigate state)

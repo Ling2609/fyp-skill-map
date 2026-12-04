@@ -71,7 +71,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
         setRecordId(res.data.record_id || null)   // 14 Oct: sent back on save (what the admin changed vs the AI)
         setFoundFor(description.trim())
       })
-      .catch(err => { setFindError(errText(err, "Could not find skills. Try again, or enter them yourself.")); setFoundFor(description.trim()) })
+      .catch(err => { setFindError(errText(err, "Could not find skills. Please try again, or enter them yourself.")); setFoundFor(description.trim()) })
       .finally(() => setFinding(false))
   }
 

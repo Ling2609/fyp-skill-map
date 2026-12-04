@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ToastBox } from './ToastBox'
 
 // 20 Oct (her guide on pop-ups: "if it can be undone, don't ask first: do it and offer Undo"): a short message at the
 // bottom of the screen, same look as the employer's status-change toast. Closes itself after 6 s; Undo runs the
@@ -12,14 +13,6 @@ export function useToast() {
     setT({ text, undo, error })
     timer.current = setTimeout(() => setT(null), 6000)
   }
-  const ui = t && (
-    <div role={t.error ? 'alert' : 'status'}
-      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-5 rounded-xl px-4 py-3 text-sm shadow-lg ${
-        t.error ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'}`}>
-      <span>{t.text}</span>
-      {t.undo && <button type="button" onClick={() => { setT(null); t.undo() }} className="font-semibold text-blue-300 hover:text-blue-200">Undo</button>}
-      <button type="button" onClick={() => setT(null)} aria-label="Close" className="toast-x">×</button>
-    </div>
-  )
+  const ui = t && <ToastBox text={t.text} error={t.error} onUndo={t.undo && (() => { setT(null); t.undo() })} onClose={() => setT(null)} />
   return { show, ui }
 }

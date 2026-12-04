@@ -70,7 +70,7 @@ def count_and_check(key: str, limit: int, seconds: int, what: str, error=HTTPExc
         minutes, hours = -(-wait // 60), -(-wait // HOUR)
         when = f"{minutes} minute{'s' if minutes != 1 else ''}" if wait < 2 * HOUR else f"{hours} hours"
         raise error(status_code=429, headers={"Retry-After": str(wait)},
-                    detail=f"You have reached the limit of {limit} {what}. Try again in {when}.")
+                    detail=f"You have reached the limit of {limit} {what}. Please try again in {when}.")
 
 
 # ── AI limits (24 Nov, after the fix re-check) ─────────────────────────────────────────────────────────────────────

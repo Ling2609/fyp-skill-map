@@ -8,6 +8,7 @@ import { useAuth } from './context/useAuth'
 import PrivacyUpdate from './components/PrivacyUpdate'
 import ErrorBoundary from './components/ErrorBoundary'
 import Sidebar from './components/Sidebar'
+import { ToastBox } from './components/ToastBox'
 // 13 Oct (audit: one 759 kB file): each page's code loads when it is first opened, so a student never downloads the
 // admin or employer pages, and the sign-in page opens faster. The sign-in pages stay in the first file.
 import Register from './pages/auth/Register';
@@ -89,11 +90,8 @@ function NotForYou() {
   if (!open) return null
   const who = roles.map(r => WHO[r] || r).join(' and ')
   return (
-    <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 w-max max-w-[calc(100vw-24px)] bg-slate-900 text-white text-sm rounded-xl pl-5 pr-3 py-2.5 shadow-lg max-sm:bottom-[calc(var(--bar-h)-var(--top-h)+16px)]">
-      {/* 29 Nov (her review: packed): one short line */}
-      <span className="min-w-0">That page is for {who}. Here is your Dashboard.</span>
-      <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="toast-x">×</button>
-    </div>
+    // 29 Nov (her review: packed): one short line. 5 Dec: the same toast box as every other
+    <ToastBox info text={`That page is for ${who}. Here is your Dashboard.`} onClose={() => setOpen(false)} />
   )
 }
 
@@ -204,9 +202,9 @@ function SessionExpiredDialog() {
   return (
     <ConfirmationDialog wording={{
       title: reason === 'deactivated' ? 'Account deactivated' : 'You’ve been signed out',
-      message: reason === 'password' ? 'Your password changed. Sign in again to continue.'
+      message: reason === 'password' ? 'Your password changed. Please sign in again to continue.'
         : reason === 'deactivated' ? 'Contact the career office if you need help with your account.'
-          : 'Your session expired. Sign in again to continue.',
+          : 'Your session expired. Please sign in again to continue.',
       confirmLabel: reason === 'deactivated' ? 'Return to sign in' : 'Sign in again',
       cancelLabel: null,
     }} onAnswer={() => {

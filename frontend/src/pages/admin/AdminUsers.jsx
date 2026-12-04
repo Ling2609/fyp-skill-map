@@ -111,7 +111,7 @@ export default function AdminUsers() {
     let cancelled = false
     api.get(`/admin/users${query ? `?${query}` : ''}`)
       .then(res => { if (!cancelled) { setUsers(res.data); setError('') } })
-      .catch(() => { if (!cancelled) setError("Could not load the users. Refresh the page, or try again later.") })
+      .catch(() => { if (!cancelled) setError("Could not load the users. Please refresh the page, or try again later.") })
     return () => { cancelled = true }
   }, [query, reloadTick])
 
@@ -139,7 +139,7 @@ export default function AdminUsers() {
         window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
       .catch(err => {
-        const msg = err.response?.data?.detail || "Could not save that. Try again."
+        const msg = err.response?.data?.detail || "Could not save that. Please try again."
         if (reason === undefined) setError(msg); else setAskError(msg)   // a pop-up shows its own error
       })
       .finally(() => setBusy(null))

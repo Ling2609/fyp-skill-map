@@ -24,7 +24,7 @@ describe('Import from GitHub: when the repository list cannot be loaded', () => 
   it('says so with an alert and a Retry button', async () => {
     api.get.mockImplementation(serverError)
     open()
-    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your GitHub repositories. Try again.")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your GitHub repositories. Please try again.")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.queryByText('Connect your GitHub first')).not.toBeInTheDocument()
   })
@@ -48,7 +48,7 @@ describe('Import from GitHub: when the repository list cannot be loaded', () => 
     api.get.mockImplementation(serverError)
     open()
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
-    expect(await screen.findByText("Could not load your GitHub repositories. Try again.")).toBeInTheDocument()
+    expect(await screen.findByText("Could not load your GitHub repositories. Please try again.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledTimes(2)               // it really asked again, not just kept the old message
   })

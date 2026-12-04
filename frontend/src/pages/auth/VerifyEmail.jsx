@@ -89,7 +89,7 @@ export default function VerifyEmail() {
           codeRef.current?.select()
         }
       } else {
-        setError(err.response ? 'Something went wrong. Try again.' : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
+        setError(err.response ? 'Something went wrong. Please try again.' : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
       }
     } finally {
       setBusy('')
@@ -106,7 +106,7 @@ export default function VerifyEmail() {
       if (err.response?.status === 400) pageExpired()
       // 25 Nov: too many code requests from this network (per-address limit) says so, with the wait time
       else if (err.response?.status === 429 && typeof err.response.data?.detail === 'string') setSendError(err.response.data.detail)
-      else setSendError(err.response ? "Could not ask for a new code. Try again." : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
+      else setSendError(err.response ? "Could not ask for a new code. Please try again." : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
     } finally {
       setBusy('')
     }
@@ -126,7 +126,7 @@ export default function VerifyEmail() {
   // the note under the heading: what just happened
   const r = v.result
   const note =
-    r === 'send_failed' ? { tone: 'bad', role: 'alert', text: <>Could not send the email. Try again in a minute.{usable && <> Your previous code still works until <b>{clock(v.expires_at)}</b>.</>}</> }
+    r === 'send_failed' ? { tone: 'bad', role: 'alert', text: <>Could not send the email. Please try again in a minute.{usable && <> Your previous code still works until <b>{clock(v.expires_at)}</b>.</>}</> }
     : r === 'store_failed' ? { tone: 'bad', role: 'alert', text: <>Something went wrong, so the code we just emailed will not work. Use <b>Send again</b> in a minute, or sign in again.</> }
     : daily ? { tone: 'warn', role: 'status', text: <>You&apos;ve asked for 5 codes in the last 24 hours. You can ask again at <b>{clock(v.next_send_at)}</b>.{usable && <> Your latest code still works until <b>{clock(v.expires_at)}</b>.</>}</> }
     : fromSignIn ? { tone: 'warn', role: 'status', text: <>You need to verify your email before you can sign in. {r === 'sent' ? 'We sent a new code just now.' : usable ? <>Your code from <b>{clock(v.sent_at)}</b> still works, so we did not send another.</> : ''}</> }

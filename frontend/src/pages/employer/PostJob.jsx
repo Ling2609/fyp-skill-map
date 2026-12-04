@@ -262,7 +262,7 @@ export default function PostJob() {
         setReaderDown(false)
       })
       .catch(err => {
-        if (err.response?.status !== 503) setError(errText(err, "Could not read the skills. Try again."))
+        if (err.response?.status !== 503) setError(errText(err, "Could not read the skills. Please try again."))
         if (err.response?.status === 503) {
           // 24 Oct (TC-64): said at the top of the skills, not as a red line by Publish below the fold
           setReaderDown(true)
@@ -289,7 +289,7 @@ export default function PostJob() {
       : api.post('/employer/jobs', { ...ad, skills, soft, decide_days: decideDays, record_id: recordId, ...reqs })
     req.then(res => navigate('/employer/jobs', { state: editing ? { saved: ad.title.trim() } : { posted: ad.title.trim(), fit: res.data.graduates_fit, fitAll: res.data.graduates_all_required } }))
       .catch(err => {
-        setError(errText(err, editing ? "Could not save the changes. Try again." : "Could not publish the job. Try again."))
+        setError(errText(err, editing ? "Could not save the changes. Please try again." : "Could not publish the job. Please try again."))
         setAsksMore(editing && err.response?.status === 409)
         setPublishing(false)
       })

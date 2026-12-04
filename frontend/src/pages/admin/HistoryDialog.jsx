@@ -18,7 +18,7 @@ export default function HistoryDialog({ user, name, onClose }) {
 
   useEffect(() => {
     api.get(`/admin/users/${user.id}/history`).then(res => setRows(res.data))
-      .catch(() => setError("Could not load the history. Try again."))
+      .catch(() => setError("Could not load the history. Please try again."))
   }, [user.id])
 
   useEffect(() => {

@@ -100,7 +100,7 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
     try:
         claims = jwt.decode(data.state, settings.secret_key, algorithms=[settings.algorithm])
     except JWTError:
-        raise HTTPException(status_code=400, detail="The GitHub sign-in took too long or did not start here. Try again.")
+        raise HTTPException(status_code=400, detail="The GitHub sign-in took too long or did not start here. Please try again.")
     if claims.get("github_connect") != current_user.id:
         raise HTTPException(status_code=400, detail="This GitHub sign-in was started by another SkillMap account.")
     try:
@@ -108,7 +108,7 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
     except ValueError as e:
         # 28 Nov (audit): GitHub's own wording must not reach the browser; the log keeps it for us
         print(f"[github] code exchange failed: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=502, detail="GitHub could not confirm the sign-in. Try again.")
+        raise HTTPException(status_code=502, detail="GitHub could not confirm the sign-in. Please try again.")
     owner = db.query(GithubAccount).filter(GithubAccount.github_id == gh["id"]).first()
     if owner and owner.user_id != current_user.id:
         raise HTTPException(status_code=409, detail=f"The GitHub account {gh['login']} is already connected to "

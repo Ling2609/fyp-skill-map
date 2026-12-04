@@ -217,7 +217,7 @@ export default function Recommend() {
       }
     }).catch(() => {
       // Not "empty profile": the request failed (e.g. server down). Show the error instead.
-      setError('Could not load your skill profile. Refresh the page, or try again later.')
+      setError('Could not load your skill profile. Please refresh the page, or try again later.')
       setSkillCount(-1)
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps

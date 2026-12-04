@@ -62,7 +62,7 @@ export default function MyPlans() {
         if (request.signal.aborted) return
         setError(err.response?.status === 503
           ? 'Chat history is unavailable right now. You can still use the AI Assistant.'
-          : 'Could not load your learning plans. Try again.')
+          : 'Could not load your learning plans. Please try again.')
       })
       .finally(() => { if (!request.signal.aborted) setBusy(false) })
     return () => request.abort()
@@ -112,7 +112,7 @@ export default function MyPlans() {
         setResult(null)
         setAttempt(n => n + 1)
       } else {
-        setRemoveError("Could not remove the plan. Try again.")
+        setRemoveError("Could not remove the plan. Please try again.")
       }
     } finally {
       setRemoving(null)
@@ -199,7 +199,7 @@ export default function MyPlans() {
                           {plan.created_at && <time dateTime={plan.created_at}>{dateFormat.format(new Date(plan.created_at))}</time>}
                           {downloading === plan && <> · <Busy>Making PDF…</Busy></>}
                         </p>
-                        {downloadError === plan && <p role="alert" className="doc-meta text-rose-800">Could not make the PDF. Try again.</p>}
+                        {downloadError === plan && <p role="alert" className="doc-meta text-rose-800">Could not make the PDF. Please try again.</p>}
                       </div>
                       <div className="doc-acts">
                         <button type="button" aria-expanded={open} aria-controls={contentId} onClick={() => openPlan(open ? null : id, index)} className="acad-btn edit h-9">

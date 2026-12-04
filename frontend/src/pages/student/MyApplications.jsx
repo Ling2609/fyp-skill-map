@@ -584,7 +584,7 @@ export default function MyApplications() {
         setInvites(list => list.filter(i => i.id !== inv.id)); setDeclining(null)
         window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
-      .catch(err => setDeclineError(errText(err, "Could not send your answer. Try again.")))
+      .catch(err => setDeclineError(errText(err, "Could not send your answer. Please try again.")))
       .finally(() => setDeclineBusy(false))
   }
   const setStatus = (o, status) => {
@@ -595,7 +595,7 @@ export default function MyApplications() {
         if (status === 'offer') cheer(document.getElementById(`os-${o.id}`))
         toast.show(`Status changed to ${res.data.status_label}.`, () => setStatus(res.data, prev))
       })
-      .catch(err => toast.show(errText(err, "Could not change the status. Try again."), null, true))
+      .catch(err => toast.show(errText(err, "Could not change the status. Please try again."), null, true))
   }
   const remove = (o) => {
     api.delete(`/applications/outside/${o.id}`)
@@ -606,7 +606,7 @@ export default function MyApplications() {
           .then(res => setOutside(list => [res.data, ...list]))
           .catch(() => toast.show("Could not undo.", null, true)))
       })
-      .catch(err => toast.show(errText(err, "Could not remove it. Try again."), null, true))
+      .catch(err => toast.show(errText(err, "Could not remove it. Please try again."), null, true))
   }
   // 19 Nov: an acceptance on SkillMap is celebrated once, the first time she sees it (remembered per application)
   useEffect(() => {

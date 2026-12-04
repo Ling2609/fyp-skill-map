@@ -35,7 +35,7 @@ export default function StudySetup() {
         const only = res.data.programmes.length === 1 ? res.data.programmes[0].id : null
         setStudy({ programme_id: res.data.programme_id ?? only, intake_id: res.data.intake_id })
       })
-      .catch(() => setError("Could not load the programmes. Refresh the page."))
+      .catch(() => setError("Could not load the programmes. Please refresh the page."))
   }, [])
 
   const saveStudy = async (e) => {
@@ -47,7 +47,7 @@ export default function StudySetup() {
       cached('/jobs/subcategories').then(setCategories).catch(() => setCategories([]))
       setStep(2)
     } catch (err) {
-      setError(errText(err, "Could not save. Try again."))
+      setError(errText(err, "Could not save. Please try again."))
     } finally { setBusy(false) }
   }
 
@@ -63,7 +63,7 @@ export default function StudySetup() {
       // ways to add evidence (Modules and grades first); it turns into the normal Dashboard once anything is added
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      setError(errText(err, "Could not save. Try again."))
+      setError(errText(err, "Could not save. Please try again."))
       setBusy(false)
     }
   }
@@ -78,7 +78,7 @@ export default function StudySetup() {
           <p className="text-sm text-slate-500 mt-1">Select your programme and intake so that SkillMap can list your modules.</p>
         </div>
         {options && options.programmes.length === 0 && (
-          <WarnNotice>The career office has not added any programmes yet. Try again later.</WarnNotice>
+          <WarnNotice>The career office has not added any programmes yet. Please try again later.</WarnNotice>
         )}
         {options && options.programmes.length > 0 && <StudyFields options={options} value={study} onChange={setStudy} />}
         {!options && !error && <><LoadingLabel>Loading programmes…</LoadingLabel><FieldSkeleton n={2} /></>}

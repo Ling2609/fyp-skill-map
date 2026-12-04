@@ -146,7 +146,7 @@ function WorkshopEditor() {
         setOpenState('')
       }).catch(err => {
         if (!active) return
-        setError(errText(err, "Could not open the proposal. Try again from Saved proposals."))
+        setError(errText(err, "Could not open the proposal. Please try again from Saved proposals."))
         setOpenState('failed')
       })
     }
@@ -252,7 +252,7 @@ function WorkshopEditor() {
       })
       navigate(`/admin/workshop?proposal=${encodeURIComponent(data.id)}`)
     } catch (err) {
-      setError(errText(err, "Could not make a copy. Try again."))
+      setError(errText(err, "Could not make a copy. Please try again."))
     } finally { setBusy('') }
   }
   const remove = async () => {
@@ -264,7 +264,7 @@ function WorkshopEditor() {
       setSavedSnapshot(JSON.stringify(body()))     // nothing left to save, so leaving asks nothing
       navigate('/admin/workshop/proposals')
     } catch (err) {
-      setError(errText(err, "Could not delete the proposal. Try again."))
+      setError(errText(err, "Could not delete the proposal. Please try again."))
       setBusy('')
     }
   }
@@ -301,7 +301,7 @@ function WorkshopEditor() {
       setDraftedWith(setupOf({ skills, length, format, audience, note }))
       setSkills(skills)
     } catch (err) {
-      setError(errText(err, "Could not draft the proposal. Try again."))
+      setError(errText(err, "Could not draft the proposal. Please try again."))
     } finally {
       setBusy('')
     }
@@ -317,7 +317,7 @@ function WorkshopEditor() {
       document.body.appendChild(a); a.click(); a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
-      setError(err.response?.status === 422 ? 'A part is too long or the title is empty.' : "Could not make the PDF. Try again.")
+      setError(err.response?.status === 422 ? 'A part is too long or the title is empty.' : "Could not make the PDF. Please try again.")
     } finally { setBusy('') }
   }
 

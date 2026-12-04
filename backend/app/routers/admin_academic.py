@@ -259,7 +259,7 @@ def suggest_skills(body: SuggestIn, admin: User = Depends(require_admin)):
     skills, record_id = _find_skills(" ".join(body.name.split()), text)
     if not skills:
         raise HTTPException(status_code=503, detail="The AI service did not answer (often its daily limit). "
-                                                    "Try again later, or add the skills yourself.")
+                                                    "Please try again later, or add the skills yourself.")
     return {"skills": skills, "record_id": record_id}   # sent back with the new module: what the admin changed
 
 

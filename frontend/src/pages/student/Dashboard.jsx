@@ -653,7 +653,7 @@ export default function Dashboard() {
         setInvites(list => list.filter(i => i.id !== inv.id)); setDeclining(null)
         window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
-      .catch(err => setDeclineError(errText(err, "Could not send your answer. Try again.")))
+      .catch(err => setDeclineError(errText(err, "Could not send your answer. Please try again.")))
       .finally(() => setDeclineBusy(false))
   }
 
@@ -675,7 +675,7 @@ export default function Dashboard() {
       .catch(err => {
         if (!isLatest()) return
         if (err.response?.status === 400) setEmptyProfile(true)   // nothing in the profile yet
-        else setLoadError("Could not load your dashboard. Refresh the page, or try again later.")
+        else setLoadError("Could not load your dashboard. Please refresh the page, or try again later.")
       })
   }, [start])
 
@@ -693,7 +693,7 @@ export default function Dashboard() {
       setGoalData(null); setMatches(null); setLoadError('')
       load()
     } catch {
-      setLoadError("Could not save your goal. Try again.")
+      setLoadError("Could not save your goal. Please try again.")
     } finally { setBusy(false) }
   }
 

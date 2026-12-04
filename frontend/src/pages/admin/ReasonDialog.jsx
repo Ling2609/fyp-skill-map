@@ -32,7 +32,7 @@ export default function ReasonDialog({ decision, name, busy, error, onConfirm, o
           <h2 id="reason-title" className="text-base font-semibold text-slate-900">{title(name)}</h2>
           {!preview ? <p className="text-sm text-slate-600 mt-1.5">{message}</p>
             : details === undefined ? <p className="text-sm text-slate-500 mt-1.5"><Busy>Checking what this changes…</Busy></p>
-            : details === null ? <ErrorNotice className="mt-1.5">Could not check what this would change, so it cannot be done now. Close this and try again.</ErrorNotice>
+            : details === null ? <ErrorNotice className="mt-1.5">Could not check what this would change, so it cannot be done now. Please close this and try again.</ErrorNotice>
             : <div className="text-sm text-slate-600 mt-1.5 space-y-1">{details.map(t => <p key={t}>{t}</p>)}</div>}
           <label htmlFor="reason" className="block text-sm font-medium text-slate-700 mt-4 mb-1.5">
             Reason {required ? '' : <span className="font-normal text-slate-500">(optional)</span>}

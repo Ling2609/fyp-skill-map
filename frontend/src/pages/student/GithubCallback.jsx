@@ -33,7 +33,7 @@ export default function GithubCallback() {
   const sent = useRef(false)          // React's development double-run must not send the one-time code twice
   // GitHub says no (she pressed Cancel there): shown straight away, nothing sent
   const refused = params.get('error') ? (params.get('error') === 'access_denied'
-    ? 'You cancelled on GitHub, so nothing was connected.' : "GitHub did not connect the account. Try again.") : ''
+    ? 'You cancelled on GitHub, so nothing was connected.' : "GitHub did not connect the account. Please try again.") : ''
   const error = refused || failed
 
   useEffect(() => {
@@ -48,11 +48,11 @@ export default function GithubCallback() {
         const note = `github=${encodeURIComponent(res.data.connected)}&linked=${res.data.newly_yours || 0}`
         setTimeout(() => navigate(`${back}${back.includes('?') ? '&' : '?'}${note}`, { replace: true }), 600)
       })
-      .catch(err => setFailed(errText(err, "Could not connect GitHub. Try again.")))
+      .catch(err => setFailed(errText(err, "Could not connect GitHub. Please try again.")))
   }, [params, navigate, refused])
 
   const retry = () => startGithubConnect('/profile/settings')
-    .catch(err => setFailed(errText(err, "Could not start connecting to GitHub. Try again.")))
+    .catch(err => setFailed(errText(err, "Could not start connecting to GitHub. Please try again.")))
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">

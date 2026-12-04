@@ -36,7 +36,7 @@ export default function PrivacyUpdate() {
     setBusy(true); setError('')
     api.post('/auth/me/privacy', { version: LATEST.date })
       .then(res => setUser(u => ({ ...u, ...res.data })))
-      .catch(err => setError(err.response?.data?.detail || "Could not save. Try again."))
+      .catch(err => setError(err.response?.data?.detail || "Could not save. Please try again."))
       .finally(() => setBusy(false))
   }
   return (
