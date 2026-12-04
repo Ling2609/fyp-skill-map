@@ -94,7 +94,7 @@ function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, 
           {qualOther && (
             <div>
               <label htmlFor="pj-other-qualification" className={label}>Other qualification <span className="text-rose-700" aria-hidden="true">*</span></label>
-              <input id="pj-other-qualification" value={reqs.min_qualification} maxLength={40} required aria-describedby="pj-other-qualification-help pj-other-qualification-note" aria-invalid={!!note('pj-other-qualification') || undefined}
+              <input id="pj-other-qualification" value={reqs.min_qualification} maxLength={40} required aria-describedby={`pj-other-qualification-help${note('pj-other-qualification') ? ' pj-other-qualification-note' : ''}`} aria-invalid={!!note('pj-other-qualification') || undefined}
                 placeholder="e.g. SPM, professional certificate" className={field}
                 onChange={e => setReqs(r => ({ ...r, min_qualification: e.target.value }))} />
               <FieldNote id="pj-other-qualification-note" text={note('pj-other-qualification')} />
@@ -121,7 +121,7 @@ function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, 
         {langOther && (
           <div>
             <label htmlFor="pj-other-languages" className={label}>Other languages <span className="text-rose-700" aria-hidden="true">*</span></label>
-            <input id="pj-other-languages" value={langText} maxLength={120} required aria-describedby="pj-other-languages-help pj-other-languages-note" aria-invalid={!!note('pj-other-languages') || undefined}
+            <input id="pj-other-languages" value={langText} maxLength={120} required aria-describedby={`pj-other-languages-help${note('pj-other-languages') ? ' pj-other-languages-note' : ''}`} aria-invalid={!!note('pj-other-languages') || undefined}
               placeholder="e.g. Hokkien, French (separate with commas)" className={field}
               onChange={e => { setLangText(e.target.value); setLangs(listed, e.target.value) }} />
             <FieldNote id="pj-other-languages-note" text={note('pj-other-languages')} />
@@ -411,7 +411,7 @@ export default function PostJob() {
               <label htmlFor="pj-description" className={label}>Description</label>
               <p className={`text-xs tabular-nums shrink-0 ${tooLong ? 'text-rose-700 font-medium' : 'text-slate-500'}`}>{ad.description.length.toLocaleString()} / {MAX_DESCRIPTION.toLocaleString()}</p>
             </div>
-             <textarea id="pj-description" aria-describedby="pj-read-help pj-description-note" aria-invalid={!!note('pj-description') || undefined} rows={read ? 10 : undefined} value={ad.description} onChange={set('description')}
+             <textarea id="pj-description" aria-describedby={`pj-read-help${note('pj-description') ? ' pj-description-note' : ''}`} aria-invalid={!!note('pj-description') || undefined} rows={read ? 10 : undefined} value={ad.description} onChange={set('description')}
               placeholder="What the graduate will do, and the skills you ask for, prefer, or will teach"
               className={`${field} leading-relaxed ${read ? 'resize-y' : 'flex-1 min-h-40 resize-none'}`} />
             <FieldNote id="pj-description-note" text={note('pj-description')} />

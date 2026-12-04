@@ -177,8 +177,10 @@ def cached_bullets(job: Job) -> list[str] | None:
     # 25 Nov: the ad's own text laid out by rules (saved when Gemini's version isn't safe) is final too; before, it
     # had no headings, so every visit asked Gemini again (5-21 s each, counted in the student's AI allowance)
     # 4 Dec: a layout saved before the wider heading rule gets its headings marked here, with no new AI call
-    if bullets and mark_headings(bullets) == format_description_rules(job.description or ""):
-        return format_description_rules(job.description or "")
+    if bullets:                       # 4 Dec (audit): the ad's own layout worked out once, not three times
+        own = format_description_rules(job.description or "")
+        if mark_headings(bullets) == own:
+            return own
     has_headers = any(b.startswith('## ') for b in bullets)
     is_wall = len(bullets) <= 1 and any(len(b) > 300 for b in bullets)
     return bullets if bullets and has_headers and not is_wall else None

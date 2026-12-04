@@ -80,7 +80,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
                 <button type="button" onClick={() => setAskDisconnect(a.id)} disabled={!!busy}
                   className="text-xs text-gray-500 hover:text-red-600 disabled:opacity-40">{busy === String(a.id) ? <Busy>Disconnecting…</Busy> : 'Disconnect'}</button>
                 {askDisconnect === a.id && <Popconfirm above danger
-                  text={`Disconnect ${a.login}? Projects from its repositories will lose the ✓ GitHub badge.`}
+                  title={`Disconnect ${a.login}?`} text="Projects from its repositories will lose the ✓ GitHub badge."
                   confirmLabel="Disconnect" cancelLabel="Keep it" onConfirm={() => disconnect(a)} onCancel={() => setAskDisconnect(null)} />}
               </li>
             ))}
@@ -121,7 +121,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
                   <button type="button" onClick={() => setAskDisconnect(a.id)} disabled={!!busy}
                     className="text-xs text-gray-500 hover:text-red-600 disabled:opacity-40">{busy === String(a.id) ? <Busy>Disconnecting…</Busy> : 'Disconnect'}</button>
                   {askDisconnect === a.id && <Popconfirm align="right" danger
-                    text={`Disconnect ${a.login}? Projects from its repositories will lose the ✓ GitHub badge.`}
+                    title={`Disconnect ${a.login}?`} text="Projects from its repositories will lose the ✓ GitHub badge."
                     confirmLabel="Disconnect" cancelLabel="Keep it" onConfirm={() => disconnect(a)} onCancel={() => setAskDisconnect(null)} />}
                 </span>
               </li>

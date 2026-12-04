@@ -7,6 +7,8 @@ import { useAuth } from '../../context/useAuth'
 import PageHeader from '../../components/PageHeader'
 import BackLink from '../../components/BackLink'
 import { Busy } from '../../components/Spinner'
+import { useToast } from '../../components/Toast'
+import { linkOk } from './linkRules'
 import { Bar, LoadingLabel } from '../../components/Skeleton'
 import GithubAccounts from './GithubAccounts'
 import { Toggle } from './profileParts'
@@ -26,17 +28,16 @@ const BLANK_LINK = { label: '', url: '' }
 const COMMON_LINKS = [['Google Scholar', 'https://scholar.google.com/citations?user=...'], ['ORCID', 'https://orcid.org/0000-...'],
   ['Kaggle', 'https://www.kaggle.com/your-name'], ['Behance', 'https://www.behance.net/your-name'], ['Medium', 'https://medium.com/@your-name']]
 const linkHint = (label) => COMMON_LINKS.find(([n]) => n.toLowerCase() === (label || '').trim().toLowerCase())?.[1] || 'https://...'
-const FULL = /^https?:\/\/[^\s/]+\.\S+$/i
 // the same rules as backend/app/routers/profile.py (_check_link, _other_links)
 function badLink(f) {
-  if (f.linkedin_url.trim() && (!FULL.test(f.linkedin_url.trim()) || !f.linkedin_url.toLowerCase().includes('linkedin.com/')))
+  if (!linkOk('linkedin_url', f.linkedin_url))
     return { id: 'pp-linkedin', msg: 'Use the full address, e.g. https://www.linkedin.com/in/your-name' }
-  if (f.portfolio_url.trim() && !FULL.test(f.portfolio_url.trim()))
+  if (!linkOk('portfolio_url', f.portfolio_url))
     return { id: 'pp-portfolio', msg: 'Use the full address, e.g. https://your-site.com' }
   for (const [i, o] of f.other_links.entries()) {
     if (!o.label.trim() && !o.url.trim()) continue
     if (!o.label.trim()) return { id: `pp-link-name-${i}`, msg: 'Give each link a name, e.g. Google Scholar' }
-    if (!FULL.test(o.url.trim())) return { id: `pp-link-${i}`, msg: `Use the full address, e.g. ${linkHint(o.label).replace('https://...', 'https://your-page.com')}` }
+    if (!linkOk('other', o.url)) return { id: `pp-link-${i}`, msg: `Use the full address, e.g. ${linkHint(o.label).replace('https://...', 'https://your-page.com')}` }
   }
   return null
 }
@@ -73,7 +74,7 @@ export default function ProfilePrivacy() {
   const [saved, setSaved] = useState(false)
   const [badField, setBadField] = useState('')    // id of the link box that failed the check (4 Dec)
   const [badMsg, setBadMsg] = useState('')        // its message, shown under that box
-  const [undone, setUndone] = useState(null)      // the form as it was before Discard, for Undo (4 Dec)
+  const toast = useToast()                         // 4 Dec: Discard offers Undo in the app's usual toast
   // back from GitHub's sign-in (Connect GitHub): "GitHub connected as …"; the address is tidied so a reload doesn't repeat it
   const [params, setParams] = useSearchParams()
   const [githubNote, setGithubNote] = useState(() => params.get('github') || '')
@@ -92,11 +93,9 @@ export default function ProfilePrivacy() {
   const changed = !!form && JSON.stringify(form) !== JSON.stringify(initial)
   const leaveConfirmation = useUnsavedChanges(changed)
 
-  const set = (key, value) => { setForm(f => ({ ...f, [key]: value })); setSaved(false); setUndone(null); setBadField(''); setBadMsg(''); setError('') }   // editing again ends Undo
+  const set = (key, value) => { setForm(f => ({ ...f, [key]: value })); setSaved(false); setBadField(''); setBadMsg(''); setError('') }
   // the green "Saved" goes away by itself after a few seconds
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 3500); return () => clearTimeout(t) }, [saved])
-  // Undo stays for 8 s after Discard, and goes as soon as something is edited again
-  useEffect(() => { if (!undone) return; const t = setTimeout(() => setUndone(null), 8000); return () => clearTimeout(t) }, [undone])
   const setLink = (i, key, value) => set('other_links', form.other_links.map((l, j) => (j === i ? { ...l, [key]: value } : l)))
   const setLang = (i, key, value) => set('languages', form.languages.map((l, j) => (j === i ? { ...l, [key]: value } : l)))
   const back = () => navigate('/profile')
@@ -198,25 +197,25 @@ export default function ProfilePrivacy() {
                     aren't saved, because connecting leaves the page for GitHub */}
                 <div className="pp-links-wide pp-gh"><GithubAccounts blocked={changed} compact /></div>
                 <label htmlFor="pp-linkedin" className="pp-ln">LinkedIn</label>
-                <input id="pp-linkedin" aria-invalid={badField === 'pp-linkedin' || undefined} aria-describedby={badField === 'pp-linkedin' ? 'pp-link-note' : undefined} type="url" value={form.linkedin_url} maxLength={300} className={field}
+                <input id="pp-linkedin" aria-invalid={badField === 'pp-linkedin' || undefined} aria-describedby={badField === 'pp-linkedin' ? `${badField}-note` : undefined} type="url" value={form.linkedin_url} maxLength={300} className={field}
                   placeholder="https://www.linkedin.com/in/your-name" onChange={e => set('linkedin_url', e.target.value)} />
                 <span aria-hidden="true" />
-                {badField === 'pp-linkedin' && <div className="pp-note-row" style={{ gridColumn: '2 / -1' }}><FieldNote id="pp-link-note" text={badMsg} /></div>}
+                {badField === 'pp-linkedin' && <div className="pp-note-row" style={{ gridColumn: '2 / -1' }}><FieldNote id={`${badField}-note`} text={badMsg} /></div>}
                 <label htmlFor="pp-portfolio" className="pp-ln">Website</label>
-                <input id="pp-portfolio" aria-invalid={badField === 'pp-portfolio' || undefined} aria-describedby={badField === 'pp-portfolio' ? 'pp-link-note' : undefined} type="url" value={form.portfolio_url} maxLength={300} className={field}
+                <input id="pp-portfolio" aria-invalid={badField === 'pp-portfolio' || undefined} aria-describedby={badField === 'pp-portfolio' ? `${badField}-note` : undefined} type="url" value={form.portfolio_url} maxLength={300} className={field}
                   placeholder="https://your-site.com" onChange={e => set('portfolio_url', e.target.value)} />
                 <span aria-hidden="true" />
-                {badField === 'pp-portfolio' && <div className="pp-note-row" style={{ gridColumn: '2 / -1' }}><FieldNote id="pp-link-note" text={badMsg} /></div>}
+                {badField === 'pp-portfolio' && <div className="pp-note-row" style={{ gridColumn: '2 / -1' }}><FieldNote id={`${badField}-note`} text={badMsg} /></div>}
                 {/* 20 Nov (her supervisor: Google Scholar): any other profile, name + address */}
                 {form.other_links.map((o, i) => [
-                  <input key={`n${i}`} id={`pp-link-name-${i}`} aria-invalid={badField === `pp-link-name-${i}` || undefined} aria-describedby={badField === `pp-link-name-${i}` ? 'pp-link-note' : undefined} aria-label="Link name" value={o.label} maxLength={40} className={field} placeholder="Name"
+                  <input key={`n${i}`} id={`pp-link-name-${i}`} aria-invalid={badField === `pp-link-name-${i}` || undefined} aria-describedby={badField === `pp-link-name-${i}` ? `${badField}-note` : undefined} aria-label="Link name" value={o.label} maxLength={40} className={field} placeholder="Name"
                     onChange={e => setLink(i, 'label', e.target.value)} />,
-                  <input key={`u${i}`} id={`pp-link-${i}`} aria-invalid={badField === `pp-link-${i}` || undefined} aria-describedby={badField === `pp-link-${i}` ? 'pp-link-note' : undefined} aria-label={`Address of ${o.label || 'this link'}`} type="url" value={o.url} maxLength={300} className={field}
+                  <input key={`u${i}`} id={`pp-link-${i}`} aria-invalid={badField === `pp-link-${i}` || undefined} aria-describedby={badField === `pp-link-${i}` ? `${badField}-note` : undefined} aria-label={`Address of ${o.label || 'this link'}`} type="url" value={o.url} maxLength={300} className={field}
                     placeholder={linkHint(o.label)} onChange={e => setLink(i, 'url', e.target.value)} />,
                   <button key={`x${i}`} type="button" aria-label={`Remove ${o.label || 'this link'}`} className="pp-x"
                     onClick={() => set('other_links', form.other_links.filter((_, j) => j !== i))}>×</button>,
                   (badField === `pp-link-${i}` || badField === `pp-link-name-${i}`) && <div key={`m${i}`} className="pp-note-row"
-                    style={{ gridColumn: badField === `pp-link-${i}` ? '2 / -1' : '1 / -1' }}><FieldNote id="pp-link-note" text={badMsg} /></div>,
+                    style={{ gridColumn: badField === `pp-link-${i}` ? '2 / -1' : '1 / -1' }}><FieldNote id={`${badField}-note`} text={badMsg} /></div>,
                 ])}
               </div>
               {form.other_links.length < 5 && (() => {
@@ -296,27 +295,24 @@ export default function ProfilePrivacy() {
           form, the same as the grades bar on My Profile: amber with Discard / Save while there are changes, a short
           green "Saved" after saving */}
       {/* 4 Dec (her review: the "Discard your changes?" question was one step too many and crowded the bar): Discard
-          acts at once and the bar offers Undo for a few seconds (the grades bar has Undo too; NN/g: undo beats asking) */}
-      {(changed || saved || error || undone) && (
-        <div className={`pp-save ${changed || error ? 'unsaved' : undone ? 'undone' : 'saved'}`}>
+          acts at once and offers Undo (NN/g: undo beats asking). Same dark toast as every other Undo in SkillMap */}
+      {(changed || saved || error) && (
+        <div className={`pp-save ${changed || error ? 'unsaved' : 'saved'}`}>
           {/* 4 Dec (her review): the same pulsing dot and tick as the grades bar on My Profile */}
           <p role="status" className={`m-0 text-sm font-semibold inline-flex items-center gap-2.5 ${error ? 'text-rose-700' : ''}`}>
             {changed && !error && <span className="save-dot shrink-0" aria-hidden="true" />}
-            {!changed && !error && !undone && <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>}
-            {error || (changed ? 'Changes not saved yet' : undone ? 'Changes discarded' : 'Saved · employers see the new version')}</p>
+            {!changed && !error && <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>}
+            {error || (changed ? 'Changes not saved yet' : 'Saved · employers see the new version')}</p>
           {changed ? (
             <div className="flex gap-2">
-              <button type="button" onClick={() => { setUndone(form); setForm(initial); setError('') }} className="acad-btn plain">Discard</button>
+              <button type="button" onClick={() => { const before = form; setForm(initial); setError(''); setBadField(''); setBadMsg(''); toast.show('Changes discarded', () => setForm(before)) }} className="acad-btn plain">Discard</button>
               <button type="button" onClick={save} disabled={busy} className="acad-btn solid disabled:opacity-60">
                 {busy ? <Busy>Saving…</Busy> : 'Save changes'}</button>
             </div>
-          ) : undone && (
-            <div className="flex gap-2">
-              <button type="button" onClick={() => { setForm(undone); setUndone(null) }} className="acad-btn plain">Undo</button>
-            </div>
-          )}
+          ) : null}
         </div>
       )}
+      {toast.ui}
     </div>
   )
 }

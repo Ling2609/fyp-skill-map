@@ -38,7 +38,8 @@ function problemWith(password, common, username, email) {
   return null
 }
 
-export default function PasswordStrength({ password, username = '', email = '' }) {
+// id (4 Dec): put on the message line, so a password box can point aria-describedby at it
+export default function PasswordStrength({ password, username = '', email = '', id }) {
   const [common, setCommon] = useState(null)
 
   useEffect(() => {
@@ -50,7 +51,7 @@ export default function PasswordStrength({ password, username = '', email = '' }
 
   // Before typing: the rules up front (NN/g "Password creation": show requirements before, not after). Only rules we
   // really have, no forced mixing (NIST).
-  if (!password) return <p className="mt-1.5 text-small text-faint">At least 8 characters. Avoid common passwords and your username.</p>
+  if (!password) return <p id={id} className="mt-1.5 text-small text-faint">At least 8 characters. Avoid common passwords and your username.</p>
   const refused = password.length >= 8 ? problemWith(password, common, username || '', email || '') : null
   const level = refused ? REFUSED : [...LEVELS].reverse().find(l => password.length >= l.min)
   return (
@@ -60,7 +61,7 @@ export default function PasswordStrength({ password, username = '', email = '' }
           <div key={i} className={`h-1 flex-1 rounded-full ${i <= level.bars ? level.colour : 'bg-well'}`} />
         ))}
       </div>
-      <p className={`m-0 mt-1 text-small ${level.text}`}>
+      <p id={id} className={`m-0 mt-1 text-small ${level.text}`}>
         {refused || <>{level.label}{level.bars === 2 && <span className="text-faint"> · longer is stronger, e.g. a few random words</span>}</>}
       </p>
     </div>

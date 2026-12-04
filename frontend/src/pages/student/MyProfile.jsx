@@ -192,7 +192,7 @@ export default function MyProfile() {
         {/* Tabs wrap onto a second line on a narrow window: never a sideways scrollbar (her request 8 Oct).
             19 Nov (her review: "not sure which tab was chosen"): the chosen tab is a solid blue pill */}
         <div className="relative">
-        {leaveTo && <Popconfirm text="You have grade changes that aren't saved." confirmLabel="Leave without saving"
+        {leaveTo && <Popconfirm title="Leave without saving?" text="Your grade changes aren't saved yet." confirmLabel="Leave without saving"
           cancelLabel="Stay and save" danger onConfirm={() => chooseTab(leaveTo, true)} onCancel={() => setLeaveTo(null)} />}
         <div className="profile-tabs flex flex-wrap items-center gap-x-3 gap-y-2 pt-3 max-sm:gap-y-2.5">
         <div role="tablist" aria-label="Profile sections" className="tab-track x-scroll flex flex-wrap gap-1 max-sm:w-full">

@@ -13,7 +13,12 @@ function mark(el) {
   // (and a save bar at its foot) never does
   // 30 Nov (her review: "Sign in" faded under the sign-up form): the sign-in / register cards are forms, not lists; a
   // faded last line there reads as disabled, so they never fade (their own slim scrollbar shows there is more)
-  if (!isScroller(el) || el.closest('.auth2') || el.querySelector('section, .emp-tile, [class*="rounded-2xl"], [class*="rounded-[24px]"]')) {
+  // 4 Dec (her review: the page header showed through the Add project pop-up): a pop-up or form that scrolls is not a
+  // list; and a mask fades the area's OWN background too, so one with a background of its own (a white panel) would
+  // let the page behind show through. Those never fade
+  if (!isScroller(el) || el.closest('.auth2, [role="dialog"], [aria-modal="true"], form') || el.querySelector('form')
+    || getComputedStyle(el).backgroundColor.replace(/\s/g, '').match(/^rgba?\((\d+,){2}\d+(,1)?\)$/)
+    || el.querySelector('section, .emp-tile, [class*="rounded-2xl"], [class*="rounded-[24px]"]')) {
     if (el.dataset.fade) delete el.dataset.fade
     return
   }

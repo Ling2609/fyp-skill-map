@@ -28,11 +28,14 @@ export default function ForgotPassword() {
   const [step, setStep] = useState('ask')        // 'ask' | 'code' | 'password'
   const [form, setForm] = useState({ identifier: '', code: '', new_password: '', confirm: '' })
   const [resetToken, setResetToken] = useState('')  // from a correct code; lets step 3 set the password
-  const [error, setError] = useState('')
+  const [error, setError] = useState('')          // the server's answer, above the form
+  const [notes, setNotes] = useState({})          // 4 Dec (audit): this page's own checks, under their box, as every form
+  const say = (id, text) => { setNotes({ [id]: text }); document.getElementById(id)?.focus() }
+  const box = id => notes[id] ? { 'aria-invalid': true, 'aria-describedby': `${id}-err` } : {}
   const [loading, setLoading] = useState(false)
   const [resendAt, setResendAt] = useState(0)   // time (ms) when "Resend code" is allowed again
   const [now, setNow] = useState(() => Date.now())
-  const set = (key) => (e) => setForm(f => ({ ...f, [key]: e.target.value }))
+  const set = (key) => (e) => { setNotes({}); setForm(f => ({ ...f, [key]: e.target.value })) }
 
   // Counted from a fixed end time, so it stays right even if the tab was in the background (browsers slow timers there)
   useEffect(() => {
@@ -47,7 +50,7 @@ export default function ForgotPassword() {
     setError('')
     // Format only, same rules as Register: says nothing about whether the account exists
     const ident = form.identifier.trim()
-    if (!(EMAIL_SHAPE.test(ident) || USERNAME_SHAPE.test(ident))) { setError('Enter a valid username or email.'); return }
+    if (!(EMAIL_SHAPE.test(ident) || USERNAME_SHAPE.test(ident))) { say('fp-identifier', 'Type your username or the email you registered with'); return }
     setLoading(true)
     try {
       await api.post('/auth/forgot-password', { identifier: form.identifier.trim() })
@@ -65,7 +68,7 @@ export default function ForgotPassword() {
   const verifyCode = async (e) => {
     e.preventDefault()
     setError('')
-    if (!/^\d{6}$/.test(form.code.trim())) { setError('Type the 6-digit code from the email'); return }
+    if (!/^\d{6}$/.test(form.code.trim())) { say('fp-code', 'Type the 6-digit code from the email'); return }
     setLoading(true)
     try {
       const res = await api.post('/auth/verify-reset-code', { identifier: form.identifier.trim(), code: form.code })
@@ -81,8 +84,8 @@ export default function ForgotPassword() {
   const resetPassword = async (e) => {
     e.preventDefault()
     setError('')
-    if (form.new_password.length < 8) { setError('Use at least 8 characters'); return }    // 4 Dec: as Register
-    if (form.new_password !== form.confirm) { setError("The passwords don't match."); return }
+    if (form.new_password.length < 8) { say('fp-password', 'Use at least 8 characters'); return }    // 4 Dec: as Register
+    if (form.new_password !== form.confirm) { say('fp-confirm', "This doesn't match the new password"); return }
     setLoading(true)
     try {
       await api.post('/auth/reset-password', { reset_token: resetToken, new_password: form.new_password })
@@ -94,7 +97,7 @@ export default function ForgotPassword() {
     }
   }
 
-  const changeAccount = () => { setStep('ask'); setError('') }
+  const changeAccount = () => { setStep('ask'); setError(''); setNotes({}) }
   const countdown = `${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
 
   const HEAD = {
@@ -116,8 +119,8 @@ export default function ForgotPassword() {
         <>
           {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
           <form onSubmit={sendCode} noValidate className="flex flex-col gap-4">
-            <Field label="Username or Email" id="fp-identifier" required>
-              <Input id="fp-identifier" type="text" value={form.identifier} onChange={set('identifier')}
+            <Field label="Username or Email" id="fp-identifier" required error={notes['fp-identifier']}>
+              <Input id="fp-identifier" {...box('fp-identifier')} type="text" value={form.identifier} onChange={set('identifier')}
                 placeholder="Enter your username or email" required autoFocus />
             </Field>
             <PressButton type="submit" disabled={loading} className="w-full">
@@ -135,15 +138,15 @@ export default function ForgotPassword() {
           </p>
           {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
           <form onSubmit={verifyCode} noValidate className="flex flex-col gap-4">
-            <Field label="Code" id="fp-code" required hint="Expires in 15 minutes · one code a minute">
+            <Field label="Code" id="fp-code" required error={notes['fp-code']} hint="Expires in 15 minutes · one code a minute">
               <input
                 id="fp-code" type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
                 value={form.code}
-                onChange={e => setForm(f => ({ ...f, code: e.target.value.replace(/\D/g, '') }))}
+                onChange={e => { setNotes({}); setForm(f => ({ ...f, code: e.target.value.replace(/\D/g, '') })) }} {...box('fp-code')}
                 className={`${AUTH_FIELD} tabular tracking-[0.4em]`} placeholder="000000" required autoFocus
               />
             </Field>
-            <PressButton type="submit" disabled={loading || form.code.length !== 6} className="w-full">
+            <PressButton type="submit" disabled={loading} className="w-full">
               {loading ? <Busy>Checking…</Busy> : 'Verify'}
             </PressButton>
           </form>
@@ -159,17 +162,17 @@ export default function ForgotPassword() {
         <>
           {error && <Notice tone="bad"><span role="alert">{error}</span></Notice>}
           <form onSubmit={resetPassword} noValidate className="flex flex-col gap-4">
-            <Field label="New password" id="fp-password" required>
+            <Field label="New password" id="fp-password" required error={notes['fp-password']}>
               <input
-                id="fp-password" type="password" autoComplete="new-password" value={form.new_password}
+                id="fp-password" {...box('fp-password')} type="password" autoComplete="new-password" value={form.new_password}
                 onChange={set('new_password')} className={AUTH_FIELD} required autoFocus
               />
             </Field>
             <PasswordStrength password={form.new_password}
               {...(EMAIL_SHAPE.test(form.identifier.trim()) ? { email: form.identifier.trim() } : { username: form.identifier.trim() })} />
-            <Field label="Confirm password" id="fp-confirm" required>
+            <Field label="Confirm password" id="fp-confirm" required error={notes['fp-confirm']}>
               <input
-                id="fp-confirm" type="password" autoComplete="new-password" value={form.confirm}
+                id="fp-confirm" {...box('fp-confirm')} type="password" autoComplete="new-password" value={form.confirm}
                 onChange={set('confirm')} className={AUTH_FIELD} required
               />
             </Field>

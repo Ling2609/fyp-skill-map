@@ -21,12 +21,12 @@ export default function ConfirmationDialog({ wording, onAnswer }) {
       <h2 className="text-base font-semibold">{wording.title}</h2>
       <p className="mt-2 wrap-anywhere text-sm text-ink-soft">{wording.message}</p>
       <div className="mt-5 flex flex-wrap justify-end gap-2">
-        {wording.cancelLabel !== null && <button ref={initialFocus} type="button" className="acad-btn edit min-h-11" onClick={() => onAnswer(false)}>
+        {wording.cancelLabel !== null && <button ref={initialFocus} type="button" className="acad-btn plain min-h-11" onClick={() => onAnswer(false)}>
           {wording.cancelLabel || 'Cancel'}
         </button>}
         <button ref={wording.cancelLabel === null ? initialFocus : undefined} type="button" className={wording.cancelLabel === null
           ? 'head-cta min-h-11 w-full justify-center px-4 text-sm sm:w-auto'
-          : `acad-btn min-h-11 ${wording.danger ? 'red' : 'edit'}`} onClick={() => onAnswer(true)}>
+          : `acad-btn min-h-11 ${wording.danger ? 'red' : 'solid'}`} onClick={() => onAnswer(true)}>
           {wording.confirmLabel}
         </button>
       </div>

@@ -1,8 +1,9 @@
+import ConfirmationDialog from '../../components/ConfirmationDialog'
 import { useState, useLayoutEffect, useRef, useCallback, useId, isValidElement, cloneElement } from 'react'
 import { FieldNote } from '../../components/ui/FieldNote'
 import { skillName } from '../../skillName'
 import { ADDED_BY_YOU, errText } from './profileUtils'
-import Spinner from '../../components/Spinner'
+import Spinner, { Busy } from '../../components/Spinner'
 
 // Pieces shared by the My Profile cards and pop-ups (moved out of the old Profile.jsx on 8 Oct, so every card
 // and pop-up uses exactly the same chips, pop-ups and buttons).
@@ -79,17 +80,13 @@ export function Modal({ title, onClose, dirty = false, wide = false, size, child
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </button>
         </div>
-        {asking && (
-          <div role="alertdialog" aria-label="Discard changes" className="mx-6 mt-2 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 flex items-center justify-between gap-3">
-            <p className="text-sm text-amber-800">Discard your changes?</p>
-            <div className="flex gap-2 shrink-0">
-              <button type="button" onClick={() => setAsking(false)} autoFocus className="px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900">Keep editing</button>
-              <button type="button" onClick={onClose} className="px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg">Discard</button>
-            </div>
-          </div>
-        )}
         <div className="px-6 pb-6 pt-3">{children}</div>
       </div>
+      {/* 4 Dec (her review: the yellow "Discard your changes?" strip looked unlike every other question and squeezed
+          on mobile): the same question box as "Leave without saving?", on top of this pop-up */}
+      {asking && <ConfirmationDialog wording={{ title: 'Discard your changes?', message: 'What you typed in this form will be lost.',
+        confirmLabel: 'Discard changes', cancelLabel: 'Keep editing', danger: true }}
+        onAnswer={yes => { setAsking(false); if (yes) onClose() }} />}
     </dialog>
   )
 }
@@ -105,13 +102,13 @@ export function ConfirmDelete({ name, onCancel, onDelete }) {
     try { await onDelete() } catch { setFailed(true); setBusy(false) }
   }
   return (
-    <Modal title="Delete?" onClose={onCancel}>
-      <p className="text-sm text-gray-600">Delete <span className="font-medium text-gray-800">“{name}”</span>? Its skills will leave your profile.</p>
+    <Modal title={`Delete “${name}”?`} onClose={onCancel}>
+      <p className="text-sm text-ink-soft">Its skills will leave your profile. This can't be undone.</p>
       {failed && <p className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2 mt-3">Couldn't delete it. Please try again.</p>}
       <div className="flex justify-end gap-2 pt-5">
-        <button type="button" onClick={onCancel} autoFocus className="px-4 py-2 text-sm text-gray-500 hover:text-gray-800">Cancel</button>
+        <button type="button" onClick={onCancel} autoFocus className="acad-btn plain">Cancel</button>
         <button type="button" disabled={busy} onClick={del}
-          className="bg-red-600 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-red-700 disabled:opacity-40">Delete</button>
+          className="acad-btn red disabled:opacity-50">{busy ? <Busy>Deleting…</Busy> : 'Delete'}</button>
       </div>
     </Modal>
   )
@@ -153,12 +150,12 @@ export function FormButtons({ loading, busyText, label, onCancel, disabled }) {
 // "Yes, add it" sends the form again with allow_duplicate. Changing the name hides it.
 export function DuplicateAsk({ message, yesLabel, onYes, onBack, busy }) {
   return (
-    <div role="alertdialog" aria-label="Same name" className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
-      <p className="text-sm text-amber-800">{message}</p>
+    <div role="alertdialog" aria-label="Same name" className="bg-white border border-line-strong rounded-xl px-4 py-3 shadow-sm">
+      <p className="text-sm text-ink">{message}</p>
       <div className="flex justify-end gap-2 mt-3">
-        <button type="button" onClick={onBack} className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900">Go back</button>
+        <button type="button" onClick={onBack} className="acad-btn plain">Go back</button>
         <button type="button" onClick={onYes} disabled={busy} autoFocus
-          className="bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-xl hover:bg-blue-800 disabled:opacity-40">{yesLabel}</button>
+          className="acad-btn solid disabled:opacity-50">{yesLabel}</button>
       </div>
     </div>
   )

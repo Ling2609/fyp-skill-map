@@ -610,9 +610,11 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-key u { width: 16px; height: 3px; border-radius: 2px; background: var(--color-have); } .jd-key u.m { background: var(--color-missing); }
 .jd-tbody { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; scrollbar-gutter: stable; }
 .jd-points { margin: 0; padding: 0; list-style: none; font-size: 14px; }
-.jd-points .jd-h { margin: 14px 0 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--color-muted); }
-.jd-points .jd-h:first-child { margin-top: 2px; }
-.jd-points .jd-sub { margin: 8px 0 2px; font-weight: 600; color: var(--color-ink); }
+/* 4 Dec (her review: the small grey section heading looked weaker than the bold sub-heading under it): a section is
+   bold ink 15px with a line above; a sub-section is one step down (14px semibold); points stay regular */
+.jd-points .jd-h { margin: 16px 0 6px; padding-top: 14px; border-top: 1px solid var(--color-line); font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--color-ink); }
+.jd-points .jd-h:first-child { margin-top: 2px; padding-top: 0; border-top: 0; }
+.jd-points .jd-sub { margin: 10px 0 2px; font-size: 14px; font-weight: 600; color: var(--color-ink-soft); }
 .jd-points .jd-pt { position: relative; padding: 4px 0 4px 16px; color: var(--color-ink-soft); line-height: 1.55; }
 .jd-points .jd-pt::before { content: ""; position: absolute; left: 2px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: #a3bcec; }
 /* 26 Nov review: a soft tint + a thin line under it, so a skill word no longer reads as a spell-check mark */
@@ -2192,7 +2194,6 @@ button.skillgap-token { cursor: pointer; }
   #main .app-meta .fitpill,
   #main .jd-head .jd-eb,
   #main .jd-tt,
-  #main .jd-points .jd-h,
   #main .jd-chip .via,
   #main .chat-keys,
   #main .jd-switch .c,
@@ -2444,15 +2445,13 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .pp-save { flex: none; align-self: center; display: flex; align-items: center; gap: 12px; margin: 0 16px 14px; padding: 6px 6px 6px 16px;
   border-radius: 14px; max-width: calc(100% - 32px); }
 .pp-save.unsaved { background: #fff4d6; border: 1px solid #f2c75c; color: #6b4a00; box-shadow: 0 12px 28px -14px rgb(125 86 0 / 55%); }
-.pp-save.undone { background: #fff; border: 1px solid var(--color-line-strong); color: var(--color-ink); box-shadow: 0 12px 28px -14px rgb(16 20 43 / 35%); }
 .pp-save.saved { padding: 8px 16px; background: var(--color-have-soft); border: 1px solid #9fd9d0; color: var(--color-have-strong); }
 @media (max-width: 639px) { .pp-sec { padding: 14px 16px 16px !important; } .pp-h + p { padding-left: 0; }
   .pp-save { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bar-h) - var(--top-h) + 14px); z-index: 35; margin: 0; max-width: none; }
   /* 4 Dec (her review: a long error pushed Save out of the bar): the message takes its own line, buttons under it */
   .pp-save { flex-wrap: wrap; gap: 8px 12px; padding: 10px 10px 10px 14px; }
   .pp-save > p { flex: 1 1 12rem; min-width: 0; line-height: 1.35; }
-  .pp-save.unsaved > div { flex: 1 1 100%; } .pp-save.unsaved > div > button { flex: 1; justify-content: center; }
-  .pp-save.undone > div { margin-left: auto; } }
+  .pp-save.unsaved > div { flex: 1 1 100%; } .pp-save.unsaved > div > button { flex: 1; justify-content: center; } }
 /* 29 Nov (her ask): Account settings section headings carry an icon (person, shield, data), as the other cards do */
 .acct-h { display: flex !important; align-items: center; gap: 10px; }
 .acct-h > i { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--color-accent-soft); color: var(--color-accent-strong); }

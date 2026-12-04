@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FieldNote } from '../components/ui/FieldNote'
+import { noteProps } from '../components/ui/fieldNotes'
 import { useNavigate } from 'react-router-dom'
 import api from '../api'
 import PageHeader from '../components/PageHeader'
@@ -23,13 +24,14 @@ const errorText = (err) => {
 
 const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
 
-// 4 Dec (her review): `note` is the box's own message, under it
-function Field({ label, note, children }) {
+// 4 Dec (her review): `note` is the box's own message, under it; noteId links it to the box (the box gets
+// noteProps(noteId, note), so a screen reader reads the reason, not only "invalid entry")
+function Field({ label, note, noteId, children }) {
   return (
     <label className="block">
       <span className="block text-xs font-medium text-slate-500 mb-1">{label}</span>
       {children}
-      <FieldNote text={note} />
+      <FieldNote id={noteId} text={note} />
     </label>
   )
 }
@@ -273,12 +275,12 @@ export default function AccountSettings() {
 
           <Row label="Password" value="••••••••••" action="Change password" short="Change" onAction={() => start('password')} open={open === 'password'}>
             <form onSubmit={savePassword} noValidate className="space-y-3">
-              <Field label="Current password" note={pwNotes.current}><input type="password" aria-invalid={!!pwNotes.current || undefined} className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field>
+              <Field label="Current password" note={pwNotes.current} noteId="acct-pw-current-note"><input type="password" {...noteProps('acct-pw-current-note', pwNotes.current)} className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field>
               <div className="[&>div[aria-live]]:mt-1.5">
-                <Field label="New password" note={pwNotes.new}><input type="password" aria-invalid={!!pwNotes.new || undefined} className={inputClass} value={form.new_password || ''} onChange={set('new_password')} autoComplete="new-password" /></Field>
-                <PasswordStrength password={form.new_password} username={user?.username} email={user?.email} />
+                <Field label="New password" note={pwNotes.new} noteId="acct-pw-new-note"><input type="password" {...noteProps(pwNotes.new?.trim() ? 'acct-pw-new-note' : 'acct-pw-strength', pwNotes.new)} className={inputClass} value={form.new_password || ''} onChange={set('new_password')} autoComplete="new-password" /></Field>
+                <PasswordStrength id="acct-pw-strength" password={form.new_password} username={user?.username} email={user?.email} />   {/* the 'too short' reason */}
               </div>
-              <Field label="Confirm new password" note={pwNotes.confirm}><input type="password" aria-invalid={!!pwNotes.confirm || undefined} className={inputClass} value={form.confirm_password || ''} onChange={set('confirm_password')} autoComplete="new-password" /></Field>
+              <Field label="Confirm new password" note={pwNotes.confirm} noteId="acct-pw-confirm-note"><input type="password" {...noteProps('acct-pw-confirm-note', pwNotes.confirm)} className={inputClass} value={form.confirm_password || ''} onChange={set('confirm_password')} autoComplete="new-password" /></Field>
               {errorBox}
               <FormButtons saving={saving} onCancel={cancel} label="Change password" />
             </form>

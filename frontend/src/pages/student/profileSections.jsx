@@ -278,7 +278,7 @@ export function ExperienceTab({ items, onRefresh }) {
   return (
     <Panel title="Your experience" actions={<>
       <button type="button" onClick={() => s.setEditing({ newKind: 'work' })} className={btnBlueCls}>+ <span className="ph-long">Add </span>Work</button>
-      <button type="button" onClick={() => s.setEditing({ newKind: 'activity' })} className={softBtnCls}>+ <span className="ph-long">Add </span>Activity</button>
+      <button type="button" onClick={() => s.setEditing({ newKind: 'activity' })} className={softBtnCls}><span>+ <span className="ph-long">Add </span>Activity</span></button>   {/* 4 Dec: one piece of text, so the button's gap doesn't split it ("+  Add  Activity") */}
     </>}>
       <Note text={s.note} onClose={() => s.setNote('')} />
       {items.length === 0 ? (

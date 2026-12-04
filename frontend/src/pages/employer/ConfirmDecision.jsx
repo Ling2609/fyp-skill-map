@@ -25,11 +25,11 @@ export default function ConfirmDecision({ app, d, busy, onConfirm, onCancel, tit
           </p>
           {d.danger && <div className="mt-4"><ReasonPicker value={why} onChange={setWhy} /></div>}
         </div>
-        <div className="app-modal-footer shrink-0 flex flex-wrap justify-end gap-2 px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
+        <div className="app-modal-footer shrink-0 flex flex-wrap justify-end gap-2 px-6 pb-5 pt-3 bg-white rounded-b-2xl">
           <button type="button" onClick={onCancel} disabled={busy}
-            className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Cancel</button>
+            className="acad-btn plain min-h-11">Cancel</button>
           <button type="button" autoFocus={!d.danger} onClick={() => onConfirm(why)} disabled={busy || !reasonOk(why)}
-            className={`px-4 py-2 text-sm font-medium rounded-lg text-white disabled:opacity-40 ${d.danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'}`}>
+            className={`acad-btn min-h-11 disabled:opacity-50 ${d.danger ? 'red' : 'solid'}`}>
             {busy ? <Busy>Saving…</Busy> : d.action}
           </button>
         </div>

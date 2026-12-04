@@ -848,11 +848,11 @@ export default function AdminAcademic() {
               </p>
               {formError && <p role="alert" className="text-sm text-rose-600 mt-3">{formError}</p>}
             </div>
-            <div className="flex justify-end gap-2 px-6 py-4 mt-5 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
+            <div className="flex flex-wrap justify-end gap-2 px-6 pb-5 pt-5">
               <button type="button" autoFocus onClick={() => setRemoving(null)} disabled={formBusy}
-                className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Cancel</button>
+                className="acad-btn plain min-h-11">Cancel</button>
               <button type="button" onClick={confirmRemove} disabled={formBusy}
-                className="px-4 py-2 text-sm font-medium rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-40">
+                className="acad-btn red min-h-11 disabled:opacity-50">
                 {formBusy ? <Busy>Removing…</Busy> : 'Remove from list'}
               </button>
             </div>

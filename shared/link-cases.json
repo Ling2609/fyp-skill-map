@@ -1,0 +1,21 @@
+{
+  "_about": "4 Dec (audit): the link rules live twice, in ProfilePrivacy (linkRules.js, so a bad link is marked before saving) and in backend/app/routers/profile.py (the real check). Both test files read this table, so the two copies cannot drift apart. field: linkedin_url | portfolio_url | other.",
+  "cases": [
+    {"field": "linkedin_url", "url": "", "ok": true},
+    {"field": "linkedin_url", "url": "https://www.linkedin.com/in/jane-tan", "ok": true},
+    {"field": "linkedin_url", "url": "http://linkedin.com/in/jane", "ok": true},
+    {"field": "linkedin_url", "url": "www.linkedin.com/in/jane", "ok": false},
+    {"field": "linkedin_url", "url": "https://github.com/jane", "ok": false},
+    {"field": "linkedin_url", "url": "https://linkedin.com", "ok": false},
+    {"field": "portfolio_url", "url": "https://jane.dev", "ok": true},
+    {"field": "portfolio_url", "url": "  https://jane.dev/work  ", "ok": true},
+    {"field": "portfolio_url", "url": "fghj", "ok": false},
+    {"field": "portfolio_url", "url": "https://localhost", "ok": false},
+    {"field": "portfolio_url", "url": "https://jane .dev", "ok": false},
+    {"field": "portfolio_url", "url": "ftp://jane.dev", "ok": false},
+    {"field": "other", "url": "https://scholar.google.com/citations?user=abc", "ok": true},
+    {"field": "other", "url": "https://orcid.org/0000-0001", "ok": true},
+    {"field": "other", "url": "scholar.google.com", "ok": false},
+    {"field": "other", "url": "https://", "ok": false}
+  ]
+}

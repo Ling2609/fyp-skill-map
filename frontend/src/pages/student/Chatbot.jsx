@@ -587,9 +587,10 @@ export default function Chatbot() {
                     {confirmDelete === s.id ? (
                       <div className="flex items-center justify-between w-full px-2 py-1.5 text-[11px]">
                         <span className="text-slate-600">Delete this chat?</span>
-                        <span className="flex gap-2">
-                          <button onClick={() => deleteSession(s.id)} className="font-medium text-rose-600 hover:underline">Delete</button>
-                          <button onClick={() => setConfirmDelete(null)} className="text-slate-500 hover:underline">Cancel</button>
+                        {/* 4 Dec (her review: every question the same): Cancel then Delete, the app's buttons, small */}
+                        <span className="flex gap-1.5">
+                          <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className="acad-btn plain !h-7 !px-2.5 !text-xs">Cancel</button>
+                          <button type="button" onClick={() => deleteSession(s.id)} className="acad-btn red !h-7 !px-2.5 !text-xs">Delete</button>
                         </span>
                       </div>
                     ) : (
