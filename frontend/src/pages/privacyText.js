@@ -252,11 +252,37 @@ const SECTIONS_1130 = revise(revise(SECTIONS_1127, 'en', [
    'rekod log masuk yang gagal dipadam selepas satu hari, atau lebih awal apabila anda log masuk, menetapkan semula kata laluan atau memadam akaun anda. Kiraan penggunaan AI anda dipadam bersama akaun anda.'],
 ])
 
+// 5 Dec 2026 version (her review: the server's request log): the backend and nginx write one line per request, with the
+// visitor's internet (IP) address, to the server's container log (docker-compose.prod.yml caps it at 3 files of 10 MB,
+// oldest lines overwritten). The notice said IP addresses were kept only for the usage limits, so it now says so.
+let SECTIONS_1205 = revise(SECTIONS_1130, 'en', [
+  ['used to limit how often sign-up, sign-in and password resets can be tried).',
+   'used to limit how often sign-up, sign-in and password resets can be tried), and a short **technical log of requests** to SkillMap\'s server (the time, the page or action asked for, and the internet (IP) address it came from).'],
+])
+SECTIONS_1205 = revise(SECTIONS_1205, 'ms', [
+  ['untuk mengehadkan kekerapan cubaan mendaftar, log masuk dan menetapkan semula kata laluan).',
+   'untuk mengehadkan kekerapan cubaan mendaftar, log masuk dan menetapkan semula kata laluan), dan **log teknikal permintaan** yang ringkas kepada pelayan SkillMap (masa, halaman atau tindakan yang diminta, dan alamat internet (IP) asalnya).'],
+])
+SECTIONS_1205 = addItems(SECTIONS_1205, 'en', 'keep', [
+  'The technical log of requests is used only to keep SkillMap secure and to find and fix faults. It has a fixed size limit, so the oldest entries are overwritten by new ones.',
+])
+SECTIONS_1205 = addItems(SECTIONS_1205, 'ms', 'keep', [
+  'Log teknikal permintaan digunakan hanya untuk memastikan SkillMap selamat dan untuk mencari serta membaiki kerosakan. Saiznya terhad, jadi entri paling lama ditulis ganti oleh entri baharu.',
+])
+
 // Every version of the notice, newest first (14 Oct, her question: are old versions kept and can they be seen?).
 // A change adds a new entry on top with a short summary of what changed; older entries keep their own text, so
 // /privacy?version=<date> still shows exactly what someone agreed to. users.privacy_version stores the date of the
 // version a person accepted; backend/app/routers/auth.py PRIVACY_VERSION must equal VERSIONS[0].date (a test checks).
 export const VERSIONS = [
+  {
+    date: '2026-12-05',
+    label: { en: '5 December 2026', ms: '5 Disember 2026' },
+    short: 'the server\'s technical log of requests.',
+    changes: { en: 'The notice now says that SkillMap\'s server keeps a short technical log of requests (the time, the page or action asked for, and the internet (IP) address), used only for security and fixing faults; the oldest entries are overwritten.',
+               ms: 'Notis ini kini menyatakan bahawa pelayan SkillMap menyimpan log teknikal permintaan yang ringkas (masa, halaman atau tindakan yang diminta, dan alamat internet (IP)), yang digunakan hanya untuk keselamatan dan membaiki kerosakan; entri paling lama ditulis ganti.' },
+    text: { inShort: IN_SHORT_1127, table: DATA_TABLE_1127, sections: SECTIONS_1205 },
+  },
   {
     date: '2026-11-30',
     label: { en: '30 November 2026', ms: '30 November 2026' },

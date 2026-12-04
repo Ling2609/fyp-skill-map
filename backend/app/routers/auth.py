@@ -277,7 +277,7 @@ def change_password(payload: PasswordChange, background: BackgroundTasks, db: Se
 
 # The privacy notice a new user accepts: the date of the newest entry in frontend/src/pages/privacyText.js VERSIONS
 # (tests/test_audit_fixes.py checks the two agree). Change both when the notice changes.
-PRIVACY_VERSION = "2026-11-30"   # 30 Nov: deleting an employer account; how long security records are kept
+PRIVACY_VERSION = "2026-12-05"   # 5 Dec: the server's technical log of requests (30 Nov: employer deletion, record times)
 # (27 Nov: hosting (Google Cloud, Singapore), Brevo, SSM, IP address)
 
 

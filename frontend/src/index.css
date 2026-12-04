@@ -1033,6 +1033,11 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .dash-behind + li { border-top: 0 !important; }
 .dash-gaps { justify-content: space-evenly; }
 .dash-joblist { padding-right: 12px !important; margin-right: -6px !important; }
+/* 5 Dec (her review: rows crowded at the top, blank under them): when the card has room, the rows share it (each up to
+   68px, text centred in its row); when it has none they keep their own height and the list scrolls as before */
+.dash-joblist { display: flex !important; flex-direction: column; }
+.dash-joblist > li { flex: 1 0 auto; max-height: 68px; display: flex; flex-direction: column; justify-content: center; }
+.dash-joblist > li.dash-behind { flex: none; max-height: none; justify-content: flex-start; }
 /* 20 Nov (her review: one word per line at a mid width): a header's text keeps at least 20rem; the counts wrap
    under it instead of squeezing it */
 .page-glass .flex-wrap > .flex-1.min-w-0 { flex-basis: 20rem; }
@@ -2832,6 +2837,9 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
    (ml-auto on Preview's Edit my profile, See latest, Read the skills again, Preview as employer) */
 /* 4 Dec (her ask: check every form): a box that failed a check is red-edged until it is edited (aria-invalid) */
 input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgb(220 38 38 / 12%) !important; }
+/* 5 Dec (her review): a tick box is drawn by the browser, so the ring above sat as a pale square around its rounded box;
+   a tick box gets a red edge drawn inside its own box instead (outside, a scrolling form cut it off on two sides) */
+input[type="checkbox"][aria-invalid="true"] { box-shadow: none !important; outline: 2px solid #dc2626; outline-offset: -2px; border-radius: 3px; }
 /* 4 Dec: a link's message sits on its own line in the Other profiles grid, under the box it is about */
 .pp-note-row { margin-top: -4px; }
 .pp-note-row > p { margin-top: 0; }

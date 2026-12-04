@@ -16,6 +16,12 @@ describe('privacy notice versions', () => {
     expect(text(VERSIONS[0], 'en')).toContain('a failed sign-in record is deleted after one day')
     expect(text(VERSIONS[0], 'ms')).toContain('dipadam selepas satu hari')
   })
+  it('the newest version tells people about the server\'s request log and how it is limited', () => {
+    expect(text(VERSIONS[0], 'en')).toContain('**technical log of requests**')
+    expect(text(VERSIONS[0], 'en')).toContain('the oldest entries are overwritten')
+    expect(text(VERSIONS[0], 'ms')).toContain('**log teknikal permintaan**')
+    expect(text(VERSIONS.find(v => v.date === '2026-11-30'), 'en')).not.toContain('technical log')
+  })
   it('older versions keep the text people agreed to', () => {
     const v1127 = VERSIONS.find(v => v.date === '2026-11-27')
     expect(text(v1127, 'en')).toContain('its data: Account settings → Delete account.')

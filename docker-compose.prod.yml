@@ -9,6 +9,14 @@
 # Only Caddy has ports on the server; the backend, database and MongoDB are reachable only inside this network.
 name: skillmap
 
+# 5 Dec (privacy notice, 5 Dec version): every container's log (requests with the visitor's internet (IP) address, from
+# nginx and the backend) is capped at 3 files of 10 MB; the oldest lines are overwritten, and the log goes on a rebuild.
+x-logging: &logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:18          # the same major version as the PostgreSQL the dump is made with
@@ -26,6 +34,7 @@ services:
       timeout: 5s
       retries: 20
     restart: unless-stopped
+    logging: *logs
 
   mongo:
     image: mongo:9
@@ -38,6 +47,7 @@ services:
       timeout: 10s
       retries: 20
     restart: unless-stopped
+    logging: *logs
 
   backend:
     build:
@@ -72,6 +82,7 @@ services:
       retries: 20
       start_period: 180s
     restart: unless-stopped
+    logging: *logs
 
   frontend:
     build:
@@ -84,6 +95,7 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+    logging: *logs
 
   caddy:
     image: caddy:2
@@ -99,6 +111,7 @@ services:
     depends_on:
       - frontend
     restart: unless-stopped
+    logging: *logs
 
 networks:
   default:
