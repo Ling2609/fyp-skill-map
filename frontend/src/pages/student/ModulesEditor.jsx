@@ -90,7 +90,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
       setSelections(saved)
       setSavedSelections(saved)
     }).catch(() => {
-      if (!cancelled) setLoadError("Couldn't load your modules and grades. Please try again.")
+      if (!cancelled) setLoadError("Could not load your modules and grades. Try again.")
     }).finally(() => {
       if (!cancelled) setLoading(false)
     })
@@ -200,7 +200,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
             <span className="save-dot" aria-hidden="true" />
             <p className="m-0 text-sm font-semibold">
               {changed.size} {changed.size === 1 ? 'grade' : 'grades'} not saved<span className="max-sm:hidden"> yet</span>
-              {saveStatus === 'error' && <span role="alert" className="ml-2 font-normal text-rose-700">Couldn't save. Try again.</span>}
+              {saveStatus === 'error' && <span role="alert" className="ml-2 font-normal text-rose-700">Could not save. Try again.</span>}
             </p>
             <button type="button" onClick={undo} disabled={saving}
               className="h-8 px-3 rounded-lg text-sm font-semibold border border-[#e2c26a] bg-white text-ink hover:bg-[#fffaf0] disabled:opacity-50">Undo</button>

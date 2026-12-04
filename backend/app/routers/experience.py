@@ -101,30 +101,30 @@ Return ONLY a JSON array of objects with the keys "skill" and "quote"."""
 
 def _check(data: ExperienceIn | ExperienceSuggestIn):
     if data.kind not in EXPERIENCE_CATEGORIES:
-        raise HTTPException(status_code=400, detail="Choose work experience or an activity")
+        raise HTTPException(status_code=400, detail="Select work experience or an activity.")
     if not data.role.strip() or not data.organisation.strip():
-        raise HTTPException(status_code=400, detail="Role and organisation are required")
+        raise HTTPException(status_code=400, detail="Enter the role and the organisation.")
     for label, value in (("Role", data.role), ("Organisation", data.organisation), ("What you did", data.description)):
         if value and len(value.strip()) > LIMITS[label]:
-            raise HTTPException(status_code=400, detail=f"{label} can be up to {LIMITS[label]} characters")
+            raise HTTPException(status_code=400, detail=f"{label}: enter no more than {LIMITS[label]} characters.")
 
 
 def _check_full(data: ExperienceIn, user: User, db: Session, current: UserExperience | None = None):
     _check(data)
     if data.category not in EXPERIENCE_CATEGORIES[data.kind]:
-        raise HTTPException(status_code=400, detail="Choose a type from the list (or Other)")
+        raise HTTPException(status_code=400, detail="Select a type from the list, or select Other.")
     if not MONTH.match(data.start_month or ""):
-        raise HTTPException(status_code=400, detail="Pick the month you started")
+        raise HTTPException(status_code=400, detail="Select the month you started.")
     if data.end_month and not MONTH.match(data.end_month):
-        raise HTTPException(status_code=400, detail="Pick the month you finished, or tick 'I still do this'")
+        raise HTTPException(status_code=400, detail="Select the month you finished, or tick 'I still do this'.")
     if data.end_month and data.end_month < data.start_month:
-        raise HTTPException(status_code=400, detail="The end month is before the start month")
+        raise HTTPException(status_code=400, detail="The end month cannot be before the start month.")
     # 4 Dec (her form check): a month that hasn't come yet can't be in a record of what you did
     now = date.today().strftime("%Y-%m")
     if data.start_month > now:
-        raise HTTPException(status_code=400, detail="From: pick a month that has already started")
+        raise HTTPException(status_code=400, detail="From: select a month that has already started.")
     if data.end_month and data.end_month > now:
-        raise HTTPException(status_code=400, detail="To: pick a month that has already started, or tick 'I still do this'")
+        raise HTTPException(status_code=400, detail="To: select a month that has already started, or tick 'I still do this'.")
     if data.allow_duplicate or (current and _same(current.role, data.role) and _same(current.organisation, data.organisation)):
         return
     for other in db.query(UserExperience).filter(UserExperience.user_id == user.id,
@@ -224,9 +224,9 @@ def add_experience_skill(exp_id: int, data: SkillAdd, current_user: User = Depen
     exp = _own(exp_id, current_user, db)
     name = _clean_skill(data.skill)
     if canonical_key(name) in {canonical_key(s) for s in exp.mapped_skills}:
-        raise HTTPException(status_code=400, detail="This one already has that skill")
+        raise HTTPException(status_code=400, detail="This entry already has that skill.")
     if len(exp.mapped_skills) >= MAX_SKILLS_PER_ITEM:
-        raise HTTPException(status_code=400, detail=f"Up to {MAX_SKILLS_PER_ITEM} skills each")
+        raise HTTPException(status_code=400, detail=f"Each entry can have no more than {MAX_SKILLS_PER_ITEM} skills.")
     exp.mapped_skills = [*exp.mapped_skills, name]
     exp.added_skills = [*(exp.added_skills or []), name]
     db.commit()

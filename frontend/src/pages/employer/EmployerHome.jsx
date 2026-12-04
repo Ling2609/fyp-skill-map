@@ -213,7 +213,7 @@ export function MyJobs() {
 
   useEffect(() => {
     if (state?.posted || state?.saved) window.history.replaceState({}, '')     // the "is live" note shows once, not after a reload
-    api.get('/employer/jobs').then(res => setJobs(res.data)).catch(err => setError(errText(err, "Couldn't load your jobs.")))
+    api.get('/employer/jobs').then(res => setJobs(res.data)).catch(err => setError(errText(err, "Could not load your jobs.")))
   }, [state?.posted, state?.saved])
 
   // 14 Oct: one call for every change to a job's state, with the message that says what students now see
@@ -221,7 +221,7 @@ export function MyJobs() {
     setBusy(job.id); setError(''); setNotice('')
     return api.patch(`/employer/jobs/${job.id}`, body)
       .then(res => { setJobs(prev => prev.map(j => j.id === job.id ? res.data : j)); toast.show(done); setAskClose(null) })
-      .catch(err => setError(errText(err, "Couldn't change the job. Try again.")))
+      .catch(err => setError(errText(err, "Could not change the job. Try again.")))
       .finally(() => setBusy(null))
   }
   const close = (job, reason) => change(job, { closed: true, reason },
@@ -235,7 +235,7 @@ export function MyJobs() {
     api.post(`/employer/jobs/${job.id}/extend`, { days, reason })
       .then(res => { setJobs(prev => prev.map(j => j.id === job.id ? res.data : j)); setAskExtend(null)
         toast.show(`New decision date for "${job.title}": ${fmtDate(res.data.decide_by)}. Applicants see it with your reason.`) })
-      .catch(err => { setAskExtend(null); setError(errText(err, "Couldn't move the date. Try again.")) })
+      .catch(err => { setAskExtend(null); setError(errText(err, "Could not move the date. Try again.")) })
       .finally(() => setBusy(null))
   }
   const open = (jobs || []).filter(j => j.status === 'open')

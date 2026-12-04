@@ -37,7 +37,7 @@ export function useStatusChange(onSaved) {
     setBusy(app.id)
     return api.patch(`/employer/applications/${app.id}`, { status, undo, ...why })
       .then(res => { onSaved(app.id, res.data); window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED)); return res.data })
-      .catch(err => { show({ text: errText(err, "Couldn't change the status. Try again."), error: true }); throw err })
+      .catch(err => { show({ text: errText(err, "Could not change the status. Try again."), error: true }); throw err })
       .finally(() => setBusy(null))
   }
   const request = (app, next) => {

@@ -19,8 +19,8 @@ const STEP_OF = { ask: 0, code: 1, password: 2 }
 
 const errorText = (err) => {
   const detail = err.response?.data?.detail
-  if (Array.isArray(detail)) return (detail[0]?.msg || 'Please check the form').replace(/^Value error, /, '')
-  return detail || (err.response ? 'Something went wrong. Please try again.' : "Can't reach the server. Is the backend running?")
+  if (Array.isArray(detail)) return (detail[0]?.msg || 'Check the form and try again.').replace(/^Value error, /, '')
+  return detail || (err.response ? 'Something went wrong. Try again.' : 'Cannot reach the server. Check that it is running, then try again.')
 }
 
 export default function ForgotPassword() {
@@ -50,7 +50,7 @@ export default function ForgotPassword() {
     setError('')
     // Format only, same rules as Register: says nothing about whether the account exists
     const ident = form.identifier.trim()
-    if (!(EMAIL_SHAPE.test(ident) || USERNAME_SHAPE.test(ident))) { say('fp-identifier', 'Type your username or the email you registered with'); return }
+    if (!(EMAIL_SHAPE.test(ident) || USERNAME_SHAPE.test(ident))) { say('fp-identifier', 'Enter your username or the email address you registered with.'); return }
     setLoading(true)
     try {
       await api.post('/auth/forgot-password', { identifier: form.identifier.trim() })
@@ -68,7 +68,7 @@ export default function ForgotPassword() {
   const verifyCode = async (e) => {
     e.preventDefault()
     setError('')
-    if (!/^\d{6}$/.test(form.code.trim())) { say('fp-code', 'Type the 6-digit code from the email'); return }
+    if (!/^\d{6}$/.test(form.code.trim())) { say('fp-code', 'Enter the 6-digit code from the email.'); return }
     setLoading(true)
     try {
       const res = await api.post('/auth/verify-reset-code', { identifier: form.identifier.trim(), code: form.code })
@@ -84,8 +84,8 @@ export default function ForgotPassword() {
   const resetPassword = async (e) => {
     e.preventDefault()
     setError('')
-    if (form.new_password.length < 8) { say('fp-password', 'Use at least 8 characters'); return }    // 4 Dec: as Register
-    if (form.new_password !== form.confirm) { say('fp-confirm', "This doesn't match the new password"); return }
+    if (form.new_password.length < 8) { say('fp-password', 'Enter at least 8 characters.'); return }    // 4 Dec: as Register
+    if (form.new_password !== form.confirm) { say('fp-confirm', 'The passwords do not match.'); return }
     setLoading(true)
     try {
       await api.post('/auth/reset-password', { reset_token: resetToken, new_password: form.new_password })

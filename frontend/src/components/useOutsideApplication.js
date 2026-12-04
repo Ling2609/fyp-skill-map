@@ -70,10 +70,10 @@ export function useOutsideApplication(jobRef, live) {
         toast.show('Recorded in My Applications.', () => {
           api.delete(`/applications/outside/${res.data.id}`)
             .then(() => { recRef.current = null; setRec(null); toast.show('Removed from My Applications.') })
-            .catch(() => toast.show("Couldn't undo. Remove it in My Applications.", null, true))
+            .catch(() => toast.show("Could not undo. Remove it in My Applications.", null, true))
         })
       })
-      .catch(() => toast.show("Couldn't record it. Try again.", null, true))
+      .catch(() => toast.show("Could not record it. Try again.", null, true))
       .finally(() => setBusy(false))
   }
   const notYet = () => { setAsking(false); forget() }

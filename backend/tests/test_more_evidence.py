@@ -61,8 +61,8 @@ def test_experience_reaches_profile_employer_chatbot_export_and_delete(client, u
 
 def test_dates_and_types_are_checked(client, users):
     h = users.h(users.student())
-    bad = [({"category": "club"}, "Choose a type"), ({"end_month": "2025-01"}, "before the start"),
-           ({"start_month": ""}, "month you started"), ({"role": " "}, "required")]
+    bad = [({"category": "club"}, "Select a type"), ({"end_month": "2025-01"}, "before the start"),
+           ({"start_month": ""}, "month you started"), ({"role": " "}, "Enter the role")]
     for change, words in bad:
         r = client.post("/profile/experiences", headers=h, json={**INTERN, **change, "skills": []})
         assert r.status_code == 400 and words in r.json()["detail"], (change, r.text)

@@ -89,7 +89,7 @@ export default function VerifyEmail() {
           codeRef.current?.select()
         }
       } else {
-        setError(err.response ? 'Something went wrong. Please try again.' : "Can't reach the server. Is the backend running?")
+        setError(err.response ? 'Something went wrong. Try again.' : 'Cannot reach the server. Check that it is running, then try again.')
       }
     } finally {
       setBusy('')
@@ -106,7 +106,7 @@ export default function VerifyEmail() {
       if (err.response?.status === 400) pageExpired()
       // 25 Nov: too many code requests from this network (per-address limit) says so, with the wait time
       else if (err.response?.status === 429 && typeof err.response.data?.detail === 'string') setSendError(err.response.data.detail)
-      else setSendError(err.response ? "Couldn't ask for a new code. Please try again." : "Can't reach the server. Is the backend running?")
+      else setSendError(err.response ? "Could not ask for a new code. Try again." : 'Cannot reach the server. Check that it is running, then try again.')
     } finally {
       setBusy('')
     }

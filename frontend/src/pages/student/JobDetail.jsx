@@ -187,7 +187,7 @@ function useSkillMapApplication(jobRef, onSkillMap) {
     setBusy(true); setError('')
     api.post('/applications', { job_id: jobRef })
       .then(res => { setApp(res.data); setInvite(null); window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED)) })
-      .catch(err => setError(errText(err, "Couldn't send your application. Try again.")))
+      .catch(err => setError(errText(err, "Could not send your application. Try again.")))
       .finally(() => setBusy(false))
   }
   return { app, invite, busy, error, apply, now }

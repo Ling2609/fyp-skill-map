@@ -71,7 +71,7 @@ function useItems(base, onRefresh) {
   const [note, setNote] = useState('')
   const close = () => { setEditing(null); setDirty(false) }
   const run = async (call) => {
-    try { await call(); onRefresh() } catch { setNote("Couldn't save that change. Please try again.") }
+    try { await call(); onRefresh() } catch { setNote("Could not save that change. Try again.") }
   }
   return {
     editing, setEditing, deleting, setDeleting, dirty, setDirty, note, setNote, close,
@@ -161,7 +161,7 @@ export function CertsTab({ certs, onRefresh }) {
   const s = useItems('/profile/certifications', onRefresh)
   const confirm = async (id) => {
     try { await api.post(`/profile/certifications/${id}/confirm`); onRefresh() }
-    catch { s.setNote("Couldn't save that change. Please try again.") }
+    catch { s.setNote("Could not save that change. Try again.") }
   }
 
   return (

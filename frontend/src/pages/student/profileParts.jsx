@@ -104,7 +104,7 @@ export function ConfirmDelete({ name, onCancel, onDelete }) {
   return (
     <Modal title={`Delete “${name}”?`} onClose={onCancel}>
       <p className="text-sm text-ink-soft">Its skills will leave your profile. This can't be undone.</p>
-      {failed && <p className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2 mt-3">Couldn't delete it. Please try again.</p>}
+      {failed && <p className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2 mt-3">Could not delete it. Try again.</p>}
       <div className="flex justify-end gap-2 pt-5">
         <button type="button" onClick={onCancel} autoFocus className="acad-btn plain">Cancel</button>
         <button type="button" disabled={busy} onClick={del}
@@ -183,7 +183,7 @@ export function AddSkillChip({ onAdd }) {
     if (!value.trim()) { close(); return }
     setBusy(true); setError('')
     try { await onAdd(value.trim()); close() }
-    catch (err) { setError(errText(err, "Couldn't add the skill")) }
+    catch (err) { setError(errText(err, "Could not add the skill")) }
     finally { setBusy(false) }
   }
   if (!open) return (

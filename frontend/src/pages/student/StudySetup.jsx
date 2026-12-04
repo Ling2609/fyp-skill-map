@@ -34,7 +34,7 @@ export default function StudySetup() {
         const only = res.data.programmes.length === 1 ? res.data.programmes[0].id : null
         setStudy({ programme_id: res.data.programme_id ?? only, intake_id: res.data.intake_id })
       })
-      .catch(() => setError("Couldn't load the programmes. Please refresh the page."))
+      .catch(() => setError("Could not load the programmes. Refresh the page."))
   }, [])
 
   const saveStudy = async (e) => {
@@ -46,7 +46,7 @@ export default function StudySetup() {
       cached('/jobs/subcategories').then(setCategories).catch(() => setCategories([]))
       setStep(2)
     } catch (err) {
-      setError(errText(err, "Couldn't save. Please try again."))
+      setError(errText(err, "Could not save. Try again."))
     } finally { setBusy(false) }
   }
 
@@ -62,7 +62,7 @@ export default function StudySetup() {
       // ways to add evidence (Modules and grades first); it turns into the normal Dashboard once anything is added
       navigate('/dashboard', { replace: true })
     } catch (err) {
-      setError(errText(err, "Couldn't save. Please try again."))
+      setError(errText(err, "Could not save. Try again."))
       setBusy(false)
     }
   }
@@ -74,7 +74,7 @@ export default function StudySetup() {
         <div>
           <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">Step 1 of 2</p>
           <h1 className="text-xl font-semibold text-slate-900">Welcome{user?.first_name ? `, ${user.first_name}` : ''}</h1>
-          <p className="text-sm text-slate-500 mt-1">Pick your programme and intake, so SkillMap can list your modules.</p>
+          <p className="text-sm text-slate-500 mt-1">Select your programme and intake so that SkillMap can list your modules.</p>
         </div>
         {options && options.programmes.length === 0 && (
           <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2">The career office hasn't added any programmes yet. Please try again later.</p>

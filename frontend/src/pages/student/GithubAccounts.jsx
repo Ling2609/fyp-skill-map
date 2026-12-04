@@ -39,7 +39,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
   const connect = async () => {
     setBusy('connect'); setError('')
     try { await startGithubConnect('/profile/settings') }      // the page leaves for GitHub; busy stays on
-    catch (err) { setError(errText(err, "Couldn't start connecting to GitHub. Please try again.")); setBusy('') }
+    catch (err) { setError(errText(err, "Could not start connecting to GitHub. Try again.")); setBusy('') }
   }
   // 20 Oct (her guide on pop-ups): SkillMap's own small confirm beside the button, not the browser's grey box
   const [askDisconnect, setAskDisconnect] = useState(null)
@@ -47,7 +47,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
     setAskDisconnect(null)
     setBusy(String(a.id)); setError('')
     try { setAccounts((await api.delete(`/profile/github/accounts/${a.id}`)).data.accounts) }
-    catch (err) { setError(errText(err, "Couldn't disconnect. Please try again.")) }
+    catch (err) { setError(errText(err, "Could not disconnect. Try again.")) }
     finally { setBusy('') }
   }
 

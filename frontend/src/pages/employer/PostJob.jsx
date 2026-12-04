@@ -182,7 +182,7 @@ export default function PostJob() {
       setLangOther((j.languages || []).some(language => !LANGUAGES.includes(language)))
       setOtherLanguageText((j.languages || []).filter(language => !LANGUAGES.includes(language)).join(', '))
       setReadFor(`${j.title.trim()}\n${j.description.trim()}`)     // the saved skills belong to the saved ad
-    }).catch(err => setError(errText(err, "Couldn't load this job.")))
+    }).catch(err => setError(errText(err, "Could not load this job.")))
   }, [editing, jobId])
 
   // 21 Oct (references.md "Changing a job's requirements after people applied"): "Post a new job" from an edit that
@@ -223,13 +223,13 @@ export default function PostJob() {
   // own box once Read the skills / Publish is pressed; the buttons stay usable so pressing them shows what to fix
   const [tried, setTried] = useState('')          // '' | 'read' | 'publish'
   const notes = {
-    'pj-title': !editing && ad.title.trim().length < 3 && 'Type the job title (3+ characters)',
-    'pj-location': !editing && ad.location.trim().length < 2 && 'Type where the job is based',
-    'pj-category': !editing && !ad.category && 'Choose a job category',
-    'pj-description': tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters`
-      : desc < MIN_DESCRIPTION && `Write at least ${MIN_DESCRIPTION} characters (${desc} so far)`,
-    'pj-other-qualification': qualOther && !reqs.min_qualification.trim() && 'Type the qualification, or choose Not required',
-    'pj-other-languages': langOther && !otherLanguageText.split(',').some(language => language.trim()) && 'Type at least one language, or deselect Other',
+    'pj-title': !editing && ad.title.trim().length < 3 && 'Enter the job title (at least 3 characters).',
+    'pj-location': !editing && ad.location.trim().length < 2 && 'Enter the job location.',
+    'pj-category': !editing && !ad.category && 'Select a job category.',
+    'pj-description': tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters or fewer.`
+      : desc < MIN_DESCRIPTION && `Enter at least ${MIN_DESCRIPTION} characters (${desc} entered).`,
+    'pj-other-qualification': qualOther && !reqs.min_qualification.trim() && 'Enter the qualification, or select Not required.',
+    'pj-other-languages': langOther && !otherLanguageText.split(',').some(language => language.trim()) && 'Enter at least one language, or deselect Other.',
   }
   const READ_IDS = ['pj-title', 'pj-description']
   const PUBLISH_IDS = ['pj-title', 'pj-location', 'pj-category', 'pj-description', 'pj-other-qualification', 'pj-other-languages']
@@ -261,7 +261,7 @@ export default function PostJob() {
         setReaderDown(false)
       })
       .catch(err => {
-        if (err.response?.status !== 503) setError(errText(err, "Couldn't read the skills. Try again."))
+        if (err.response?.status !== 503) setError(errText(err, "Could not read the skills. Try again."))
         if (err.response?.status === 503) {
           // 24 Oct (TC-64): said at the top of the skills, not as a red line by Publish below the fold
           setReaderDown(true)
@@ -288,7 +288,7 @@ export default function PostJob() {
       : api.post('/employer/jobs', { ...ad, skills, soft, decide_days: decideDays, record_id: recordId, ...reqs })
     req.then(res => navigate('/employer/jobs', { state: editing ? { saved: ad.title.trim() } : { posted: ad.title.trim(), fit: res.data.graduates_fit, fitAll: res.data.graduates_all_required } }))
       .catch(err => {
-        setError(errText(err, editing ? "Couldn't save the changes. Try again." : "Couldn't publish the job. Try again."))
+        setError(errText(err, editing ? "Could not save the changes. Try again." : "Could not publish the job. Try again."))
         setAsksMore(editing && err.response?.status === 409)
         setPublishing(false)
       })
@@ -313,7 +313,7 @@ export default function PostJob() {
             // requirements after people applied")
             ? (editJob ? `${editJob.applicants ? `${editJob.applicants} applicant${editJob.applicants === 1 ? '' : 's'}: you can fix the ad or ask for less; to ask for more, post a new job` : 'Changes show in Job Matches when you save'} · posted date stays the same` : '')
             : readerDown
-              ? 'Type the skills your ad asks for below, then publish.'
+              ? 'Enter the skills your ad asks for below, then publish.'
               : read
               ? 'Students are matched on these. Remove anything wrong, add anything missing, then publish.'
               : 'SkillMap reads the skills from your ad, and you check them before the job goes live.'}</p>

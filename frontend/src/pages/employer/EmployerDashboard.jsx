@@ -246,7 +246,7 @@ export default function EmployerDashboard() {
   const [nActivity, setNActivity] = useState(0)
   const [nSteps, setNSteps] = useState(0)
   useEffect(() => {
-    api.get('/employer/dashboard').then(res => setData({ ...res.data, activity: [...res.data.activity].sort((a, b) => new Date(b.at) - new Date(a.at)) })).catch(err => setError(errText(err, "Couldn't load your dashboard.")))
+    api.get('/employer/dashboard').then(res => setData({ ...res.data, activity: [...res.data.activity].sort((a, b) => new Date(b.at) - new Date(a.at)) })).catch(err => setError(errText(err, "Could not load your dashboard.")))
   }, [])
   // 12 Oct (her supervisor's point): invite a graduate who fits to apply; they decide, their email stays private
   const [inviting, setInviting] = useState(null)
@@ -257,7 +257,7 @@ export default function EmployerDashboard() {
         graduates: d.graduates.map(x => x.student_id === g.student_id && x.job_id === g.job_id ? { ...x, invited_at: res.data.invited_at,
           invite: { state: 'invited', label: 'Invited', at: res.data.invited_at, invited_at: res.data.invited_at } } : x),
         activity: [{ kind: 'invited', at: res.data.invited_at, job: g.job_title, job_id: g.job_id, student: g.name, student_id: g.student_id }, ...d.activity] })))
-      .catch(err => setError(errText(err, "Couldn't send the invitation. Try again.")))
+      .catch(err => setError(errText(err, "Could not send the invitation. Try again.")))
       .finally(() => setInviting(null))
   }
   // 25 Oct: one row each, shared by the card and its "Show all" pop-up

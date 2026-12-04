@@ -23,7 +23,7 @@ describe('Modules tab: when the modules and grades cannot be loaded', () => {
   it('says so with an alert and a Retry button, instead of failing silently', async () => {
     api.get.mockImplementation(answers({ modules: fail, grades: ok({ grades: [] }) }))
     render(<ModulesEditor />)
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load your modules and grades. Please try again.")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your modules and grades. Try again.")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.queryByText('Programming Fundamentals')).not.toBeInTheDocument()
   })
@@ -48,7 +48,7 @@ describe('Modules tab: when the modules and grades cannot be loaded', () => {
     api.get.mockImplementation(answers({ modules: fail, grades: fail }))
     render(<ModulesEditor />)
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load your modules and grades")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your modules and grades")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledTimes(4)               // two calls at first, two more for the Retry
   })

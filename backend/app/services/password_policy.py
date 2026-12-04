@@ -33,15 +33,15 @@ def common_passwords() -> frozenset[str]:
 def password_problem(password: str, username: str = "", email: str = "") -> str | None:
     """None if the password is acceptable, else a short message for the student."""
     if len(password) < MIN_LENGTH:
-        return f"Use at least {MIN_LENGTH} characters"
+        return f"Enter at least {MIN_LENGTH} characters."
     if len(password.encode("utf-8")) > MAX_BYTES:
-        return f"Please use a shorter password (up to {MAX_BYTES} characters)"
+        return f"Enter a shorter password (no more than {MAX_BYTES} characters)."
     low = password.lower()
     base = re.sub(r"[\d\W_]+$", "", low)            # "password123!" -> "password"
     common = _common()
     if low in common or (len(base) >= 4 and base in common):
-        return "Choose a password that's harder to guess, e.g. a few random words"
+        return "Choose a password that is harder to guess, for example a few random words."
     personal = {"skillmap", (username or "").lower(), (email or "").lower().split("@")[0]}
     if any(len(p) >= 3 and p in low for p in personal):
-        return "Choose a password that doesn't include your username, email name or SkillMap"
+        return "Choose a password that does not include your username, your email name or SkillMap."
     return None

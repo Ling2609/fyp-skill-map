@@ -75,7 +75,7 @@ export default function MyProfile() {
       if (!isLatest()) return
       setData(show.data); setProjects(proj.data); setCerts(cert.data); setAwards(award.data); setExperiences(exp.data); setError('')
       setGithubAccounts(gh.data.accounts.length)
-    }).catch(() => { if (isLatest()) setError("Couldn't load your profile. Please refresh the page.") })
+    }).catch(() => { if (isLatest()) setError("Could not load your profile. Refresh the page.") })
   }, [start])
 
   useEffect(() => { load() }, [load])

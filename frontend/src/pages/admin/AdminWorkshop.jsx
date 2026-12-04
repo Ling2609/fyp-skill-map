@@ -145,7 +145,7 @@ function WorkshopEditor() {
         setOpenState('')
       }).catch(err => {
         if (!active) return
-        setError(errText(err, "Couldn't open the proposal. Try again from Saved proposals."))
+        setError(errText(err, "Could not open the proposal. Try again from Saved proposals."))
         setOpenState('failed')
       })
     }
@@ -216,7 +216,7 @@ function WorkshopEditor() {
         setError('This proposal was deleted. Save to create a new copy.')
       } else {
         setFailed(true)
-        setError(errText(err, "Couldn't save the proposal. Check the title and section lengths, then try again."))
+        setError(errText(err, "Could not save the proposal. Check the title and section lengths, then try again."))
       }
     } finally {
       saving.current = false
@@ -251,7 +251,7 @@ function WorkshopEditor() {
       })
       navigate(`/admin/workshop?proposal=${encodeURIComponent(data.id)}`)
     } catch (err) {
-      setError(errText(err, "Couldn't make a copy. Try again."))
+      setError(errText(err, "Could not make a copy. Try again."))
     } finally { setBusy('') }
   }
   const remove = async () => {
@@ -263,7 +263,7 @@ function WorkshopEditor() {
       setSavedSnapshot(JSON.stringify(body()))     // nothing left to save, so leaving asks nothing
       navigate('/admin/workshop/proposals')
     } catch (err) {
-      setError(errText(err, "Couldn't delete the proposal. Try again."))
+      setError(errText(err, "Could not delete the proposal. Try again."))
       setBusy('')
     }
   }
@@ -300,7 +300,7 @@ function WorkshopEditor() {
       setDraftedWith(setupOf({ skills, length, format, audience, note }))
       setSkills(skills)
     } catch (err) {
-      setError(errText(err, "Couldn't draft the proposal. Try again."))
+      setError(errText(err, "Could not draft the proposal. Try again."))
     } finally {
       setBusy('')
     }
@@ -316,7 +316,7 @@ function WorkshopEditor() {
       document.body.appendChild(a); a.click(); a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
-      setError(err.response?.status === 422 ? 'A part is too long or the title is empty.' : "Couldn't make the PDF. Try again.")
+      setError(err.response?.status === 422 ? 'A part is too long or the title is empty.' : "Could not make the PDF. Try again.")
     } finally { setBusy('') }
   }
 

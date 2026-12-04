@@ -11,20 +11,20 @@ def check_password(v: str) -> str:
     """Length only, so a bad request is refused before the router runs. The numbers come from
     app/services/password_policy.py, the one place the password rule lives (the router adds the common-password check)."""
     if len(v) < MIN_LENGTH:
-        raise ValueError(f"Use at least {MIN_LENGTH} characters")
+        raise ValueError(f"Enter at least {MIN_LENGTH} characters.")
     if len(v.encode("utf-8")) > MAX_BYTES:  # bcrypt only accepts up to 72 bytes
-        raise ValueError(f"Please use a shorter password (up to {MAX_BYTES} characters)")
+        raise ValueError(f"Enter a shorter password (no more than {MAX_BYTES} characters).")
     return v
 
 
 def check_name(v: str) -> str:
     v = v.strip()
     if not v:
-        raise ValueError("This field is required")
+        raise ValueError("This field is required.")
     if len(v) > 50:
-        raise ValueError("Must be under 50 characters")
+        raise ValueError("Enter no more than 50 characters.")
     if not NAME_PATTERN.match(v):
-        raise ValueError("Only letters, spaces, hyphens and apostrophes allowed")
+        raise ValueError("Use only letters, spaces, hyphens and apostrophes.")
     return v
 
 
@@ -54,7 +54,7 @@ class UserRegister(BaseModel):
         if not v:
             return None
         if not re.match(r"^(https?://)?([a-z0-9-]+\.)+[a-z]{2,}(/\S*)?$", v, re.I):
-            raise ValueError("Enter the company website, e.g. tropika.com.my")
+            raise ValueError("Enter the company website, for example tropika.com.my.")
         return v if v.lower().startswith(("http://", "https://")) else f"https://{v}"
 
     @field_validator("company_ssm")
@@ -66,17 +66,17 @@ class UserRegister(BaseModel):
         # SSM numbers: the 12-digit format every entity has had since 2019 (202301012345); the older company form
         # (1234567-X) is still accepted quietly. The message asks for the 12-digit one (20 Nov, her call)
         if not re.match(r"^(\d{12}|\d{1,7}-?[A-Z])$", v):
-            raise ValueError("Use the 12-digit number on your SSM certificate, e.g. 202301012345")
+            raise ValueError("Enter the 12-digit SSM registration number, for example 202301012345.")
         return v
 
     @model_validator(mode="after")
     def employer_needs_company(self):
         """12 Oct: the Register page had no company field, so employers reached Admin with no company to check."""
         if self.role == "employer" and len((self.company_name or "").strip()) < 2:
-            raise ValueError("Add your company name.")
+            raise ValueError("Enter the company name.")
         # 20 Nov (her review): a small company may have no website, so only the SSM number is required
         if self.role == "employer" and not self.company_ssm:
-            raise ValueError("Add your company's SSM registration number.")
+            raise ValueError("Enter the company's SSM registration number.")
         return self
 
 class UserLogin(BaseModel):

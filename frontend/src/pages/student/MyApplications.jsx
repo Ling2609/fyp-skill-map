@@ -556,7 +556,7 @@ export default function MyApplications() {
   const [supplementalErrors, setSupplementalErrors] = useState({})
   const [supplementalAttempt, setSupplementalAttempt] = useState(0)
   useEffect(() => {
-    api.get('/applications/mine').then(res => setRows(res.data)).catch(err => setError(errText(err, "Couldn't load your applications.")))
+    api.get('/applications/mine').then(res => setRows(res.data)).catch(err => setError(errText(err, "Could not load your applications.")))
   }, [])
   useEffect(() => {
     const request = new AbortController()
@@ -583,7 +583,7 @@ export default function MyApplications() {
         setInvites(list => list.filter(i => i.id !== inv.id)); setDeclining(null)
         window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
-      .catch(err => setDeclineError(errText(err, "Couldn't send your answer. Try again.")))
+      .catch(err => setDeclineError(errText(err, "Could not send your answer. Try again.")))
       .finally(() => setDeclineBusy(false))
   }
   const setStatus = (o, status) => {
@@ -594,7 +594,7 @@ export default function MyApplications() {
         if (status === 'offer') cheer(document.getElementById(`os-${o.id}`))
         toast.show(`Status changed to ${res.data.status_label}.`, () => setStatus(res.data, prev))
       })
-      .catch(err => toast.show(errText(err, "Couldn't change the status. Try again."), null, true))
+      .catch(err => toast.show(errText(err, "Could not change the status. Try again."), null, true))
   }
   const remove = (o) => {
     api.delete(`/applications/outside/${o.id}`)
@@ -603,9 +603,9 @@ export default function MyApplications() {
         toast.show(`Removed ${o.title}.`, () => api.post('/applications/outside', { job_id: o.job_ref })
           .then(res => o.status === 'applied' ? res : api.patch(`/applications/outside/${res.data.id}`, { status: o.status }))
           .then(res => setOutside(list => [res.data, ...list]))
-          .catch(() => toast.show("Couldn't undo.", null, true)))
+          .catch(() => toast.show("Could not undo.", null, true)))
       })
-      .catch(err => toast.show(errText(err, "Couldn't remove it. Try again."), null, true))
+      .catch(err => toast.show(errText(err, "Could not remove it. Try again."), null, true))
   }
   // 19 Nov: an acceptance on SkillMap is celebrated once, the first time she sees it (remembered per application)
   useEffect(() => {

@@ -91,7 +91,7 @@ export default function Applicants() {
   const gstrip = useRef(null)
 
   const load = () => api.get(`/employer/jobs/${jobId}/applicants`).then(res => setData(res.data))
-    .catch(err => setError(errText(err, "Couldn't load the applicants.")))
+    .catch(err => setError(errText(err, "Could not load the applicants.")))
   useEffect(() => { load() }, [jobId])   // eslint-disable-line react-hooks/exhaustive-deps
 
   // 25 Oct (her plan; references.md "Invitations"): graduates who fit THIS job and haven't applied; tick some and
@@ -113,7 +113,7 @@ export default function Applicants() {
           + (skip ? ` ${skip} skipped: they had already applied or been invited.` : ''))
         setTicked([]); setAskInvite(false); loadGrads()
       })
-      .catch(err => { setAskInvite(false); setError(errText(err, "Couldn't send the invitations. Try again.")) })
+      .catch(err => { setAskInvite(false); setError(errText(err, "Could not send the invitations. Try again.")) })
       .finally(() => setInviting(false))
   }
 
@@ -132,7 +132,7 @@ export default function Applicants() {
           : `${n} shortlisted. Their contact details now show on their profiles.`)
         setPicked([]); setAskMany(null); load(); window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
-      .catch(err => { setAskMany(null); setError(errText(err, "Couldn't save. Try again.")) })
+      .catch(err => { setAskMany(null); setError(errText(err, "Could not save. Try again.")) })
       .finally(() => setSavingMany(false))
   }
 

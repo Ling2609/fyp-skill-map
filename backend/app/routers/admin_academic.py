@@ -255,7 +255,7 @@ def suggest_skills(body: SuggestIn, admin: User = Depends(require_admin)):
     ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
     text = " ".join(body.description.split())
     if len(text) < 20:
-        raise HTTPException(status_code=400, detail="Please write at least a sentence: skills are found in this text.")
+        raise HTTPException(status_code=400, detail="Enter a description of at least one sentence. Skills are found in this text.")
     skills, record_id = _find_skills(" ".join(body.name.split()), text)
     if not skills:
         raise HTTPException(status_code=503, detail="The AI service didn't answer (often its daily limit). "
@@ -266,9 +266,9 @@ def suggest_skills(body: SuggestIn, admin: User = Depends(require_admin)):
 def _check_fields(body: ModuleFields) -> str:
     name = " ".join(body.name.split())
     if len(name) < 3:
-        raise HTTPException(status_code=400, detail="Please type the module name.")
+        raise HTTPException(status_code=400, detail="Enter the module name.")
     if body.type not in TYPES:
-        raise HTTPException(status_code=400, detail="Type must be common, specialised or elective.")
+        raise HTTPException(status_code=400, detail="Select a type: common, specialised or elective.")
     return name
 
 
@@ -321,12 +321,12 @@ def add_module(body: NewModule, db: Session = Depends(get_db), admin: User = Dep
     name = _check_fields(body)
     code = "".join(body.code.split()).upper()
     if len(code) < 3:
-        raise HTTPException(status_code=400, detail="Please type the module code, e.g. SE-L2-014.")
+        raise HTTPException(status_code=400, detail="Enter the module code, for example SE-L2-014.")
     if db.query(Module).filter(func.upper(Module.code) == code).first():
         raise HTTPException(status_code=400, detail=f"A module with code {code} already exists.")
     text = " ".join(body.description.split())
     if len(text) < 20:
-        raise HTTPException(status_code=400, detail="Please write at least a sentence: skills are found in this text.")
+        raise HTTPException(status_code=400, detail="Enter a description of at least one sentence. Skills are found in this text.")
     checked = None                  # skills the admin has already checked in the form, de-duplicated
     if body.skills is not None:
         checked = {}
@@ -416,7 +416,7 @@ def add_to_list(body: ListAdd, db: Session = Depends(get_db), admin: User = Depe
     being looked at. It keeps its description, skills and review."""
     mod = _module(db, body.module_id)
     if body.type not in TYPES:
-        raise HTTPException(status_code=400, detail="Type must be common, specialised or elective.")
+        raise HTTPException(status_code=400, detail="Select a type: common, specialised or elective.")
     prog, intake = _scope(db, body.programme_id, body.intake_id)
     model = IntakeModule if intake is not None else ProgrammeModule
     if _list_query(db, prog, intake).filter(model.module_id == mod.id).first():
@@ -466,7 +466,7 @@ def save_description(module_id: int, body: Description, db: Session = Depends(ge
     mod = _module(db, module_id)
     text = " ".join(body.description.split())
     if len(text) < 20:
-        raise HTTPException(status_code=400, detail="Please write at least a sentence: skills are found in this text.")
+        raise HTTPException(status_code=400, detail="Enter a description of at least one sentence. Skills are found in this text.")
     if text != (mod.description or ""):
         mod.description = text
         _changed(db, mod, unreview=True)
@@ -480,7 +480,7 @@ class SkillName(BaseModel):
 def _clean(name: str) -> str:
     name = " ".join(name.split())
     if len(name) < 2:
-        raise HTTPException(status_code=400, detail="Please type a skill name.")
+        raise HTTPException(status_code=400, detail="Enter a skill name.")
     return name
 
 
@@ -519,7 +519,7 @@ def extract_again(module_id: int, db: Session = Depends(get_db), admin: User = D
     ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
     mod = _module(db, module_id)
     if not (mod.description or "").strip():
-        raise HTTPException(status_code=400, detail="Add a description first: skills are found in it.")
+        raise HTTPException(status_code=400, detail="Enter a description first. Skills are found in it.")
     if not _extract_into(db, mod):
         raise HTTPException(status_code=503, detail=AI_DOWN)
     _changed(db, mod, unreview=True)
@@ -534,7 +534,7 @@ class Reviewed(BaseModel):
 def set_reviewed(module_id: int, body: Reviewed, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     mod = _module(db, module_id)
     if body.reviewed and not _skills(db, mod):
-        raise HTTPException(status_code=400, detail="This module has no skills yet: add some or find them again first.")
+        raise HTTPException(status_code=400, detail="This module has no skills yet. Add skills or find them again first.")
     mod.skills_reviewed_at = datetime.now(timezone.utc) if body.reviewed else None
     db.commit()
     return _detail(db, mod)
@@ -578,14 +578,14 @@ def add_intake(body: NewIntake, db: Session = Depends(get_db), admin: User = Dep
     prog = _programme(db, body.programme_id)
     code = _clean_code(body.code)
     if len(code) < 3:
-        raise HTTPException(status_code=400, detail="Please type the intake code, e.g. APU1F2609CS(DA).")
+        raise HTTPException(status_code=400, detail="Enter the intake code, for example APU1F2609CS(DA).")
     if db.query(Intake).filter(func.upper(Intake.code) == code).first():
         raise HTTPException(status_code=400, detail=f"Intake {code} already exists.")
     source = None
     if body.copy_from is not None:
         source = db.get(Intake, body.copy_from)
         if not source or source.programme_id != prog.id:
-            raise HTTPException(status_code=400, detail="Copy the list from an intake of the same programme.")
+            raise HTTPException(status_code=400, detail="Select an intake of the same programme to copy the list from.")
     else:
         source = _latest_intake(db, prog)
     others = ", ".join(c for c in (_clean_code(x) for x in body.other_codes.split(",")) if c)
@@ -622,7 +622,7 @@ def delete_intake(intake_id: int, db: Session = Depends(get_db), admin: User = D
     if not intake:
         raise HTTPException(status_code=404, detail="Intake not found.")
     if db.query(User).filter(User.intake_id == intake.id).count():
-        raise HTTPException(status_code=400, detail="Students have picked this intake, so it can't be deleted.")
+        raise HTTPException(status_code=400, detail="This intake cannot be deleted because students have selected it.")
     prog = db.get(Programme, intake.programme_id)
     db.query(IntakeModule).filter(IntakeModule.intake_id == intake.id).delete(synchronize_session=False)
     db.delete(intake)

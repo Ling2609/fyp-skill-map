@@ -31,7 +31,7 @@ export default function ApplicantProfile() {
   const [view, setView] = useState('sent')      // 21 Oct: the copy sent when applying, or the latest profile
   const url = appId ? `/employer/applications/${appId}?view=${view}` : `/employer/graduates/${studentId}?job_id=${jobId}`
   useEffect(() => {
-    api.get(url).then(res => setData(res.data)).catch(err => setError(errText(err, "Couldn't load this profile.")))
+    api.get(url).then(res => setData(res.data)).catch(err => setError(errText(err, "Could not load this profile.")))
   }, [url])
 
   // 12 Oct: Rejected / Accepted ask first; Shortlisted / Applied change at once with Undo (statusChange.jsx).
@@ -46,7 +46,7 @@ export default function ApplicantProfile() {
     api.post('/employer/invitations', { job_id: data.job.id, student_id: Number(studentId) })
       .then(res => setData(d => ({ ...d, invited_at: res.data.invited_at,
         invite: { state: 'invited', label: 'Invited', at: res.data.invited_at, invited_at: res.data.invited_at } })))
-      .catch(err => setError(errText(err, "Couldn't send the invitation. Try again.")))
+      .catch(err => setError(errText(err, "Could not send the invitation. Try again.")))
       .finally(() => setInviting(false))
   }
   const s = data?.student, fit = data?.fit

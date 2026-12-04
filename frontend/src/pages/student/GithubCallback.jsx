@@ -48,11 +48,11 @@ export default function GithubCallback() {
         const note = `github=${encodeURIComponent(res.data.connected)}&linked=${res.data.newly_yours || 0}`
         setTimeout(() => navigate(`${back}${back.includes('?') ? '&' : '?'}${note}`, { replace: true }), 600)
       })
-      .catch(err => setFailed(errText(err, "Couldn't connect GitHub. Please try again.")))
+      .catch(err => setFailed(errText(err, "Could not connect GitHub. Try again.")))
   }, [params, navigate, refused])
 
   const retry = () => startGithubConnect('/profile/settings')
-    .catch(err => setFailed(errText(err, "Couldn't start connecting to GitHub. Please try again.")))
+    .catch(err => setFailed(errText(err, "Could not start connecting to GitHub. Try again.")))
 
   return (
     <div className="min-h-screen flex items-center justify-center p-6">

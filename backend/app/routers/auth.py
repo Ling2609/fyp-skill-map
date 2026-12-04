@@ -181,7 +181,7 @@ def agree_to_privacy_notice(payload: PrivacyAgreeIn, db: Session = Depends(get_d
     notice sees what changed and clicks "I agree". Only the newest version can be agreed to (the page sends the one it
     showed, so an out-of-date page can't record a version the person didn't see)."""
     if payload.version != PRIVACY_VERSION:
-        raise HTTPException(status_code=409, detail="The privacy notice has changed again. Please reload the page.")
+        raise HTTPException(status_code=409, detail="The privacy notice has changed again. Reload the page.")
     current_user.privacy_version = PRIVACY_VERSION
     current_user.privacy_accepted_at = datetime.now(timezone.utc)
     db.commit()
@@ -204,7 +204,7 @@ def _check_new_password(password: str, username: str, email: str):
 
 def _check_current_password(user: User, password: str):
     if not verify_password(password, user.hashed_password):
-        raise HTTPException(status_code=400, detail="Current password is incorrect")
+        raise HTTPException(status_code=400, detail="The current password is incorrect.")
 
 
 @router.patch("/me", response_model=UserOut)
@@ -227,9 +227,9 @@ def change_email(payload: EmailChange, background: BackgroundTasks, db: Session 
     _check_current_password(current_user, payload.current_password)
     email = payload.new_email.strip().lower()   # stored in lower case, as at register (F13)
     if email == (current_user.email or "").lower():
-        raise HTTPException(status_code=400, detail="This is already your email")
+        raise HTTPException(status_code=400, detail="This is already your email address.")
     if _email_taken(email, current_user, db):
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="This email address is already registered.")
     code = _issue_code(current_user, "email", db, new_email=email)
     if code is None:   # signed in, so saying why is safe
         raise HTTPException(status_code=429, detail="A code was just sent. Wait a minute before asking for another.")
@@ -246,7 +246,7 @@ def verify_email_change(payload: EmailCodeIn, background: BackgroundTasks, db: S
     if _email_taken(otp.new_email, current_user, db):   # someone registered it in the meantime
         otp.used = True
         db.commit()
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="This email address is already registered.")
     old_email = current_user.email
     current_user.email = otp.new_email
     otp.used = True
@@ -263,7 +263,7 @@ def change_password(payload: PasswordChange, background: BackgroundTasks, db: Se
     """Signs out every other device (their tokens carry the old stamp); this one gets a new token."""
     _check_current_password(current_user, payload.current_password)
     if verify_password(payload.new_password, current_user.hashed_password):
-        raise HTTPException(status_code=400, detail="New password must be different from the current one")
+        raise HTTPException(status_code=400, detail="The new password must be different from the current password.")
     _check_new_password(payload.new_password, current_user.username, current_user.email)
     current_user.hashed_password = hash_password(payload.new_password)
     _password_changed(current_user)
@@ -477,9 +477,9 @@ def check_username(username: str, db: Session = Depends(get_db)):
         User.username == username.lower()
     ).first()
     if existing:
-        return {"available": False, "message": "Username already taken"}
+        return {"available": False, "message": "This username is already taken."}
 
-    return {"available": True, "message": "Username is available"}
+    return {"available": True, "message": "This username is available."}
 
 
 @router.post("/register", status_code=201)
@@ -496,7 +496,7 @@ def register(request: Request, payload: UserRegister, db: Session = Depends(get_
 
 def _create_account(payload: UserRegister, db: Session) -> User:
     if not payload.accept_privacy:
-        raise HTTPException(status_code=400, detail="Please read and accept the privacy notice to create an account.")
+        raise HTTPException(status_code=400, detail="Read and accept the privacy notice to create an account.")
     # Validate username format
     is_valid, error = validate_username_format(payload.username)
     if not is_valid:
@@ -504,17 +504,17 @@ def _create_account(payload: UserRegister, db: Session) -> User:
 
     # Check first name and last name
     if len(payload.first_name.strip()) < 1:
-        raise HTTPException(status_code=400, detail="First name is required")
+        raise HTTPException(status_code=400, detail="Enter your first name.")
     if len(payload.last_name.strip()) < 1:
-        raise HTTPException(status_code=400, detail="Last name is required")
+        raise HTTPException(status_code=400, detail="Enter your last name.")
 
     # Check uniqueness. Emails are stored and compared in lower case: the email validator already lowercases the
     # domain, so "Ann@Example.com" was stored as "Ann@example.com" and could not log in with what she typed (F13)
     email = payload.email.strip().lower()
     if db.query(User).filter(func.lower(User.email) == email).first():
-        raise HTTPException(status_code=400, detail="Email already registered")
+        raise HTTPException(status_code=400, detail="This email address is already registered.")
     if db.query(User).filter(User.username == payload.username.lower()).first():
-        raise HTTPException(status_code=400, detail="Username already taken")
+        raise HTTPException(status_code=400, detail="This username is already taken.")
     _check_new_password(payload.password, payload.username, email)
 
     user = User(
@@ -588,7 +588,7 @@ def login(payload: UserLogin, request: Request, db: Session = Depends(get_db)):
     password_ok = verify_password(payload.password, user.hashed_password if user else _DUMMY_HASH)
     if not user or not password_ok:
         _count_failed_login(db, key, _client_ip(request), now)
-        raise HTTPException(status_code=401, detail="Invalid credentials")
+        raise HTTPException(status_code=401, detail="The username or password is incorrect.")
     if throttle:   # a successful sign-in clears the count
         db.query(LoginThrottle).filter(LoginThrottle.identifier == key, LoginThrottle.ip == _client_ip(request))             .delete(synchronize_session=False)
         db.commit()
@@ -736,7 +736,7 @@ def forgot_password(request: Request, payload: ForgotPasswordIn, background: Bac
     # Format only (4 Oct): reveals nothing about which accounts exist, but stops typos like "qwertyjkl;"
     ident = payload.identifier.strip()
     if not (EMAIL_SHAPE.match(ident) or USERNAME_REGEX.match(ident)):
-        raise HTTPException(status_code=400, detail="Enter a valid username or email")
+        raise HTTPException(status_code=400, detail="Enter a valid username or email address.")
     user = _find_user(ident, db)
     if not user:
         return FORGOT_REPLY

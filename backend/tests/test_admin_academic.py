@@ -95,7 +95,7 @@ def test_an_intake_students_picked_cannot_be_deleted(client, users, db):
 
     r = client.delete(f"/admin/intakes/{intake}", headers=h)
     assert r.status_code == 400
-    assert "Students have picked this intake" in r.json()["detail"]
+    assert "students have selected it" in r.json()["detail"]
 
     # once nobody has it (a typo the office made), it goes, with its module list
     sql(db, "update users set intake_id = null where id = :u", u=users.ids[student])

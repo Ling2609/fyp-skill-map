@@ -61,7 +61,7 @@ export default function MyPlans() {
         if (request.signal.aborted) return
         setError(err.response?.status === 503
           ? 'Chat history is unavailable right now. You can still use the AI Assistant.'
-          : 'Couldn’t load your learning plans. Try again.')
+          : 'Could not load your learning plans. Try again.')
       })
       .finally(() => { if (!request.signal.aborted) setBusy(false) })
     return () => request.abort()
@@ -111,7 +111,7 @@ export default function MyPlans() {
         setResult(null)
         setAttempt(n => n + 1)
       } else {
-        setRemoveError("Couldn't remove the plan. Try again.")
+        setRemoveError("Could not remove the plan. Try again.")
       }
     } finally {
       setRemoving(null)

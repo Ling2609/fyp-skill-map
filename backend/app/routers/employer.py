@@ -120,7 +120,7 @@ def close_or_reopen(job_id: int, data: CloseIn, employer: User = Depends(require
         job.applications_stopped_at = now if data.stopped else None
     if data.closed is True and not job.closed_at:
         if data.reason not in CLOSE_REASONS:
-            raise HTTPException(status_code=400, detail="Say why you are closing the job.")
+            raise HTTPException(status_code=400, detail="Enter the reason for closing the job.")
         if data.reason == "filled_skillmap" and not db.query(Application).filter(
                 Application.job_id == job.id, Application.status == "accepted").first():
             raise HTTPException(status_code=400, detail="Mark the person you hired as Accepted first.")
@@ -158,7 +158,7 @@ def extend_decision_date(job_id: int, data: ExtendIn, employer: User = Depends(r
         raise HTTPException(status_code=400, detail="Move it by 1 or 2 weeks.")
     reason = " ".join(data.reason.split())
     if len(reason) < 5:
-        raise HTTPException(status_code=400, detail="Tell applicants why, in a few words.")
+        raise HTTPException(status_code=400, detail="Enter a short reason for applicants.")
     from datetime import timedelta
     job.decide_by_original = job.decide_by           # 14 Oct audit: the first promise stays on record
     job.decide_by = (job.decide_by or datetime.now(timezone.utc)) + timedelta(days=data.days)
@@ -175,9 +175,9 @@ class AdIn(BaseModel):
 
 def _check_ad(title: str, description: str):
     if len(title.strip()) < MIN_TITLE:
-        raise HTTPException(status_code=400, detail="Add a job title.")
+        raise HTTPException(status_code=400, detail="Enter the job title.")
     if len(description.strip()) < MIN_DESCRIPTION:
-        raise HTTPException(status_code=400, detail=f"Describe the job in at least {MIN_DESCRIPTION} characters.")
+        raise HTTPException(status_code=400, detail=f"Enter a job description of at least {MIN_DESCRIPTION} characters.")
 
 
 @router.post("/jobs/read")
@@ -243,7 +243,7 @@ def _set_requirements(job: Job, data: RequirementsIn):
     from app.services.ad_requirements import LANGUAGE_NAMES
     qual = " ".join(data.min_qualification.split())
     if len(qual) > MAX_TYPED:
-        raise HTTPException(status_code=400, detail=f"Keep the qualification to {MAX_TYPED} characters.")
+        raise HTTPException(status_code=400, detail=f"Enter a qualification of no more than {MAX_TYPED} characters.")
     langs, seen = [], set()
     for x in data.languages:
         name = " ".join(x.split())
@@ -283,7 +283,7 @@ def _checked_skills(data) -> tuple[list, set]:
     if not any(s.level == "required" for _, s in skills):
         raise HTTPException(status_code=400, detail="Add at least one required skill: students are matched on them.")
     if len(skills) > MAX_SKILLS:
-        raise HTTPException(status_code=400, detail=f"Keep it to {MAX_SKILLS} skills or fewer.")
+        raise HTTPException(status_code=400, detail=f"Enter no more than {MAX_SKILLS} skills.")
     return skills, seen
 
 
@@ -312,9 +312,9 @@ def _skill_rows(job: Job, data, skills: list, seen: set) -> list[JobSkill]:
 def publish(data: JobIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
     _check_ad(data.title, data.description)
     if len(data.location.strip()) < 2:
-        raise HTTPException(status_code=400, detail="Add where the job is based.")
+        raise HTTPException(status_code=400, detail="Enter the job location.")
     if not data.category.strip():
-        raise HTTPException(status_code=400, detail="Pick a job category.")
+        raise HTTPException(status_code=400, detail="Select a job category.")
     skills, seen = _checked_skills(data)
     now = datetime.now(timezone.utc)
     job = Job(job_id=f"skillmap-{uuid.uuid4().hex[:12]}", job_title=data.title.strip(), company=employer.company_name,

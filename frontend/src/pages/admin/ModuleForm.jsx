@@ -40,9 +40,9 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
   // 4 Dec (her review): each one under its own box, shown once the main button is pressed
   const [tried, setTried] = useState(false)
   const notes = {
-    'mf-code': !editing && code.trim().length < 3 && 'Type the module code (3+ characters)',
-    'mf-name': name.trim().length < 3 && 'Type the module name (3+ characters)',
-    'mf-description': !editing && description.trim().length < 20 && `Write at least 20 characters (${description.trim().length} so far)`,
+    'mf-code': !editing && code.trim().length < 3 && 'Enter the module code (at least 3 characters).',
+    'mf-name': name.trim().length < 3 && 'Enter the module name (at least 3 characters).',
+    'mf-description': !editing && description.trim().length < 20 && `Enter at least 20 characters (${description.trim().length} entered).`,
   }
   const note = (id) => (tried && notes[id]) || ''
   const found = foundFor !== null
@@ -70,7 +70,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
         setRecordId(res.data.record_id || null)   // 14 Oct: sent back on save (what the admin changed vs the AI)
         setFoundFor(description.trim())
       })
-      .catch(err => { setFindError(errText(err, "Couldn't find skills. Try again, or type them yourself.")); setFoundFor(description.trim()) })
+      .catch(err => { setFindError(errText(err, "Could not find skills. Try again, or enter them yourself.")); setFoundFor(description.trim()) })
       .finally(() => setFinding(false))
   }
 

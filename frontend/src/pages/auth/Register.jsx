@@ -12,9 +12,9 @@ const websiteOk = (v) => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.tes
 const ssmOk = (v) => /^(\d{12}|\d{1,7}-?[A-Z])$/i.test(v.replace(/\s+/g, ''))
 
 const validateName = (name) => {
-  if (!name || name.trim().length < 1) return 'Type your name'
-  if (name.trim().length > 50) return '50 characters at most'
-  if (!/^[a-zA-Z\s\-']+$/.test(name.trim())) return 'Only letters, spaces, hyphens and apostrophes allowed'
+  if (!name || name.trim().length < 1) return 'Enter your name.'
+  if (name.trim().length > 50) return 'Enter no more than 50 characters.'
+  if (!/^[a-zA-Z\s\-']+$/.test(name.trim())) return 'Use only letters, spaces, hyphens and apostrophes.'
   return ''
 }
 
@@ -48,15 +48,15 @@ export default function Register() {
     if (debounceRef.current) clearTimeout(debounceRef.current)
 
     if (username.length < 3) {
-      setTimeout(() => { setUsernameStatus('invalid'); setUsernameMessage('At least 3 characters required') }, 0)
+      setTimeout(() => { setUsernameStatus('invalid'); setUsernameMessage('Enter at least 3 characters.') }, 0)
       return
     }
     if (!/^[a-zA-Z0-9]/.test(username)) {
-      setTimeout(() => { setUsernameStatus('invalid'); setUsernameMessage('Must start with a letter or number') }, 0)
+      setTimeout(() => { setUsernameStatus('invalid'); setUsernameMessage('Start with a letter or a number.') }, 0)
       return
     }
     if (!/^[a-zA-Z0-9._]+$/.test(username)) {
-      setTimeout(() => { setUsernameStatus('invalid'); setUsernameMessage('Only letters, numbers, dots and underscores allowed') }, 0)
+      setTimeout(() => { setUsernameStatus('invalid'); setUsernameMessage('Use only letters, numbers, dots and underscores.') }, 0)
       return
     }
 
@@ -71,7 +71,7 @@ export default function Register() {
         if (stale) return
         if (res.data.available) {
           setUsernameStatus('available')
-          setUsernameMessage('Username is available')
+          setUsernameMessage('This username is available.')
         } else {
           setUsernameStatus('taken')
           setUsernameMessage(res.data.message)
@@ -79,7 +79,7 @@ export default function Register() {
       } catch {
         if (stale) return
         setUsernameStatus('unknown')
-        setUsernameMessage("Couldn't check this name right now. If it's taken, you'll be told when you create the account.")
+        setUsernameMessage('This username could not be checked right now. If it is already taken, you will be told when you create the account.')
       }
     }, 500)
 
@@ -175,7 +175,7 @@ export default function Register() {
   const usernameNote =
     usernameStatus === 'available' ? { text: usernameMessage, tone: 'ok' }
     : usernameStatus === 'checking' || usernameStatus === 'unknown' ? { text: usernameMessage, tone: 'idle' }
-    : usernameBad ? { text: usernameMessage || 'Choose a username', tone: 'bad' }
+    : usernameBad ? { text: usernameMessage || 'Enter a username.', tone: 'bad' }
     : focused === 'username' ? { text: 'Letters, numbers, dots and underscores only', tone: 'idle' }
     : null
 
@@ -275,7 +275,7 @@ export default function Register() {
           )}
         </div>
 
-        <Field label="Email" id="reg-email" required error={!attemptedSubmit ? '' : !form.email ? 'Email is required' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Use a full email, e.g. jane@example.com' : ''}>
+        <Field label="Email" id="reg-email" required error={!attemptedSubmit ? '' : !form.email ? 'Enter your email address.' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Enter a full email address, for example jane@example.com.' : ''}>
           <Input
             id="reg-email" autoComplete="email" type="email"
             value={form.email}
@@ -288,7 +288,7 @@ export default function Register() {
         </div>
 
         <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
-        <Field label="Password" id="reg-password" required error={attemptedSubmit && !pass ? 'Use at least 8 characters' : ''}>
+        <Field label="Password" id="reg-password" required error={attemptedSubmit && !pass ? 'Enter at least 8 characters.' : ''}>
           <div className="relative">
             <input
               id="reg-password" autoComplete="new-password"
@@ -328,16 +328,16 @@ export default function Register() {
             beside a label, so the two boxes always line up (her review, 19 Nov) */}
         <div className="-mt-1 flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 [&>div]:mt-0"><PasswordStrength password={pass} username={form.username} email={form.email} /></div>
-          {(confirm && pass !== confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong" aria-live="polite">The passwords don&apos;t match</p>}
+          {(confirm && pass !== confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong" aria-live="polite">The passwords do not match.</p>}
           {(confirm && pass === confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-have-strong" aria-live="polite">✓ Passwords match</p>}
-          {(attemptedSubmit && !confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong">Type the password again</p>}
+          {(attemptedSubmit && !confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong">Enter the password again.</p>}
         </div>
 
         {/* Company (12 Oct): employers only; the career office checks it before approving the account */}
         {form.role === 'employer' && (
           <Field
             label="Company name" id="reg-company"
-            error={attemptedSubmit && form.company_name.trim().length < 2 ? 'Company name is required' : ''}
+            error={attemptedSubmit && form.company_name.trim().length < 2 ? 'Enter the company name.' : ''}
           >
             <Input
               id="reg-company"
@@ -354,12 +354,12 @@ export default function Register() {
           <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
             {/* 20 Nov (her review): optional, as a small company may have no website */}
             <Field label="Company website (optional)" id="reg-website"
-              error={form.company_website.trim() && !websiteOk(form.company_website) && (attemptedSubmit || form.company_website.length > 4) ? 'e.g. kayu.com.my' : ''}>
+              error={form.company_website.trim() && !websiteOk(form.company_website) && (attemptedSubmit || form.company_website.length > 4) ? 'Enter the company website, for example kayu.com.my.' : ''}>
               <Input id="reg-website" value={form.company_website} maxLength={200} placeholder="e.g. kayu.com.my" autoComplete="url"
                 onChange={e => { const v = e.target.value; setForm(f => ({ ...f, company_website: v })) }} />
             </Field>
             <Field label="SSM registration number" id="reg-ssm"
-              error={(attemptedSubmit || form.company_ssm.length > 6) && !ssmOk(form.company_ssm) ? '12 digits, e.g. 202301012345' : ''}>
+              error={(attemptedSubmit || form.company_ssm.length > 6) && !ssmOk(form.company_ssm) ? 'Enter the 12-digit SSM registration number, for example 202301012345.' : ''}>
               <Input id="reg-ssm" value={form.company_ssm} maxLength={20} placeholder="e.g. 202301012345"
                 onChange={e => { const v = e.target.value; setForm(f => ({ ...f, company_ssm: v })) }} />
             </Field>

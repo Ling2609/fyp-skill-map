@@ -24,7 +24,7 @@ describe('Import from GitHub: when the repository list cannot be loaded', () => 
   it('says so with an alert and a Retry button', async () => {
     api.get.mockImplementation(serverError)
     open()
-    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't load your GitHub repositories. Please try again.")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Could not load your GitHub repositories. Try again.")
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(screen.queryByText('Connect your GitHub first')).not.toBeInTheDocument()
   })
@@ -41,14 +41,14 @@ describe('Import from GitHub: when the repository list cannot be loaded', () => 
     expect(api.get).toHaveBeenCalledTimes(2)
     expect(api.get).toHaveBeenLastCalledWith('/profile/github/repos')
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
-    expect(screen.queryByText(/Couldn't load your GitHub repositories/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Could not load your GitHub repositories/)).not.toBeInTheDocument()
   })
 
   it('a failed Retry shows the message again and keeps the button', async () => {
     api.get.mockImplementation(serverError)
     open()
     await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
-    expect(await screen.findByText("Couldn't load your GitHub repositories. Please try again.")).toBeInTheDocument()
+    expect(await screen.findByText("Could not load your GitHub repositories. Try again.")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
     expect(api.get).toHaveBeenCalledTimes(2)               // it really asked again, not just kept the old message
   })
@@ -59,6 +59,6 @@ describe('Import from GitHub: when the repository list cannot be loaded', () => 
     expect(await screen.findByText('Connect your GitHub first')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Connect' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
-    expect(screen.queryByText(/Couldn't load your GitHub repositories/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Could not load your GitHub repositories/)).not.toBeInTheDocument()
   })
 })

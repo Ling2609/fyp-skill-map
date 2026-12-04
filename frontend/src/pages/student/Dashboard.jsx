@@ -84,7 +84,7 @@ function GoalPicker({ goal, categories, fit, busy, onChange, showLabel = true })
       {open && (
         <div data-keep-in-view className="absolute left-0 top-full mt-1.5 z-20 w-full sm:w-120 bg-card border border-line-strong rounded-panel shadow-lg p-1.5">
           <p className="px-3 pt-1.5 pb-1 text-small text-faint">
-            {failed ? "Couldn't compare careers just now. You can still pick one." : "How many of each career's top skills you have"}
+            {failed ? "Could not compare careers just now. You can still pick one." : "How many of each career's top skills you have"}
           </p>
           <ul className="max-h-80 overflow-y-auto">
             {!bestFit && !failed ? [0, 1, 2, 3, 4].map(i => (
@@ -652,7 +652,7 @@ export default function Dashboard() {
         setInvites(list => list.filter(i => i.id !== inv.id)); setDeclining(null)
         window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       })
-      .catch(err => setDeclineError(errText(err, "Couldn't send your answer. Try again.")))
+      .catch(err => setDeclineError(errText(err, "Could not send your answer. Try again.")))
       .finally(() => setDeclineBusy(false))
   }
 
@@ -674,7 +674,7 @@ export default function Dashboard() {
       .catch(err => {
         if (!isLatest()) return
         if (err.response?.status === 400) setEmptyProfile(true)   // nothing in the profile yet
-        else setLoadError("Couldn't load your dashboard. Please check the server is running and refresh.")
+        else setLoadError("Could not load your dashboard. Check that the server is running, then refresh the page.")
       })
   }, [start])
 
@@ -692,7 +692,7 @@ export default function Dashboard() {
       setGoalData(null); setMatches(null); setLoadError('')
       load()
     } catch {
-      setLoadError("Couldn't save your goal. Please try again.")
+      setLoadError("Could not save your goal. Try again.")
     } finally { setBusy(false) }
   }
 

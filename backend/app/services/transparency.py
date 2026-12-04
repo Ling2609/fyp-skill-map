@@ -40,7 +40,7 @@ def _aware(t):
 
 def decide_by_from(days: int, start: datetime | None = None) -> datetime:
     if days not in DECIDE_DAYS:
-        raise HTTPException(status_code=400, detail="Pick when you will decide: 14, 21, 30 or 45 days.")
+        raise HTTPException(status_code=400, detail="Select when you will decide: 14, 21, 30 or 45 days.")
     return (start or datetime.now(timezone.utc)) + timedelta(days=days)
 
 
@@ -55,9 +55,9 @@ def set_reason(a: Application, reason: str | None, note: str | None, missing: li
     if reason is not None and reason not in REASONS:
         raise HTTPException(status_code=400, detail="Unknown reason.")
     if reason == "other" and not note:
-        raise HTTPException(status_code=400, detail="Write the reason for students.")
+        raise HTTPException(status_code=400, detail="Enter the reason for students.")
     if note and len(note) > NOTE_MAX:
-        raise HTTPException(status_code=400, detail=f"The note can be {NOTE_MAX} characters at most.")
+        raise HTTPException(status_code=400, detail=f"Enter a note of no more than {NOTE_MAX} characters.")
     a.reason, a.note = reason, note
     a.reason_skills = missing if reason == "missing_skills" else None
 

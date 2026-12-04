@@ -406,7 +406,7 @@ LIMITS = {"Project name": 100, "Description": 3000, "GitHub link": 500,
 
 def _check_length(label: str, value: str | None):
     if value and len(value.strip()) > LIMITS[label]:
-        raise HTTPException(status_code=400, detail=f"{label} can be up to {LIMITS[label]} characters")
+        raise HTTPException(status_code=400, detail=f"{label}: enter no more than {LIMITS[label]} characters.")
 
 
 def _project_context(data: ProjectIn, project: UserProject | None):
@@ -415,10 +415,10 @@ def _project_context(data: ProjectIn, project: UserProject | None):
     for label, value in (("Your role", data.role), ("Outcome", data.outcome), ("Demo link", data.demo_url)):
         _check_length(label, value)
     if data.team_size is not None and not 1 <= data.team_size <= 50:
-        raise HTTPException(status_code=400, detail="Team size: a number from 1 (on your own) to 50")
+        raise HTTPException(status_code=400, detail="Team size: enter a number from 1 (on your own) to 50.")
     demo = (data.demo_url or "").strip()
     if demo and not re.match(r"^https?://[^\s/]+\.[^\s]+$", demo, re.I):
-        raise HTTPException(status_code=400, detail="Demo link: use the full address, e.g. https://your-app.com")
+        raise HTTPException(status_code=400, detail="Demo link: enter the full web address, for example https://your-app.com.")
     if project is None:
         return
     project.role = " ".join(data.role.split()) or None
@@ -470,7 +470,7 @@ def _check_cert(data: CertIn, user: User, db: Session, current: UserCertificatio
 def _project_skills(data: ProjectIn, keep: dict[str, str], user_id: int | None = None) -> tuple[dict[str, str], str | None, str | None]:
     """{skill: evidence} from the text + GitHub, plus the student's own additions in `keep`; and the GitHub note."""
     if not data.name.strip() or not data.description.strip():
-        raise HTTPException(status_code=400, detail="Project name and description are required")
+        raise HTTPException(status_code=400, detail="Enter the project name and description.")
     quotes, failed, _ = _extract_project(data.name.strip(), data.description.strip(), user_id)
     github_note = None
     if (data.github_url or "").strip():
@@ -489,16 +489,16 @@ def _project_skills(data: ProjectIn, keep: dict[str, str], user_id: int | None =
 def _check_credly(url: str | None) -> str | None:
     url = (url or "").strip()
     if url and not CREDLY_URL.match(url):
-        raise HTTPException(status_code=400, detail="Use a credly.com badge link, or leave it empty")
+        raise HTTPException(status_code=400, detail="Enter a credly.com badge link, or leave this field empty.")
     return url or None
 
 
 def _clean_skill(name: str) -> str:
     name = " ".join((name or "").split()).strip(" ,;.")
     if not name or not canonical_key(name):
-        raise HTTPException(status_code=400, detail="Type a skill name")
+        raise HTTPException(status_code=400, detail="Enter a skill name.")
     if len(name) > MAX_SKILL_CHARS:
-        raise HTTPException(status_code=400, detail=f"Keep a skill under {MAX_SKILL_CHARS} characters")
+        raise HTTPException(status_code=400, detail=f"Enter a skill of fewer than {MAX_SKILL_CHARS} characters.")
     return name
 
 
@@ -526,7 +526,7 @@ def _checked_project_skills(data: ProjectIn) -> dict[str, str]:
     if not out:
         raise HTTPException(status_code=400, detail="Add at least one skill.")
     if len(out) > MAX_SKILLS_PER_ITEM:
-        raise HTTPException(status_code=400, detail=f"A project can have up to {MAX_SKILLS_PER_ITEM} skills")
+        raise HTTPException(status_code=400, detail=f"A project can have no more than {MAX_SKILLS_PER_ITEM} skills.")
     return out
 
 
@@ -565,7 +565,7 @@ def suggest_project_skills(data: ProjectSuggestIn, current_user: User = Depends(
         _check_length(label, value)
     name, description = " ".join(data.name.split()), data.description.strip()
     if not name:
-        raise HTTPException(status_code=400, detail="Type the project name first.")
+        raise HTTPException(status_code=400, detail="Enter the project name first.")
     quotes, failed, record_id = ({}, False, None)
     if len(description) >= MIN_DESCRIPTION:
         quotes, failed, record_id = _extract_project(name, description, current_user.id)
@@ -587,7 +587,7 @@ def add_project(data: ProjectIn, current_user: User = Depends(get_current_user),
     _project_context(data, None)
     if data.skills is not None:
         if not data.name.strip() or not data.description.strip():
-            raise HTTPException(status_code=400, detail="Project name and description are required")
+            raise HTTPException(status_code=400, detail="Enter the project name and description.")
         quotes, github_note, skills_note = _checked_project_skills(data), None, None
     else:
         quotes, github_note, skills_note = _project_skills(data, {}, current_user.id)
@@ -617,7 +617,7 @@ def edit_project(project_id: int, data: ProjectIn, current_user: User = Depends(
     github_note = skills_note = None
     if data.skills is not None:     # checked in the pop-up (found again there if the text changed)
         if not data.name.strip() or not data.description.strip():
-            raise HTTPException(status_code=400, detail="Project name and description are required")
+            raise HTTPException(status_code=400, detail="Enter the project name and description.")
         quotes = _checked_project_skills(data)
         old_url = project.github_url
         project.name, project.description, project.github_url = data.name.strip(), data.description.strip(), github
@@ -678,9 +678,9 @@ def add_project_skill(project_id: int, data: SkillAdd, current_user: User = Depe
     project = _own_project(project_id, current_user, db)
     name = _clean_skill(data.skill)
     if canonical_key(name) in {canonical_key(s) for s in project.extracted_skills}:
-        raise HTTPException(status_code=400, detail="This project already has that skill")
+        raise HTTPException(status_code=400, detail="This project already has that skill.")
     if len(project.extracted_skills) >= MAX_SKILLS_PER_ITEM:
-        raise HTTPException(status_code=400, detail=f"A project can have up to {MAX_SKILLS_PER_ITEM} skills")
+        raise HTTPException(status_code=400, detail=f"A project can have no more than {MAX_SKILLS_PER_ITEM} skills.")
     project.extracted_skills = [*project.extracted_skills, name]
     project.skill_quotes = {**(project.skill_quotes or {}), name: ADDED_BY_YOU}
     db.commit()
@@ -698,7 +698,7 @@ def _checked_skills(names: list[str]) -> list[str]:
             seen.add(key)
             out.append(name)
     if len(out) > MAX_SKILLS_PER_ITEM:
-        raise HTTPException(status_code=400, detail=f"A certificate can have up to {MAX_SKILLS_PER_ITEM} skills")
+        raise HTTPException(status_code=400, detail=f"A certificate can have no more than {MAX_SKILLS_PER_ITEM} skills.")
     return out
 
 
@@ -706,7 +706,7 @@ def _cert_skills(data: CertIn, added: list[str]) -> tuple[list[str], str]:
     """(skills, source): checked chips from the pop-up = "confirmed" / "listed"; otherwise (older callers) typed from
     the certificate = "listed", else the AI estimate; the student's own additions kept."""
     if not data.cert_name.strip() or not data.issuer.strip():
-        raise HTTPException(status_code=400, detail="Certificate name and issuer are required")
+        raise HTTPException(status_code=400, detail="Enter the certificate name and the issuing organisation.")
     if data.skills is not None:
         return _checked_skills(data.skills), "confirmed" if data.suggested else "listed"
     listed = parse_listed_skills(data.listed_skills)
@@ -720,7 +720,7 @@ def suggest_cert_skills(data: CertSuggestIn, current_user: User = Depends(get_cu
     """Skills for the pop-up to show before saving (nothing is stored); [] if the AI doesn't know the certificate."""
     ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
     if not data.cert_name.strip() or not data.issuer.strip():
-        raise HTTPException(status_code=400, detail="Certificate name and issuer are required")
+        raise HTTPException(status_code=400, detail="Enter the certificate name and the issuing organisation.")
     found = _estimate_cert(data.cert_name.strip(), data.issuer.strip())
     return {"skills": found or [], "failed": found is None}   # failed: limit reached / network, not "unknown"
 
@@ -789,9 +789,9 @@ def add_cert_skill(cert_id: int, data: SkillAdd, current_user: User = Depends(ge
     cert = _own_cert(cert_id, current_user, db)
     name = _clean_skill(data.skill)
     if canonical_key(name) in {canonical_key(s) for s in cert.mapped_skills}:
-        raise HTTPException(status_code=400, detail="This certificate already has that skill")
+        raise HTTPException(status_code=400, detail="This certificate already has that skill.")
     if len(cert.mapped_skills) >= MAX_SKILLS_PER_ITEM:
-        raise HTTPException(status_code=400, detail=f"A certificate can have up to {MAX_SKILLS_PER_ITEM} skills")
+        raise HTTPException(status_code=400, detail=f"A certificate can have no more than {MAX_SKILLS_PER_ITEM} skills.")
     cert.mapped_skills = [*cert.mapped_skills, name]
     cert.added_skills = [*(cert.added_skills or []), name]
     db.commit()
@@ -879,13 +879,13 @@ def _own_award(award_id: int, user: User, db: Session) -> UserAward:
 def _check_award(data: AwardIn, user: User, db: Session, current: UserAward | None = None):
     """Required fields, lengths, the date, then the same award twice (title + issuer; asked, as for certificates)."""
     if not data.title.strip() or not data.issuer.strip():
-        raise HTTPException(status_code=400, detail="Award title and who gave it are required")
+        raise HTTPException(status_code=400, detail="Enter the award title and the awarding organisation.")
     for label, value in (("Award title", data.title), ("Given by", data.issuer), ("What it was for", data.description)):
         _check_length(label, value)
     if data.award_date and not MONTH.match(data.award_date):
-        raise HTTPException(status_code=400, detail="Pick the month and year from the date box, or leave it empty")
+        raise HTTPException(status_code=400, detail="Select the month and year from the date box, or leave it empty.")
     if data.award_date and data.award_date > date.today().strftime("%Y-%m"):     # 4 Dec: not a month still to come
-        raise HTTPException(status_code=400, detail="Date: pick a month that has already started, or leave it empty")
+        raise HTTPException(status_code=400, detail="Date: select a month that has already started, or leave it empty.")
     if data.allow_duplicate or (current and _same(current.title, data.title) and _same(current.issuer, data.issuer)):
         return
     for other in db.query(UserAward).filter(UserAward.user_id == user.id, UserAward.id != (current.id if current else 0)):
@@ -912,7 +912,7 @@ def suggest_award_skills(data: AwardSuggestIn, current_user: User = Depends(get_
     """Skills for the pop-up to show before saving (nothing is stored)."""
     ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
     if not data.title.strip() or not data.issuer.strip():
-        raise HTTPException(status_code=400, detail="Award title and who gave it are required")
+        raise HTTPException(status_code=400, detail="Enter the award title and the awarding organisation.")
     found = _suggest_award(data.title.strip(), data.issuer.strip(), data.description.strip())
     return {"skills": found or [], "failed": found is None}
 
@@ -971,9 +971,9 @@ def add_award_skill(award_id: int, data: SkillAdd, current_user: User = Depends(
     award = _own_award(award_id, current_user, db)
     name = _clean_skill(data.skill)
     if canonical_key(name) in {canonical_key(s) for s in award.mapped_skills}:
-        raise HTTPException(status_code=400, detail="This award already has that skill")
+        raise HTTPException(status_code=400, detail="This award already has that skill.")
     if len(award.mapped_skills) >= MAX_SKILLS_PER_ITEM:
-        raise HTTPException(status_code=400, detail=f"An award can have up to {MAX_SKILLS_PER_ITEM} skills")
+        raise HTTPException(status_code=400, detail=f"An award can have no more than {MAX_SKILLS_PER_ITEM} skills.")
     award.mapped_skills = [*award.mapped_skills, name]
     award.added_skills = [*(award.added_skills or []), name]
     db.commit()
@@ -999,7 +999,7 @@ def _check_link(field: str, value: str) -> str | None:
         return None
     _check_length(label, url)
     if not re.match(r"^https?://[^\s/]+\.[^\s]+$", url, re.I) or (must_have and must_have not in url.lower()):
-        raise HTTPException(status_code=400, detail=f"{label}: use the full address, e.g. {example}")
+        raise HTTPException(status_code=400, detail=f"{label}: enter the full web address, for example {example}.")
     return url
 
 
@@ -1026,19 +1026,19 @@ def _languages(items: list[dict]) -> list[dict]:
         if not name:
             continue
         if len(name) > 40:
-            raise HTTPException(status_code=400, detail="Language: 40 characters at most")
+            raise HTTPException(status_code=400, detail="Language: enter no more than 40 characters.")
         level = item.get("level")
         if level not in LANGUAGE_LEVELS:
-            raise HTTPException(status_code=400, detail=f"Choose how well you speak {name}")
+            raise HTTPException(status_code=400, detail=f"Select how well you speak {name}.")
         test = " ".join(str(item.get("test") or "").split())
         if len(test) > 40:
-            raise HTTPException(status_code=400, detail="Test and result: 40 characters at most, e.g. MUET Band 5")
+            raise HTTPException(status_code=400, detail="Test and result: enter no more than 40 characters, for example MUET Band 5.")
         if name.lower() in seen:
-            raise HTTPException(status_code=400, detail=f"{name} is listed twice")
+            raise HTTPException(status_code=400, detail=f"{name} is listed twice.")
         seen.add(name.lower())
         out.append({"language": name, "level": level, "test": test})
     if len(out) > MAX_LANGUAGES:
-        raise HTTPException(status_code=400, detail=f"Up to {MAX_LANGUAGES} languages")
+        raise HTTPException(status_code=400, detail=f"Enter no more than {MAX_LANGUAGES} languages.")
     return out
 
 
@@ -1055,23 +1055,23 @@ def _other_links(items: list[dict]) -> list[dict]:
         if not label and not url:
             continue
         if not label:
-            raise HTTPException(status_code=400, detail="Give each link a name, e.g. Google Scholar")
+            raise HTTPException(status_code=400, detail="Enter a name for each link, for example Google Scholar.")
         if len(label) > 40:
-            raise HTTPException(status_code=400, detail="Link name: 40 characters at most")
+            raise HTTPException(status_code=400, detail="Link name: enter no more than 40 characters.")
         if len(url) > 300 or not re.match(r"^https?://[^\s/]+\.[^\s]+$", url, re.I):
-            raise HTTPException(status_code=400, detail=f"{label}: use the full address, starting with https://")   # 4 Dec: was a Scholar example for every link
+            raise HTTPException(status_code=400, detail=f"{label}: enter the full web address, for example https://your-page.com.")   # 4 Dec: was a Scholar example for every link
         if url.lower() in seen:
-            raise HTTPException(status_code=400, detail=f"{label}: this address is listed twice")
+            raise HTTPException(status_code=400, detail=f"{label}: this address is listed twice.")
         seen.add(url.lower())
         out.append({"label": label, "url": url})
     if len(out) > MAX_OTHER_LINKS:
-        raise HTTPException(status_code=400, detail=f"Up to {MAX_OTHER_LINKS} other links")
+        raise HTTPException(status_code=400, detail=f"Enter no more than {MAX_OTHER_LINKS} other links.")
     return out
 
 
 def _cgpa(value: float) -> float:
     if not 0 <= value <= 4:
-        raise HTTPException(status_code=400, detail="CGPA: a number from 0.00 to 4.00, as on your transcript")
+        raise HTTPException(status_code=400, detail="CGPA: enter a number from 0.00 to 4.00, as shown on your transcript.")
     return round(value, 2)
 
 
@@ -1081,13 +1081,13 @@ PHONE = re.compile(r"^\+?[0-9][0-9 \-]{6,18}[0-9]$")      # 012-345 6789, +60 12
 def _contact(data: "AboutIn") -> tuple[str | None, str | None, str | None]:
     phone = " ".join(data.phone.split())
     if phone and not PHONE.match(phone):
-        raise HTTPException(status_code=400, detail="Phone: use digits, spaces or dashes, e.g. 012-345 6789")
+        raise HTTPException(status_code=400, detail="Phone: use only digits, spaces or dashes, for example 012-345 6789.")
     city = " ".join(data.city.split())
     if len(city) > 80:
-        raise HTTPException(status_code=400, detail="City: 80 characters at most")
+        raise HTTPException(status_code=400, detail="City: enter no more than 80 characters.")
     month = data.available_from.strip()
     if month and not MONTH.match(month):
-        raise HTTPException(status_code=400, detail="Available from: pick a month and year")
+        raise HTTPException(status_code=400, detail="Available from: select a month and year.")
     return phone or None, city or None, month or None
 
 
@@ -1105,7 +1105,7 @@ def save_about(data: AboutIn, current_user: User = Depends(get_current_user), db
     other_links = _other_links(data.other_links) if data.other_links is not None else None
     cgpa = _cgpa(data.cgpa) if data.cgpa is not None else None
     if data.show_cgpa and not data.clear_cgpa and cgpa is None and current_user.cgpa is None:
-        raise HTTPException(status_code=400, detail="Type your CGPA first, then choose to show it")
+        raise HTTPException(status_code=400, detail="Enter your CGPA first, then choose to show it.")
     links = {field: _check_link(field, getattr(data, field)) for field in LINK_RULES if field != "github_url"}
     current_user.phone, current_user.city, current_user.available_from = _contact(data)
     current_user.headline = " ".join(data.headline.split()) or None
@@ -1260,13 +1260,13 @@ def save_study(data: StudyIn, current_user: User = Depends(get_current_user), db
         raise HTTPException(status_code=403, detail="Only students have a programme and intake")
     programme = db.get(Programme, data.programme_id)
     if not programme:
-        raise HTTPException(status_code=400, detail="Please pick your programme")
+        raise HTTPException(status_code=400, detail="Select your programme.")
     has_intakes = db.query(Intake).filter(Intake.programme_id == programme.id).count() > 0
     intake = db.get(Intake, data.intake_id) if data.intake_id else None
     if intake is None and has_intakes:
-        raise HTTPException(status_code=400, detail="Please pick your intake")
+        raise HTTPException(status_code=400, detail="Select your intake.")
     if intake is not None and intake.programme_id != programme.id:
-        raise HTTPException(status_code=400, detail="That intake belongs to another programme")
+        raise HTTPException(status_code=400, detail="That intake belongs to another programme.")
     # 20 Oct (her bug report): a saved grade counts towards her skills whatever her programme, so after a change the
     # old programme's modules kept shaping Job Matches. Grades of modules the new list doesn't have are removed
     # after she confirms; a module in both lists keeps its grade.
@@ -1337,7 +1337,7 @@ def save_goal(data: GoalIn, current_user: User = Depends(get_current_user), db: 
     from app.routers.jobs import current_jobs_filter
     category = (data.category or "").strip() or None
     if category and not current_jobs_filter(db.query(Job.id).filter(Job.subcategory == category)).first():
-        raise HTTPException(status_code=400, detail="That job category has no current openings. Please pick another.")
+        raise HTTPException(status_code=400, detail="That job category has no current openings. Select another category.")
     current_user.target_category = category
     db.commit()
     return {"target_category": current_user.target_category}

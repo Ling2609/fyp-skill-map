@@ -31,13 +31,13 @@ const linkHint = (label) => COMMON_LINKS.find(([n]) => n.toLowerCase() === (labe
 // the same rules as backend/app/routers/profile.py (_check_link, _other_links)
 function badLink(f) {
   if (!linkOk('linkedin_url', f.linkedin_url))
-    return { id: 'pp-linkedin', msg: 'Use the full address, e.g. https://www.linkedin.com/in/your-name' }
+    return { id: 'pp-linkedin', msg: 'Enter the full web address, for example https://www.linkedin.com/in/your-name.' }
   if (!linkOk('portfolio_url', f.portfolio_url))
-    return { id: 'pp-portfolio', msg: 'Use the full address, e.g. https://your-site.com' }
+    return { id: 'pp-portfolio', msg: 'Enter the full web address, for example https://your-site.com.' }
   for (const [i, o] of f.other_links.entries()) {
     if (!o.label.trim() && !o.url.trim()) continue
-    if (!o.label.trim()) return { id: `pp-link-name-${i}`, msg: 'Give each link a name, e.g. Google Scholar' }
-    if (!linkOk('other', o.url)) return { id: `pp-link-${i}`, msg: `Use the full address, e.g. ${linkHint(o.label).replace('https://...', 'https://your-page.com')}` }
+    if (!o.label.trim()) return { id: `pp-link-name-${i}`, msg: 'Enter a name for each link, for example Google Scholar.' }
+    if (!linkOk('other', o.url)) return { id: `pp-link-${i}`, msg: `Enter the full web address, for example ${linkHint(o.label).replace('https://...', 'https://your-page.com')}.` }
   }
   return null
 }
@@ -87,7 +87,7 @@ export default function ProfilePrivacy() {
     if (!body.languages.length) body.languages = [{ ...BLANK_LANG }]
     if (!body.other_links.length) body.other_links = [{ ...BLANK_LINK }]
     setInitial(body); setForm(body)
-  }).catch(() => setError("Couldn't load your profile. Please refresh the page.")), [])
+  }).catch(() => setError("Could not load your profile. Refresh the page.")), [])
   useEffect(() => { load() }, [load])
 
   const changed = !!form && JSON.stringify(form) !== JSON.stringify(initial)
@@ -111,7 +111,7 @@ export default function ProfilePrivacy() {
     // server's rules; the wrong box is marked and gets the cursor
     const bad = badLink(form)
     if (bad) {
-      setError('Fix the link marked in red, then save'); setBadField(bad.id); setBadMsg(bad.msg); setBusy(false)
+      setError('Correct the link marked in red, then save.'); setBadField(bad.id); setBadMsg(bad.msg); setBusy(false)
       document.getElementById(bad.id)?.focus()
       return
     }
@@ -119,7 +119,7 @@ export default function ProfilePrivacy() {
       await api.put('/profile/about', body)
       await load()          // what was saved, as the server tidied it (spaces, CGPA to two decimals)
       setSaved(true)
-    } catch (err) { setError(errText(err, "Couldn't save. Please try again.")) }
+    } catch (err) { setError(errText(err, "Could not save. Try again.")) }
     finally { setBusy(false) }
   }
 
@@ -247,7 +247,7 @@ export default function ProfilePrivacy() {
               </div>
               <div className="mt-2 space-y-1">
                 <Toggle id="pp-show-cgpa" checked={cgpaSet && form.show_cgpa} disabled={!cgpaSet} onChange={v => set('show_cgpa', v)}
-                  label="Show my CGPA to employers" hint={!cgpaSet ? 'Type your CGPA first.' : form.show_cgpa ? 'Employers see it beside your programme.' : 'Off: employers see no CGPA.'} />
+                  label="Show my CGPA to employers" hint={!cgpaSet ? 'Enter your CGPA first.' : form.show_cgpa ? 'Employers see it beside your programme.' : 'Off: employers see no CGPA.'} />
                 <Toggle id="pp-show-grades" checked={form.show_grades_to_employers} onChange={v => set('show_grades_to_employers', v)}
                   label="Show my module grades to employers" hint={form.show_grades_to_employers ? 'Employers see your grade for each module.' : 'Off: they see your modules without grades.'} />
               </div>

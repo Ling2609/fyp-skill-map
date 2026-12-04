@@ -18,8 +18,8 @@ const RESEND_SECONDS = 60
 
 const errorText = (err) => {
   const detail = err.response?.data?.detail
-  if (Array.isArray(detail)) return (detail[0]?.msg || 'Please check the form').replace(/^Value error, /, '')
-  return detail || 'Something went wrong. Please try again.'
+  if (Array.isArray(detail)) return (detail[0]?.msg || 'Check the form and try again.').replace(/^Value error, /, '')
+  return detail || 'Something went wrong. Try again.'
 }
 
 const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
@@ -98,7 +98,7 @@ export default function AccountSettings() {
       link.click()
       URL.revokeObjectURL(link.href)
     } catch {
-      setDownloadError("Couldn't prepare your data. Please try again.")
+      setDownloadError("Could not prepare your data. Try again.")
     } finally { setDownloading(false) }
   }
 
@@ -164,10 +164,10 @@ export default function AccountSettings() {
   const savePassword = (e) => {
     // 4 Dec (her ask: check every form): the same rules as Register, before anything is sent
     const notes = {
-      current: !form.current_password && 'Type your current password',
-      // too short: the strength line under the box already says "Use at least 8 characters" in red, so no second note
-      new: !form.new_password ? 'Type a new password' : form.new_password.length < 8 && ' ',
-      confirm: form.new_password !== form.confirm_password && "This doesn't match the new password",
+      current: !form.current_password && 'Enter your current password.',
+      // too short: the strength line under the box already says "Enter at least 8 characters." in red, so no second note
+      new: !form.new_password ? 'Enter a new password.' : form.new_password.length < 8 && ' ',
+      confirm: form.new_password !== form.confirm_password && 'The passwords do not match.',
     }
     if (Object.values(notes).some(Boolean)) { e.preventDefault(); setError(''); setPwNotes(notes); return }
     setPwNotes({})

@@ -50,9 +50,9 @@ def check_reason(reason: str | None, note: str | None) -> tuple[str | None, str 
         return None, None
     if reason == "other":
         if not note:
-            raise HTTPException(status_code=400, detail="Write your reason, or choose one of the others.")
+            raise HTTPException(status_code=400, detail="Enter your reason, or select one of the other reasons.")
         if len(note) > NOTE_MAX:
-            raise HTTPException(status_code=400, detail=f"Keep the reason to {NOTE_MAX} characters.")
+            raise HTTPException(status_code=400, detail=f"Enter a reason of no more than {NOTE_MAX} characters.")
         return "other", note
     if reason not in REASONS:
         raise HTTPException(status_code=400, detail="Unknown reason.")

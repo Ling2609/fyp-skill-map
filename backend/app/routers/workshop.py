@@ -64,7 +64,7 @@ def _numbers(skills: list[str], db: Session) -> dict:
     gaps = {g["skill"].lower(): g for g in common_skill_gaps(db)}
     picked = [gaps[s.lower()] for s in skills if s.lower() in gaps]
     if not picked:
-        raise HTTPException(status_code=400, detail="Pick skills from the most common skill gaps.")
+        raise HTTPException(status_code=400, detail="Select skills from the most common skill gaps.")
     live = db.query(Job).filter(Job.source == "live", Job.gone_at.is_(None), Job.hidden_by_admin_at.is_(None)).count()
     return {"picked": picked, "of": picked[0]["of_students"], "most": max(g["students"] for g in picked), "live": live,
             **_companies([g["skill"] for g in picked], db)}
@@ -210,7 +210,7 @@ def ai_draft(data: DraftIn, n: dict) -> dict:
 def draft(data: DraftIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
     if data.length not in LENGTHS or data.format not in FORMATS or data.audience not in AUDIENCES:
-        raise HTTPException(status_code=400, detail="Choose a length, format and audience from the list.")
+        raise HTTPException(status_code=400, detail="Select a length, format and audience from the lists.")
     return ai_draft(data, _numbers(data.skills, db))
 
 

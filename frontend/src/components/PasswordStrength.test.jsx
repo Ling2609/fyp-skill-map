@@ -15,7 +15,7 @@ describe('PasswordStrength: length is what counts (NIST SP 800-63B-4), no forced
     expect(screen.getByText('At least 8 characters. Avoid common passwords and your username.')).toBeInTheDocument()
   })
   it.each([
-    ['abc', 'Use at least 8 characters'],
+    ['abc', 'Enter at least 8 characters.'],
     ['wordsonly', 'OK'],                       // 9
     ['lowercasewords', 'Good'],                // 14
     ['lowercaseonlywords!', 'Strong'],         // 19
@@ -34,7 +34,7 @@ describe('PasswordStrength: length is what counts (NIST SP 800-63B-4), no forced
 })
 
 describe('PasswordStrength: refuses in the browser, before Save, with a polite reason', () => {
-  const HARDER = "Choose a password that's harder to guess, e.g. a few random words"
+  const HARDER = 'Choose a password that is harder to guess, for example a few random words.'
   it('a password from the common list', async () => {
     typed('qwerty123')
     expect(await screen.findByText(HARDER)).toBeInTheDocument()
@@ -50,19 +50,19 @@ describe('PasswordStrength: refuses in the browser, before Save, with a polite r
   })
   it('a password with the username in it', async () => {
     typed('LingWeiLing-2026', { username: 'lingweiling' })
-    expect(await screen.findByText("Choose a password that doesn't include your username, email name or SkillMap")).toBeInTheDocument()
+    expect(await screen.findByText('Choose a password that does not include your username, your email name or SkillMap.')).toBeInTheDocument()
   })
   it('a password with the part of the email before the @ in it', async () => {
     typed('xxkayudigitalxx', { email: 'kayudigital@example.com' })
-    expect(await screen.findByText(/doesn't include your username, email name or SkillMap/)).toBeInTheDocument()
+    expect(await screen.findByText(/does not include your username, your email name or SkillMap/)).toBeInTheDocument()
   })
   it('a password with "SkillMap" in it', async () => {
     typed('my-skillmap-password')
-    expect(await screen.findByText(/doesn't include your username, email name or SkillMap/)).toBeInTheDocument()
+    expect(await screen.findByText(/does not include your username, your email name or SkillMap/)).toBeInTheDocument()
   })
   it('a password longer than 72 bytes (the bcrypt limit), counting bytes, not characters', () => {
     typed('é'.repeat(40))                      // 40 characters = 80 bytes
-    expect(screen.getByText('Please use a shorter password (up to 72 characters)')).toBeInTheDocument()
+    expect(screen.getByText('Enter a shorter password (no more than 72 characters).')).toBeInTheDocument()
   })
   it('a short username in the password is not treated as a match (under 3 characters)', async () => {
     typed('lowercasewords', { username: 'li' })

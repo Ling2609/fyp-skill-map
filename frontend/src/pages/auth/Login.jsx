@@ -38,7 +38,7 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
-    const notes = { email: !form.email.trim() && 'Type your username or email', password: !form.password && 'Type your password' }
+    const notes = { email: !form.email.trim() && 'Enter your username or email address.', password: !form.password && 'Enter your password.' }
     setNotes(notes)
     if (notes.email || notes.password) { document.getElementById(notes.email ? 'login-email' : 'login-password')?.focus(); return }
     setLoading(true)
@@ -54,7 +54,7 @@ export default function Login() {
         return
       }
       setError(err.response?.data?.detail
-        || (err.response ? 'Invalid email or password' : "Can't reach the server. Is the backend running?"))
+        || (err.response ? 'The username or password is incorrect.' : 'Cannot reach the server. Check that it is running, then try again.'))
     } finally {
       setLoading(false)
     }

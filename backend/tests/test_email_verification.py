@@ -86,7 +86,7 @@ def test_signing_in_before_verifying_gives_no_session(client, mailbox):
 def test_a_wrong_password_is_answered_as_before(client, mailbox):
     email, _ = sign_up(client, 3)
     r = client.post("/auth/login", json={"email": email, "password": "wrong-password-123"})
-    assert r.status_code == 401 and r.json()["detail"] == "Invalid credentials"   # nothing about verification
+    assert r.status_code == 401 and r.json()["detail"] == "The username or password is incorrect."   # nothing about verification
 
 
 def test_the_right_code_verifies_without_a_session_then_sign_in_works(client, db, mailbox):

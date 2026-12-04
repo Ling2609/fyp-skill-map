@@ -50,7 +50,7 @@ export default function SavedWorkshopProposals() {
       setProposals(items => items.filter(item => item.id !== proposal.id))
       setNotice(`Deleted “${proposal.title}”.`)
     } catch (err) {
-      setError(err.response?.status === 503 ? unavailable : 'Couldn’t delete the proposal. Try again.')
+      setError(err.response?.status === 503 ? unavailable : 'Could not delete the proposal. Try again.')
     } finally {
       setDeleting(null)
     }
@@ -69,7 +69,7 @@ export default function SavedWorkshopProposals() {
       document.body.appendChild(a); a.click(); a.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (err) {
-      setError(err.response?.status === 503 ? unavailable : 'Couldn’t make the PDF. Try again.')
+      setError(err.response?.status === 503 ? unavailable : 'Could not make the PDF. Try again.')
     } finally { setExporting(null) }
   }
 

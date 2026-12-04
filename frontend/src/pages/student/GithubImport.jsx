@@ -38,13 +38,13 @@ export default function GithubImport({ onClose, onDone }) {
       setRepos(null)
       const notConnected = err.response?.status === 400 && /connect/i.test(err.response.data?.detail || '')
       setNeedsConnect(!!notConnected)
-      if (!notConnected) setListError("Couldn't load your GitHub repositories. Please try again.")
+      if (!notConnected) setListError("Could not load your GitHub repositories. Try again.")
     })
     .finally(() => setListing(false)), [])
   const list = () => { setListing(true); setListError(''); setError(''); setPicked([]); fetchRepos() }
   useEffect(() => { fetchRepos() }, [fetchRepos])
   const connect = () => startGithubConnect('/profile?tab=projects&open=import')
-    .catch(err => setError(errText(err, "Couldn't start connecting to GitHub. Please try again.")))
+    .catch(err => setError(errText(err, "Could not start connecting to GitHub. Try again.")))
   const toggle = (url) => setPicked(prev => prev.includes(url) ? prev.filter(u => u !== url) : [...prev, url])
   // 25 Oct (her review: tick boxes the same everywhere): a select-all box over the list, like the employer's tables;
   // it ticks the repositories not added yet (each is still checked one by one on the next step)
@@ -67,7 +67,7 @@ export default function GithubImport({ onClose, onDone }) {
         record_id: res.data.record_id || null,
         notes: [res.data.skills_note, res.data.github_note].filter(Boolean) }))
     } catch (err) {
-      update(it.url, { busy: false, foundFor: keyOf(it), notes: [errText(err, "Couldn't find skills right now. Type them yourself.")] })
+      update(it.url, { busy: false, foundFor: keyOf(it), notes: [errText(err, "Could not find skills right now. Enter them yourself.")] })
     } finally { inFlight.current.delete(it.url) }
   }
 
@@ -270,7 +270,7 @@ function CheckCard({ it, update, find, onRemove }) {
               className={`${inputCls} resize-none bg-white`} />
             <p className="flex justify-between text-xs mt-1">
               <span className={length < MIN_DESCRIPTION ? 'text-amber-700' : 'text-gray-500'}>
-                {length < MIN_DESCRIPTION ? `Write at least ${MIN_DESCRIPTION} characters. Skills are found when you click outside the box.`
+                {length < MIN_DESCRIPTION ? `Enter at least ${MIN_DESCRIPTION} characters. Skills are found when you click outside the box.`
                   : it.source === 'readme' ? "Filled in from the repo's README. Change it to say what you did."
                   : it.source === 'github' ? 'From the repo’s description on GitHub.' : ''}
               </span>

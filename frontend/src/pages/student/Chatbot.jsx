@@ -209,7 +209,7 @@ export default function Chatbot() {
     } catch (err) {
       if (!isLatest()) return
       setHistoryNote(err.response?.status === 503 ? 'Chat history is off: MongoDB is not running, so chats are not saved.'
-        : "Couldn't load your past chats.")
+        : "Could not load your past chats.")
     }
   }, [startList])
 
@@ -219,7 +219,7 @@ export default function Chatbot() {
       .then(res => { if (!cancelled) setSessions(res.data) })
       .catch(err => {
         if (!cancelled) setHistoryNote(err.response?.status === 503
-          ? 'Chat history is off: MongoDB is not running, so chats are not saved.' : "Couldn't load your past chats.")
+          ? 'Chat history is off: MongoDB is not running, so chats are not saved.' : "Could not load your past chats.")
       })
       .finally(() => { if (!cancelled) setSessionsLoaded(true) })
     return () => { cancelled = true }
@@ -297,7 +297,7 @@ export default function Chatbot() {
       // (otherwise one bad message, e.g. too long, would break the whole chat)
       // The daily-limit message says when to try again (429); other failures stay general
       const text = err.response?.status === 429 && err.response.data?.detail
-        ? err.response.data.detail : 'Something went wrong. Please try again.'
+        ? err.response.data.detail : 'Something went wrong. Try again.'
       setMessages(prev => {
         const next = [...prev]
         const last = next.length - 1
@@ -378,7 +378,7 @@ export default function Chatbot() {
     try {
       await downloadLearningPlan(msg.content, chatCtx.job_id, hours.current)
     } catch {
-      setPdfError("Couldn't make the PDF. Please try again.")
+      setPdfError("Could not make the PDF. Try again.")
     } finally {
       setDownloading(null)
     }
@@ -447,7 +447,7 @@ export default function Chatbot() {
       setChatKey(k => k + 1)
       if (narrow()) setListOpen(false)          // on a phone the list covers the chat: close it once one is chosen
     } catch {
-      if (isLatest()) setHistoryNote("Couldn't open that chat. Please try again.")
+      if (isLatest()) setHistoryNote("Could not open that chat. Try again.")
     }
   }
 
@@ -478,7 +478,7 @@ export default function Chatbot() {
       if (id === sessionId) newChat()
       loadSessions()
     } catch {
-      setHistoryNote("Couldn't delete that chat. Please try again.")
+      setHistoryNote("Could not delete that chat. Try again.")
     }
   }
 

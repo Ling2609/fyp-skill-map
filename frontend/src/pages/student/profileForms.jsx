@@ -86,7 +86,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
       setNotes([res.data.skills_note, res.data.github_note].filter(Boolean))
       setFoundFor(projectKey(form))
     } catch (err) {
-      setError(errText(err, "Couldn't find skills right now. Type them yourself, or try again later."))
+      setError(errText(err, "Could not find skills right now. Enter them yourself, or try again later."))
       setFoundFor(projectKey(form))
     } finally { setBusy('') }
   }
@@ -101,17 +101,17 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
       onDone(res.data)
     } catch (err) {
       if (err.response?.status === 409) setDupe(err.response.data.detail)
-      else setError(errText(err, editing ? "Couldn't save the project" : "Couldn't add the project"))
+      else setError(errText(err, editing ? "Could not save the project" : "Could not add the project"))
     } finally { setBusy('') }
   }
   const [tried, setTried] = useState(false)
   const gh = form.github_url.trim(), demo = ctx.demo_url.trim(), team = ctx.team_size === '' ? null : Number(ctx.team_size)
   const boxNotes = {
-    'pf-name': !form.name.trim() && 'Type the project name',
-    'pf-description': descLength < MIN_DESCRIPTION && `Write at least ${MIN_DESCRIPTION} characters (${descLength} so far)`,
-    'pf-github': gh && !/^(https?:\/\/)?(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i.test(gh) && 'Use the address of one repository, e.g. https://github.com/your-name/your-project',
-    'pf-team': team !== null && !(Number.isInteger(team) && team >= 1 && team <= 50) && 'A number from 1 (on your own) to 50',
-    'pf-demo': demo && !FULL_URL.test(demo) && 'Use the full address, e.g. https://your-app.com',
+    'pf-name': !form.name.trim() && 'Enter the project name.',
+    'pf-description': descLength < MIN_DESCRIPTION && `Enter at least ${MIN_DESCRIPTION} characters (${descLength} entered).`,
+    'pf-github': gh && !/^(https?:\/\/)?(www\.)?github\.com\/[^/\s]+\/[^/\s]+/i.test(gh) && 'Enter the address of a single repository, for example https://github.com/your-name/your-project.',
+    'pf-team': team !== null && !(Number.isInteger(team) && team >= 1 && team <= 50) && 'Enter a number from 1 (on your own) to 50.',
+    'pf-demo': demo && !FULL_URL.test(demo) && 'Enter the full web address, for example https://your-app.com.',
   }
   const boxNote = (id) => (tried && boxNotes[id]) || ''
   const submit = (e) => {
@@ -137,7 +137,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
         <p className="flex justify-between text-xs mt-1.5">
           {/* 14 Oct (her FYP project found no skills: its description said what it does, not what it's built with) */}
           <span className={boxNote('pf-description') ? 'invisible' : descLength < MIN_DESCRIPTION ? 'text-amber-700' : 'text-gray-500'}>{descLength < MIN_DESCRIPTION
-            ? `Write at least ${MIN_DESCRIPTION} characters so skills can be found.`
+            ? `Enter at least ${MIN_DESCRIPTION} characters so that skills can be found.`
             : 'Name the tools you used (the language, framework, database) so SkillMap can find them in your words.'}</span>
           <span className="text-gray-500 tabular-nums shrink-0 ml-3">{form.description.length} / 3000</span>
         </p>
@@ -241,11 +241,11 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
       const res = await api.post('/profile/certifications/suggest', { cert_name: form.cert_name.trim(), issuer: form.issuer.trim() })
       const found = res.data.skills || []
       if (found.length) { addChips(found); setSuggested(true) }
-      else if (res.data.failed) setNote("Couldn't suggest skills right now. You can add them yourself, or try again later.")
+      else if (res.data.failed) setNote("Could not suggest skills right now. You can add them yourself, or try again later.")
       else setNote("SkillMap doesn't know this certificate well enough to suggest skills. Type the skills shown on your certificate (or its Credly badge) in the box above.")
       setTriedSuggest(true)
     } catch (err) {
-      setError(errText(err, "Couldn't suggest skills right now. You can add them yourself."))
+      setError(errText(err, "Could not suggest skills right now. You can add them yourself."))
       setTriedSuggest(true)
     } finally { setBusy('') }
   }
@@ -259,9 +259,9 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
   const [tried, setTried] = useState(false)
   const credly = form.credly_url.trim()
   const notes = {
-    'cf-name': !form.cert_name.trim() && 'Type the certificate name',
-    'cf-issuer': !form.issuer.trim() && 'Type who issued it',
-    'cf-credly': credly && !/^https:\/\/(www\.)?credly\.com\/\S+$/i.test(credly) && 'Use a credly.com badge link, e.g. https://www.credly.com/badges/..., or leave it empty',
+    'cf-name': !form.cert_name.trim() && 'Enter the certificate name.',
+    'cf-issuer': !form.issuer.trim() && 'Enter the issuing organisation.',
+    'cf-credly': credly && !/^https:\/\/(www\.)?credly\.com\/\S+$/i.test(credly) && 'Enter a credly.com badge link, for example https://www.credly.com/badges/..., or leave this field empty.',
   }
   const boxNote = (id) => (tried && notes[id]) || ''
   const submit = (e) => {
@@ -280,7 +280,7 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
       onDone(res.data)
     } catch (err) {
       if (err.response?.status === 409) setDupe(err.response.data.detail)
-      else setError(errText(err, editing ? "Couldn't save the certificate" : "Couldn't add the certificate"))
+      else setError(errText(err, editing ? "Could not save the certificate" : "Could not add the certificate"))
     } finally { setBusy('') }
   }
 
@@ -366,11 +366,11 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
                                                               description: form.description.trim() })
       const found = res.data.skills || []
       if (found.length) addChips(found)
-      else if (res.data.failed) setNote("Couldn't suggest skills right now. You can add them yourself, or try again later.")
+      else if (res.data.failed) setNote("Could not suggest skills right now. You can add them yourself, or try again later.")
       else setNote('No particular skill found for this award. That is normal for awards like a dean\'s list. Add skills yourself if it shows some.')
       setTriedSuggest(true)
     } catch (err) {
-      setError(errText(err, "Couldn't suggest skills right now. You can add them yourself."))
+      setError(errText(err, "Could not suggest skills right now. You can add them yourself."))
       setTriedSuggest(true)
     } finally { setBusy('') }
   }
@@ -384,9 +384,9 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
 
   const [tried, setTried] = useState(false)
   const notes = {
-    'af-title': !form.title.trim() && 'Type the award title',
-    'af-issuer': !form.issuer.trim() && 'Type who gave it',
-    'af-date': form.award_date && form.award_date > MONTH_NOW() && 'Pick a month that has already started',
+    'af-title': !form.title.trim() && 'Enter the award title.',
+    'af-issuer': !form.issuer.trim() && 'Enter the awarding organisation.',
+    'af-date': form.award_date && form.award_date > MONTH_NOW() && 'Select a month that has already started.',
   }
   const boxNote = (id) => (tried && notes[id]) || ''
   const submit = (e) => {
@@ -405,7 +405,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
       onDone(res.data)
     } catch (err) {
       if (err.response?.status === 409) setDupe(err.response.data.detail)
-      else setError(errText(err, editing ? "Couldn't save the award" : "Couldn't add the award"))
+      else setError(errText(err, editing ? "Could not save the award" : "Could not add the award"))
     } finally { setBusy('') }
   }
 
@@ -487,7 +487,7 @@ export function StudyFields({ options, value, onChange }) {
         <label htmlFor="study-programme" className="block text-xs font-medium text-gray-600 mb-1.5">Programme <span className="text-red-400">*</span></label>
         <select id="study-programme" value={value.programme_id ?? ''} className={inputCls} required
           onChange={e => onChange({ programme_id: e.target.value ? Number(e.target.value) : null, intake_id: null })}>
-          <option value="" disabled>Pick your programme</option>
+          <option value="" disabled>Select your programme</option>
           {options.programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
         {/* 27 Nov (her review): a closed box cuts a long name ("…with a specialism i"); the full name shows under it */}
@@ -498,7 +498,7 @@ export function StudyFields({ options, value, onChange }) {
         <select id="study-intake" value={value.intake_id ?? ''} className={inputCls} disabled={!programme || !programme.intakes.length}
           required={!!programme?.intakes.length}
           onChange={e => onChange({ ...value, intake_id: e.target.value ? Number(e.target.value) : null })}>
-          <option value="" disabled>{programme && !programme.intakes.length ? 'No intakes yet' : 'Pick your intake'}</option>
+          <option value="" disabled>{programme && !programme.intakes.length ? 'No intakes yet' : 'Select your intake'}</option>
           {programme?.intakes.map(i => <option key={i.id} value={i.id}>{intakeLabel(i)}</option>)}
         </select>
         {programme && !programme.intakes.length && <p className="text-xs text-gray-500 mt-1.5">The career office hasn't added intakes yet. You can pick it later.</p>}
@@ -522,7 +522,7 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
   useEffect(() => {
     api.get('/profile/study')
       .then(res => { setOptions(res.data); setStudy({ programme_id: res.data.programme_id, intake_id: res.data.intake_id }) })
-      .catch(() => setError("Couldn't load the programmes. Please try again."))
+      .catch(() => setError("Could not load the programmes. Try again."))
   }, [])
 
   const changed = !!options && (study.programme_id !== options.programme_id || study.intake_id !== options.intake_id)
@@ -541,7 +541,7 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
     try { await api.put('/profile/study', { ...study, remove_grades: removeGrades }); onDone(study) }
     catch (err) {
       if (err.response?.status === 409 && err.response.data?.detail?.modules) setLeaving(err.response.data.detail)
-      else setError(errText(err, "Couldn't save. Please try again."))
+      else setError(errText(err, "Could not save. Try again."))
     }
     finally { setBusy(false) }
   }
@@ -633,12 +633,12 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
         organisation: form.organisation.trim(), description: form.description.trim() })
       const found = (res.data.skills || []).map(x => x.name)
       if (found.length) addChips(found, false)
-      else if (res.data.too_short) setNote(`Write a sentence about what you did (at least ${MIN_DESCRIPTION} characters) so skills can be suggested, or add them yourself.`)
-      else if (res.data.failed) setNote("Couldn't suggest skills right now. You can add them yourself, or try again later.")
+      else if (res.data.too_short) setNote(`Enter a sentence about what you did (at least ${MIN_DESCRIPTION} characters) so that skills can be suggested, or add them yourself.`)
+      else if (res.data.failed) setNote("Could not suggest skills right now. You can add them yourself, or try again later.")
       else setNote('No skills found in what you wrote. Name the tools you used and what you did, or add skills yourself.')
       setTriedSuggest(true)
     } catch (err) {
-      setError(errText(err, "Couldn't suggest skills right now. You can add them yourself."))
+      setError(errText(err, "Could not suggest skills right now. You can add them yourself."))
       setTriedSuggest(true)
     } finally { setBusy('') }
   }
@@ -655,18 +655,18 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
       onDone(res.data)
     } catch (err) {
       if (err.response?.status === 409) setDupe(err.response.data.detail)
-      else setError(errText(err, "Couldn't save. Please try again."))
+      else setError(errText(err, "Could not save. Try again."))
     } finally { setBusy('') }
   }
   const [tried, setTried] = useState(false)
   const now = MONTH_NOW(), end = form.ongoing ? '' : form.end_month, still = work ? 'I still work here' : 'I still do this'
   const notes = {
-    'xf-role': !form.role.trim() && (work ? 'Type the job title' : 'Type your role'),
-    'xf-org': !form.organisation.trim() && (work ? 'Type the company' : 'Type the club, event or organisation'),
-    'xf-start': !form.start_month ? 'Pick the month you started' : form.start_month > now && 'Pick a month that has already started',
-    'xf-end': !form.ongoing && (!end ? `Pick the month you finished, or tick '${still}'`
-      : end < form.start_month ? 'This is before the start month'
-      : end > now && `Pick a month that has already started, or tick '${still}'`),
+    'xf-role': !form.role.trim() && (work ? 'Enter the job title.' : 'Enter your role.'),
+    'xf-org': !form.organisation.trim() && (work ? 'Enter the company name.' : 'Enter the club, event or organisation.'),
+    'xf-start': !form.start_month ? 'Select the month you started.' : form.start_month > now && 'Select a month that has already started.',
+    'xf-end': !form.ongoing && (!end ? `Select the month you finished, or tick '${still}'.`
+      : end < form.start_month ? 'The end month cannot be before the start month.'
+      : end > now && `Select a month that has already started, or tick '${still}'.`),
   }
   const boxNote = (id) => (tried && notes[id]) || ''
   const submit = (e) => {

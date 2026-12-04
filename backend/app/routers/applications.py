@@ -345,7 +345,7 @@ def update_outside(oid: int, data: OutsideStatusIn, student: User = Depends(requ
                    db: Session = Depends(get_db)):
     o, job = _own_outside(oid, student, db)
     if data.status not in OUTSIDE_STATUS:
-        raise HTTPException(status_code=400, detail="Pick a status from the list.")
+        raise HTTPException(status_code=400, detail="Select a status from the list.")
     if data.status != o.status:
         o.status, o.status_changed_at = data.status, datetime.now(timezone.utc)
         db.commit()

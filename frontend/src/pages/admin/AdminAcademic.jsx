@@ -93,7 +93,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
   useEffect(() => {
     let cancelled = false     // the component is keyed by module id, so a new module starts with fresh state
     api.get(`/admin/modules/${id}`).then(res => { if (!cancelled) { setMod(res.data); setDraft(res.data.description) } })
-      .catch(err => { if (!cancelled) setError(errText(err, "Couldn't load this module.")) })
+      .catch(err => { if (!cancelled) setError(errText(err, "Could not load this module.")) })
     return () => { cancelled = true }
   }, [id])
 
@@ -101,7 +101,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
     setBusy(what); setError('')
     return request()
       .then(res => { setMod(res.data); setDraft(res.data.description); onChanged(res.data); after?.(res.data) })
-      .catch(err => setError(errText(err, "Couldn't save that. Try again.")))
+      .catch(err => setError(errText(err, "Could not save that. Try again.")))
       .finally(() => setBusy(''))
   }
 
@@ -269,7 +269,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
     setSaving(true); setError('')
     api.put(`/admin/intakes/${sel.id}`, { other_codes: codesDraft })
       .then(res => { setIntakes(res.data); setCodesDraft(null) })
-      .catch(err => setError(errText(err, "Couldn't save the later codes.")))
+      .catch(err => setError(errText(err, "Could not save the later codes.")))
       .finally(() => setSaving(false))
   }
   // the group's code in each year: Year 1 is the intake's own code; APU2F… / APU3F… are its later codes
@@ -288,7 +288,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
   const remove = (i) => {
     setError('')
     api.delete(`/admin/intakes/${i.id}`).then(res => { setIntakes(res.data); setPicked(null) })
-      .catch(err => setError(errText(err, "Couldn't delete the intake.")))
+      .catch(err => setError(errText(err, "Could not delete the intake.")))
   }
   const years = plan ? [...new Set(plan.map(m => m.year))].sort() : []
   const TYPES = [['common', 'common'], ['specialised', 'specialised'], ['elective', 'elective']]
@@ -397,7 +397,7 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [tried, setTried] = useState(false)       // 4 Dec: notes under each box after Add intake is pressed
-  const notes = { 'intake-code': code.trim().length < 3 && 'Type the intake code (3+ characters)', 'intake-start': !start && 'Pick the start date' }
+  const notes = { 'intake-code': code.trim().length < 3 && 'Enter the intake code (at least 3 characters).', 'intake-start': !start && 'Select the start date.' }
   const note = (id) => (tried && notes[id]) || ''
   const add = (e) => {
     e.preventDefault()
@@ -406,7 +406,7 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
     api.post('/admin/intakes', { programme_id: programmeId, code, start_date: start, other_codes: others,
       copy_from: copyFrom === '' ? null : Number(copyFrom) })
       .then(res => onAdded(res.data.intakes))
-      .catch(err => setError(errText(err, "Couldn't add the intake.")))
+      .catch(err => setError(errText(err, "Could not add the intake.")))
       .finally(() => setBusy(false))
   }
   const field = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500'
@@ -480,7 +480,7 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
     setBusy(true); setError('')
     api.post('/admin/list/modules', { ...scope, module_id: m.id, year: Number(year || m.year), type: type || m.type })
       .then(() => onAdded(m))
-      .catch(err => setError(errText(err, "Couldn't add the module.")))
+      .catch(err => setError(errText(err, "Could not add the module.")))
       .finally(() => setBusy(false))
   }
   const field = 'px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500'
@@ -491,24 +491,33 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
         className="bg-white rounded-2xl shadow-xl w-full max-w-xl max-h-[80vh] flex flex-col">
         <div className="px-6 pt-5 pb-4 border-b border-slate-200">
           <h2 id="add-module-title" className="text-base font-semibold text-slate-900">Add a module to {scopeLabel}</h2>
-          <p className="text-sm text-slate-500 mt-1">Pick one from the catalogue: it keeps its description and skills.</p>
+          <p className="text-sm text-slate-500 mt-1">Select a module from the catalogue. It keeps its description and skills.</p>
           <div className="mt-3"><SearchBox value={q} onChange={setQ} label="Search the catalogue" placeholder="Search by name or code" /></div>
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-            <span>Add as</span>
-            <select aria-label="Year" value={year} onChange={e => setYear(e.target.value)} className={field}>
-              <option value="">Catalogue year</option>
-              {[1, 2, 3, 4].map(y => <option key={y} value={y}>Year {y}</option>)}
-            </select>
-            <select aria-label="Type" value={type} onChange={e => setType(e.target.value)} className={field}>
-              <option value="">Catalogue type</option>
-              <option value="common">Common</option><option value="specialised">Specialised</option><option value="elective">Elective</option>
-            </select>
-          </div>
-          <p className="text-xs text-slate-500 mt-1.5">Catalogue year and type are those shown under each module. Change them only if this intake teaches it differently.</p>
+          {/* 4 Dec (her review): Year and Type as two labelled boxes side by side, the same width, instead of a wrapping row */}
+          <fieldset className="mt-3 m-0 p-0 border-0 min-w-0">
+            <legend className="p-0 mb-1.5 text-xs font-medium text-slate-600">Add to this intake as</legend>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="min-w-0">
+                <label htmlFor="add-module-year" className="block text-xs text-slate-500 mb-1">Year</label>
+                <select id="add-module-year" value={year} onChange={e => setYear(e.target.value)} className={`${field} w-full`}>
+                  <option value="">As listed</option>
+                  {[1, 2, 3, 4].map(y => <option key={y} value={y}>Year {y}</option>)}
+                </select>
+              </div>
+              <div className="min-w-0">
+                <label htmlFor="add-module-type" className="block text-xs text-slate-500 mb-1">Type</label>
+                <select id="add-module-type" value={type} onChange={e => setType(e.target.value)} className={`${field} w-full`}>
+                  <option value="">As listed</option>
+                  <option value="common">Common</option><option value="specialised">Specialised</option><option value="elective">Elective</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+          <p className="text-xs text-slate-500 mt-1.5">As listed: the year and type shown under each module below. Change them only if this intake teaches the module differently.</p>
         </div>
         <ul className="flex-1 overflow-y-auto px-6 py-3 flex flex-col gap-2" aria-label="Catalogue results">
-          {shownResults === null && <li className="text-sm text-slate-500 py-2">Type at least two letters.</li>}
-          {shownResults?.length === 0 && <li className="text-sm text-slate-500 py-2">Nothing found. Create it as a new module instead.</li>}
+          {shownResults === null && <li className="text-sm text-slate-500 py-2">Enter at least two letters to search.</li>}
+          {shownResults?.length === 0 && <li className="text-sm text-slate-500 py-2">No module found. Create it as a new module instead.</li>}
           {shownResults?.map(m => (
             <li key={m.id} className={`flex items-center justify-between gap-3 px-3 py-2.5 border border-slate-200 rounded-lg ${m.in_list ? 'text-slate-500' : ''}`}>
               <span className="min-w-0">
@@ -523,8 +532,8 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
           ))}
         </ul>
         {error && <p role="alert" className="px-6 text-sm text-rose-600">{error}</p>}
-        <div className="flex justify-between gap-2 px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
-          <button type="button" onClick={onNew} className="text-sm font-medium text-blue-700 hover:underline">Not in the catalogue? Create a new module</button>
+        <div className="flex items-center justify-between gap-3 px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
+          <button type="button" onClick={onNew} className="min-w-0 text-left text-sm font-medium text-blue-700 hover:underline">Not in the catalogue? Create a new module</button>
           <button type="button" onClick={onCancel} disabled={busy}
             className="px-4 py-2 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Close</button>
         </div>
@@ -596,7 +605,7 @@ export default function AdminAcademic() {
     return api.get('/admin/academic', {
       params: intakeParam ? { intake_id: intakeParam } : programmeParam ? { programme_id: programmeParam } : {} })
       .then(res => { if (isLatest()) setData(res.data); return res.data })
-      .catch(err => { if (isLatest()) setError(errText(err, "Couldn't load the academic structure. Is the backend running?")) })
+      .catch(err => { if (isLatest()) setError(errText(err, "Could not load the academic structure. Check that the server is running.")) })
   }, [programmeParam, intakeParam, startLoad])
   useEffect(() => { reload() }, [reload])
   const programmeId = data?.programme.id
@@ -624,7 +633,7 @@ export default function AdminAcademic() {
       set({ m: String(res.data.id), show: '' })
       window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
     }))
-      .catch(err => setFormError(errText(err, "Couldn't save the module.")))
+      .catch(err => setFormError(errText(err, "Could not save the module.")))
       .finally(() => setFormBusy(false))
   }
   const confirmRemove = () => {
@@ -634,7 +643,7 @@ export default function AdminAcademic() {
         setRemoving(null); setNotice(''); set({ m: '' })
         window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
       }))
-      .catch(err => setFormError(errText(err, "Couldn't remove the module.")))
+      .catch(err => setFormError(errText(err, "Could not remove the module.")))
       .finally(() => setFormBusy(false))
   }
 
@@ -643,7 +652,7 @@ export default function AdminAcademic() {
   // "Put back" a module the intake before had (same year and type as there)
   const putBack = (m) => api.post('/admin/list/modules', { ...scope, module_id: m.id, year: m.year,
     type: m.type.toLowerCase() }).then(() => reload().then(() => set({ m: String(m.id) })))
-    .catch(err => setNotice(errText(err, "Couldn't put it back.")))
+    .catch(err => setNotice(errText(err, "Could not put it back.")))
   const toReview = modules.filter(m => !m.reviewed).length
   const shown = useMemo(() => {
     const words = q.trim().toLowerCase()

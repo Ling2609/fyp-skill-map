@@ -45,7 +45,7 @@ function RoleRoute({ children, roles }) {
   if (!user && serverDown) return (
     <div className="min-h-[calc(100dvh-var(--bar-h))] flex items-center justify-center bg-slate-100 p-4">
       <div className="bg-white rounded-xl shadow p-6 text-center max-w-sm">
-        <p className="font-semibold text-slate-800">Can't reach the server</p>
+        <p className="font-semibold text-slate-800">Cannot reach the server</p>
         <p className="text-sm text-slate-500 mt-1">You're still signed in. Check that the backend is running, then retry.</p>
         <button type="button" onClick={retryConnection} disabled={retrying} aria-busy={retrying}
           className="mt-4 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-65"><span role="status">{retrying ? <Busy>Retrying…</Busy> : 'Retry'}</span></button>

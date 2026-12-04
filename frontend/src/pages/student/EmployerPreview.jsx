@@ -26,14 +26,14 @@ export default function EmployerPreview() {
   const [view, setView] = useState('sent')      // 21 Oct: after applying, what she sent or her latest profile
   useEffect(() => {
     const url = jobId ? `/applications/job/${encodeURIComponent(jobId)}/preview?view=${view}` : '/profile/preview'
-    api.get(url).then(res => setData(res.data)).catch(err => setError(errText(err, "Couldn't load the preview.")))
+    api.get(url).then(res => setData(res.data)).catch(err => setError(errText(err, "Could not load the preview.")))
   }, [jobId, view])
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate(jobId ? `/jobs/${encodeURIComponent(jobId)}` : '/profile'))
   const send = () => {
     setSending(true); setError('')
     api.post('/applications', { job_id: jobId })
       .then(() => { window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED)); back() })
-      .catch(err => { setError(errText(err, "Couldn't send your application. Try again.")); setSending(false) })
+      .catch(err => { setError(errText(err, "Could not send your application. Try again.")); setSending(false) })
   }
   const s = data?.student
   const company = data?.company || 'the employer'
