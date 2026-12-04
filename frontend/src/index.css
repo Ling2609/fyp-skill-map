@@ -2846,3 +2846,5 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
     inset: min(0px, calc((100% - 24px) / 2)); }
   #main span > button[aria-label^="Remove"]::after, .chip-x::after { content: ''; position: absolute; inset: -4px -6px -4px -2px; }
 }
+/* 4 Dec: the Post a job error box reads left-to-right like FormError, even where the hint beside the button is right-aligned */
+.post-form-actions .post-read-help.pj-read-error { text-align: left; }

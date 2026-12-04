@@ -424,7 +424,8 @@ export default function PostJob() {
               <div className="post-read-action flex flex-wrap items-center justify-end gap-3 ml-auto min-w-0">
               {/* 25 Nov: a reading error (incl. the AI usage limit) shows here, beside the button, instead of below the
                   card where a short laptop screen cut it off */}
-              {error ? <p id="pj-read-help" role="alert" className="post-read-help text-sm font-medium text-rose-700">{error}</p> : (
+              {/* 4 Dec (her review): the same pink box as the profile pop-ups (FormError), so every form-wide error looks alike */}
+              {error ? <p id="pj-read-help" role="alert" className="post-read-help pj-read-error text-xs font-medium text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p> : (
               <p id="pj-read-help" className="post-read-help text-xs text-muted">
                 {cantRead ? 'SkillMap reads the skills from your ad for you to check.' : 'Your ad is ready for the skills check.'}
               </p>)}
