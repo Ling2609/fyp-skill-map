@@ -62,7 +62,7 @@ def get_modules(db: Session = Depends(get_db), user: User = Depends(get_current_
 
 
 @router.get("/{code}")
-def get_module(code: str, db: Session = Depends(get_db)):
+def get_module(code: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):   # 4 Dec (audit): signed-in only, like every other route
     """Get a single module by code with its skills."""
     mod = db.query(Module).filter(Module.code == code).first()
     if not mod:

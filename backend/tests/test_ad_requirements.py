@@ -174,3 +174,20 @@ def test_skills_gained_in_the_role_are_listed_not_counted(client, users):
     assert {g["job_skill"]: g["has"] for g in gap["learn_on_job"]} == {"SAP": False, "Jira": True}
     assert gap["summary"]["job_skills_total"] == 1                                   # only Python counts
     assert not {"SAP", "Jira"} & {m["job_skill"] for m in gap["missing_skills"] + gap["matched_skills"]}
+
+
+def test_a_group_with_mixed_levels_is_one_requirement():
+    # 4 Dec (audit): "C# (required) or Python (preferred)" is one requirement, met by either skill
+    from app.services.job_requirements import JobSkillItem, score_job, units
+    items = [JobSkillItem("C#", "c#", "required", "hard", "g1"), JobSkillItem("Python", "python", "preferred", "hard", "g1"),
+             JobSkillItem("SQL", "sql", "required", "hard")]
+    assert units(items, "core") == [[0, 1], [2]]
+    assert units(items, "bonus") == []
+    sc = score_job(items, [False, True, True])          # a Python-only student who also has SQL
+    assert (sc["matched"], sc["total"]) == (2, 2)
+
+
+def test_a_group_of_one_level_stays_at_that_level():
+    from app.services.job_requirements import JobSkillItem, units
+    items = [JobSkillItem("Java", "java", "preferred", "hard", "g2"), JobSkillItem("Go", "go", "preferred", "hard", "g2")]
+    assert units(items, "bonus") == [[0, 1]] and units(items, "core") == []

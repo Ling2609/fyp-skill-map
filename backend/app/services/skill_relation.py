@@ -36,7 +36,16 @@ CANDIDATE_FLOOR = 0.55     # below: never the same skill on either blind set; th
 CACHE_FILE = "data/relation_cache.json"
 BATCH = 64
 MAX_LEN = 64
-SATISFIES = 0              # class order of the training notebook: SATISFIES, RELATED, NOT
+SATISFIES = 0              # class order of the training notebook: SATISFIES, RELATED, NOT (checked on load, below)
+
+
+def _satisfies_index(model) -> int | None:
+    """4 Dec (audit): the column of SATISFIES, read from the model's own labels (config.id2label). The two older model
+    folders say LABEL_0..2, so a wrong RELATION_MODEL_DIR would otherwise be read at column 0 without any warning.
+    None = the labels do not name SATISFIES: the model is refused."""
+    labels = {int(k): str(v).strip().upper() for k, v in (getattr(model.config, "id2label", None) or {}).items()}
+    hits = [i for i, v in labels.items() if v == "SATISFIES"]
+    return hits[0] if len(hits) == 1 else None
 
 _lock = threading.Lock()
 _model = None              # [(tokeniser, model), ...] once loaded (one per seed); False = could not load
@@ -74,6 +83,12 @@ def _load():
         _model = [(AutoTokenizer.from_pretrained(f, local_files_only=True),  # local model folder only (local_files_only=True), nothing downloaded  # nosec B615
                    AutoModelForSequenceClassification.from_pretrained(f, local_files_only=True).eval())  # local model folder only (local_files_only=True), nothing downloaded  # nosec B615
                   for f in folders]
+        found = {_satisfies_index(m) for _, m in _model}
+        if found != {SATISFIES}:
+            print(f"[relation] {path}: the model's labels do not put SATISFIES at column {SATISFIES} ({found}). "
+                  f"Using the cosine >= 0.7 rule")
+            _model = False
+            return _model
         print(f"[relation] model loaded: {os.path.basename(os.path.normpath(path))}"
               f"{f' ({len(folders)} seeds averaged)' if len(folders) > 1 else ''}, cut-off {cutoff()}")
     except Exception as e:                      # a broken download must not take the app down

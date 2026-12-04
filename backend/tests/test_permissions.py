@@ -36,3 +36,9 @@ def test_grades_follow_the_students_switch(client, users, post_job, db):
     p = client.get(f"/employer/applications/{app_id}", headers=users.h(employer)).json()
     assert p["student"]["show_grades_to_employers"] is False
     assert all(not m.get("grade") for m in (p["fit"] or {}).get("matched", []))
+
+
+def test_module_routes_need_a_sign_in(client):
+    # 4 Dec (audit): these two were the only routes open without signing in
+    assert client.get("/modules/CT001-3-1").status_code == 401
+    assert client.get("/recommend/profile/CT001-3-1").status_code == 401

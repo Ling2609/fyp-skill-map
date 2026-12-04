@@ -73,10 +73,21 @@ def job_skill_items(rows) -> list[JobSkillItem]:
 
 
 def units(items: list[JobSkillItem], tier: str) -> list[list[int]]:
-    """Requirements of one tier as lists of item indexes: an either-or group is one unit, others alone."""
+    """Requirements of one tier as lists of item indexes: an either-or group is one unit, others alone.
+    4 Dec (audit): an ad can mix levels inside one group ("C# (required) or Python (preferred)"). The group is one
+    requirement at its strongest level (required > unspecified > preferred), so a student with either skill has it;
+    before, the group was split in two and a Python-only student got 1 of 2 instead of 2 of 2."""
+    rank = {"core": 3, "duty": 2, "bonus": 1}
+    group_tier = {}
+    for it in items:
+        if it.group and it.tier in rank:
+            g = it.group.lower()
+            if rank[it.tier] > rank.get(group_tier.get(g), 0):
+                group_tier[g] = it.tier
     out, by_group = [], {}
     for i, it in enumerate(items):
-        if it.tier != tier:
+        own = group_tier.get(it.group.lower(), it.tier) if it.group and it.tier in rank else it.tier
+        if own != tier:
             continue
         if it.group:
             g = it.group.lower()

@@ -550,7 +550,7 @@ def career_fit(db: Session = Depends(get_db), current_user: User = Depends(get_c
 
 
 @router.get("/profile/{module_code}")
-def get_module_skills(module_code: str, db: Session = Depends(get_db)):
+def get_module_skills(module_code: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):   # 4 Dec (audit): signed-in only
     module = db.query(Module).filter(Module.code == module_code).first()
     if not module:
         raise HTTPException(status_code=404, detail="Module not found")
