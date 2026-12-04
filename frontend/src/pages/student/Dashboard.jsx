@@ -675,7 +675,7 @@ export default function Dashboard() {
       .catch(err => {
         if (!isLatest()) return
         if (err.response?.status === 400) setEmptyProfile(true)   // nothing in the profile yet
-        else setLoadError("Could not load your dashboard. Check that the server is running, then refresh the page.")
+        else setLoadError("Could not load your dashboard. Refresh the page, or try again later.")
       })
   }, [start])
 

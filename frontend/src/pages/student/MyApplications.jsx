@@ -292,7 +292,7 @@ function SectionHead({ id, title, n, kind, more }) {
       <h2 id={id}>{title} <span className="src-n">{n}</span></h2>
       {kind === 'live'
         ? <span className="src-badge live"><i aria-hidden="true" />Live · updates as the employer acts</span>
-        : <span className="src-badge self">You update these · their employers can&apos;t see SkillMap</span>}
+        : <span className="src-badge self">You update these · their employers cannot see SkillMap</span>}
       {more}
     </div>
   )
@@ -497,9 +497,9 @@ function HowItWorks() {
         <ol>
           <li><b>Viewed:</b> the employer opened your application.</li>
           <li><b>Shortlisted:</b> they want to talk. Watch your email, and your phone if you added one.</li>
-          <li><b>Decided:</b> by the date on the ad. You&apos;ll see it here; SkillMap doesn&apos;t email decisions.</li>
+          <li><b>Decided:</b> by the date on the ad. You will see it here; SkillMap does not email decisions.</li>
         </ol>
-        <p className="how-fine">Jobs on other sites don&apos;t update by themselves: change their status when you hear back.</p>
+        <p className="how-fine">Jobs on other sites do not update by themselves: change their status when you hear back.</p>
         <button type="button" popoverTarget="how-apps" popoverTargetAction="hide" className="how-ok">Got it</button>
       </div>
     </>

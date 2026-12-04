@@ -136,7 +136,7 @@ def test_delete_can_be_retried_after_postgres_fails(client, users, db, monkeypat
     student = users.student()
     sid = users.ids[student]
     r = client.post("/auth/me/delete", headers=users.h(student), json={"password": PASSWORD})
-    assert r.status_code == 500 and "try again" in r.json()["detail"]
+    assert r.status_code == 500 and "try again" in r.json()["detail"].lower()
     assert sql(db, "select count(*) from users where id=:i", i=sid).scalar() == 1      # rolled back: account intact
     monkeypatch.setattr(auth, "delete_student_data", real)
     r = client.post("/auth/me/delete", headers=users.h(student), json={"password": PASSWORD})

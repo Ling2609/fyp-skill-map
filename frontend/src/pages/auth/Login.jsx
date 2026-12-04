@@ -19,9 +19,9 @@ export default function Login() {
   const expiredReason = new URLSearchParams(location.search).get('expired')
   const sessionExpired = !!expiredReason
   const [error, setError] = useState(!sessionExpired ? ''
-    : expiredReason === 'password' ? 'Your password was changed, so you were signed out. Please sign in again.'
-    : expiredReason === 'deactivated' ? 'This account has been deactivated. Please contact the career office.'
-    : 'Your session has expired. Please sign in again.')
+    : expiredReason === 'password' ? 'Your password was changed, so you were signed out. Sign in again.'
+    : expiredReason === 'deactivated' ? 'This account has been deactivated. Contact the career office.'
+    : 'Your session has expired. Sign in again.')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   // 13 Oct: after "Delete my account" the page opens as /login?deleted=1 (a fresh load, so no navigate state)
@@ -54,7 +54,7 @@ export default function Login() {
         return
       }
       setError(err.response?.data?.detail
-        || (err.response ? 'The username or password is incorrect.' : 'Cannot reach the server. Check that it is running, then try again.'))
+        || (err.response ? 'The username or password is incorrect.' : 'Cannot connect to SkillMap. Check your internet connection, then try again.'))
     } finally {
       setLoading(false)
     }
@@ -122,7 +122,7 @@ export default function Login() {
 
       <div className="mt-1 flex flex-col gap-2 border-t border-line pt-3.5 text-center">
         <p className="m-0 text-small text-muted">
-          Don&apos;t have an account?{' '}
+          New to SkillMap?{' '}
           <Link to="/register" className="font-semibold text-accent hover:underline">Create account</Link>
         </p>
         {/* 14 Oct: the notice can be read at any time, not only at sign-up (NN/g: a link on every entry page) */}

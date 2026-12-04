@@ -236,7 +236,7 @@ export function ApplicantCards({ s, fit, withFit = true, you, aside }) {
         <Section title="Strongest modules" first={10} cols={2} items={s.strongest_modules} empty="No module grades yet."
           sub={`${withFit ? "The ones that teach this job's skills first. " : ''}${s.show_grades_to_employers
             ? (you ? 'Your grades are shown to employers.' : 'Grades shown because the student allows it.')
-            : (you ? 'Your grades are hidden from employers.' : "The student doesn't share grades.")}`}
+            : (you ? 'Your grades are hidden from employers.' : "The student does not share grades.")}`}
           render={(m) => (
             <div className="py-1.5 border-b border-slate-100">
               <p className="flex justify-between gap-3 text-sm text-slate-700"><span>{m.name}</span>{m.grade && <span className="font-semibold">{m.grade}</span>}</p>

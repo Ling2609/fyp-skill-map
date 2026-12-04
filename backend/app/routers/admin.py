@@ -334,7 +334,7 @@ class Reason(BaseModel):
     reason: str = Field(default="", max_length=300)
 
 
-REASON_NEEDED = "Please give a short reason (it is kept in the account's history)."
+REASON_NEEDED = "Give a short reason (it is kept in the account's history)."
 
 
 def _reason(body: Reason | None, required: bool) -> str | None:
@@ -355,9 +355,9 @@ def _target(user_id: int, db: Session, admin: User) -> User:
     if not user:
         raise HTTPException(status_code=404, detail="User not found.")
     if user.id == admin.id:
-        raise HTTPException(status_code=400, detail="You can't change your own account here.")
+        raise HTTPException(status_code=400, detail="You cannot change your own account here.")
     if user.email_verified_at is None:   # 23 Nov: the rule itself, not just a hidden row (a direct request too)
-        raise HTTPException(status_code=409, detail="This account hasn't verified its email yet.")
+        raise HTTPException(status_code=409, detail="This account has not verified its email yet.")
     return user
 
 
@@ -391,7 +391,7 @@ def deactivate_user(user_id: int, body: Reason | None = None, db: Session = Depe
     """Signs the user out on their next request and blocks sign-in; nothing is deleted."""
     user = _target(user_id, db, admin)
     if user.role == UserRole.admin:
-        raise HTTPException(status_code=400, detail="Admin accounts can't be deactivated here.")
+        raise HTTPException(status_code=400, detail="Admin accounts cannot be deactivated here.")
     if not user.is_active:
         raise HTTPException(status_code=400, detail="This account is already deactivated.")
     reason = _reason(body, required=True)

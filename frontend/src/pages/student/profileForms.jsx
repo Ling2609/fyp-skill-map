@@ -243,7 +243,7 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
       const found = res.data.skills || []
       if (found.length) { addChips(found); setSuggested(true) }
       else if (res.data.failed) setNote("Could not suggest skills right now. You can add them yourself, or try again later.")
-      else setNote("SkillMap doesn't know this certificate well enough to suggest skills. Type the skills shown on your certificate (or its Credly badge) in the box above.")
+      else setNote("SkillMap does not know this certificate well enough to suggest skills. Type the skills shown on your certificate (or its Credly badge) in the box above.")
       setTriedSuggest(true)
     } catch (err) {
       setError(errText(err, "Could not suggest skills right now. You can add them yourself."))
@@ -455,7 +455,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
             placeholder={skills.length ? 'Add another' : 'e.g. Teamwork, Mobile App Development'}
             className="flex-1 min-w-40 text-sm py-0.5 placeholder-gray-300 focus:outline-none" />
         </div>
-        <p className="text-xs text-gray-500 mt-1.5">Suggested by AI from the title and description. Remove any that don't fit.</p>
+        <p className="text-xs text-gray-500 mt-1.5">Suggested by AI from the title and description. Remove any that do not fit.</p>
         {note && <WarnNotice className="mt-2">{note}</WarnNotice>}
       </div>
       <FormError text={error} />
@@ -502,7 +502,7 @@ export function StudyFields({ options, value, onChange }) {
           <option value="" disabled>{programme && !programme.intakes.length ? 'No intakes yet' : 'Select your intake'}</option>
           {programme?.intakes.map(i => <option key={i.id} value={i.id}>{intakeLabel(i)}</option>)}
         </select>
-        {programme && !programme.intakes.length && <p className="text-xs text-gray-500 mt-1.5">The career office hasn't added intakes yet. You can pick it later.</p>}
+        {programme && !programme.intakes.length && <p className="text-xs text-gray-500 mt-1.5">The career office has not added intakes yet. You can pick it later.</p>}
         {/* 10 Oct: each intake has its own module list, so the intake decides which modules the student sees */}
         {!!programme?.intakes.length && <p className="text-xs text-gray-500 mt-1.5">As on your timetable, e.g. APU3F2605CS(DA)</p>}
       </div>
@@ -735,7 +735,7 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
             placeholder={skills.length ? 'Add another' : 'e.g. Spring Boot, Teamwork'}
             className="flex-1 min-w-40 text-sm py-0.5 placeholder-gray-300 focus:outline-none" />
         </div>
-        <p className="text-xs text-gray-500 mt-1.5">Suggested from your own words only. Remove any that don't fit.</p>
+        <p className="text-xs text-gray-500 mt-1.5">Suggested from your own words only. Remove any that do not fit.</p>
         {note && <WarnNotice className="mt-2">{note}</WarnNotice>}
       </div>
       <FormError text={error} />

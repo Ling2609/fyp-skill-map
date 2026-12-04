@@ -163,7 +163,7 @@ export default function ProfilePrivacy() {
           </div>
           <p className="text-xs text-slate-500 mt-1">{form.visible_to_employers
             ? 'Employers whose jobs fit you can find you and invite you to apply.'
-            : "Employers can't find you; a job you apply for still shares your profile."}</p>
+            : "Employers cannot find you; a job you apply for still shares your profile."}</p>
         </div>
       </div>
       </PageHeader>

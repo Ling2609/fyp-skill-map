@@ -65,7 +65,7 @@ export default function ApplicantProfile() {
             {s ? <ApplicantHeading s={s} note={data.application && !s.contact ? 'Contact details (email, and phone if given) appear after you shortlist this applicant.' : ''} />
               : <h1 className="text-2xl font-semibold tracking-tight text-slate-900 mt-2">Applicant</h1>}
             {data && !data.application && <p className="text-xs text-slate-500 mt-2">
-              They haven't applied. Invite them to apply; their contact details appear only if you shortlist them.
+              They have not applied. Invite them to apply; their contact details appear only if you shortlist them.
             </p>}
           </div>
           {data?.application && (

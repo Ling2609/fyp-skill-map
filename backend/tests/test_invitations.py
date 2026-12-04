@@ -180,7 +180,7 @@ def test_invite_selected_invites_each_and_reports_the_rest(client, users, post_j
     assert {s["student_id"]: s["reason"] for s in out["skipped"]} == {
         users.ids[b]: "You already invited them to apply for this job.",
         users.ids[applied]: "They already applied for this job.",
-        users.ids[hidden]: "This graduate's profile isn't visible to employers."}
+        users.ids[hidden]: "This graduate's profile is not visible to employers."}
     assert len(client.get("/applications/invitations", headers=users.h(a)).json()) == 1
     # nothing ticked, too many, another employer's job, a closed job
     assert client.post("/employer/invitations/bulk", headers=users.h(employer), json={"job_id": job["id"], "student_ids": []}).status_code == 422

@@ -55,7 +55,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
   const connected = accounts?.length > 0
   const opening = busy === 'connect'
   const cantConnect = !!busy || blocked || !setUp
-  const status = !setUp ? "Connecting GitHub isn't set up on this SkillMap yet."
+  const status = !setUp ? "Connecting GitHub is not available on this SkillMap yet."
     : blocked ? 'Save your other changes first, then connect.'
     : opening ? 'Taking you to GitHub to sign in…'
     : connected ? 'Your repositories show as yours to employers' : 'You sign in on GitHub, so employers see your repositories are yours'

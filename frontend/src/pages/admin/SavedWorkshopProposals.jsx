@@ -11,7 +11,7 @@ import { ErrorNotice } from '../../components/ui'
 const FOLDER = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
 const updatedDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'medium' })
 const newProposal = '/admin/workshop?new=1'
-const unavailable = 'Saving isn’t available right now. Try again in a moment.'
+const unavailable = 'Saving is not available right now. Try again in a moment.'
 
 export default function SavedWorkshopProposals() {
   const { confirm, confirmation } = useConfirmation()

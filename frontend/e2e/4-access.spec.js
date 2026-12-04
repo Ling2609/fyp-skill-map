@@ -50,7 +50,7 @@ test('a broken link shows a message, not a blank page', async ({ page }) => {
   page.on('pageerror', e => errors.push(e.message))
   await signIn(page, EMPLOYER)
   await page.goto('/employer/graduates/1')          // no ?job=
-  await expect(page.getByRole('alert')).toContainText("wasn't valid")
+  await expect(page.getByRole('alert')).toContainText("was not valid")
   await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible()   // the app is still there
   expect(errors).toEqual([])
 })

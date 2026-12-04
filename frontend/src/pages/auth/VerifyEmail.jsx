@@ -83,13 +83,13 @@ export default function VerifyEmail() {
       } else if (d && typeof d === 'object') {
         if (d.tries_left === 0) {           // this code can't be used any more: offer a new one
           setV(x => ({ ...x, expires_at: null }))
-          setError("This code can't be used any more (too many wrong tries, or it expired). Send a new code.")
+          setError("This code cannot be used any more (too many wrong tries, or it expired). Send a new code.")
         } else {
-          setError(`That code isn't right, or it has expired. ${d.tries_left} ${d.tries_left === 1 ? 'try' : 'tries'} left for this code.`)
+          setError(`That code is not right, or it has expired. ${d.tries_left} ${d.tries_left === 1 ? 'try' : 'tries'} left for this code.`)
           codeRef.current?.select()
         }
       } else {
-        setError(err.response ? 'Something went wrong. Try again.' : 'Cannot reach the server. Check that it is running, then try again.')
+        setError(err.response ? 'Something went wrong. Try again.' : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
       }
     } finally {
       setBusy('')
@@ -106,7 +106,7 @@ export default function VerifyEmail() {
       if (err.response?.status === 400) pageExpired()
       // 25 Nov: too many code requests from this network (per-address limit) says so, with the wait time
       else if (err.response?.status === 429 && typeof err.response.data?.detail === 'string') setSendError(err.response.data.detail)
-      else setSendError(err.response ? "Could not ask for a new code. Try again." : 'Cannot reach the server. Check that it is running, then try again.')
+      else setSendError(err.response ? "Could not ask for a new code. Try again." : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
     } finally {
       setBusy('')
     }
@@ -115,7 +115,7 @@ export default function VerifyEmail() {
   if (expired) {
     return (
       <AuthShell title={<span ref={headRef} tabIndex={-1} className="outline-none">This page has expired</span>}
-        sub="For your security, a verification page lasts 30 minutes and can't be reopened."
+        sub="For your security, a verification page lasts 30 minutes and cannot be reopened."
         intro={{ headline: <>One last step: <em>your email</em>.</> }} formFirst>
         <Notice tone="info" icon><span>Sign in again with your username and password, and we&apos;ll bring you back here to finish.</span></Notice>
         <Link to="/login" className="grid h-12.5 place-items-center rounded-xl bg-accent font-display text-[16px] font-bold text-white no-underline hover:bg-accent-strong">Sign in</Link>
@@ -126,11 +126,11 @@ export default function VerifyEmail() {
   // the note under the heading: what just happened
   const r = v.result
   const note =
-    r === 'send_failed' ? { tone: 'bad', role: 'alert', text: <>Couldn&apos;t send the email. Try again in a minute.{usable && <> Your previous code still works until <b>{clock(v.expires_at)}</b>.</>}</> }
-    : r === 'store_failed' ? { tone: 'bad', role: 'alert', text: <>Something went wrong, so the code we just emailed won&apos;t work. Use <b>Send again</b> in a minute, or sign in again.</> }
+    r === 'send_failed' ? { tone: 'bad', role: 'alert', text: <>Could not send the email. Try again in a minute.{usable && <> Your previous code still works until <b>{clock(v.expires_at)}</b>.</>}</> }
+    : r === 'store_failed' ? { tone: 'bad', role: 'alert', text: <>Something went wrong, so the code we just emailed will not work. Use <b>Send again</b> in a minute, or sign in again.</> }
     : daily ? { tone: 'warn', role: 'status', text: <>You&apos;ve asked for 5 codes in the last 24 hours. You can ask again at <b>{clock(v.next_send_at)}</b>.{usable && <> Your latest code still works until <b>{clock(v.expires_at)}</b>.</>}</> }
-    : fromSignIn ? { tone: 'warn', role: 'status', text: <>You need to verify your email before you can sign in. {r === 'sent' ? 'We sent a new code just now.' : usable ? <>Your code from <b>{clock(v.sent_at)}</b> still works, so we didn&apos;t send another.</> : ''}</> }
-    : r === 'reused' ? { tone: 'info', role: 'status', text: <>Your code from <b>{clock(v.sent_at)}</b> still works, so we didn&apos;t send another.</> }
+    : fromSignIn ? { tone: 'warn', role: 'status', text: <>You need to verify your email before you can sign in. {r === 'sent' ? 'We sent a new code just now.' : usable ? <>Your code from <b>{clock(v.sent_at)}</b> still works, so we did not send another.</> : ''}</> }
+    : r === 'reused' ? { tone: 'info', role: 'status', text: <>Your code from <b>{clock(v.sent_at)}</b> still works, so we did not send another.</> }
     : employer ? { tone: 'info', role: 'status', text: <>After you verify, the career office reviews your company. Until it&apos;s approved, you can sign in but not post jobs.</> }
     : null
   const steps = employer ? ['Account details', 'Verify email', 'Career office review'] : ['Account details', 'Verify email']
@@ -161,7 +161,7 @@ export default function VerifyEmail() {
         <div id="verify-times" className="mb-2 flex flex-wrap justify-between gap-x-3 text-small text-muted">
           {usable
             ? <><span>Sent at <b className="text-ink">{clock(v.sent_at)}</b></span><span>Works until <b className="text-ink">{clock(v.expires_at)}</b> ({v.minutes || 10} minutes)</span></>
-            : <span>This code can&apos;t be used any more. Send a new one: it works for {v.minutes || 10} minutes.</span>}
+            : <span>This code cannot be used any more. Send a new one: it works for {v.minutes || 10} minutes.</span>}
         </div>
         {usable && (
           <PressButton type="submit" disabled={busy === 'verify'}>
@@ -177,7 +177,7 @@ export default function VerifyEmail() {
       )}
       {usable && !daily && (
         <p className="m-0 flex flex-wrap items-center justify-center gap-x-2 text-center text-body text-muted">
-          Didn&apos;t get it? Check your spam folder, or
+          No email yet? Check your spam folder, or
           <button type="button" onClick={resend} disabled={busy === 'resend' || wait > 0}
             className="font-bold text-accent underline underline-offset-[3px] disabled:text-faint disabled:no-underline">
             {busy === 'resend' ? 'Sending…' : wait > 0 ? `Send again in ${mmss(wait)}` : 'Send again'}

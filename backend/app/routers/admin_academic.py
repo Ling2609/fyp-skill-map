@@ -90,7 +90,7 @@ def _link(db: Session, prog: Programme, intake: Intake | None, mod: Module):
     model = IntakeModule if intake is not None else ProgrammeModule
     link = _list_query(db, prog, intake).filter(model.module_id == mod.id).first()
     if not link:
-        raise HTTPException(status_code=404, detail=f"{mod.code} isn't in {intake.code if intake else prog.code}.")
+        raise HTTPException(status_code=404, detail=f"{mod.code} is not in {intake.code if intake else prog.code}.")
     return link
 
 
@@ -258,7 +258,7 @@ def suggest_skills(body: SuggestIn, admin: User = Depends(require_admin)):
         raise HTTPException(status_code=400, detail="Enter a description of at least one sentence. Skills are found in this text.")
     skills, record_id = _find_skills(" ".join(body.name.split()), text)
     if not skills:
-        raise HTTPException(status_code=503, detail="The AI service didn't answer (often its daily limit). "
+        raise HTTPException(status_code=503, detail="The AI service did not answer (often its daily limit). "
                                                     "Try again later, or add the skills yourself.")
     return {"skills": skills, "record_id": record_id}   # sent back with the new module: what the admin changed
 
@@ -307,7 +307,7 @@ def _extract_into(db: Session, mod: Module) -> bool:
     return True
 
 
-AI_DOWN = ("The AI service didn't answer (often its daily limit). The skills were left as they were; "
+AI_DOWN = ("The AI service did not answer (often its daily limit). The skills were left as they were; "
            "use Find skills again later.")
 
 
@@ -359,7 +359,7 @@ def add_module(body: NewModule, db: Session = Depends(get_db), admin: User = Dep
     found = _extract_into(db, mod)
     _changed(db, mod, unreview=True)
     return {**_detail(db, mod), "warning": None if found else (
-        "The module is saved, but the AI service didn't answer (often its daily limit), so it has no skills yet. "
+        "The module is saved, but the AI service did not answer (often its daily limit), so it has no skills yet. "
         "Use Find skills again later.")}
 
 
@@ -389,7 +389,7 @@ def remove_module(module_id: int, programme_id: int | None = None, intake_id: in
     students = _students_with_grade(db, mod, prog, intake)
     if students:
         raise HTTPException(status_code=400, detail=f"{students} student{'s have' if students > 1 else ' has'} entered "
-                                                    "a grade for this module, so it can't be removed.")
+                                                    "a grade for this module, so it cannot be removed.")
     db.delete(link)
     db.flush()
     graded = db.query(UserModule).filter(UserModule.module_code == mod.code).count()
@@ -504,7 +504,7 @@ def remove_skill(module_id: int, body: SkillName, db: Session = Depends(get_db),
                                             func.lower(ModuleSkill.skill_name) == body.name.strip().lower())
                .delete(synchronize_session=False))
     if not removed:
-        raise HTTPException(status_code=404, detail="That skill isn't listed for this module.")
+        raise HTTPException(status_code=404, detail="That skill is not listed for this module.")
     _changed(db, mod)
     from app.services.extraction_records import review_latest
     review_latest("module", mod.code, "career_office", {"added": [], "removed": [" ".join(body.name.split())],

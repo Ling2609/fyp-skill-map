@@ -70,7 +70,7 @@ def test_not_set_up_says_so(client, users, monkeypatch):
     monkeypatch.setattr(settings, "github_client_secret", "")
     student = users.student(skills=())
     r = client.get("/profile/github/connect-url", headers=users.h(student))
-    assert r.status_code == 503 and "GITHUB_CLIENT_ID" in r.json()["detail"]
+    assert r.status_code == 503 and "not available" in r.json()["detail"]
 
 
 def test_connect_check_repos_and_disconnect(client, users, github):

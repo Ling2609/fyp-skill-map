@@ -240,14 +240,14 @@ function ApplyTip({ job, missing }) {
   if (missing.length) {
     const names = missing.slice(0, 3)
     return <p className={cls}><b className="font-semibold">Tip:</b> this ad asks for {listOf(names)}{missing.length > 3 && ` and ${missing.length - 3} more`},
-      {' '}which {missing.length === 1 ? "isn't" : "aren't"} on your profile. If you've used {missing.length === 1 ? 'it' : 'them'} in a project or job,{' '}
+      {' '}which {missing.length === 1 ? "is not" : "are not"} on your profile. If you have used {missing.length === 1 ? 'it' : 'them'} in a project or job,{' '}
       <Link to="/profile?tab=projects" className="font-medium text-blue-700 underline">add it first</Link>.</p>
   }
   if (!mine) return null
   const have = new Set(mine.map(l => l.language.toLowerCase()))
   const lacking = asks.filter(l => !have.has(l.toLowerCase()))
   if (!lacking.length) return null
-  return <p className={cls}><b className="font-semibold">Tip:</b> this ad asks for {listOf(lacking)}, which {lacking.length === 1 ? "isn't" : "aren't"} on
+  return <p className={cls}><b className="font-semibold">Tip:</b> this ad asks for {listOf(lacking)}, which {lacking.length === 1 ? "is not" : "are not"} on
     your profile. <Link to="/profile/settings" className="font-medium text-blue-700 underline">Add your languages</Link></p>
 }
 
@@ -272,7 +272,7 @@ function ApplyConfirm({ job, summary, missing = [], onApply, onClose }) {
       </div>
       <p className="text-sm text-slate-600 mt-1">They'll see your SkillMap profile and your match for {job.job_title}
         {summary ? `: ${summary.matched_skills} of ${summary.job_skills_total} required skills` : ''}. Your email, phone and other
-        contact details only if they shortlist you. You can't take an application back once sent.</p>
+        contact details only if they shortlist you. You cannot take an application back once sent.</p>
       <ApplyTip job={job} missing={missing} />
       <div className="mt-3 flex justify-end gap-2">
         <button type="button" onClick={() => navigate(`/jobs/${encodeURIComponent(job.job_id)}/check`)}

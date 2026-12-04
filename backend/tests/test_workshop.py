@@ -111,7 +111,7 @@ def test_proposals_are_saved_listed_updated_and_deleted(client, users, monkeypat
 def test_saving_says_so_when_mongodb_is_off(client, users):
     # the test settings point MongoDB at a closed port
     r = client.post("/admin/workshop/proposals", headers=users.h(users.admin()), json=BODY)
-    assert r.status_code == 503 and "isn't available" in r.json()["detail"]
+    assert r.status_code == 503 and "is not available" in r.json()["detail"]
 
 
 def test_skill_gaps_keep_one_copy_a_week(client, users, monkeypatch):

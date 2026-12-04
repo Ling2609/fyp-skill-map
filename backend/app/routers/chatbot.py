@@ -356,7 +356,7 @@ def ensure_profile_step(reply: str) -> str:
 
 MAX_SAVED_MESSAGES = 200      # per chat; older ones drop off (the model only ever sees the last 20)
 TITLE_CHARS = 60
-HISTORY_OFF = "Chat history isn't available right now (MongoDB is not running). Your chats are not being saved."
+HISTORY_OFF = "Chat history is unavailable right now, so your chats are not being saved."
 
 
 def _minutes(groq_wait: str) -> str:
@@ -580,14 +580,14 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
             last_error = e
             if _is_rate_limit(e):
                 continue                     # this model's daily limit is used up: try the next one
-            raise HTTPException(status_code=502, detail="The assistant isn't available right now. Please try again.")
+            raise HTTPException(status_code=502, detail="The assistant is not available right now. Try again.")
         choice = response.choices[0]
         u = getattr(response, "usage", None)
         print(f"[chatbot] {req.mode}: profile + gap {t_context:.1f} s, {model} {time.perf_counter() - t_model:.1f} s, "
               f"{getattr(u, 'completion_tokens', '?')} tokens written (incl. reasoning)")
         reply = (choice.message.content or "").strip()
         if not reply:
-            raise HTTPException(status_code=502, detail="The assistant couldn't finish an answer. Please try again.")
+            raise HTTPException(status_code=502, detail="The assistant could not finish an answer. Try again.")
         if choice.finish_reason == "length":
             reply += "\n\n(Answer cut short. Ask me to continue.)"
         if model != MODEL:
@@ -597,7 +597,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         # Both models at their daily limit: say when to try again, not "something went wrong"
         wait = re.search(r"try again in ([\d.hms]+)", str(last_error))
         when = f" in about {_minutes(wait.group(1))}" if wait else " later"
-        raise HTTPException(status_code=429, detail=f"The assistant has reached its daily usage limit. Please try again{when}.")
+        raise HTTPException(status_code=429, detail=f"The assistant has reached its daily usage limit. Try again{when}.")
     reply, removed = learning_resources.strip_unlisted_links(reply)
     if removed:
         print(f"[chatbot] removed {removed} link(s) not on the checked list")
@@ -647,7 +647,7 @@ def plan_pdf(req: PlanPdfIn, current_user: User = Depends(get_current_user), db:
     content = learning_resources.format_plan_resources(content)
     skill = learning_resources.plan_title(content)
     if not skill:
-        raise HTTPException(status_code=400, detail="This message isn't a learning plan.")
+        raise HTTPException(status_code=400, detail="This message is not a learning plan.")
     content = ensure_profile_step(content)
     job, have, missing = None, [], []
     if req.job_id:

@@ -111,7 +111,7 @@ export default function AdminUsers() {
     let cancelled = false
     api.get(`/admin/users${query ? `?${query}` : ''}`)
       .then(res => { if (!cancelled) { setUsers(res.data); setError('') } })
-      .catch(() => { if (!cancelled) setError("Could not load the users. Check that the server is running.") })
+      .catch(() => { if (!cancelled) setError("Could not load the users. Refresh the page, or try again later.") })
     return () => { cancelled = true }
   }, [query, reloadTick])
 
@@ -184,7 +184,7 @@ export default function AdminUsers() {
           <div className="min-w-0 flex-1 basis-80">
           <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">Admin · Users</p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Users</h1>
-          <p className="text-sm text-slate-500 mt-1">Approve employers, deactivate accounts that shouldn't sign in, and delete an employer's account when they ask.</p>
+          <p className="text-sm text-slate-500 mt-1">Approve employers, deactivate accounts that should not sign in, and delete an employer's account when they ask.</p>
           </div>
           {counts && <HeadStats items={[[counts.students, 'Students', 'blue'], [counts.employers, 'Employers'], [counts.waiting, 'Waiting', counts.waiting ? 'todo' : '']]} />}
         </div>

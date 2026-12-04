@@ -63,7 +63,7 @@ def apply(data: ApplyIn, student: User = Depends(require_student), db: Session =
     if not decision_window_open(job):
         raise HTTPException(status_code=400, detail="New applications are paused because the promised decision date has passed.")
     if job.applications_stopped_at:          # 14 Oct: the employer stopped new applications (still deciding)
-        raise HTTPException(status_code=400, detail="This job isn't taking new applications.")
+        raise HTTPException(status_code=400, detail="This job is not taking new applications.")
     if db.query(Application).filter(Application.job_id == job.id, Application.student_id == student.id).first():
         raise HTTPException(status_code=409, detail="You already applied for this job.")
     from app.services.skill_profile import EMPTY_PROFILE_MESSAGE, build_skill_profile

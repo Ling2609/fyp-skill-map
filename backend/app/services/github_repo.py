@@ -20,9 +20,9 @@ SKILL_NAME = {"Dockerfile": "Docker", "Shell": "Shell scripting", "PowerShell": 
 _REPO_URL = re.compile(r"^(?:https?://)?(?:www\.)?github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?(?:[/?#].*)?$", re.I)
 
 NOT_GITHUB = "Only github.com links can be read for languages."
-NOT_PUBLIC = "Couldn't read the GitHub repo, so its languages weren't added. Make sure the repo is public."
-UNREACHABLE = "Couldn't reach GitHub (no internet, or GitHub was slow), so languages weren't added. Edit and save the project later to try again."
-RATE_LIMITED = "GitHub's limit of 60 repo reads an hour was reached, so languages weren't added. Edit and save the project in an hour to try again."
+NOT_PUBLIC = "Could not read the GitHub repo, so its languages were not added. Make sure the repo is public."
+UNREACHABLE = "Could not reach GitHub (no internet, or GitHub was slow), so languages were not added. Edit and save the project later to try again."
+RATE_LIMITED = "GitHub's limit of 60 repo reads an hour was reached, so languages were not added. Edit and save the project in an hour to try again."
 
 
 def parse_repo(url: str) -> tuple[str, str] | None:
@@ -68,8 +68,8 @@ _USERNAME = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")
 
 NOT_ACCOUNT = "Type your GitHub username or profile link, e.g. https://github.com/your-name"
 NO_ACCOUNT = "No GitHub account has that name. Check the spelling."
-LIST_UNREACHABLE = "Couldn't reach GitHub (no internet, or GitHub was slow). Please try again."
-LIST_RATE_LIMITED = "GitHub's limit of 60 reads an hour was reached. Please try again in an hour."
+LIST_UNREACHABLE = "Could not reach GitHub (no internet, or GitHub was slow). Try again."
+LIST_RATE_LIMITED = "GitHub's limit of 60 reads an hour was reached. Try again in an hour."
 
 
 def parse_account(text: str) -> str | None:
@@ -207,15 +207,15 @@ def exchange_code(code: str, redirect_uri: str) -> dict:
                               data={"client_id": settings.github_client_id, "client_secret": settings.github_client_secret,
                                     "code": code, "redirect_uri": redirect_uri}).json().get("access_token")
         if not token:
-            raise ValueError("GitHub didn't confirm the sign-in (the link may have expired). Please try again.")
+            raise ValueError("GitHub did not confirm the sign-in (the link may have expired). Try again.")
         me = requests.get("https://api.github.com/user", timeout=TIMEOUT,
                           headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                                    "User-Agent": "SkillMap-FYP"}).json()
     except requests.RequestException as e:
         print(f"[github] sign-in: {e}")
-        raise ValueError("Couldn't reach GitHub. Please try again.") from e
+        raise ValueError("Could not reach GitHub. Try again.") from e
     if not me.get("id") or not me.get("login"):
-        raise ValueError("GitHub didn't say which account signed in. Please try again.")
+        raise ValueError("GitHub did not say which account signed in. Try again.")
     return {"id": int(me["id"]), "login": str(me["login"])}
 
 

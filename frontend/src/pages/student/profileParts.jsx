@@ -104,7 +104,7 @@ export function ConfirmDelete({ name, onCancel, onDelete }) {
   }
   return (
     <Modal title={`Delete “${name}”?`} onClose={onCancel}>
-      <p className="text-sm text-ink-soft">Its skills will leave your profile. This can't be undone.</p>
+      <p className="text-sm text-ink-soft">Its skills will leave your profile. This cannot be undone.</p>
       {failed && <ErrorNotice className="mt-3">Could not delete it. Try again.</ErrorNotice>}
       <div className="flex justify-end gap-2 pt-5">
         <button type="button" onClick={onCancel} autoFocus className="acad-btn plain">Cancel</button>
@@ -221,7 +221,7 @@ export function SkillChecker({ skills, onChange, label = 'Skills', id = 'skill-c
     <div>
       <div className="flex items-baseline justify-between mb-1.5">
         <label htmlFor={id} className="text-xs font-medium text-gray-600">{label} ({skills.length})</label>
-        <span className="text-xs text-gray-500">Remove any that don't fit; type to add one</span>
+        <span className="text-xs text-gray-500">Remove any that do not fit; type to add one</span>
       </div>
       <div className="border border-gray-200 rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-blue-500">
         {skills.map(s => (

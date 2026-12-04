@@ -35,7 +35,7 @@ export function CompanyChecks({ u }) {
   const site = (u.company_website || '').replace(/^https?:\/\//, '').replace(/\/$/, '')
   const mark = u.free_email ? ['warn', '!', 'Personal email, not a company one']
     : u.email_matches_site ? ['ok', '✓', 'Email matches the website']
-    : u.company_website ? ['warn', '!', "Email doesn't match the website"] : null
+    : u.company_website ? ['warn', '!', "Email does not match the website"] : null
   return (
     <span className="co-checks">
       {u.company_website ? (

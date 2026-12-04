@@ -8,7 +8,7 @@ const list = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -
 // Before: the confirmation form. e = { jobs, open_jobs, waiting, decided, invitations, has_website, has_ssm }
 export function willHappen(e) {
   const removed = ['name', 'email', 'username', 'password', ...(e.has_website ? ['website'] : []), ...(e.has_ssm ? ['SSM number'] : [])]
-  const out = [`This can't be undone. Their ${list(removed)} are removed, so they can't sign in.`]
+  const out = [`This cannot be undone. Their ${list(removed)} are removed, so they cannot sign in.`]
   if (e.jobs === 0) {
     out.push('They have posted no jobs, so no student is affected.')
     return out

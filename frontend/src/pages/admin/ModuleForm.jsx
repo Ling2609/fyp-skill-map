@@ -145,7 +145,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
             <div>
               <div className="flex items-baseline justify-between mb-1.5">
                 <label htmlFor="mf-skill" className="text-sm font-medium text-slate-700">Skills ({skills.length})</label>
-                <span className="text-xs text-slate-500">Remove any that don't fit; type to add one</span>
+                <span className="text-xs text-slate-500">Remove any that do not fit; type to add one</span>
               </div>
               <div className="border border-slate-300 rounded-lg px-2.5 py-2 flex flex-wrap items-center gap-1.5 focus-within:ring-2 focus-within:ring-blue-500">
                 {skills.map(s => (

@@ -37,7 +37,7 @@ describe('an input check that fails (422) never blanks a page', () => {
   it('turns the list of field errors into one plain sentence', async () => {
     api.defaults.adapter = answer(422, { detail: [{ loc: ['body', 'email'], msg: 'bad', type: 'value_error' }] })
     const err = await api.post('/auth/register', {}).catch(e => e)
-    expect(err.response.data.detail).toBe("Something in that request wasn't valid. Go back and try again.")
+    expect(err.response.data.detail).toBe("Something in that request was not valid. Go back and try again.")
   })
   it('leaves an ordinary text message alone', async () => {
     api.defaults.adapter = answer(400, { detail: 'Wrong current password' })

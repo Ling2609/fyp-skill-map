@@ -248,7 +248,7 @@ def _saving(fn):
         return fn()
     except PyMongoError as e:
         print(f"[workshop] MongoDB: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=503, detail="Saving isn't available right now (the document database is off).")
+        raise HTTPException(status_code=503, detail="Saving is not available right now. Try again later.")
 
 
 def _summary(d: dict) -> dict:

@@ -76,7 +76,7 @@ function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, 
     <div className="pt-5 border-t border-slate-200 flex flex-col gap-4">
       <div>
         <h2 className="text-[15px] font-semibold text-slate-900">Other requirements <span className="font-normal text-sm text-slate-500">(optional)</span></h2>
-        <p className="text-xs text-slate-500 mt-1">Students see these under the job title. They don't change the match.</p>
+        <p className="text-xs text-slate-500 mt-1">Students see these under the job title. They do not change the match.</p>
       </div>
       <div className="flex flex-wrap gap-3">
         <div className="flex-1 basis-48 flex flex-col gap-2">
@@ -373,7 +373,7 @@ export default function PostJob() {
               {[...new Set([...categories, ...(ad.category ? [ad.category] : [])])].map(c => <option key={c} value={c}>{c}</option>)}
             </select>
             <FieldNote id="pj-category-note" text={note('pj-category')} />
-            {editing && <p className="text-xs text-slate-500 mt-1.5">Title, location and category can't change once a job is posted. To change them, close this job and post a new one.</p>}
+            {editing && <p className="text-xs text-slate-500 mt-1.5">Title, location and category cannot change once a job is posted. To change them, close this job and post a new one.</p>}
           </div>
           {!editing && (
             <div>

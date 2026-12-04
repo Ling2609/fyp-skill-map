@@ -15,8 +15,8 @@ export const DECISIONS = {
     // 1 Dec (her review: no fixed sentences): what really happens to THIS kind of account (auth.py signs out on the
     // next request; employer_availability.py hides a deactivated employer's jobs; employer.py drops inactive students
     // from "graduates who fit")
-    message: u => `They are signed out the next time they use SkillMap and can't sign in. ${u.role === 'employer'
-      ? "Their jobs stop showing to students and can't take applications; applications already made stay as they are."
+    message: u => `They are signed out the next time they use SkillMap and cannot sign in. ${u.role === 'employer'
+      ? "Their jobs stop showing to students and cannot take applications; applications already made stay as they are."
       : 'Employers stop seeing them among graduates who fit.'} Nothing is deleted, and you can reactivate the account later.`,
     example: 'Duplicate account',
     action: 'Deactivate account', required: true, danger: true,
@@ -32,7 +32,7 @@ export const DECISIONS = {
   },
   reject: {
     title: name => `Reject ${name}?`,
-    message: "They can still sign in but can't post jobs. You can approve them later.",
+    message: "They can still sign in but cannot post jobs. You can approve them later.",
     example: 'Company not registered with SSM',
     action: 'Reject employer', required: false, danger: true,
   },

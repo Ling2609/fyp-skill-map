@@ -32,7 +32,7 @@ function Waiting({ status, company }) {
             : <svg className="w-7 h-7" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" /></svg>}
         </div>
         <h1 className="text-xl font-semibold text-slate-900 text-balance">
-          {rejected ? `${company || 'Your company'} wasn't approved to post jobs` : `${company || 'Your company'} is waiting for approval`}
+          {rejected ? `${company || 'Your company'} was not approved to post jobs` : `${company || 'Your company'} is waiting for approval`}
         </h1>
         <p className="text-sm text-slate-600 mt-3 leading-relaxed">
           {rejected
@@ -144,12 +144,12 @@ function StopDialog({ job, stopped, busy, onCancel, onConfirm }) {
       busy={busy} onCancel={onCancel} action={stopped ? 'Stop new applications' : 'Take applications again'} onAction={onConfirm}>
       <ul className="mt-3 space-y-2 text-sm text-slate-600 list-disc pl-5">
         {stopped ? <>
-          <li>Students stop seeing it in Job Matches and can't apply.</li>
+          <li>Students stop seeing it in Job Matches and cannot apply.</li>
           <li>Existing applicants keep their place. Decision date: {date}.</li>
           <li>You can take applications again any time before {date}.</li>
         </> : <>
           <li>It shows in Job Matches again, marked "Apply on SkillMap".</li>
-          <li>New applicants get the same decision date, {date} ({left <= 0 ? 'today' : `${left} day${left === 1 ? '' : 's'} left`}). Restarting doesn't move it.</li>
+          <li>New applicants get the same decision date, {date} ({left <= 0 ? 'today' : `${left} day${left === 1 ? '' : 's'} left`}). Restarting does not move it.</li>
           {left <= 7 && <li className="text-amber-800">That's a week or less for new applicants. If you need more time, use "Move decision date" (once, up to 2 weeks).</li>}
         </>}
       </ul>

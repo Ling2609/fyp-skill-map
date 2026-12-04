@@ -106,7 +106,7 @@ def verify_code(first_name: str, username: str, code: str, minutes: int) -> tupl
         f"Here is your code to finish creating your SkillMap account (**{username}**):",
         "Enter it on the \"Check your email\" page.",
     ], code=code, code_note=f"It expires in {minutes} minutes and can be used once.",
-        warning="Didn't create a SkillMap account? You can ignore this email: the account can't be used without "
+        warning="If you did not create a SkillMap account, you can ignore this email: the account cannot be used without "
                 "this code.")
 
 
@@ -114,14 +114,14 @@ def reset_code(first_name: str, username: str, code: str, minutes: int) -> tuple
     return _email("Your SkillMap password reset code", "Reset your password", first_name, [
         f"Here is your code to reset the password for your SkillMap account (**{username}**):",
     ], code=code, code_note=f"It expires in {minutes} minutes and can be used once.",
-        warning="Didn't ask for this? You can ignore this email: your password stays the same.")
+        warning="If you did not ask for this, you can ignore this email: your password stays the same.")
 
 
 def email_code(first_name: str, username: str, code: str, minutes: int) -> tuple[str, str, str]:
     return _email("Confirm your new SkillMap email", "Confirm your new email", first_name, [
         f"Here is your code to use this address for your SkillMap account (**{username}**):",
     ], code=code, code_note=f"It expires in {minutes} minutes and can be used once.",
-        warning="Didn't ask for this? You can ignore this email: nothing will change.")
+        warning="If you did not ask for this, you can ignore this email: nothing will change.")
 
 
 def password_changed(first_name: str, username: str) -> tuple[str, str, str]:
@@ -129,7 +129,7 @@ def password_changed(first_name: str, username: str) -> tuple[str, str, str]:
         f"The password for your SkillMap account (**{username}**) was changed on **{_when()}**. "
         "Any other devices signed in to your account have been signed out.",
         "If this was you, there's nothing else to do.",
-    ], warning="If it wasn't you, please reset your password now: on the SkillMap sign-in page, choose "
+    ], warning="If it was not you, reset your password now: on the SkillMap sign-in page, choose "
                "\"Forgot password?\".", help_line=True)
 
 
@@ -140,4 +140,4 @@ def email_changed(first_name: str, username: str, new_email: str) -> tuple[str, 
         f"The email for your SkillMap account (**{username}**) was changed to **{new_email}** on **{_when()}**. "
         "Emails from SkillMap will now go there.",
         "If this was you, there's nothing else to do.",
-    ], warning="If it wasn't you, please reply to this email straight away so we can help you get your account back.")
+    ], warning="If it was not you, reply to this email straight away so we can help you get your account back.")

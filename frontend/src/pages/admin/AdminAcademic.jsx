@@ -358,7 +358,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
                 ? (sel.changes ? `${sel.changes} change${sel.changes > 1 ? 's' : ''} from ${sel.compared_with}` : `Same as ${sel.compared_with}`)
                 : 'First intake'}</dd></div>
             </dl>
-            {sel.students > 0 && <p className="intake-note">Can't be deleted: {sel.students} student{sel.students === 1 ? ' is' : 's are'} on this intake.</p>}
+            {sel.students > 0 && <p className="intake-note">Cannot be deleted: {sel.students} student{sel.students === 1 ? ' is' : 's are'} on this intake.</p>}
             <h3 className="mt-5 mb-1 text-base font-bold text-ink">Its module list · {sel.modules}</h3>
             <p className="m-0 mb-3 text-xs text-slate-500 max-sm:hidden">One intake is one group of students through their whole degree, so its list covers every year. Their timetable code changes each year (shown beside the year). Other intakes keep their own lists.</p>
             {plan === null ? <p role="status" className="text-sm text-slate-500"><Busy>Loading the module plan…</Busy></p> : years.map(y => {
@@ -606,7 +606,7 @@ export default function AdminAcademic() {
     return api.get('/admin/academic', {
       params: intakeParam ? { intake_id: intakeParam } : programmeParam ? { programme_id: programmeParam } : {} })
       .then(res => { if (isLatest()) setData(res.data); return res.data })
-      .catch(err => { if (isLatest()) setError(errText(err, "Could not load the academic structure. Check that the server is running.")) })
+      .catch(err => { if (isLatest()) setError(errText(err, "Could not load the academic structure. Refresh the page, or try again later.")) })
   }, [programmeParam, intakeParam, startLoad])
   useEffect(() => { reload() }, [reload])
   const programmeId = data?.programme.id

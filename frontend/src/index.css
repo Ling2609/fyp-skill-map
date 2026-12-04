@@ -2848,3 +2848,6 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 }
 /* 4 Dec: the Post a job error box reads left-to-right like FormError, even where the hint beside the button is right-aligned */
 .post-form-actions .post-read-help.pj-read-error { text-align: left; flex: 0 1 auto; width: auto; }   /* hugs its message: no wide blank box */
+
+/* 4 Dec: the page heading takes focus after a page change (pageTitle.js); it needs no ring, it is not a control */
+h1[tabindex="-1"]:focus { outline: none; }

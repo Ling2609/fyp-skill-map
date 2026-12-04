@@ -227,7 +227,7 @@ export default function AccountSettings() {
             </form>
           </Row>
 
-          <Row label="Username" value={user?.username} note="Can't be changed: you log in with it" />
+          <Row label="Username" value={user?.username} note="Cannot be changed: you log in with it" />
 
           <Row label="Email" value={user?.email} action="Change" onAction={() => start('email')} open={open === 'email'}>
             {emailStep === 'form' ? (
@@ -312,14 +312,14 @@ export default function AccountSettings() {
           {user?.role === 'admin' && (
             // 1 Dec (her review): SkillMap has no screen that removes an admin (Users won't deactivate or delete one);
             // whoever runs the server does it with scripts/tools/remove_admin.py (refused for the last admin)
-            <Row label="Delete account" value="Ask whoever runs the SkillMap server; admin accounts are removed there, not on this page"
-              valueShort="Ask whoever runs the server" wrap />
+            <Row label="Delete account" value="Admin accounts are removed by the system administrator, not on this page"
+              valueShort="Ask the system administrator" wrap />
           )}
           {user?.role === 'student' && (
             <Row label="Delete account" value="Remove your account and your data" valueShort="Removes everything" action="Delete account…" danger wide
               onAction={() => start('delete')} open={open === 'delete'}>
               <form onSubmit={deleteAccount} className="space-y-3">
-                <p className="text-sm text-slate-700">This deletes your profile, grades, projects, experience, certificates, awards, applications, invitations and AI Assistant chats.<br className="max-sm:hidden" /> Employers no longer see you. It can&apos;t be undone.</p>
+                <p className="text-sm text-slate-700">This deletes your profile, grades, projects, experience, certificates, awards, applications, invitations and AI Assistant chats.<br className="max-sm:hidden" /> Employers no longer see you. It cannot be undone.</p>
                 <div className="max-w-md"><Field label="Your password"><input type="password" className={inputClass} value={form.current_password || ''} onChange={set('current_password')} autoComplete="current-password" autoFocus /></Field></div>
                 {errorBox}
                 <div className="flex items-center gap-2 pt-1">

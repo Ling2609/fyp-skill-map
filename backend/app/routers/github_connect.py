@@ -31,8 +31,8 @@ from app.services.github_repo import check_repo_owner, exchange_code
 router = APIRouter(prefix="/profile/github", tags=["profile"])
 
 STATE_MINUTES = 10
-NOT_SET_UP = ("Connecting GitHub isn't set up on this SkillMap yet (the server needs GITHUB_CLIENT_ID and "
-              "GITHUB_CLIENT_SECRET). You can still add projects with a GitHub link.")
+NOT_SET_UP = ("Connecting GitHub is not available on this SkillMap yet. You can still add projects with a "
+              "GitHub link.")   # the server needs GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET (said in the log, not to users)
 
 
 def _redirect_uri() -> str:
@@ -100,7 +100,7 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
     try:
         claims = jwt.decode(data.state, settings.secret_key, algorithms=[settings.algorithm])
     except JWTError:
-        raise HTTPException(status_code=400, detail="The GitHub sign-in took too long or didn't start here. Please try again.")
+        raise HTTPException(status_code=400, detail="The GitHub sign-in took too long or did not start here. Try again.")
     if claims.get("github_connect") != current_user.id:
         raise HTTPException(status_code=400, detail="This GitHub sign-in was started by another SkillMap account.")
     try:
@@ -108,7 +108,7 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
     except ValueError as e:
         # 28 Nov (audit): GitHub's own wording must not reach the browser; the log keeps it for us
         print(f"[github] code exchange failed: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=502, detail="GitHub could not confirm the sign-in. Please try again.")
+        raise HTTPException(status_code=502, detail="GitHub could not confirm the sign-in. Try again.")
     owner = db.query(GithubAccount).filter(GithubAccount.github_id == gh["id"]).first()
     if owner and owner.user_id != current_user.id:
         raise HTTPException(status_code=409, detail=f"The GitHub account {gh['login']} is already connected to "
@@ -129,7 +129,7 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
 def disconnect(account_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     account = db.get(GithubAccount, account_id)
     if not account or account.user_id != current_user.id:
-        raise HTTPException(status_code=404, detail="That GitHub account isn't connected to yours.")
+        raise HTTPException(status_code=404, detail="That GitHub account is not connected to yours.")
     db.delete(account)
     db.commit()
     recheck_projects(current_user, db)

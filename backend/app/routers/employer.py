@@ -116,7 +116,7 @@ def close_or_reopen(job_id: int, data: CloseIn, employer: User = Depends(require
         # date passes (a new applicant would at once see "No decision"). The date itself never moves with this: it is
         # the promise to people who already applied, and only "Move decision date" (once, up to 2 weeks) changes it.
         if data.stopped is False and not decision_window_open(job):
-            raise HTTPException(status_code=400, detail="Your decision date has passed, so the job can't take new applications. Decide on the applicants waiting, then close it.")
+            raise HTTPException(status_code=400, detail="Your decision date has passed, so the job cannot take new applications. Decide on the applicants waiting, then close it.")
         job.applications_stopped_at = now if data.stopped else None
     if data.closed is True and not job.closed_at:
         if data.reason not in CLOSE_REASONS:
@@ -153,7 +153,7 @@ def extend_decision_date(job_id: int, data: ExtendIn, employer: User = Depends(r
     # 25 Oct (her review: "a rule for delay, a limit"): only before the date passes. Once it has passed, applicants
     # still waiting already see "No decision"; pushing the date back then would hide a missed promise.
     if not decision_window_open(job):
-        raise HTTPException(status_code=400, detail="Your decision date has passed, so it can't be moved. Decide on the applicants still waiting.")
+        raise HTTPException(status_code=400, detail="Your decision date has passed, so it cannot be moved. Decide on the applicants still waiting.")
     if data.days not in EXTEND_DAYS:
         raise HTTPException(status_code=400, detail="Move it by 1 or 2 weeks.")
     reason = " ".join(data.reason.split())
@@ -191,7 +191,7 @@ def read_skills(data: AdIn, employer: User = Depends(require_employer)):
         mentions = get_extractor().extract_job_skills_with_evidence(data.title.strip(), data.description, retries=2)
     except Exception as e:      # Groq down or its daily limit: the employer can type the skills themselves
         print(f"[employer] skill reading failed: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=503, detail="SkillMap couldn't read the skills just now. Try again in a "
+        raise HTTPException(status_code=503, detail="SkillMap could not read the skills just now. Try again in a "
                                                     "few minutes, or add the skills yourself.")
     checked = check_job_skills(mentions, data.description)
     # 14 Oct: what the AI proposed and what the checks kept / rejected (MongoDB extraction_records); what the employer
@@ -346,7 +346,7 @@ def publish(data: JobIn, employer: User = Depends(require_employer), db: Session
 def job_for_edit(job_id: int, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
     job = _own_job(job_id, employer, db)
     if job.hidden_by_admin_at:
-        raise HTTPException(status_code=400, detail="The career office hid this job, so it can't be edited.")
+        raise HTTPException(status_code=400, detail="The career office hid this job, so it cannot be edited.")
     rows = db.query(JobSkill).filter(JobSkill.job_id == job.id).order_by(JobSkill.id).all()
     hard = [r for r in rows if r.skill_type == "hard"]
     return {**_row(job, hard, _statuses([job.id], db).get(job.id, [])),
@@ -407,7 +407,7 @@ def _asks_for_more(job: Job, data: "EditIn", skills: list, db: Session) -> list[
 def save_edit(job_id: int, data: EditIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
     job = _own_job(job_id, employer, db)
     if job.hidden_by_admin_at:
-        raise HTTPException(status_code=400, detail="The career office hid this job, so it can't be edited.")
+        raise HTTPException(status_code=400, detail="The career office hid this job, so it cannot be edited.")
     _check_ad(job.job_title, data.description)
     skills, seen = _checked_skills(data)
     # 21 Oct (outside audit): lock the job's row so an application made at the same moment is either counted here or
@@ -416,7 +416,7 @@ def save_edit(job_id: int, data: EditIn, employer: User = Depends(require_employ
     more = _asks_for_more(job, data, skills, db)
     if more:
         raise HTTPException(status_code=409, detail=(
-            f"People have already applied under this job's requirements, so it can't ask for more now "
+            f"People have already applied under this job's requirements, so it cannot ask for more now "
             f"({', '.join(more)}). Post a new job for the new requirements, and close this one when you're ready."))
     job.description = data.description
     job.salary = data.salary.strip() or None
@@ -862,7 +862,7 @@ def graduate_profile(student_id: int, job_id: int, employer: User = Depends(requ
     student = db.query(User).filter(User.id == student_id, User.role == UserRole.student,
                                     User.is_visible_to_employers.is_(True), User.is_active.is_(True)).first()
     if not student:
-        raise HTTPException(status_code=404, detail="This graduate's profile isn't visible to employers.")
+        raise HTTPException(status_code=404, detail="This graduate's profile is not visible to employers.")
     inv = db.query(JobInvitation).filter(JobInvitation.job_id == job.id, JobInvitation.student_id == student.id).first()
     applied = db.query(Application).filter(Application.job_id == job.id, Application.student_id == student.id).first()
     return {"application": None, "invited_at": inv.created_at if inv else None, "invite": invite_state(inv),
@@ -882,7 +882,7 @@ def _invite(job: Job, student_id: int, db: Session) -> JobInvitation:
     student = db.query(User).filter(User.id == student_id, User.role == UserRole.student,
                                     User.is_visible_to_employers.is_(True), User.is_active.is_(True)).first()
     if not student:
-        raise HTTPException(status_code=404, detail="This graduate's profile isn't visible to employers.")
+        raise HTTPException(status_code=404, detail="This graduate's profile is not visible to employers.")
     if db.query(Application).filter(Application.job_id == job.id, Application.student_id == student.id).first():
         raise HTTPException(status_code=409, detail="They already applied for this job.")
     if db.query(JobInvitation).filter(JobInvitation.job_id == job.id, JobInvitation.student_id == student.id).first():

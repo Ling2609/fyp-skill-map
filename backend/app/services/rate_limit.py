@@ -70,7 +70,7 @@ def count_and_check(key: str, limit: int, seconds: int, what: str, error=HTTPExc
         minutes, hours = -(-wait // 60), -(-wait // HOUR)
         when = f"{minutes} minute{'s' if minutes != 1 else ''}" if wait < 2 * HOUR else f"{hours} hours"
         raise error(status_code=429, headers={"Retry-After": str(wait)},
-                    detail=f"You've reached the limit of {limit} {what}. Please try again in {when}.")
+                    detail=f"You have reached the limit of {limit} {what}. Try again in {when}.")
 
 
 # ── AI limits (24 Nov, after the fix re-check) ─────────────────────────────────────────────────────────────────────
@@ -127,7 +127,7 @@ def ai_call():
         if running >= settings.ai_parallel_per_user:
             db.commit()
             raise AILimitReached(status_code=429, headers={"Retry-After": "10"},
-                                 detail=f"You already have {running} AI requests running. Please wait for them to finish.")
+                                 detail=f"You already have {running} AI requests running. Wait for them to finish.")
         key = prefix + uuid.uuid4().hex[:12]
         db.add(RequestCount(key=key, window_start=now, count=1))
         db.commit()

@@ -187,7 +187,7 @@ export function CertsTab({ certs, onRefresh }) {
                 </div>
                 {estimated && aiSkills.length > 0 && (
                   <p className="text-xs text-slate-500 mt-1.5 flex flex-wrap items-center gap-2">
-                    Suggested by AI from the certificate name. Remove any that don't apply.
+                    Suggested by AI from the certificate name. Remove any that do not apply.
                     <button type="button" onClick={() => confirm(c.id)}
                       className="font-medium text-blue-700 border border-blue-200 rounded-full px-2.5 py-0.5 hover:bg-blue-50">Confirm skills</button>
                   </p>

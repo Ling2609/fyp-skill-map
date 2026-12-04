@@ -46,7 +46,7 @@ export default class ErrorBoundary extends Component {
     return (
       <div role="alert" className="min-h-[60dvh] flex items-center justify-center px-4">
         <div className="max-w-md w-full bg-white border border-slate-200 rounded-2xl px-6 py-6 text-center shadow-sm">
-          <h1 className="text-lg font-semibold text-slate-900">This page couldn&apos;t load</h1>
+          <h1 className="text-lg font-semibold text-slate-900">This page could not load</h1>
           <p className="mt-1.5 text-sm text-slate-600">Something went wrong while showing it. Reloading usually fixes this; nothing you saved is lost.</p>
           <div className="mt-4 flex items-center justify-center gap-3">
             <button type="button" onClick={() => window.location.reload()} className="head-cta h-10 px-4 text-sm">Reload</button>

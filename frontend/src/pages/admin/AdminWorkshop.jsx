@@ -22,7 +22,7 @@ const AUDIENCES = [['all', 'All students'], ['final_year', 'Final-year students'
 const setupOf = ({ skills, length, format, audience, note }) => JSON.stringify({ skills: [...skills].sort(), length, format, audience, note: (note || '').trim() })
 // the text of a proposal without its details line (that line follows the set-up, so it is not a hand edit)
 const bodyOf = (x) => JSON.stringify({ ...x, facts: undefined })
-const SAVING_UNAVAILABLE = 'Saving isn’t available right now'
+const SAVING_UNAVAILABLE = 'Saving is not available right now'
 const errText = (err, fallback) => {
   if (err.response?.status === 503) return SAVING_UNAVAILABLE
   const detail = err.response?.data?.detail

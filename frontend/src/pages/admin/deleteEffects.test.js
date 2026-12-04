@@ -7,7 +7,7 @@ const e = (over = {}) => ({ jobs: 3, open_jobs: 2, waiting: 4, decided: 5, invit
 describe('willHappen', () => {
   it('lists every real effect with its count', () => {
     expect(willHappen(e())).toEqual([
-      "This can't be undone. Their name, email, username, password, website and SSM number are removed, so they can't sign in.",
+      "This cannot be undone. Their name, email, username, password, website and SSM number are removed, so they cannot sign in.",
       '2 open jobs will close.',
       '4 applicants still waiting will see Not selected, with the reason that the employer left SkillMap.',
       '1 unanswered invitation will be withdrawn.',
@@ -15,7 +15,7 @@ describe('willHappen', () => {
     ])
   })
   it('names only the details the employer actually gave', () => {
-    expect(willHappen(e({ has_website: false, has_ssm: false }))[0]).toBe("This can't be undone. Their name, email, username and password are removed, so they can't sign in.")
+    expect(willHappen(e({ has_website: false, has_ssm: false }))[0]).toBe("This cannot be undone. Their name, email, username and password are removed, so they cannot sign in.")
   })
   it('says nothing about applicants or invitations when there are none', () => {
     const t = willHappen(e({ open_jobs: 0, waiting: 0, invitations: 0, decided: 0, jobs: 1 })).join(' ')

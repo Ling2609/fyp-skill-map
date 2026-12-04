@@ -102,7 +102,7 @@ export default function GithubImport({ onClose, onDone }) {
         await api.post('/profile/projects', { name: it.name, description: it.description.trim(), github_url: it.url,
           skills: Object.fromEntries(it.skills.map(s => [s.name, s.evidence])), record_id: it.record_id || null })
       } catch (err) {
-        failed.push(`${it.name} wasn't added: ${errText(err, 'please try again.')}`)
+        failed.push(`${it.name} was not added: ${errText(err, 'try again.')}`)
       }
     }
     setAdding('')
@@ -112,7 +112,7 @@ export default function GithubImport({ onClose, onDone }) {
   const dirty = picked.length > 0
   if (items) return (
     <Modal title={`Check your ${items.length} project${items.length === 1 ? '' : 's'}`} onClose={onClose} dirty wide>
-      <p className="text-sm text-gray-500 -mt-1 mb-4">Skills were found in each description and in the repo's code. Remove any that don't fit, then add.</p>
+      <p className="text-sm text-gray-500 -mt-1 mb-4">Skills were found in each description and in the repo's code. Remove any that do not fit, then add.</p>
       <ul className="space-y-3">
         {items.map(it => <CheckCard key={it.url} it={it} update={update} find={find}
           onRemove={() => setItems(prev => prev.filter(x => x.url !== it.url))} />)}
@@ -248,7 +248,7 @@ function CheckCard({ it, update, find, onRemove }) {
           <button type="button" onClick={() => update(it.url, { open: !it.open })} aria-expanded={it.open}
             className="text-xs font-medium text-blue-700 hover:underline">{it.open ? 'Close' : 'Edit'}</button>
         )}
-        <button type="button" onClick={onRemove} disabled={it.busy} className="text-xs text-gray-500 hover:text-red-600">Don't add</button>
+        <button type="button" onClick={onRemove} disabled={it.busy} className="text-xs text-gray-500 hover:text-red-600">Skip</button>
       </div>
 
       {!it.open ? (

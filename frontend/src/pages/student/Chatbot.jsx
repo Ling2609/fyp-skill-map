@@ -209,7 +209,7 @@ export default function Chatbot() {
       setHistoryNote('')
     } catch (err) {
       if (!isLatest()) return
-      setHistoryNote(err.response?.status === 503 ? 'Chat history is off: MongoDB is not running, so chats are not saved.'
+      setHistoryNote(err.response?.status === 503 ? 'Chat history is unavailable right now, so this chat will not be saved.'
         : "Could not load your past chats.")
     }
   }, [startList])
@@ -220,7 +220,7 @@ export default function Chatbot() {
       .then(res => { if (!cancelled) setSessions(res.data) })
       .catch(err => {
         if (!cancelled) setHistoryNote(err.response?.status === 503
-          ? 'Chat history is off: MongoDB is not running, so chats are not saved.' : "Could not load your past chats.")
+          ? 'Chat history is unavailable right now, so this chat will not be saved.' : "Could not load your past chats.")
       })
       .finally(() => { if (!cancelled) setSessionsLoaded(true) })
     return () => { cancelled = true }

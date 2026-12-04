@@ -49,7 +49,7 @@ async def lifespan(app: FastAPI):
               'python -c "import secrets; print(secrets.token_urlsafe(48))"')
     from app.mongo import history_ok
     if not history_ok():     # a warning, not a stop: the chatbot works without MongoDB, chats are just not saved
-        print("WARNING: MongoDB is not running, so chat history won't be saved. Start the MongoDB service.")
+        print("WARNING: MongoDB is not running, so chat history will not be saved. Start the MongoDB service.")
     from app.routers.recommend import build_job_cache
     build_job_cache()
     # Load the skill relationship model in the background (8 Oct): the API is ready at once, and the first student

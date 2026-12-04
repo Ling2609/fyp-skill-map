@@ -65,8 +65,8 @@ def validate_username_format(username: str) -> tuple[bool, str]:
 # moves the stamp, so older tokens no longer match and are refused. An exact match instead of comparing the token's
 # issue time (iat, whole seconds) with the change time: no rounding window where an old token from the same second
 # still works or a new one is refused. The device that made the change gets a fresh token with the new stamp.
-SIGNED_OUT = "Your password was changed. Please sign in again."
-DEACTIVATED = "This account has been deactivated. Please contact the career office."
+SIGNED_OUT = "Your password was changed. Sign in again."
+DEACTIVATED = "This account has been deactivated. Contact the career office."
 
 
 def _pw_stamp(user: User) -> int:
@@ -393,12 +393,12 @@ def export_my_data(db: Session = Depends(get_db), current_user: User = Depends(g
         chats = [_iso({k: v for k, v in d.items() if k not in ("_id", "user_id")})
                  for d in chat_sessions().find({"user_id": u.id}).sort("created_at", 1)]
     except PyMongoError:
-        chats = "Chat history couldn't be reached when this file was made. Please try again later."
+        chats = "Chat history could not be reached when this file was made. Try again later."
     from app.services.extraction_records import for_user
     try:                    # what the AI suggested for her projects, what the checks dropped, what she kept (14 Oct)
         suggestions = [_iso(d) for d in for_user(u.id)]
     except PyMongoError:
-        suggestions = "These records couldn't be reached when this file was made. Please try again later."
+        suggestions = "These records could not be reached when this file was made. Try again later."
     data = {
         "about": "Everything SkillMap holds about you, as of the date below. Security data (your password hash, "
                  "reset codes, sign-in counters) is not included.",
@@ -429,7 +429,7 @@ def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
     applications, invitations and AI Assistant chats. The password is asked again; it can't be undone.
     Employers and admins ask the career office (their jobs and decisions are shared with others)."""
     if current_user.role != UserRole.student:
-        raise HTTPException(status_code=403, detail="Only student accounts can be deleted here. Please contact the career office.")
+        raise HTTPException(status_code=403, detail="Only student accounts can be deleted here. Contact the career office.")
     _check_current_password(current_user, payload.password)
     from pymongo.errors import PyMongoError
     from app.mongo import chat_sessions
@@ -440,8 +440,8 @@ def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
         chat_sessions().delete_many({"user_id": current_user.id})
         delete_for_user(current_user.id)
     except PyMongoError:
-        raise HTTPException(status_code=503, detail="Your chat history can't be reached right now, so nothing was "
-                                                    "deleted. Please try again later.")
+        raise HTTPException(status_code=503, detail="Your chat history cannot be reached right now, so nothing was "
+                                                    "deleted. Try again later.")
     # 14 Oct audit: the two databases can't be deleted from in one transaction. Chats go first (above); if PostgreSQL
     # then fails, nothing in it is deleted (rollback) and the student is told to try again, which finishes the job
     # (deleting chats that are already gone does nothing). So the worst case is "chats gone, account still there".
@@ -451,7 +451,7 @@ def delete_my_account(payload: DeleteAccountIn, db: Session = Depends(get_db),
     except Exception:
         db.rollback()
         raise HTTPException(status_code=500, detail="Your AI Assistant chats were deleted, but the rest of your account "
-                                                    "couldn't be. Please try again.")
+                                                    "could not be. Try again.")
 
 
 @router.get("/common-passwords", response_class=PlainTextResponse)
@@ -667,7 +667,7 @@ FORGOT_REPLY = {"message": "If an account exists, a 6-digit code has been sent t
 INVALID_CODE = "Wrong or expired code."
 RESET_PASS_MINUTES = 10
 # Bandit B105: reviewed, a message to the user, not a password
-EXPIRED_PASS = "This reset has expired. Please start again."  # a message shown to the user, not a password  # nosec B105
+EXPIRED_PASS = "This reset has expired. Start again."  # a message shown to the user, not a password  # nosec B105
 
 
 def _reset_key() -> str:

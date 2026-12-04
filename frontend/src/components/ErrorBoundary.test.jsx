@@ -13,7 +13,7 @@ describe('ErrorBoundary', () => {
   it('shows a message with Reload when the page throws', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<ErrorBoundary resetKey="/a"><Broken /></ErrorBoundary>)
-    expect(screen.getByRole('alert').textContent).toContain("This page couldn't load")
+    expect(screen.getByRole('alert').textContent).toContain("This page could not load")
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy()
     quiet.mockRestore()
   })

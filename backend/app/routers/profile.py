@@ -257,7 +257,7 @@ Rules:
 Return ONLY a JSON array of objects with the keys "skill" and "quote"."""
 
 
-SKILLS_NOT_READ = "Skills couldn't be read right now. Add them yourself, or edit the project later to try again."
+SKILLS_NOT_READ = "Skills could not be read right now. Add them yourself, or edit the project later to try again."
 
 
 PROJECT_PROMPT_VERSION = "project-v1"     # project_prompt() above; change it when the prompt changes

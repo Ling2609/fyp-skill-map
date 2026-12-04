@@ -41,7 +41,7 @@ export function OutsideBanner({ o, site, company }) {
             className="text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg px-3 py-1.5">Not yet</button>
         </div>
       </div>
-      <p className="text-xs text-slate-500 mt-1.5">Saved to My Applications so you can keep track. {company || 'The employer'} won't see it, so you update the status yourself.</p>
+      <p className="text-xs text-slate-500 mt-1.5">Saved to My Applications so you can keep track. {company || 'The employer'} will not see it, so you update the status yourself.</p>
     </div>
   )
 }

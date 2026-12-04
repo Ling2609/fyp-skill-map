@@ -79,7 +79,7 @@ export default function AdminDashboard() {
 
   const load = useCallback(() => {
     return api.get('/admin/dashboard').then(res => setData(res.data))
-      .catch(() => setError("Could not load the dashboard. Check that the server is running."))
+      .catch(() => setError("Could not load the dashboard. Refresh the page, or try again later."))
   }, [])
 
   useEffect(() => {

@@ -21,7 +21,7 @@ def production_problems() -> list[str]:
     from app.services.mailer import mail_configured
     problems = []
     if not mail_configured():
-        problems.append("SMTP_USER and SMTP_PASSWORD are not set, so verification and reset codes can't be emailed.")
+        problems.append("SMTP_USER and SMTP_PASSWORD are not set, so verification and reset codes cannot be emailed.")
     if len((settings.secret_key or "").encode()) < 32:
         problems.append("SECRET_KEY is shorter than 32 characters. Make one with: "
                         'python -c "import secrets; print(secrets.token_urlsafe(48))"')
