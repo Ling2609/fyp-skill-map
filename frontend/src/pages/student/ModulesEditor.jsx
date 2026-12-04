@@ -197,7 +197,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
             grades aren't saved, green once they are */}
         {hasUnsaved ? (
           <div role="region" aria-label="Unsaved grades" className="save-bar unsaved">
-            <span className="save-dot" aria-hidden="true" />
+            <span className={`save-dot ${saveStatus === 'error' ? 'error' : ''}`} aria-hidden="true" />
             <p className="m-0 text-sm font-semibold">
               {changed.size} {changed.size === 1 ? 'grade' : 'grades'} not saved<span className="max-sm:hidden"> yet</span>
               {saveStatus === 'error' && <span role="alert" className="ml-2 font-normal text-rose-700">Could not save. Try again.</span>}

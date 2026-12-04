@@ -1151,6 +1151,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .save-bar.unsaved { background: #fff4d6; border: 1px solid #f2c75c; color: #6b4a00; box-shadow: 0 8px 20px -14px rgb(125 86 0 / 55%); }
 .save-bar.saved { padding: 7px 14px; background: var(--color-have-soft); border: 1px solid #9fd9d0; color: var(--color-have-strong); font-size: 14px; font-weight: 600; }
 .save-dot { width: 9px; height: 9px; border-radius: 50%; background: #e0a21a; box-shadow: 0 0 0 4px rgb(224 162 26 / 22%); }
+.save-dot.error { background: #be123c; box-shadow: 0 0 0 4px rgb(190 18 60 / 18%); animation: none; }
 @media (prefers-reduced-motion: no-preference) { .save-dot { animation: save-ping 1.6s ease-in-out infinite; } }
 @keyframes save-ping { 50% { box-shadow: 0 0 0 7px rgb(224 162 26 / 8%); } }
 .adm-clear { display: flex; align-items: center; gap: 14px; padding: 16px 20px; flex: none !important; }

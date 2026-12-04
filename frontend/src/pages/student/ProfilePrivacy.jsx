@@ -300,7 +300,8 @@ export default function ProfilePrivacy() {
         <div className={`pp-save ${changed || error ? 'unsaved' : 'saved'}`}>
           {/* 4 Dec (her review): the same pulsing dot and tick as the grades bar on My Profile */}
           <p role="status" className={`m-0 text-sm font-semibold inline-flex items-center gap-2.5 ${error ? 'text-rose-700' : ''}`}>
-            {changed && !error && <span className="save-dot shrink-0" aria-hidden="true" />}
+            {/* 4 Dec (her review): the dot stays when saving fails, in red, so the bar keeps its usual shape */}
+            {(changed || error) && <span className={`save-dot shrink-0 ${error ? 'error' : ''}`} aria-hidden="true" />}
             {!changed && !error && <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>}
             {error || (changed ? 'Changes not saved yet' : 'Saved · employers see the new version')}</p>
           {changed ? (
