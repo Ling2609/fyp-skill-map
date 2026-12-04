@@ -4,6 +4,7 @@ import { errText } from '../student/profileUtils'
 import { Busy } from '../../components/Spinner'
 import { FieldNote } from '../../components/ui/FieldNote'
 import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
+import { ErrorNotice, WarnNotice } from '../../components/ui'
 
 // Pop-up to add a new module to the list being looked at, or edit a module's name, year and type (7 Oct).
 // Adding (10 Oct, her flow, the same as a student's certificate): fill in the details, "Find skills" in the
@@ -163,11 +164,11 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
                   }}
                   placeholder={skills.length ? 'Add a skill' : 'e.g. SQL, Data modelling'} className="flex-1 min-w-32 text-sm py-0.5 focus:outline-none" />
               </div>
-              {stale && <p className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">The description changed: find the skills again so they match it. Skills you typed stay.</p>}
-              {findError && <p role="alert" className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">{findError}</p>}
+              {stale && <WarnNotice className="mt-2">The description changed: find the skills again so they match it. Skills you typed stay.</WarnNotice>}
+              <WarnNotice alert className="mt-2">{findError}</WarnNotice>
             </div>
           )}
-          {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+          <ErrorNotice>{error}</ErrorNotice>
         </div>
         <div className="shrink-0 flex items-center justify-end gap-2 px-6 py-4 mt-5 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
           {!editing && found && !stale && (

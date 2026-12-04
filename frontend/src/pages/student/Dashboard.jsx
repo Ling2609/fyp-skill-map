@@ -14,6 +14,7 @@ import { FitStrip } from '../../components/FitBars'
 import { HALF_OR_MORE, shareOf } from '../../fitBands'
 import { errText } from './profileUtils'
 import StartScene from '../../components/StartScene'
+import { ErrorNotice } from '../../components/ui'
 
 // Dashboard (9 Oct redesign, her choice after the "Dashboard on One Screen" mock-ups). A dashboard tells the student
 // what she doesn't know yet (NN/g: "communicating critical information"), so:
@@ -754,7 +755,7 @@ export default function Dashboard() {
           </div>
         )}
       </div>
-      {loadError && <p role="alert" className="mb-3 rounded-control bg-missing-soft px-4 py-3 text-body text-missing-strong">{loadError}</p>}
+      <ErrorNotice className="mb-3">{loadError}</ErrorNotice>
       {declining && <DeclineInvite inv={declining} busy={declineBusy} error={declineError}
         onCancel={() => setDeclining(null)} onDecline={declineInvite} />}
 

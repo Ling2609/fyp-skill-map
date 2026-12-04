@@ -4,6 +4,7 @@ import { Spinner } from './profileParts'
 import { Bar, LoadingLabel } from '../../components/Skeleton'
 import { PROGRAMME_TIP } from './profileUtils'
 import { skillName } from '../../skillName'
+import { ErrorNotice } from '../../components/ui'
 
 // Modules & grades: the year-by-year grid (4 Oct), shown straight in My Profile's Modules tab (9 Oct, her choice: no
 // separate read-only list and side panel, one click fewer). Leaving the tab with grades not saved asks first
@@ -154,7 +155,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
 
   if (loadError) return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6">
-      <p role="alert" className="text-sm text-rose-600">{loadError}</p>
+      <ErrorNotice>{loadError}</ErrorNotice>
       <button type="button" onClick={retryLoad}
         className="mt-3 px-4 py-2 rounded-xl text-sm font-medium bg-blue-700 text-white hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
         Retry

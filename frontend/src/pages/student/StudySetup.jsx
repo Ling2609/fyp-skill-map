@@ -7,6 +7,7 @@ import { Spinner } from './profileParts'
 import { StudyFields } from './profileForms'
 import { errText, studyComplete } from './profileUtils'
 import { ChoiceRowsSkeleton, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
+import { ErrorNotice, WarnNotice } from '../../components/ui'
 
 // First sign-in setup (8 Oct; decided 7 Oct, references.md "Programme + intake"). Step 1: two drop-downs, before
 // anything else. A student without a programme is sent here by the route guard in App.jsx; this also catches
@@ -77,11 +78,11 @@ export default function StudySetup() {
           <p className="text-sm text-slate-500 mt-1">Select your programme and intake so that SkillMap can list your modules.</p>
         </div>
         {options && options.programmes.length === 0 && (
-          <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2">The career office hasn't added any programmes yet. Please try again later.</p>
+          <WarnNotice>The career office has not added any programmes yet. Try again later.</WarnNotice>
         )}
         {options && options.programmes.length > 0 && <StudyFields options={options} value={study} onChange={setStudy} />}
         {!options && !error && <><LoadingLabel>Loading programmes…</LoadingLabel><FieldSkeleton n={2} /></>}
-        {error && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        <ErrorNotice>{error}</ErrorNotice>
         <div className="flex items-center justify-between pt-1">
           <button type="button" onClick={logout} className="text-sm text-slate-500 hover:text-slate-800">Sign out</button>
           <button type="submit" disabled={busy || !studyComplete(options, study)}
@@ -109,7 +110,7 @@ export default function StudySetup() {
             ))}
           </div>
         )}
-        {error && <p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        <ErrorNotice>{error}</ErrorNotice>
         <div className="flex items-center justify-between pt-1">
           <button type="button" onClick={() => setStep(1)} className="text-sm text-slate-500 hover:text-slate-800">Back</button>
           <button type="submit" disabled={busy || !categories}

@@ -8,6 +8,7 @@ import { ApplicantCards, ApplicantHeading, NotShownYet, VersionBar } from '../..
 import { CardSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { Busy } from '../../components/Spinner'
 import { errText } from './profileUtils'
+import { ErrorNotice } from '../../components/ui'
 
 // 21 Oct (her idea; mock-ups r_a-r_c; research: references.md "Checking what the employer sees before applying"):
 //  - /jobs/:jobId/check: before applying for a SkillMap job, what this employer will see (opened from the Apply
@@ -70,7 +71,7 @@ export default function EmployerPreview() {
       {data?.versions && <VersionBar versions={data.versions} onView={setView} you />}
       {/* 21 Oct (her pick tp.png): two panels, each scrolling on its own; narrow windows: one column, the page scrolls */}
       <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col">
-        {error && <p role="alert" className="m-4 sm:mx-8 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
+        <ErrorNotice className="m-4 sm:mx-8">{error}</ErrorNotice>
         {!data && !error && (<div className="px-4 sm:px-8 py-5"><LoadingLabel>Loading the preview…</LoadingLabel>
           <div className="grid lg:grid-cols-[1fr_23rem] gap-4"><CardSkeleton rows={6} /><CardSkeleton rows={5} /></div></div>)}
         {s && <div className="max-lg:shrink-0 lg:flex-1 lg:min-h-0 mx-4 sm:mx-8 mt-3 mb-4 overflow-hidden emp-tile border border-slate-200 rounded-2xl"><ApplicantCards s={s} fit={data.fit} withFit={!!jobId}

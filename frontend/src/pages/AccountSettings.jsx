@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader'
 import PasswordStrength from '../components/PasswordStrength'
 import { useAuth } from '../context/useAuth'
 import { Busy } from '../components/Spinner'
+import { ErrorNotice } from '../components/ui'
 
 // Account settings (4 Oct): login and account details, separate from the Skill Profile (references.md
 // "Personal details page"). Two sections, Account information and Security; each row opens its own small form.
@@ -193,7 +194,7 @@ export default function AccountSettings() {
     }
   }
 
-  const errorBox = error && <p className="text-sm text-rose-700 bg-rose-50 border border-rose-100 rounded-lg px-3 py-2">{error}</p>
+  const errorBox = <ErrorNotice>{error}</ErrorNotice>
 
   return (
     <div className="flex flex-col min-h-[calc(100dvh-var(--bar-h))] lg:h-[calc(100dvh-var(--bar-h))]">
@@ -294,7 +295,7 @@ export default function AccountSettings() {
           {/* 14 Oct (PDPA access principle, 2024 data portability): everything SkillMap holds, as one JSON file */}
           <Row label="Your data" value="Everything SkillMap holds about you, in one file" valueShort="All of it, in one file" action={downloading ? <Busy>Preparing…</Busy> : 'Download my data'} short={downloading ? null : 'Download'}
             onAction={downloadData} />
-          {downloadError && <p role="alert" className="text-xs text-rose-700 -mt-2 pb-3">{downloadError}</p>}
+          <ErrorNotice className="mb-3">{downloadError}</ErrorNotice>
           {/* 14 Oct: the privacy notice beside the data controls (NN/g: in Settings when there is no footer) */}
           <Row label="Privacy notice" value="What SkillMap keeps, why, who sees it and your rights" valueShort="What we keep and why" action="Read"
             onAction={() => navigate('/privacy?from=account')} />

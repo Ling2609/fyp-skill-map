@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth'
 import { VERSIONS } from '../pages/privacyText'
 import { Busy } from './Spinner'
 import { NewRays } from './NewTag'
+import { ErrorNotice } from './ui'
 
 // 21 Oct (her pick "2+3"; references.md "Telling users the privacy notice changed"): a student who agreed to an older
 // privacy notice is told what changed, once per visit, in a pop-up devoted to the change ("actively brought to the
@@ -75,7 +76,7 @@ export default function PrivacyUpdate() {
               <a href={`mailto:${CONTACT}`} className="text-blue-700 underline underline-offset-2">{CONTACT}</a>.</span>
           </p>
         </div>
-        {error && <p role="alert" className="text-sm text-rose-700 bg-rose-50 rounded-lg px-3 py-2 mt-3">{error}</p>}
+        <ErrorNotice className="mt-3">{error}</ErrorNotice>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <button type="button" onClick={later}
             className="min-h-11 w-full sm:w-auto text-sm font-medium text-slate-700 border border-slate-300 rounded-lg px-4 py-2 hover:bg-slate-50">Not now</button>

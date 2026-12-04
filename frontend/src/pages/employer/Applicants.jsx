@@ -12,6 +12,7 @@ import { CardSkeleton, LoadingLabel } from '../../components/Skeleton'
 import InviteLabel from '../../components/InviteLabel'
 import InfoTip from '../../components/InfoTip'
 import { useToast } from '../../components/Toast'
+import { ErrorNotice } from '../../components/ui'
 
 // Employer > one job's applicants (11 Oct, batch 2; her pick 3A "applicants as a list"). Best match first: the
 // share of the job's required skills each student has, the same match the student sees. Changing a status shows on
@@ -237,7 +238,7 @@ export default function Applicants() {
 
       <div ref={box} className={`flex-1 min-h-0 px-8 py-6 ${see ? 'flex flex-col' : 'overflow-y-auto'}`}>
       <div className={`flex flex-col gap-4 ${see ? 'flex-1 min-h-0' : ''}`}>
-        {error && <p role="alert" className="shrink-0 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
+        <ErrorNotice className="shrink-0">{error}</ErrorNotice>
         {!data && !error && <><LoadingLabel>Loading applicants…</LoadingLabel><CardSkeleton rows={5} /></>}
         {data && see !== 'graduates' && people.length > 0 && (
           <div role="tablist" className="fchips x-scroll chip-row flex flex-wrap gap-2 shrink-0">

@@ -15,6 +15,7 @@ import { OutsideBanner, OutsideStatus } from '../../components/OutsideApply'
 import { useOutsideApplication } from '../../components/useOutsideApplication'
 import { AdRequirementList, SalaryFromAd } from '../../components/AdRequirements'
 import { markRanges, norm } from './jdMarks'
+import { ErrorNotice } from '../../components/ui'
 
 // 1 Dec: the "approved" seal: a 12-point rosette with a tick inside (the shape people know from verified badges)
 const SEAL = Array.from({ length: 24 }, (_, i) => {
@@ -315,7 +316,7 @@ function ApplyAction({ a, closed: closedCached, taking: takingCached, fromApps, 
           {/* 19 Oct (her pick): what to know before applying moved under the title (ApplyInfo) */}
         </>
       )}
-      {error && <p role="alert" className="text-xs text-rose-600">{error}</p>}
+      <ErrorNotice>{error}</ErrorNotice>
     </div>
   )
 }

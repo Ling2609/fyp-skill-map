@@ -4,6 +4,7 @@ import { FieldNote } from '../../components/ui/FieldNote'
 import { skillName } from '../../skillName'
 import { ADDED_BY_YOU, errText } from './profileUtils'
 import Spinner, { Busy } from '../../components/Spinner'
+import { ErrorNotice } from '../../components/ui'
 
 // Pieces shared by the My Profile cards and pop-ups (moved out of the old Profile.jsx on 8 Oct, so every card
 // and pop-up uses exactly the same chips, pop-ups and buttons).
@@ -104,7 +105,7 @@ export function ConfirmDelete({ name, onCancel, onDelete }) {
   return (
     <Modal title={`Delete “${name}”?`} onClose={onCancel}>
       <p className="text-sm text-ink-soft">Its skills will leave your profile. This can't be undone.</p>
-      {failed && <p className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2 mt-3">Could not delete it. Try again.</p>}
+      {failed && <ErrorNotice className="mt-3">Could not delete it. Try again.</ErrorNotice>}
       <div className="flex justify-end gap-2 pt-5">
         <button type="button" onClick={onCancel} autoFocus className="acad-btn plain">Cancel</button>
         <button type="button" disabled={busy} onClick={del}

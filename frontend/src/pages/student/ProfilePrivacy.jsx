@@ -14,6 +14,7 @@ import GithubAccounts from './GithubAccounts'
 import { Toggle } from './profileParts'
 import { aboutBody, errText, inputCls } from './profileUtils'
 import { LANGUAGE_LEVELS } from './experienceKinds'
+import { ErrorNotice } from '../../components/ui'
 
 // Profile & privacy (21 Oct, her rename of "Links & visibility"; mock-up pp.png). It became a page, not a pop-up:
 // six groups are too much for a dialog ("If there is too much information for a user to consume in a dialog context,
@@ -129,7 +130,7 @@ export default function ProfilePrivacy() {
         <LoadingLabel>Loading…</LoadingLabel>
         <BackLink label="My Profile" onClick={() => navigate('/profile')} />
         <div className="bg-white border-b border-slate-200 px-8 py-5"><Bar className="h-7 w-56" /></div>
-        {error && <p role="alert" className="m-8 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
+        <ErrorNotice className="m-8">{error}</ErrorNotice>
       </div>
     )
   }

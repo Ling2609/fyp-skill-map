@@ -10,6 +10,7 @@ import PageHeader from '../../components/PageHeader'
 import BackLink from '../../components/BackLink'
 import { Busy } from '../../components/Spinner'
 import { useLatest } from '../../components/useLatest'
+import { ErrorNotice, WarnNotice } from '../../components/ui'
 
 const MODES = [
   {
@@ -569,7 +570,7 @@ export default function Chatbot() {
             </button>
           </div>
           <nav className="flex-1 overflow-y-auto px-2 pb-3" aria-label="Past chats">
-            {historyNote && <p className="text-[11px] text-amber-700 bg-amber-50 rounded-md px-2 py-1.5 mx-1 mb-2">{historyNote}</p>}
+            {historyNote && <WarnNotice className="mx-1 mb-2">{historyNote}</WarnNotice>}
             {!sessionsLoaded && (
               <div className="space-y-2.5 px-2 pt-2" aria-busy="true">
                 <LoadingLabel>Loading your past chats…</LoadingLabel>
@@ -629,7 +630,7 @@ export default function Chatbot() {
 
         {/* Input */}
         <div className="bg-white border-t border-line px-3 sm:px-5 pt-3 pb-3.5 shrink-0">
-          {pdfError && <p role="alert" className="text-xs text-rose-700 mb-2">{pdfError}</p>}
+          <ErrorNotice className="mb-2">{pdfError}</ErrorNotice>
           {!loading && messages.length === 1 && currentMode.starters && !input && (
             <div className="chat-starters flex flex-wrap gap-2 mb-3" aria-label="Ways to start">
               {currentMode.starters.map(f => (

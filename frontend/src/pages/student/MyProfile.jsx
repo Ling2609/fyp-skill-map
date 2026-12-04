@@ -13,6 +13,7 @@ import GithubImport from './GithubImport'
 import { Bar, RowSkeleton, LoadingLabel } from '../../components/Skeleton'
 import Popconfirm from '../../components/Popconfirm'
 import { useLatest } from '../../components/useLatest'
+import { ErrorNotice } from '../../components/ui'
 
 // My Profile (9 Oct, her design): the page where a student puts things in. Four tabs, the four places her skills come
 // from: Modules, Projects, Certificates, Awards. What SkillMap works out from them (matches, skills to learn) is on the
@@ -104,7 +105,7 @@ export default function MyProfile() {
   const leaveConfirmation = useUnsavedChanges(gradesUnsaved || dirty)
   const saved = () => { close(); load() }
 
-  if (error && !data) return <div className="p-8"><p role="alert" className="text-sm text-red-600 bg-red-50 rounded-lg px-4 py-3">{error}</p></div>
+  if (error && !data) return <div className="p-8"><ErrorNotice>{error}</ErrorNotice></div>
   if (!data) return <ProfileSkeleton />
 
   const count = { modules: data.module_count, projects: projects.length, experience: experiences.length, certs: certs.length, awards: awards.length }

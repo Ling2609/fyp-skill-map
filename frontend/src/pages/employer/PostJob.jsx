@@ -7,6 +7,7 @@ import { Busy } from '../../components/Spinner'
 import { FieldNote } from '../../components/ui/FieldNote'
 import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 import { Bar, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
+import { ErrorNotice, WarnNotice, Notice } from '../../components/ui'
 
 // Employer > Post a Job (11 Oct; mock-up 9 Oct board 2; one form since 13 Oct). "Read the skills" adds what SkillMap
 // found under the ad (the same extractor and quote check as live jobs). The employer removes what
@@ -425,7 +426,7 @@ export default function PostJob() {
               {/* 25 Nov: a reading error (incl. the AI usage limit) shows here, beside the button, instead of below the
                   card where a short laptop screen cut it off */}
               {/* 4 Dec (her review): the same pink box as the profile pop-ups (FormError), so every form-wide error looks alike */}
-              {error ? <p id="pj-read-help" role="alert" className="post-read-help pj-read-error text-xs font-medium text-red-700 bg-red-50 rounded-lg px-3 py-2">{error}</p> : (
+              {error ? <ErrorNotice id="pj-read-help" className="post-read-help pj-read-error">{error}</ErrorNotice> : (
               <p id="pj-read-help" className="post-read-help text-xs text-muted">
                 {cantRead ? 'SkillMap reads the skills from your ad for you to check.' : 'Your ad is ready for the skills check.'}
               </p>)}
@@ -450,25 +451,25 @@ export default function PostJob() {
                 </button>
               </div>
               {readerDown && !reading && (
-                <p role="alert" className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-3">
-                  SkillMap couldn't read the skills just now. Add them yourself below, or read the skills again in a
+                <WarnNotice alert>
+                  SkillMap could not read the skills just now. Add them yourself below, or read the skills again in a
                   few minutes.
-                </p>
+                </WarnNotice>
               )}
               {stale && (
-                <p className="text-sm text-amber-800 bg-amber-50 rounded-lg px-3 py-2">
+                <WarnNotice>
                   Your ad changed: read the skills again so they match it. Skills you added stay.
-                </p>
+                </WarnNotice>
               )}
               {BOXES.map(b => <ChipBox key={b.level} box={b} skills={byLevel[b.level]} onRemove={remove} onAdd={add(b.level)} />)}
               <OtherRequirements key={editJob ? `edit-${editJob.id}` : 'new'} reqs={reqs} setReqs={setReqs} qualOther={qualOther} setQualOther={setQualOther} langOther={langOther} setLangOther={setLangOther} langText={otherLanguageText} setLangText={setOtherLanguageText} note={note} />
               {error && (asksMore ? (
-                <div role="alert" className="text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3.5 py-3">
+                <Notice tone="warn" icon><div role="alert">
                   <p>{error}</p>
                   <button type="button" onClick={() => navigate('/employer/post', { state: { copy: { ad, skills, soft, reqs } } })}
                     className="mt-2 font-medium text-blue-700 hover:underline">Post a new job with these changes →</button>
-                </div>
-              ) : <p role="alert" className="text-sm text-rose-600">{error}</p>)}
+                </div></Notice>
+              ) : <ErrorNotice>{error}</ErrorNotice>)}
               {/* 30 Nov (her review): the same row as step 1: Cancel left, the hint between, the main button right; on a phone
                   the hint goes above and Cancel sits beside the button */}
               <div className="pj-pub-actions pt-4 border-t border-slate-200">

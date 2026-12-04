@@ -6,6 +6,7 @@ import PageHeader from '../../components/PageHeader'
 import { Busy } from '../../components/Spinner'
 import { skillName } from '../../skillName'
 import RowMenu from './RowMenu'
+import { ErrorNotice } from '../../components/ui'
 
 const FOLDER = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
 const updatedDate = new Intl.DateTimeFormat('en-SG', { dateStyle: 'medium' })
@@ -91,7 +92,7 @@ export default function SavedWorkshopProposals() {
 
       <section aria-label="Workshop proposals" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3.5 pb-4 sm:px-8">
         {notice && <p role="status" className="mb-3 shrink-0 text-sm text-ink-soft">{notice}</p>}
-        {error && <p role="alert" className="mb-3 shrink-0 text-sm text-rose-700">{error}</p>}
+        <ErrorNotice className="mb-3 shrink-0">{error}</ErrorNotice>
         {loadFailed ? (
           <div className="rounded-2xl border border-line bg-white p-5">
             <p role="alert" className="text-sm text-ink-soft">{unavailable}</p>

@@ -7,6 +7,7 @@ import { Busy } from '../../components/Spinner'
 import ChatMarkdown from './ChatMarkdown'
 import { downloadLearningPlan } from './downloadLearningPlan'
 import RowMenu from '../admin/RowMenu'
+import { ErrorNotice } from '../../components/ui'
 
 const dateFormat = new Intl.DateTimeFormat('en-SG', { dateStyle: 'medium' })
 
@@ -143,7 +144,7 @@ export default function MyPlans() {
 
       <section aria-labelledby="learning-plans-title" className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pt-3.5 pb-4 sm:px-8">
         {notice && <p role="status" className="mb-3 shrink-0 text-sm text-have-strong">{notice}</p>}
-        {removeError && <p role="alert" className="mb-3 shrink-0 text-sm text-rose-700">{removeError}</p>}
+        <ErrorNotice className="mb-3 shrink-0">{removeError}</ErrorNotice>
         {error ? (
           <div className="rounded-2xl border border-line bg-white p-5">
             <p role="alert" className="text-sm text-ink-soft">{error}</p>
@@ -198,7 +199,7 @@ export default function MyPlans() {
                           {plan.created_at && <time dateTime={plan.created_at}>{dateFormat.format(new Date(plan.created_at))}</time>}
                           {downloading === plan && <> · <Busy>Making PDF…</Busy></>}
                         </p>
-                        {downloadError === plan && <p role="alert" className="doc-meta text-rose-800">Couldn’t make the PDF. Try again.</p>}
+                        {downloadError === plan && <p role="alert" className="doc-meta text-rose-800">Could not make the PDF. Try again.</p>}
                       </div>
                       <div className="doc-acts">
                         <button type="button" aria-expanded={open} aria-controls={contentId} onClick={() => openPlan(open ? null : id, index)} className="acad-btn edit h-9">

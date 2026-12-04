@@ -10,6 +10,7 @@ import { Busy } from '../../components/Spinner'
 import { fullSkillName } from '../../skillName'
 import RowMenu from './RowMenu'
 import { AUTOSAVE_MS, copyTitle, factsFor, saveState, statusText } from './autosave'
+import { ErrorNotice } from '../../components/ui'
 
 // 20 Nov (her approved mock review/workshop-planner.html): the career office plans a workshop on the most common
 // skill gaps. Left: the choices; right: the drafted activity proposal, every part editable, then Export PDF.
@@ -335,7 +336,7 @@ function WorkshopEditor() {
         </div>
       </PageHeader>
       {saved === false && <p role="status" className="mx-4 mt-2 text-sm text-ink-soft sm:mx-8">{SAVING_UNAVAILABLE}. You can still draft and export a PDF, or retry saving.</p>}
-      {error && <p role="alert" className="mx-4 mt-2 text-sm text-rose-700 sm:mx-8">{error}</p>}
+      <ErrorNotice className="mx-4 mt-2 sm:mx-8">{error}</ErrorNotice>
 
       <div className="ws-grid flex-1 min-h-0 px-4 sm:px-8 pt-3.5 pb-4">
         <section className="emp-tile ws-set bg-white rounded-2xl border" aria-labelledby="ws-set-h">

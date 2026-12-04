@@ -6,6 +6,7 @@ import { startGithubConnect } from './githubConnect'
 import { Busy } from '../../components/Spinner'
 import { Bar, LoadingLabel } from '../../components/Skeleton'
 import Popconfirm from '../../components/Popconfirm'
+import { ErrorNotice } from '../../components/ui'
 
 // Connect GitHub (14 Oct; her design after research, references.md "Verifying GitHub and LinkedIn accounts"): the
 // GitHub link is proved by signing in to GitHub, not typed, so a repo can show it is really hers. Several accounts
@@ -86,7 +87,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
             ))}
           </ul>
         )}
-        {error && <p role="alert" className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2 mt-2">{error}</p>}
+        <ErrorNotice className="mt-2">{error}</ErrorNotice>
       </div>
     )
   }
@@ -135,7 +136,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
           </ul>
         )}
       </div>
-      {error && <p role="alert" className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2 mx-4 mb-3">{error}</p>}
+      <ErrorNotice className="mx-4 mb-3">{error}</ErrorNotice>
     </div>
   )
 }

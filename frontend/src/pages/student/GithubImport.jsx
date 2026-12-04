@@ -6,6 +6,7 @@ import { startGithubConnect } from './githubConnect'
 import { IconTile } from './GithubAccounts'
 import { Busy } from '../../components/Spinner'
 import { ChoiceRowsSkeleton } from '../../components/Skeleton'
+import { ErrorNotice, WarnNotice } from '../../components/ui'
 
 // Import from GitHub (8 Oct, her choice: alongside "+ Add", not instead of it).
 // 10 Oct (her review: repos were saved first and had to be edited afterwards): two steps, check before adding
@@ -152,11 +153,11 @@ export default function GithubImport({ onClose, onDone }) {
             <ChoiceRowsSkeleton rows={3} />
           </div>
         )}
-        {error && <p role="alert" className="text-xs text-red-500 bg-red-50 rounded-lg px-3 py-2">{error}</p>}
+        <ErrorNotice>{error}</ErrorNotice>
 
         {listError && !listing && (
           <div className="rounded-xl border border-gray-200 p-4 flex flex-wrap items-center gap-3">
-            <p role="alert" className="flex-1 min-w-48 text-xs text-red-500">{listError}</p>
+            <p role="alert" className="flex-1 min-w-48 text-sm text-missing-strong">{listError}</p>
             <button type="button" onClick={list} disabled={busy}
               className="ml-auto shrink-0 text-sm font-medium text-white bg-blue-700 hover:bg-blue-800 rounded-lg px-4 py-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 disabled:opacity-40">
               Retry
@@ -278,7 +279,7 @@ function CheckCard({ it, update, find, onRemove }) {
             </p>
           </div>
           <SkillChecker id={`skills-${it.url}`} skills={it.skills} onChange={skills => update(it.url, { skills })} />
-          {it.notes.map(n => <p key={n} className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2">{n}</p>)}
+          {it.notes.map(n => <WarnNotice key={n}>{n}</WarnNotice>)}
           <div className="flex justify-end">
             <button type="button" onClick={() => find(it)} disabled={length < MIN_DESCRIPTION || it.busy}
               className="text-sm font-medium text-blue-700 border border-blue-200 bg-white rounded-lg px-3 py-1.5 hover:bg-blue-50 disabled:opacity-40">

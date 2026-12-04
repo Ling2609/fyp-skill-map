@@ -181,6 +181,12 @@ export default function Register() {
 
   const NOTE_TONE = { ok: 'text-have-strong', bad: 'text-missing-strong', idle: 'text-faint' }
   const pass = form.password, confirm = form.confirm_password
+  const passBad = attemptedSubmit && pass.length < 8
+  const confirmBad = (confirm && pass !== confirm) || (attemptedSubmit && !confirm)
+  const confirmOk = !!confirm && pass === confirm && pass.length >= 8
+  const confirmNote = confirm && pass !== confirm ? 'The passwords do not match.'
+    : attemptedSubmit && !confirm ? 'Enter the password again.'
+    : confirmOk ? '✓ Passwords match' : ''
 
   return (
     <AuthShell
@@ -275,7 +281,7 @@ export default function Register() {
           )}
         </div>
 
-        <Field label="Email" id="reg-email" required error={!attemptedSubmit ? '' : !form.email ? 'Enter your email address.' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Enter a full email address, for example jane@example.com.' : ''}>
+        <Field label="Email" id="reg-email" required error={!attemptedSubmit ? '' : !form.email ? 'Enter your email address.' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Enter a full email address.' : ''}>
           <Input
             id="reg-email" autoComplete="email" type="email"
             value={form.email}
@@ -287,8 +293,14 @@ export default function Register() {
         </Field>
         </div>
 
+        {/* 4 Dec (her review: the bar ran under both boxes, the rules sat under Confirm on mobile, and "Passwords match"
+            was green beside a password that was too short): each box carries its own line. Password: the rule, then
+            the strength bar under that box only. Confirm: whether they match, said only once the password itself is
+            long enough. Both lines start right under their boxes, so they line up on a laptop and stay with their box
+            on mobile. A box with a problem gets the same red edge as every other form (aria-invalid). */}
         <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
-        <Field label="Password" id="reg-password" required error={attemptedSubmit && !pass ? 'Enter at least 8 characters.' : ''}>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor="reg-password" className="text-small font-medium text-ink-soft">Password</label>
           <div className="relative">
             <input
               id="reg-password" autoComplete="new-password"
@@ -297,14 +309,20 @@ export default function Register() {
               onChange={e => { const v = e.target.value; setForm(f => ({ ...f, password: v })) }}
               onFocus={() => setFocused('password')}
               onBlur={() => setFocused('')}
-              className={`${AUTH_FIELD} pr-10 ${attemptedSubmit && pass.length < 8 ? AUTH_TONE.bad : AUTH_TONE.idle}`}
+              aria-invalid={passBad || undefined}
+              aria-describedby="reg-password-note"
+              className={`${AUTH_FIELD} pr-10 ${passBad ? AUTH_TONE.bad : AUTH_TONE.idle}`}
               placeholder="••••••••" required minLength={8} maxLength={72}
             />
             <RevealButton shown={showPassword} onToggle={() => setShowPassword(v => !v)} />
           </div>
-        </Field>
+          {attemptedSubmit && !pass
+            ? <p id="reg-password-note" className="m-0 text-small leading-snug text-missing-strong">Enter a password of at least 8 characters.</p>
+            : <div className="[&>div]:mt-0 [&>p]:mt-0"><PasswordStrength id="reg-password-note" password={pass} username={form.username} email={form.email} /></div>}
+        </div>
 
-        <Field label="Confirm password" id="reg-confirm" required>
+        <div className="flex min-w-0 flex-col gap-1.5">
+          <label htmlFor="reg-confirm" className="text-small font-medium text-ink-soft">Confirm password</label>
           <div className="relative">
             <input
               id="reg-confirm" autoComplete="new-password"
@@ -313,24 +331,15 @@ export default function Register() {
               onChange={e => { const v = e.target.value; setForm(f => ({ ...f, confirm_password: v })) }}
               onFocus={() => setFocused('confirm_password')}
               onBlur={() => setFocused('')}
-              className={`${AUTH_FIELD} pr-10 ${
-                confirm && pass === confirm ? AUTH_TONE.ok
-                : (confirm && pass !== confirm) || (attemptedSubmit && !confirm) ? AUTH_TONE.bad
-                : AUTH_TONE.idle
-              }`}
+              aria-invalid={confirmBad || undefined}
+              aria-describedby={confirmNote ? 'reg-confirm-note' : undefined}
+              className={`${AUTH_FIELD} pr-10 ${confirmBad ? AUTH_TONE.bad : confirmOk ? AUTH_TONE.ok : AUTH_TONE.idle}`}
               placeholder="••••••••" required
             />
             <RevealButton shown={showConfirm} onToggle={() => setShowConfirm(v => !v)} />
           </div>
-        </Field>
+          {confirmNote && <p id="reg-confirm-note" aria-live="polite" className={`m-0 text-small leading-snug ${confirmOk ? 'font-semibold text-have-strong' : 'text-missing-strong'}`}>{confirmNote}</p>}
         </div>
-        {/* the strength bar under both boxes, the match answer at the end of the same line: messages never add a row
-            beside a label, so the two boxes always line up (her review, 19 Nov) */}
-        <div className="-mt-1 flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1 [&>div]:mt-0"><PasswordStrength password={pass} username={form.username} email={form.email} /></div>
-          {(confirm && pass !== confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong" aria-live="polite">The passwords do not match.</p>}
-          {(confirm && pass === confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-have-strong" aria-live="polite">✓ Passwords match</p>}
-          {(attemptedSubmit && !confirm) && <p className="m-0 mt-1 shrink-0 whitespace-nowrap text-small font-semibold text-missing-strong">Enter the password again.</p>}
         </div>
 
         {/* Company (12 Oct): employers only; the career office checks it before approving the account */}
@@ -354,17 +363,17 @@ export default function Register() {
           <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
             {/* 20 Nov (her review): optional, as a small company may have no website */}
             <Field label="Company website (optional)" id="reg-website"
-              error={form.company_website.trim() && !websiteOk(form.company_website) && (attemptedSubmit || form.company_website.length > 4) ? 'Enter the company website, for example kayu.com.my.' : ''}>
+              error={form.company_website.trim() && !websiteOk(form.company_website) && (attemptedSubmit || form.company_website.length > 4) ? 'Enter a full web address.' : ''}>
               <Input id="reg-website" value={form.company_website} maxLength={200} placeholder="e.g. kayu.com.my" autoComplete="url"
                 onChange={e => { const v = e.target.value; setForm(f => ({ ...f, company_website: v })) }} />
             </Field>
             <Field label="SSM registration number" id="reg-ssm"
-              error={(attemptedSubmit || form.company_ssm.length > 6) && !ssmOk(form.company_ssm) ? 'Enter the 12-digit SSM registration number, for example 202301012345.' : ''}>
+              error={(attemptedSubmit || form.company_ssm.length > 6) && !ssmOk(form.company_ssm) ? 'Enter a valid SSM number.' : ''}>
               <Input id="reg-ssm" value={form.company_ssm} maxLength={20} placeholder="e.g. 202301012345"
                 onChange={e => { const v = e.target.value; setForm(f => ({ ...f, company_ssm: v })) }} />
             </Field>
           </div>
-          <p className="-mt-1.5 m-0 text-xs text-muted">Checked by the career office. SSM: 12 digits, as on your certificate.</p>
+          <p className="-mt-1.5 m-0 text-xs text-muted">The career office checks these details before approving the account.</p>
         </>)}
 
         <div><PrivacySummary accepted={accepted} onChange={setAccepted} showError={attemptedSubmit} /></div>

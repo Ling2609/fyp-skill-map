@@ -91,7 +91,7 @@ export function Badge({ tone = 'neutral', mono = false, className = '', children
 }
 
 // ── Field: label, control, hint or error, wired together ─────────────────────
-import { useEffect, useId, useRef } from 'react'
+import { cloneElement, isValidElement, useEffect, useId, useRef } from 'react'
 
 const CONTROL =
   'w-full rounded-[11px] border-[1.5px] border-line-strong bg-white text-ink text-body placeholder:text-[#8a8aa0] ' +
@@ -117,7 +117,11 @@ export function Field({ label, hint, error, id, className = '', children }) {
             'aria-describedby': [hint && `${inputId}-hint`, error && `${inputId}-err`].filter(Boolean).join(' ') || undefined,
             'aria-invalid': !!error || undefined,
           })
-        : children}
+        : error && isValidElement(children) && children.props.id === inputId && children.props['aria-invalid'] === undefined
+          // 4 Dec (her review: the email and company boxes stayed grey beside a red password box): a box with an
+          // error is marked invalid, so the shared red edge in index.css applies to every field the same way
+          ? cloneElement(children, { 'aria-invalid': true, 'aria-describedby': [children.props['aria-describedby'], `${inputId}-err`].filter(Boolean).join(' ') })
+          : children}
       {hint && !error && <p id={`${inputId}-hint`} className="text-small text-faint m-0 leading-snug">{hint}</p>}
       {error && <p id={`${inputId}-err`} className="text-small text-missing-strong m-0 leading-snug">{error}</p>}
     </div>
@@ -168,6 +172,20 @@ export function Notice({ tone = 'info', icon, className = '', children }) {
       {children}
     </div>
   )
+}
+
+// 4 Dec (her review: "every element consistent"): the one look for a message that something failed, used by every
+// form and page (pop-ups, Post a job, auth, admin). Field errors stay under their own box (FieldNote); save bars keep
+// their dot. Renders nothing without a message, so callers can write <ErrorNotice>{error}</ErrorNotice>.
+export function ErrorNotice({ id, className = '', children }) {
+  if (!children) return null
+  return <Notice tone="bad" className={className}><span id={id} role="alert">{children}</span></Notice>
+}
+
+// A message with a way forward (the AI could not help, so add them yourself; something changed, check again)
+export function WarnNotice({ className = '', alert = false, children }) {
+  if (!children) return null
+  return <Notice tone="warn" icon className={className}>{alert ? <span role="alert">{children}</span> : <span>{children}</span>}</Notice>
 }
 
 // ── EmptyState ───────────────────────────────────────────────────────────────

@@ -10,6 +10,7 @@ import RowMenu from './RowMenu'
 import { Bar, RowSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { Busy } from '../../components/Spinner'
 import { useLatest } from '../../components/useLatest'
+import { ErrorNotice } from '../../components/ui'
 
 // Admin > Academic structure (7 Oct, her pick A; references.md "Admin Academic structure layout"). Modules: a list on
 // the left (by year, "To review" / "Reviewed") and the chosen module on the right, so the career office can work
@@ -214,7 +215,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
         {mod.skills.length === 0 && <p className="text-sm text-slate-500 mt-2">No skills yet: find them from the description or add one.</p>}
       </div>
 
-      {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}
+      <ErrorNotice>{error}</ErrorNotice>
     </div>
 
       <div className="mod-foot shrink-0 flex flex-wrap items-center justify-end gap-2 px-6 py-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl">
@@ -335,7 +336,7 @@ function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
             </span>
           </div>
           <div className="intake-body flex-1 min-h-0 overflow-y-auto px-6 pb-5" tabIndex={0} aria-label={`Details of intake ${sel.code}`}>
-            {error && <p role="alert" className="text-sm text-rose-600 mb-3">{error}</p>}
+            <ErrorNotice className="mb-3">{error}</ErrorNotice>
             <dl className="intake-facts">
               <div><dt>Starts</dt><dd>{sel.start_date ? shortDay(sel.start_date) : '—'}</dd></div>
               <div><dt>Students</dt><dd>{sel.students}</dd></div>
@@ -438,7 +439,7 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
           </select>
         </div>
         <p className="m-0 text-xs text-slate-500">Change the copied list with Edit list; other intakes keep their own lists.</p>
-        {error && <p role="alert" className="m-0 text-sm text-rose-600">{error}</p>}
+        <ErrorNotice>{error}</ErrorNotice>
         <div className="flex justify-end gap-2 pt-1">
           <button type="button" onClick={onCancel} disabled={busy} className="px-3.5 h-10 text-sm font-semibold rounded-[10px] border border-line-strong bg-white hover:bg-well">Cancel</button>
           <button type="submit" disabled={busy} className="head-cta h-10 px-4 text-sm disabled:opacity-40">
@@ -531,7 +532,7 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
             </li>
           ))}
         </ul>
-        {error && <p role="alert" className="px-6 text-sm text-rose-600">{error}</p>}
+        <ErrorNotice className="mx-6">{error}</ErrorNotice>
         <div className="flex items-center justify-between gap-3 px-6 py-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
           <button type="button" onClick={onNew} className="min-w-0 text-left text-sm font-medium text-blue-700 hover:underline">Not in the catalogue? Create a new module</button>
           <button type="button" onClick={onCancel} disabled={busy}
@@ -855,7 +856,7 @@ export default function AdminAcademic() {
                 the module and its skills are deleted only when no list has it any more.
                 {' '}Only possible while no student of {intake ? 'this intake' : 'this programme'} has entered a grade for it.
               </p>
-              {formError && <p role="alert" className="text-sm text-rose-600 mt-3">{formError}</p>}
+              <ErrorNotice className="mt-3">{formError}</ErrorNotice>
             </div>
             <div className="flex flex-wrap justify-end gap-2 px-6 pb-5 pt-5">
               <button type="button" autoFocus onClick={() => setRemoving(null)} disabled={formBusy}

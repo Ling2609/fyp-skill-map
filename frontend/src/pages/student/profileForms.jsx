@@ -5,6 +5,7 @@ import { MIN_DESCRIPTION, errText, inputCls, mergeFound, projectChips, projectKe
 import { Busy } from '../../components/Spinner'
 import { FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { CATEGORIES } from './experienceKinds'
+import { ErrorNotice, WarnNotice } from '../../components/ui'
 
 // 25 Nov: a form's error sits near the foot of a scrolling dialog, where it was easy to miss (and faded by the scroll
 // cue). It now scrolls itself into view whenever it changes, and is announced.
@@ -24,7 +25,7 @@ function FormError({ text }) {
     ref.current?.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   }, [text])
   if (!text) return null
-  return <p ref={ref} role="alert" className="text-xs font-medium text-red-700 bg-red-50 rounded-lg px-3 py-2">{text}</p>
+  return <div ref={ref}><ErrorNotice>{text}</ErrorNotice></div>    // 4 Dec: the shared error look
 }
 
 // Every pop-up form on My Profile (8-9 Oct). Each one is opened by a button on the page and closes itself through
@@ -155,7 +156,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
         ) : repoState === 'not_linked' ? (
           <p className="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-1.5">
             Not linked to {repoCheck.connected ? 'a GitHub account you connected' : 'your GitHub yet'}. If it's yours,
-            connect that account in Profile &amp; privacy. You can still save; employers just won’t see the ✓ GitHub badge.
+            connect that account in Profile &amp; privacy. You can still save; employers just will not see the ✓ GitHub badge.
           </p>
         ) : (
           <p className="text-xs text-gray-500 mt-1.5">Only add repositories you built or contributed to. Their main languages are added as skills (public repos only).</p>
@@ -185,8 +186,8 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
       {found ? (
         <div>
           <SkillChecker id="project-skills" skills={skills} onChange={setSkills} />
-          {stale && <p className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">You changed the details: find the skills again so they match. Skills you typed stay.</p>}
-          {notes.map(n => <p key={n} className="text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2 mt-2">{n}</p>)}
+          {stale && <WarnNotice className="mt-2">You changed the details: find the skills again so they match. Skills you typed stay.</WarnNotice>}
+          {notes.map(n => <WarnNotice key={n} className="mt-2">{n}</WarnNotice>)}
           {!stale && (
             <button type="button" onClick={find} disabled={!ready || !!busy}
               className="mt-2 text-xs font-medium text-blue-700 hover:underline disabled:text-gray-300 disabled:no-underline">
@@ -319,7 +320,7 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
             className="flex-1 min-w-40 text-sm py-0.5 placeholder-gray-300 focus:outline-none" />
         </div>
         <p className="text-xs text-gray-500 mt-1.5">Press Enter after each skill, or paste a list separated by commas.</p>
-        {note && <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mt-2">{note}</p>}
+        {note && <WarnNotice className="mt-2">{note}</WarnNotice>}
       </div>
       <Field label="Credly badge link" optional note={boxNote('cf-credly')} hint="Adds a link to the badge on your certificate card.">
         <input id="cf-credly" type="url" value={form.credly_url} onChange={e => setForm(c => ({ ...c, credly_url: e.target.value }))}
@@ -386,7 +387,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
   const notes = {
     'af-title': !form.title.trim() && 'Enter the award title.',
     'af-issuer': !form.issuer.trim() && 'Enter the awarding organisation.',
-    'af-date': form.award_date && form.award_date > MONTH_NOW() && 'Select a month that has already started.',
+    'af-date': form.award_date && form.award_date > MONTH_NOW() && 'Select an earlier month.',
   }
   const boxNote = (id) => (tried && notes[id]) || ''
   const submit = (e) => {
@@ -455,7 +456,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
             className="flex-1 min-w-40 text-sm py-0.5 placeholder-gray-300 focus:outline-none" />
         </div>
         <p className="text-xs text-gray-500 mt-1.5">Suggested by AI from the title and description. Remove any that don't fit.</p>
-        {note && <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mt-2">{note}</p>}
+        {note && <WarnNotice className="mt-2">{note}</WarnNotice>}
       </div>
       <FormError text={error} />
       {dupe
@@ -663,10 +664,10 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
   const notes = {
     'xf-role': !form.role.trim() && (work ? 'Enter the job title.' : 'Enter your role.'),
     'xf-org': !form.organisation.trim() && (work ? 'Enter the company name.' : 'Enter the club, event or organisation.'),
-    'xf-start': !form.start_month ? 'Select the month you started.' : form.start_month > now && 'Select a month that has already started.',
+    'xf-start': !form.start_month ? 'Select the month you started.' : form.start_month > now && 'Select an earlier month.',
     'xf-end': !form.ongoing && (!end ? `Select the month you finished, or tick '${still}'.`
       : end < form.start_month ? 'The end month cannot be before the start month.'
-      : end > now && `Select a month that has already started, or tick '${still}'.`),
+      : end > now && `Select an earlier month, or tick '${still}'.`),
   }
   const boxNote = (id) => (tried && notes[id]) || ''
   const submit = (e) => {
@@ -735,7 +736,7 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
             className="flex-1 min-w-40 text-sm py-0.5 placeholder-gray-300 focus:outline-none" />
         </div>
         <p className="text-xs text-gray-500 mt-1.5">Suggested from your own words only. Remove any that don't fit.</p>
-        {note && <p className="text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2 mt-2">{note}</p>}
+        {note && <WarnNotice className="mt-2">{note}</WarnNotice>}
       </div>
       <FormError text={error} />
       {dupe

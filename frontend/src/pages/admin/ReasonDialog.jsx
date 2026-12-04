@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Busy } from '../../components/Spinner'
+import { ErrorNotice } from '../../components/ui'
 
 // Pop-up for an admin decision that needs a "why" (7 Oct, her review: the in-row box was cramped). Research
 // (references.md "Admin decision pop-up"): Carbon uses a danger modal for destructive actions and allows form
@@ -31,7 +32,7 @@ export default function ReasonDialog({ decision, name, busy, error, onConfirm, o
           <h2 id="reason-title" className="text-base font-semibold text-slate-900">{title(name)}</h2>
           {!preview ? <p className="text-sm text-slate-600 mt-1.5">{message}</p>
             : details === undefined ? <p className="text-sm text-slate-500 mt-1.5"><Busy>Checking what this changes…</Busy></p>
-            : details === null ? <p role="alert" className="text-sm text-rose-600 mt-1.5">Could not check what this would change, so it cannot be done now. Close this and try again.</p>
+            : details === null ? <ErrorNotice className="mt-1.5">Could not check what this would change, so it cannot be done now. Close this and try again.</ErrorNotice>
             : <div className="text-sm text-slate-600 mt-1.5 space-y-1">{details.map(t => <p key={t}>{t}</p>)}</div>}
           <label htmlFor="reason" className="block text-sm font-medium text-slate-700 mt-4 mb-1.5">
             Reason {required ? '' : <span className="font-normal text-slate-500">(optional)</span>}
@@ -44,7 +45,7 @@ export default function ReasonDialog({ decision, name, busy, error, onConfirm, o
             <span>Kept in the account's history.</span>
             <span className="tabular-nums">{reason.length}/300</span>
           </p>
-          {error && <p role="alert" className="text-sm text-rose-600 mt-2">{error}</p>}
+          <ErrorNotice className="mt-2">{error}</ErrorNotice>
         </div>
         <div className="flex justify-end gap-2 px-6 py-4 mt-4 bg-slate-50 border-t border-slate-200 rounded-b-2xl">
           <button type="button" onClick={onCancel} disabled={busy}

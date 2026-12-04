@@ -21,6 +21,7 @@ const STEP_ICONS = {
   publish: <><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4Z" /></>,
 }
 import { RECORD_TIP } from '../../components/EmployerRecord'
+import { ErrorNotice } from '../../components/ui'
 
 // Employer dashboard (12 Oct, her pick E after mock-ups A-E; references.md "Employer dashboard layout"; left column
 // changed the same day to option B of mock-ups A-C (my proposal; her pick pending): to review sized to its rows + recent activity, so one application isn't a blank card).
@@ -389,7 +390,7 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
         </div>
       </PageHeader>
 
-      {error && <p role="alert" className="mx-8 mt-6 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
+      <ErrorNotice className="mx-8 mt-6">{error}</ErrorNotice>
       {!data && !error && (
         <div className="flex-1 min-h-0 px-8 py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-5 content-start" aria-busy="true">
           <LoadingLabel>Loading your dashboard…</LoadingLabel>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Modal } from '../pages/student/profileParts'
 import { Busy } from './Spinner'
+import { ErrorNotice } from './ui'
 
 // 25 Oct (her plan, option D; references.md "Invitations: declining and ending"): "No thanks" to an employer's
 // invitation, with an optional reason (one tap, or her own words). The employer sees "Declined" and the reason, or
@@ -36,7 +37,7 @@ export default function DeclineInvite({ inv, busy, error, onCancel, onDecline })
         )}
       </fieldset>
       <p className="text-xs text-slate-500 mt-4">Giving a reason is optional. You can still apply while the job is open.</p>
-      {error && <p role="alert" className="mt-3 text-sm text-rose-700">{error}</p>}
+      <ErrorNotice className="mt-3">{error}</ErrorNotice>
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" onClick={onCancel} className="px-4 py-2 text-sm text-slate-600 hover:text-slate-900">Cancel</button>
         <button type="button" disabled={busy || needsNote} onClick={() => onDecline(reason || null, reason === 'other' ? note.trim() : null)}

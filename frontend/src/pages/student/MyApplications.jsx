@@ -13,6 +13,7 @@ import InfoTip from '../../components/InfoTip'
 import EmployerRecord from '../../components/EmployerRecord'
 import { useToast } from '../../components/Toast'
 import BackLink from '../../components/BackLink'
+import { ErrorNotice } from '../../components/ui'
 
 // My Applications (11 Oct, Employer flow batch 2; mock-up board 6): every job the student applied for on SkillMap.
 // 12 Oct (her request; mock-up P2): one card per application with its progress, Applied -> Viewed -> Shortlisted ->
@@ -655,10 +656,10 @@ export default function MyApplications() {
           application shows and the PAGE scrolls, at every size; the filter bar sticks to the top and each section's
           title sticks under it, so what you're looking at is always named */}
       <div ref={scrollBox} className={`flex-1 min-h-0 px-4 sm:px-8 py-4 ${see ? 'flex flex-col' : 'apps-scroll overflow-y-auto scrollbar-gutter-stable pt-2'}`}><div className={`flex flex-col gap-3.5 ${see ? 'flex-1 min-h-0' : ''}`}>
-        {error && <p role="alert" className="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-4 py-2.5">{error}</p>}
+        <ErrorNotice>{error}</ErrorNotice>
         {Object.keys(supplementalErrors).length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2">
-            <p role="alert" className="text-sm text-rose-700">Couldn’t load {Object.keys(supplementalErrors).join(' and ')}.</p>
+            <p role="alert" className="text-sm text-rose-700">Could not load {Object.keys(supplementalErrors).join(' and ')}.</p>
             <button type="button" className="acad-btn edit min-h-11" onClick={() => {
               setSupplementalErrors({})
               setSupplementalAttempt(n => n + 1)
