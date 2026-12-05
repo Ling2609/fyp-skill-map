@@ -57,3 +57,4 @@ docker/mongo/*.archive
 
 # 23 Nov: emails written by the browser tests (E2E_OUTBOX=1); they hold verification codes
 backend/.e2e_outbox/
+backend/data/ict_title_decisions.json

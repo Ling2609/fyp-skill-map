@@ -16,7 +16,10 @@ Quality rules (see references.md → Data Limitations):
   2. Description ≥ 800 characters     → enough text for skill extraction
   3. Posted within the last month
   4. No duplicates (same job fetched twice is skipped)
-  5. ICT job title (e.g. "Electrical Engineer" is skipped before Groq sees it; app/services/job_titles.py)
+  5. ICT job title (e.g. "Electrical Engineer" is skipped before Groq sees it; app/services/job_titles.py).
+     5 Dec 2026: a title the rule rejects gets a second opinion from the AI (Gemini, batched, answers kept in
+     data/ict_title_decisions.json; app/services/ict_check.py), because the rule's word list missed real IT jobs
+     ("Senior DevSecOps Engineer", "Server Administrator"). No answer = dropped, as before.
 
 Needs JSEARCH_KEY in backend/.env (never commit the key).
 
@@ -60,6 +63,7 @@ from app.models.job import Job, JobSkill
 from app.services.job_keys import job_key
 from app.services.extraction_records import record
 from app.services.job_skill_store import MIN_HARD, check_job_skills, job_skill_rows
+from app.services.ict_check import ask_about, gemini_ask, is_ict, load_decisions, save_decisions
 from app.services.job_titles import is_ict_title
 from app.nlp.skill_extractor import JOB_EVIDENCE_VERSION, SkillExtractor
 
@@ -322,7 +326,8 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
     extractor = None if dry_run else SkillExtractor()
     db = SessionLocal()
     stats = {"fetched": 0, "not_ict": 0, "untrusted": 0, "short": 0, "duplicate": 0, "saved": 0, "no_skills": 0,
-             "rejected": 0}
+             "rejected": 0, "ai_ict": 0}
+    decisions = load_decisions()   # the AI's earlier answers for titles the rule rejects (asked once per title)
     groq_limit = False
     seen = set()           # job_ref already handled this run
     seen_titles = set()    # job_key (title, company, location): the same posting can come back with different ids
@@ -347,15 +352,19 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
                     print("  ! skipped (not cached, will be retried next run)")
                     continue
                 cache[query] = results
+            for t in ask_about(results, decisions, gemini_ask):      # titles the rule rejects, one batched call
+                print(f"  + IT job by the AI check: {t[:55]}")
             for j in results:
                 stats["fetched"] += 1
                 title = j.get("job_title") or ""
                 desc = j.get("job_description") or ""
 
-                if not is_ict_title(title):
+                if not is_ict(title, decisions):
                     stats["not_ict"] += 1
                     print(f"  - not ICT, skipped: {title[:55]}")
                     continue
+                if not is_ict_title(title):
+                    stats["ai_ict"] += 1
                 url, publisher = pick_apply_link(j)
                 if not url:
                     stats["untrusted"] += 1
@@ -449,6 +458,7 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
         sync_saved_jobs(db, cache, queries, dry_run)
     finally:
         db.close()
+        save_decisions(decisions)   # also on a dry run: only the AI's answers, so they are not asked for again
         if not use_cache and credits and cache:
             with open(CACHE_FILE, "w", encoding="utf-8") as f:
                 json.dump(cache, f)
@@ -459,6 +469,7 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
     print("=" * 60)
     print(f"  Fetched from API:          {stats['fetched']}")
     print(f"  Dropped, not an ICT title: {stats['not_ict']}")
+    print(f"  Kept by the AI title check:{stats['ai_ict']:>4}  (counted before the checks below)")
     print(f"  Dropped, untrusted source: {stats['untrusted']}")
     print(f"  Dropped, short description:{stats['short']:>4}")
     print(f"  Dropped, duplicate:        {stats['duplicate']}")
