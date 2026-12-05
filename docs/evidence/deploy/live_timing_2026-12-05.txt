@@ -1,0 +1,16 @@
+Live timing 2026-12-05 17:45 from this computer over the internet; 10 requests each, one at a time, no sign-in. Site: https://34-126-94-25.sslip.io
+
+web app          /                          median 0.083 s   slowest 0.129 s   not 200: 0
+API status       /api/                      median 0.092 s   slowest 0.101 s   not 200: 0
+job categories   /api/jobs/subcategories    median 0.086 s   slowest 0.110 s   not 200: 0
+job locations    /api/jobs/locations        median 0.094 s   slowest 0.108 s   not 200: 0
+job list (20)    /api/jobs/?limit=20        median 0.116 s   slowest 0.158 s   not 200: 0
+
+Security headers on /:
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+PASS: every answer was 200 and every header is there
