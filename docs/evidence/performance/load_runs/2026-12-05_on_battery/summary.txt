@@ -1,0 +1,24 @@
+Load test: students using SkillMap at the same time (one uvicorn process, client on the same machine)
+Each stage 180 s counted after 10 s of starting users; server start until it answered: 24.3 s
+
+Stage                                       calls  calls/s  failed   server CPU mean/max %   result
+5 students                                    480      2.6       0                90 / 395   pass
+10 students                                   910      5.1       0               197 / 546   pass
+20 students                                  1760      9.8       0               344 / 995   FAIL
+40 students                                  3226     18.0       0              734 / 1239   pass
+stress: 20 students, no reading time         3597     20.0       0             1055 / 1422   no rule (stress)
+
+p95 per call (seconds)
+Call                              5 students   10 students   20 students   40 students        stress
+GET /auth/me                           0.016         0.020         0.036         0.170         0.660
+POST /recommend/                       0.410         0.450         1.200         3.500         4.900
+GET /profile/skills                    0.021         0.025         0.038         0.092         0.610
+GET /jobs/subcategories                0.012         0.013         0.022         0.072         0.540
+POST /skillgap/                        0.047         0.063         0.100         0.740         1.400
+GET /jobs/{id}/description             0.015         0.017         0.027         0.120         0.490
+GET /recommend/goal                    0.230         0.250         0.820         2.800         3.900
+GET /recommend/fit                     0.058         0.074         0.170         0.880         1.800
+  20 students: POST /recommend/: p95 1.20 s (limit 1 s)
+
+FAIL: at least one rule stage broke its limit; every call's p95 stayed under 1 s up to 10 students (the rule fixed beforehand)
+Machine: os Windows-11-10.0.26300-SP0, cpu Intel64 Family 6 Model 170 Stepping 4, GenuineIntel, cores 22, python 3.13.7, ram_gb 31.5, locust 2.47.0

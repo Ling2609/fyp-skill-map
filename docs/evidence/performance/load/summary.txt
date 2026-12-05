@@ -1,23 +1,23 @@
 Load test: students using SkillMap at the same time (one uvicorn process, client on the same machine)
-Each stage 180 s counted after 10 s of starting users; server start until it answered: 21.5 s
+Each stage 180 s counted after 10 s of starting users; server start until it answered: 19.4 s
 
 Stage                                       calls  calls/s  failed   server CPU mean/max %   result
-5 students                                    439      2.4       0                24 / 121   pass
-10 students                                   921      5.1       0                51 / 189   pass
-20 students                                  1797     10.0       0               102 / 374   pass
-40 students                                  3458     19.2       0              307 / 1448   pass
-stress: 20 students, no reading time         4394     24.3       0              790 / 1562   no rule (stress)
+5 students                                    503      2.7       0                29 / 142   pass
+10 students                                   917      5.1       0                56 / 253   pass
+20 students                                  1835     10.2       0                78 / 251   pass
+40 students                                  3620     20.1       0               190 / 740   pass
+stress: 20 students, no reading time         6459     35.8       0              942 / 1604   no rule (stress)
 
 p95 per call (seconds)
 Call                              5 students   10 students   20 students   40 students        stress
-GET /auth/me                           0.013         0.013         0.015         0.066         0.560
-POST /recommend/                       0.370         0.520         0.800         3.100         4.200
-GET /profile/skills                    0.013         0.018         0.019         0.045         0.440
-GET /jobs/subcategories                0.007         0.009         0.009         0.027         0.460
-POST /skillgap/                        0.029         0.033         0.100         0.460         0.960
-GET /jobs/{id}/description             0.008         0.009         0.012         0.034         0.440
-GET /recommend/goal                    0.160         0.250         0.380         1.200         3.100
-GET /recommend/fit                     0.043         0.050         0.110         0.490         1.500
+GET /auth/me                           0.011         0.010         0.011         0.026         0.310
+POST /recommend/                       0.200         0.720         0.420         0.940         2.800
+GET /profile/skills                    0.012         0.013         0.016         0.026         0.330
+GET /jobs/subcategories                0.006         0.007         0.007         0.012         0.250
+POST /skillgap/                        0.030         0.033         0.041         0.200         0.850
+GET /jobs/{id}/description             0.009         0.010         0.011         0.019         0.190
+GET /recommend/goal                    0.130         0.180         0.150         0.520         1.900
+GET /recommend/fit                     0.040         0.042         0.052         0.190         1.100
 
 PASS: every rule stage met its limit (1 s up to 20 students, 10 s at 40); every call's p95 stayed under 1 s up to 20 students (the rule fixed beforehand)
 Machine: os Windows-11-10.0.26300-SP0, cpu Intel64 Family 6 Model 170 Stepping 4, GenuineIntel, cores 22, python 3.13.7, ram_gb 31.5, locust 2.47.0

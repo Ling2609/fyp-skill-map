@@ -441,7 +441,7 @@ def _check_project(data: ProjectIn, user: User, db: Session, current: UserProjec
     # about, always refused (even with allow_duplicate)
     for other in db.query(UserProject).filter(UserProject.user_id == user.id, UserProject.id != (project_id or 0)):
         if _same(other.name, data.name) and _same(other.description, data.description):
-            raise HTTPException(status_code=400, detail=f"You've already added “{other.name}” with this description.")
+            raise HTTPException(status_code=400, detail=f"You have already added “{other.name}” with this description.")
     if data.allow_duplicate or (current and _same(current.name, data.name)):
         return
     name = " ".join(data.name.split()).lower()
