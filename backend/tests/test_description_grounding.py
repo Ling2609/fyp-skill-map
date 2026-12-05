@@ -132,10 +132,10 @@ def test_one_block_saved_as_the_ads_layout_is_asked_again(client, users, db, mon
     ad = ("About the role we are seeking an analyst for our partner network.This is not a requirements-only role."
           "What you will do;Map current and future customer journeys.Write user stories and acceptance criteria."
           "Work with product managers and engineers.") * 2
-    assert len(format_description_rules(ad)) == 1                      # the rules give one block
+    assert len(format_description_rules(ad)) > 1     # 5 Dec: the rules now give one point per sentence for such an ad
     sql(db, "insert into jobs (job_id, job_title, company, location, description, formatted_description, source) "
             "values ('live_one_block_t', 'Analyst', 'Acme', 'Kuala Lumpur', :d, :f, 'live')",
-        d=ad, f=json.dumps(format_description_rules(ad)))
+        d=ad, f=json.dumps([ad]))                    # a one-block layout saved before that
     monkeypatch.setattr(jobs_router, "get_extractor", lambda: Tidy())
     r = client.get("/jobs/live_one_block_t/description", headers=users.h(users.student()))
     assert r.status_code == 200, r.text

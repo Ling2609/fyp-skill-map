@@ -238,6 +238,7 @@ RULES:
    word by word against the advert and rejected if anything was added.)
 2. If the text is not a real job advert (placeholder, test text, a few random words), return [] (an empty array).
 3. Organise into sections with ## headers:
+   - ## About the role   (the advert's opening sentences that say what the role is, before its first list)
    - ## Responsibilities
    - ## Requirements
    - ## Nice to have
@@ -249,7 +250,14 @@ RULES:
    Do not move a single item out of its section because it mentions "a plus" or "valued".
    (5 Oct: Meta's "Preferred Qualifications" were merged into Requirements; then Motorola's "Understanding of
    vector databases" was moved out of its Requirements, so the page and the skill gap seemed to disagree.)
-4. You may leave out company promotional text and exact duplicates.
+   Inside a section, keep the advert's own sub-headings ("Technical Skills", "Education & Experience",
+   "Required Skills") as ### lines in their own words, without their numbers, each before its own items.
+   (5 Dec, her review of a live ad: its sub-headings were dropped, so a "Required Skills" list looked like stray
+   points at the end of Requirements.)
+4. You may leave out text that only promotes the company (its history, size, awards, mission) and exact duplicates.
+   Keep every sentence about the role itself, including the opening summary of what the role is responsible for.
+   (5 Dec: an advert's opening summary of the role was left out; every answer is now also checked for missing
+   sentences and rejected if it leaves out part of the advert.)
 5. Do NOT add dashes or bullet characters before items — just write the text
 6. Return ONLY a JSON array of strings, no markdown outside the array"""
 

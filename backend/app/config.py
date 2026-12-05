@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     database_url: str
     secret_key: str
     algorithm: str = "HS256"
+    # How long a sign-in lasts (the server's .env sets 480 = 8 hours). The privacy notice promises only that the
+    # sign-in cookie "ends when you sign out or your sign-in expires" (frontend/src/pages/privacyText.js, 5 Dec):
+    # if a period is ever named there, change it together with this setting.
     access_token_expire_minutes: int = 30
     gemini_api_key: str = ""
     groq_api_key: str = ""

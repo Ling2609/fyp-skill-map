@@ -35,7 +35,8 @@ def test_a_change_with_the_cookie_needs_the_header(client, users):
 
 def test_signing_out_removes_the_cookie(client, users):
     _sign_in(client, users)
-    r = client.post("/auth/logout")
+    assert client.post("/auth/logout").status_code == 403          # another site cannot sign a student out
+    r = client.post("/auth/logout", headers={"X-SkillMap": "1"})
     assert r.status_code == 204 and 'skillmap_session=""' in r.headers["set-cookie"]
     client.cookies.clear()                             # what the browser does with that answer
     assert client.get("/auth/me").status_code == 401

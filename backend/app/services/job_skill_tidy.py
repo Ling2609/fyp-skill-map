@@ -156,6 +156,44 @@ def _compact(text: str) -> str:
     return re.sub(r"[^a-z0-9+#]", "", (text or "").lower())
 
 
+# 5 Dec (her review of a live ad: "Required Skills: PythonC# / .NETDatabase (SQL / NoSQL)"): job sites join an ad's
+# separate lines without a space, so C# and .NET were read as part of "PythonC#" and ".NETDatabase" and dropped as
+# "quote does not name the skill", though the ad requires them. A glued word is also read in its parts, split where the
+# letter case changes (lower then upper: "Python|C#"; two capitals then a word: ".NET|Database"). It is never split
+# when the whole word is itself a skill name in the database (JavaScript, NoSQL, PostgreSQL, GitHub): that guard comes
+# from the stored skills, not from a word list, so "Java" is still never read in "JavaScript".
+_GLUE = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+_known = None
+
+
+def _known_names() -> set[str]:
+    """Every skill name already stored (jobs and modules), compacted; empty when the database can't be read."""
+    global _known
+    if _known is None:
+        try:
+            from app.database import SessionLocal
+            from app.models.job import JobSkill
+            from app.models.module import ModuleSkill
+            with SessionLocal() as db:
+                names = [n for (n,) in db.query(JobSkill.skill_name).distinct()]
+                names += [n for (n,) in db.query(ModuleSkill.skill_name).distinct()]
+            _known = {_compact(n) for n in names if n}
+        except Exception:
+            _known = set()
+    return _known
+
+
+def _unglued(quote: str) -> list[str]:
+    """The parts of the quote's glued words ("PythonC#" -> python, c#), as _words() would give them."""
+    out = []
+    for raw in re.findall(r"[A-Za-z0-9+#.]+", quote or ""):
+        parts = [x for x in _GLUE.split(raw) if len(x.strip(".")) >= 2]
+        if len(parts) < 2 or _compact(raw) in _known_names():
+            continue
+        out += [w for x in parts for w in _words(x)]
+    return out
+
+
 def names_skill(item: dict) -> bool:
     """True when the quote names the skill: one of its words (or initials), or the whole name written without
     spaces ("WebAPIs", "App-Dynamics", "In Design"). A general word is enough ("Database management" from "Perform
@@ -164,7 +202,7 @@ def names_skill(item: dict) -> bool:
     if item.get("type") == "soft":
         return True
     name, quote = item.get("skill", ""), item.get("evidence_quote", "")
-    words = _words(quote)
+    words = _words(quote) + _unglued(quote)
     if _positions(name, words):
         return True
     general = [t for t in _tokens(name) if t not in STOP and t not in FILLER]

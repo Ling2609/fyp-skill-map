@@ -6,7 +6,8 @@ from app.database import get_db
 from app.models.job import Job, JobSkill
 from app.models.user import User
 from app.routers.auth import get_current_user
-from app.services.description_check import ungrounded
+import html
+from app.services.description_check import left_out, sentences, ungrounded
 from app.services.employer_availability import owner_available_clause, decision_open_clause
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
@@ -123,13 +124,27 @@ def mark_headings(parts: list[str]) -> list[str]:
     return result
 
 
+_JOINED = re.compile(r"[a-z)][.!?;][A-Z][a-z]")     # "network.This": two sentences joined by a job site
+
+
 def format_description_rules(text: str) -> list[str]:
     """Format using deterministic rules — fast fallback. Splits on line breaks (an employer's own post, 18 Oct) and on
     the double spaces scraped ads use between parts; never changes a word."""
     if not text:
         return []
+    text = html.unescape(text)          # 5 Dec: "&#xa;" and "&amp;" in scraped ads are a line break and "&"
     raw_parts = [p.strip().lstrip("•-*·").strip() for p in re.split(r"\n|  ", text)]
     raw_parts = [p for p in raw_parts if len(p) > 3]
+    # 5 Dec (her review: an ad with no line breaks showed as one block): a part that is the whole ad, or a long part
+    # where a job site joined sentences without a space ("network.This"), becomes one point per sentence. A normal
+    # paragraph (a space after each full stop) is left as it is. No word is changed or added.
+    split = []
+    for part in raw_parts:
+        if len(raw_parts) == 1 or (len(part) > 300 and _JOINED.search(part)):
+            split += [x for x in sentences(part) if len(x) > 3]
+        else:
+            split.append(part)
+    raw_parts = split
     if len(raw_parts) <= 1:
         return [text.strip()]
     return mark_headings(raw_parts)
@@ -186,6 +201,10 @@ def cached_bullets(job: Job) -> list[str] | None:
         if mark_headings(bullets) == own:
             return own
     has_headers = any(b.startswith('## ') for b in bullets)
+    # 5 Dec: a saved AI version that leaves out part of the ad (the role's own summary, or half the ad) is redone on
+    # this visit; checked here each time, with no AI call, so versions saved before the check are caught too
+    if bullets and has_headers and left_out(bullets, job.description or "", job.job_title or "")[1]:
+        return None
     return bullets if bullets and has_headers and not is_wall else None
 
 
@@ -213,8 +232,11 @@ def description_of(job: Job, db: Session) -> dict:
         # 18 Oct: every bullet must be found in the advert (app/services/description_check.py); one invented
         # line and the whole answer is dropped for the advert's own text
         bad = ungrounded(llm_bullets or [], job.description)
+        missing, incomplete = left_out(llm_bullets or [], job.description, job.job_title or "")
         if bad:
             print(f"Description for {job.job_id}: Gemini added text not in the ad ({len(bad)} bullets), using the ad's own text")
+        elif llm_bullets and incomplete:     # 5 Dec: nothing left out either
+            print(f"Description for {job.job_id}: the tidy version left out {len(missing)} sentences, using the ad's own text")
         elif llm_bullets and len(llm_bullets) >= 3:
             bullets = llm_bullets
     except Exception as e:

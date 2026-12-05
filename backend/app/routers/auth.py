@@ -641,8 +641,12 @@ def login(payload: UserLogin, request: Request, response: Response, db: Session 
 
 
 @router.post("/logout", status_code=204)
-def logout(response: Response):
-    """5 Dec: signing out removes the httpOnly cookie (page scripts cannot). Needs no sign-in: it only clears."""
+def logout(request: Request, response: Response):
+    """5 Dec: signing out removes the httpOnly cookie (page scripts cannot). Needs no sign-in: it only clears.
+    Same forged-request rule as every other change (audit 5 Dec): with the cookie, the X-SkillMap header too, so
+    another site cannot sign a student out."""
+    if request.cookies.get(SESSION_COOKIE) and request.headers.get(CSRF_HEADER) != "1":
+        raise HTTPException(status_code=403, detail="This request was refused. Please reload the page and try again.")
     clear_session(response)
 
 
