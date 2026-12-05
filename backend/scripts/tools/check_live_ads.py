@@ -39,6 +39,9 @@ from app.services.job_skill_tidy import _known_names, _unglued  # noqa: E402
 
 UNNAMED = "quote does not name the skill"
 FOUND = [0]                                        # ads whose proposals were found in MongoDB
+# An ad read again by --fix is marked in job_skills.extracted_by, so the next report knows it is done (the glued word
+# is still in the ad, so without the mark it would be reported again every time).
+REREAD = " +reread-5dec"
 
 
 def _latest_record(job_id: str):
@@ -85,6 +88,9 @@ def check_skills(job: Job, db, fix: bool) -> tuple[str, list[str]]:
         return "fixed" if fix else "to fix", new
     if not _glued_skill(job.description or ""):
         return "ok", []
+    rows = db.query(JobSkill).filter(JobSkill.job_id == job.id)
+    if any((r.extracted_by or "").endswith(REREAD) for r in rows):
+        return "ok", []                            # read again by an earlier --fix
     if not fix:
         return "to read again", []
     from app.nlp.skill_extractor import JOB_EVIDENCE_VERSION, SkillExtractor
@@ -92,9 +98,12 @@ def check_skills(job: Job, db, fix: bool) -> tuple[str, list[str]]:
                                job.description)
     new = [k["skill"] for k in checked.kept if skill_key(k["skill"]) not in stored]
     if new and checked.hard >= 3:                  # never replace with a thinner list (as fetch_live_jobs.py)
-        replace_job_skills(db, job, checked.kept, JOB_EVIDENCE_VERSION)
+        replace_job_skills(db, job, checked.kept, JOB_EVIDENCE_VERSION + REREAD)
         db.commit()
         return "fixed (read again)", new
+    for r in rows:                                 # nothing new: the stored skills stay, marked as checked
+        r.extracted_by = (r.extracted_by or "")[:200] + REREAD
+    db.commit()
     return "ok (read again)", []
 
 
