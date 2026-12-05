@@ -1,0 +1,3128 @@
+{
+ "live_aff472a6bd39f9ae": {
+  "skills": [
+   {
+    "skill": "Analytical",
+    "quote": "Strong analytical, troubleshooting and problem solving skills"
+   },
+   {
+    "skill": "Troubleshooting",
+    "quote": "Strong analytical, troubleshooting and problem solving skills"
+   },
+   {
+    "skill": "Problem solving",
+    "quote": "Strong analytical, troubleshooting and problem solving skills"
+   },
+   {
+    "skill": "Windows OS",
+    "quote": "In-depth knowledge of the Windows OS (server and client) and the desktop operating environment"
+   },
+   {
+    "skill": "Linux",
+    "quote": "Linux and other mainstream OS knowledge will be helpful"
+   },
+   {
+    "skill": "Networking concepts",
+    "quote": "Fundamental knowledge of networking concepts"
+   },
+   {
+    "skill": "Infrastructure service management",
+    "quote": "Strong knowledge of infrastructure service management & diagnostic tools and processes"
+   },
+   {
+    "skill": "Diagnostic tools",
+    "quote": "Strong knowledge of infrastructure service management & diagnostic tools and processes"
+   },
+   {
+    "skill": "Endpoint security management",
+    "quote": "Strong knowledge of end-point security management tools and processes"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:22"
+ },
+ "live_fa6a8ad82db6e431": {
+  "skills": [
+   {
+    "skill": "Autonomous driving",
+    "quote": "autonomous buggies and mobile robots"
+   },
+   {
+    "skill": "Mobile robotics",
+    "quote": "autonomous buggies and mobile robots"
+   },
+   {
+    "skill": "Robotics",
+    "quote": "intersection of robotics and physical AI"
+   },
+   {
+    "skill": "Physical AI",
+    "quote": "intersection of robotics and physical AI"
+   },
+   {
+    "skill": "ROS",
+    "quote": "ROS software, SLAM, perception, planning, control, sensors"
+   },
+   {
+    "skill": "SLAM",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "Perception",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "Planning",
+    "quote": "ROS software, SLAM, perception, planning, control, sensors"
+   },
+   {
+    "skill": "Control",
+    "quote": "ROS software, SLAM, perception, planning, control, sensors"
+   },
+   {
+    "skill": "Sensors",
+    "quote": "ROS software, SLAM, perception, planning, control, sensors"
+   },
+   {
+    "skill": "Vision-language-action models",
+    "quote": "vision-language-action (VLA) models"
+   },
+   {
+    "skill": "Embodied AI",
+    "quote": "other embodied AI methods"
+   },
+   {
+    "skill": "ROS1",
+    "quote": "Practical ROS1 and/or ROS2 experience, including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS2",
+    "quote": "Practical ROS1 and/or ROS2 experience, including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "Localization",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "Mapping",
+    "quote": "Improve localization, mapping, perception, planning, and control"
+   },
+   {
+    "skill": "AI-based perception",
+    "quote": "Develop and evaluate SLAM, AI-based perception, and autonomous driving methods"
+   },
+   {
+    "skill": "VLA-based methods",
+    "quote": "Prototype and assess physical AI approaches, including VLA-based methods"
+   },
+   {
+    "skill": "LiDAR",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders"
+   },
+   {
+    "skill": "Cameras",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders"
+   },
+   {
+    "skill": "GNSS",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders"
+   },
+   {
+    "skill": "IMU",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders"
+   },
+   {
+    "skill": "Encoders",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders"
+   },
+   {
+    "skill": "Networking",
+    "quote": "Diagnose software, networking, compute, sensor, electrical, and mechanical integration problems"
+   },
+   {
+    "skill": "Python",
+    "quote": "Ability to program in Python and/or C++ on Linux or Ubuntu"
+   },
+   {
+    "skill": "C++",
+    "quote": "Ability to program in Python and/or C++ on Linux or Ubuntu"
+   },
+   {
+    "skill": "AI-assisted development tools",
+    "quote": "Use AI-assisted development tools while reviewing, testing"
+   },
+   {
+    "skill": "ROS packages",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS topics",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS services",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS actions",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS launch systems",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "TF",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS bags",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "ROS debugging tools",
+    "quote": "including packages, topics, services, actions, launch systems, TF, bags, and debugging tools"
+   },
+   {
+    "skill": "Linux",
+    "quote": "on Linux or Ubuntu"
+   },
+   {
+    "skill": "Ubuntu",
+    "quote": "on Linux or Ubuntu"
+   },
+   {
+    "skill": "Navigation",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "Path planning",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "Sensor fusion",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "Autonomous control",
+    "quote": "Working knowledge of SLAM, localization, navigation, path planning, perception, sensor fusion, or autonomous control"
+   },
+   {
+    "skill": "VLA models",
+    "quote": "including VLA models, vision-language models"
+   },
+   {
+    "skill": "Vision-language models",
+    "quote": "including VLA models, vision-language models"
+   },
+   {
+    "skill": "Multimodal perception",
+    "quote": "multimodal perception, imitation learning"
+   },
+   {
+    "skill": "Imitation learning",
+    "quote": "imitation learning, or learned planning and control"
+   },
+   {
+    "skill": "Learned planning",
+    "quote": "or learned planning and control"
+   },
+   {
+    "skill": "Learned control",
+    "quote": "or learned planning and control"
+   },
+   {
+    "skill": "AI model evaluation",
+    "quote": "Experience evaluating AI models on robots"
+   },
+   {
+    "skill": "Data collection",
+    "quote": "including data collection, deployment, latency"
+   },
+   {
+    "skill": "Deployment",
+    "quote": "including data collection, deployment, latency"
+   },
+   {
+    "skill": "Latency analysis",
+    "quote": "including data collection, deployment, latency, failure analysis"
+   },
+   {
+    "skill": "Failure analysis",
+    "quote": "including data collection, deployment, latency, failure analysis"
+   },
+   {
+    "skill": "Detection",
+    "quote": "Experience with detection, segmentation, tracking, prediction, or sensor fusion"
+   },
+   {
+    "skill": "Segmentation",
+    "quote": "Experience with detection, segmentation, tracking, prediction, or sensor fusion"
+   },
+   {
+    "skill": "Tracking",
+    "quote": "Experience with detection, segmentation, tracking, prediction, or sensor fusion"
+   },
+   {
+    "skill": "Prediction",
+    "quote": "Experience with detection, segmentation, tracking, prediction, or sensor fusion"
+   },
+   {
+    "skill": "AI-assisted coding tools",
+    "quote": "Experience using AI-assisted coding tools in a completed project"
+   },
+   {
+    "skill": "Indoor operation",
+    "quote": "operating across indoor and outdoor environments"
+   },
+   {
+    "skill": "Outdoor operation",
+    "quote": "operating across indoor and outdoor environments"
+   },
+   {
+    "skill": "Calibration",
+    "quote": "Knowledge of calibration, time synchronization, profiling, containers"
+   },
+   {
+    "skill": "Time synchronization",
+    "quote": "calibration, time synchronization, profiling, containers"
+   },
+   {
+    "skill": "Profiling",
+    "quote": "calibration, time synchronization, profiling, containers"
+   },
+   {
+    "skill": "Containers",
+    "quote": "calibration, time synchronization, profiling, containers"
+   },
+   {
+    "skill": "CI/CD",
+    "quote": "containers, networking, CI/CD, or fleet deployment"
+   },
+   {
+    "skill": "Fleet deployment",
+    "quote": "containers, networking, CI/CD, or fleet deployment"
+   },
+   {
+    "skill": "Hardware integration",
+    "quote": "Hardware integration or electronics debugging skills"
+   },
+   {
+    "skill": "Electronics debugging",
+    "quote": "Hardware integration or electronics debugging skills"
+   },
+   {
+    "skill": "Field robotics",
+    "quote": "experience in a startup, field robotics, logistics"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:23"
+ },
+ "live_7fdb8e26f07560f7": {
+  "skills": [
+   {
+    "skill": "Android",
+    "quote": "Senior Android Platform Engineer"
+   },
+   {
+    "skill": "Shared libraries",
+    "quote": "modularisation, shared libraries and dependency management"
+   },
+   {
+    "skill": "Android architecture",
+    "quote": "designing and scaling Android application architecture"
+   },
+   {
+    "skill": "Mobile platform architecture",
+    "quote": "mobile platform architecture"
+   },
+   {
+    "skill": "Kotlin",
+    "quote": "writing exceptional Kotlin code"
+   },
+   {
+    "skill": "Android Studio",
+    "quote": "optimise Android Studio configurations"
+   },
+   {
+    "skill": "Tooling",
+    "quote": "Build self-service tooling"
+   },
+   {
+    "skill": "AI",
+    "quote": "AI integrations"
+   },
+   {
+    "skill": "Navigation library",
+    "quote": "navigation library upgrades"
+   },
+   {
+    "skill": "CI/CD",
+    "quote": "mobile CI/CD pipelines and automated software delivery practices"
+   },
+   {
+    "skill": "Application security",
+    "quote": "application security"
+   },
+   {
+    "skill": "Performance optimisation",
+    "quote": "driving mobile architecture modernisation and performance optimisation"
+   },
+   {
+    "skill": "Observability",
+    "quote": "observability"
+   },
+   {
+    "skill": "Jetpack Compose",
+    "quote": "Advanced proficiency in Kotlin and Jetpack Compose"
+   },
+   {
+    "skill": "Android SDK",
+    "quote": "strong understanding of the Android SDK and legacy XML layouts"
+   },
+   {
+    "skill": "XML layouts",
+    "quote": "strong understanding of the Android SDK and legacy XML layouts"
+   },
+   {
+    "skill": "Modularisation",
+    "quote": "modularisation, shared libraries and dependency management"
+   },
+   {
+    "skill": "Dependency management",
+    "quote": "modularisation, shared libraries and dependency management"
+   },
+   {
+    "skill": "Automated software delivery",
+    "quote": "mobile CI/CD pipelines and automated software delivery practices"
+   },
+   {
+    "skill": "Technical standards",
+    "quote": "drive technical standards, influence cross-functional stakeholders"
+   },
+   {
+    "skill": "Mobile architecture modernisation",
+    "quote": "driving mobile architecture modernisation and performance optimisation"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:24"
+ },
+ "live_bcc0de4d2d69a8e6": {
+  "skills": [
+   {
+    "skill": "SAP ERP",
+    "quote": "SAP environments (ERP, S/4HANA, BW, etc.)"
+   },
+   {
+    "skill": "SAP S/4HANA",
+    "quote": "SAP environments (ERP, S/4HANA, BW, etc.)"
+   },
+   {
+    "skill": "SAP BW",
+    "quote": "SAP environments (ERP, S/4HANA, BW, etc.)"
+   },
+   {
+    "skill": "SAP system installation",
+    "quote": "Install, configure, and maintain SAP systems and landscapes"
+   },
+   {
+    "skill": "SAP patches",
+    "quote": "Apply patches, upgrades, and perform system copies"
+   },
+   {
+    "skill": "System upgrades",
+    "quote": "Apply patches, upgrades, and perform system copies"
+   },
+   {
+    "skill": "System copies",
+    "quote": "Apply patches, upgrades, and perform system copies"
+   },
+   {
+    "skill": "System performance monitoring",
+    "quote": "Monitor system performance, availability, and capacity"
+   },
+   {
+    "skill": "SAP user administration",
+    "quote": "Manage SAP users, authorizations, and profiles"
+   },
+   {
+    "skill": "SAP authorizations",
+    "quote": "Manage SAP users, authorizations, and profiles"
+   },
+   {
+    "skill": "IT security compliance",
+    "quote": "Ensure compliance with IT security policies and data integrity"
+   },
+   {
+    "skill": "Disaster recovery",
+    "quote": "Implement disaster recovery and backup strategies"
+   },
+   {
+    "skill": "Backup strategies",
+    "quote": "Implement disaster recovery and backup strategies"
+   },
+   {
+    "skill": "Technical support",
+    "quote": "Provide technical support to SAP functional consultants and end-users"
+   },
+   {
+    "skill": "System integration",
+    "quote": "Collaborate with IT teams for integration with other enterprise systems"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:24"
+ },
+ "live_9ac6e5a328f45fb8": {
+  "skills": [
+   {
+    "skill": "Python",
+    "quote": "Python"
+   },
+   {
+    "skill": "SQL",
+    "quote": "SQL"
+   },
+   {
+    "skill": "Data processing",
+    "quote": "data processing"
+   },
+   {
+    "skill": "Pipeline development",
+    "quote": "pipeline development"
+   },
+   {
+    "skill": "Data Engineering",
+    "quote": "Data Engineering"
+   },
+   {
+    "skill": "Business Engagement",
+    "quote": "Business Engagement"
+   },
+   {
+    "skill": "Mandarin",
+    "quote": "Mandarin proficiency"
+   },
+   {
+    "skill": "AI applications",
+    "quote": "AI applications"
+   },
+   {
+    "skill": "Data pipelines",
+    "quote": "data pipelines"
+   },
+   {
+    "skill": "ERP",
+    "quote": "ERP"
+   },
+   {
+    "skill": "CRM",
+    "quote": "CRM"
+   },
+   {
+    "skill": "e-commerce",
+    "quote": "e-commerce"
+   },
+   {
+    "skill": "Master data migration",
+    "quote": "master data migration"
+   },
+   {
+    "skill": "Data extraction",
+    "quote": "extract systems data"
+   },
+   {
+    "skill": "Master data management",
+    "quote": "master data management (MDM)"
+   },
+   {
+    "skill": "Data consolidation",
+    "quote": "data consolidation"
+   },
+   {
+    "skill": "Data migration",
+    "quote": "data migration"
+   },
+   {
+    "skill": "AI models",
+    "quote": "AI models"
+   },
+   {
+    "skill": "Automation workflows",
+    "quote": "automation workflows"
+   },
+   {
+    "skill": "Data quality",
+    "quote": "data quality"
+   },
+   {
+    "skill": "Cloud",
+    "quote": "cloud"
+   },
+   {
+    "skill": "On-premise environments",
+    "quote": "on-premise environments"
+   },
+   {
+    "skill": "Data integration",
+    "quote": "data integration"
+   },
+   {
+    "skill": "Omnichannel platforms",
+    "quote": "omnichannel platforms"
+   },
+   {
+    "skill": "Data governance",
+    "quote": "data governance"
+   },
+   {
+    "skill": "Security",
+    "quote": "security"
+   },
+   {
+    "skill": "Compliance",
+    "quote": "compliance"
+   },
+   {
+    "skill": "Data warehouses",
+    "quote": "data warehouses"
+   },
+   {
+    "skill": "Data modeling",
+    "quote": "data modeling"
+   },
+   {
+    "skill": "Data cleaning",
+    "quote": "data cleaning"
+   },
+   {
+    "skill": "Query optimization",
+    "quote": "optimize queries"
+   },
+   {
+    "skill": "Commercial data models",
+    "quote": "commercial ... data models"
+   },
+   {
+    "skill": "Marketing data models",
+    "quote": "marketing ... data models"
+   },
+   {
+    "skill": "Digital media data models",
+    "quote": "digital media ... data models"
+   },
+   {
+    "skill": "Supply chain data models",
+    "quote": "supply chain ... data models"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:25"
+ },
+ "live_80d6f269f676b931": {
+  "skills": [
+   {
+    "skill": "Data warehousing",
+    "quote": "Experience with ETL development, Data Integration, and Data Warehousing"
+   },
+   {
+    "skill": "Ralph Kimball methodology",
+    "quote": "Implementing data warehousing concepts and architecture, such as Ralph Kimball methodologies"
+   },
+   {
+    "skill": "Data integration",
+    "quote": "At least 3 year(s) of experience with SQL, Data Integration, Implementing Data Quality Checks and Data Modelling"
+   },
+   {
+    "skill": "ETL development",
+    "quote": "Experience with ETL development, Data Integration, and Data Warehousing"
+   },
+   {
+    "skill": "Data modeling",
+    "quote": "At least 3 year(s) of experience with SQL, Data Integration, Implementing Data Quality Checks and Data Modelling"
+   },
+   {
+    "skill": "Data quality",
+    "quote": "Ensuring data accuracy and consistency"
+   },
+   {
+    "skill": "Performance tuning",
+    "quote": "Ensuring data systems perform efficiently"
+   },
+   {
+    "skill": "Query performance monitoring",
+    "quote": "Monitoring query performance"
+   },
+   {
+    "skill": "Data governance",
+    "quote": "Implementing data governance policies and ensuring data security"
+   },
+   {
+    "skill": "Data security",
+    "quote": "Implementing data governance policies and ensuring data security"
+   },
+   {
+    "skill": "Access control",
+    "quote": "Implementing access controls"
+   },
+   {
+    "skill": "Data lineage",
+    "quote": "Managing data lineage and compliance"
+   },
+   {
+    "skill": "Data compliance",
+    "quote": "Managing data lineage and compliance"
+   },
+   {
+    "skill": "Dashboard development",
+    "quote": "Ability to understand or create interactive dashboards, reports, and visualizations for business users"
+   },
+   {
+    "skill": "Report development",
+    "quote": "Ability to understand or create interactive dashboards, reports, and visualizations for business users"
+   },
+   {
+    "skill": "Data visualization",
+    "quote": "Ability to understand or create interactive dashboards, reports, and visualizations for business users"
+   },
+   {
+    "skill": "Self-service reporting",
+    "quote": "Empowering business users with self-service reporting"
+   },
+   {
+    "skill": "SQL",
+    "quote": "At least 3 year(s) of experience with SQL, Data Integration, Implementing Data Quality Checks and Data Modelling"
+   },
+   {
+    "skill": "Data quality checks",
+    "quote": "At least 3 year(s) of experience with SQL, Data Integration, Implementing Data Quality Checks and Data Modelling"
+   },
+   {
+    "skill": "MS SSIS",
+    "quote": "Proficiency in MS SSIS, Azure Data Factory, SQL, MS SQL Database, Azure DevOps, and Data Integration Tools"
+   },
+   {
+    "skill": "Azure Data Factory",
+    "quote": "Proficiency in MS SSIS, Azure Data Factory, SQL, MS SQL Database, Azure DevOps, and Data Integration Tools"
+   },
+   {
+    "skill": "MS SQL Database",
+    "quote": "Proficiency in MS SSIS, Azure Data Factory, SQL, MS SQL Database, Azure DevOps, and Data Integration Tools"
+   },
+   {
+    "skill": "Azure DevOps",
+    "quote": "Proficiency in MS SSIS, Azure Data Factory, SQL, MS SQL Database, Azure DevOps, and Data Integration Tools"
+   },
+   {
+    "skill": "ServiceNow",
+    "quote": "Experience with Power BI, ServiceNow, Qlik, Tableau, C, C++, C#, Python, or R"
+   },
+   {
+    "skill": "C",
+    "quote": "Experience with Power BI, ServiceNow, Qlik, Tableau, C, C++, C#, Python, or R"
+   },
+   {
+    "skill": "C++",
+    "quote": "Experience with Power BI, ServiceNow, Qlik, Tableau, C, C++, C#, Python, or R"
+   },
+   {
+    "skill": "C#",
+    "quote": "Experience with Power BI, ServiceNow, Qlik, Tableau, C, C++, C#, Python, or R"
+   },
+   {
+    "skill": "Python",
+    "quote": "Experience with Power BI, ServiceNow, Qlik, Tableau, C, C++, C#, Python, or R"
+   },
+   {
+    "skill": "R",
+    "quote": "Experience with Power BI, ServiceNow, Qlik, Tableau, C, C++, C#, Python, or R"
+   },
+   {
+    "skill": "Data analysis",
+    "quote": "Ability to analyse complex, large data sets, data models, data mining, and segmentation techniques"
+   },
+   {
+    "skill": "Data mining",
+    "quote": "Ability to analyse complex, large data sets, data models, data mining, and segmentation techniques"
+   },
+   {
+    "skill": "Segmentation techniques",
+    "quote": "Ability to analyse complex, large data sets, data models, data mining, and segmentation techniques"
+   },
+   {
+    "skill": "Azure Data Platform",
+    "quote": "Certificates from Microsoft in Azure Data Platform, Azure Data Factory, Power BI, Database, ETL Tools, and SQL Server/Cloud Services"
+   },
+   {
+    "skill": "Power BI",
+    "quote": "Certificates from Microsoft in Azure Data Platform, Azure Data Factory, Power BI, Database, ETL Tools, and SQL Server/Cloud Services"
+   },
+   {
+    "skill": "Database",
+    "quote": "Certificates from Microsoft in Azure Data Platform, Azure Data Factory, Power BI, Database, ETL Tools, and SQL Server/Cloud Services"
+   },
+   {
+    "skill": "SQL Server/Cloud Services",
+    "quote": "Certificates from Microsoft in Azure Data Platform, Azure Data Factory, Power BI, Database, ETL Tools, and SQL Server/Cloud Services"
+   },
+   {
+    "skill": "Medical industry knowledge",
+    "quote": "Knowledge of Medical industries or Medical Manufacturing business domains"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:27"
+ },
+ "live_319eb8479a356b7d": {
+  "skills": [
+   {
+    "skill": "UI design",
+    "quote": "Provide end-to-end UI/UX design services"
+   },
+   {
+    "skill": "UX design",
+    "quote": "Provide end-to-end UI/UX design services"
+   },
+   {
+    "skill": "User research",
+    "quote": "User Experience (UX) Discovery & Research"
+   },
+   {
+    "skill": "Requirement gathering",
+    "quote": "Conduct stakeholder interviews, workshops, and requirement gathering sessions"
+   },
+   {
+    "skill": "Business process analysis",
+    "quote": "Analyze business processes and user journeys"
+   },
+   {
+    "skill": "User journey mapping",
+    "quote": "Analyze business processes and user journeys"
+   },
+   {
+    "skill": "UX assessment",
+    "quote": "Perform UX assessments on existing applications and platforms"
+   },
+   {
+    "skill": "Usability analysis",
+    "quote": "Identify usability gaps, pain points, and experience improvement opportunities"
+   },
+   {
+    "skill": "User personas",
+    "quote": "Develop user personas, empathy maps, and customer journey maps"
+   },
+   {
+    "skill": "Empathy maps",
+    "quote": "Develop user personas, empathy maps, and customer journey maps"
+   },
+   {
+    "skill": "Customer journey mapping",
+    "quote": "Develop user personas, empathy maps, and customer journey maps"
+   },
+   {
+    "skill": "Information architecture",
+    "quote": "Information Architecture & Experience Design"
+   },
+   {
+    "skill": "Navigation design",
+    "quote": "Define application navigation structures and information hierarchy"
+   },
+   {
+    "skill": "User flow design",
+    "quote": "Create user flows and interaction models"
+   },
+   {
+    "skill": "Interaction modeling",
+    "quote": "Create user flows and interaction models"
+   },
+   {
+    "skill": "Wireframing",
+    "quote": "Develop wireframes and low-fidelity prototypes"
+   },
+   {
+    "skill": "Low-fidelity prototyping",
+    "quote": "Develop wireframes and low-fidelity prototypes"
+   },
+   {
+    "skill": "Usability standards",
+    "quote": "Ensure alignment with enterprise usability standards and accessibility requirements"
+   },
+   {
+    "skill": "Accessibility",
+    "quote": "Ensure alignment with enterprise usability standards and accessibility requirements"
+   },
+   {
+    "skill": "Responsive design",
+    "quote": "Design responsive and modern user interfaces for web and mobile applications"
+   },
+   {
+    "skill": "Web UI design",
+    "quote": "Design responsive and modern user interfaces for web and mobile applications"
+   },
+   {
+    "skill": "Mobile UI design",
+    "quote": "Design responsive and modern user interfaces for web and mobile applications"
+   },
+   {
+    "skill": "High-fidelity mockups",
+    "quote": "Create high-fidelity mock-ups and visual designs"
+   },
+   {
+    "skill": "Visual design",
+    "quote": "Create high-fidelity mock-ups and visual designs"
+   },
+   {
+    "skill": "Design systems",
+    "quote": "Define design systems, component libraries, and style guides"
+   },
+   {
+    "skill": "Component libraries",
+    "quote": "Define design systems, component libraries, and style guides"
+   },
+   {
+    "skill": "Style guides",
+    "quote": "Define design systems, component libraries, and style guides"
+   },
+   {
+    "skill": "Design consistency",
+    "quote": "Ensure consistency across multiple products and platforms"
+   },
+   {
+    "skill": "Prototyping",
+    "quote": "Prototyping & Validation"
+   },
+   {
+    "skill": "Interactive prototyping",
+    "quote": "Build interactive prototypes for stakeholder demonstrations and usability testing"
+   },
+   {
+    "skill": "User testing",
+    "quote": "Validate design concepts through user feedback sessions"
+   },
+   {
+    "skill": "Design iteration",
+    "quote": "Refine designs based on usability findings and business requirements"
+   },
+   {
+    "skill": "Design recommendation",
+    "quote": "Provide design recommendations to improve user adoption and satisfaction"
+   },
+   {
+    "skill": "Agile ceremonies",
+    "quote": "Support Agile ceremonies including sprint planning, backlog grooming, and design reviews"
+   },
+   {
+    "skill": "Sprint planning",
+    "quote": "Support Agile ceremonies including sprint planning, backlog grooming, and design reviews"
+   },
+   {
+    "skill": "Backlog grooming",
+    "quote": "Support Agile ceremonies including sprint planning, backlog grooming, and design reviews"
+   },
+   {
+    "skill": "Design reviews",
+    "quote": "Support Agile ceremonies including sprint planning, backlog grooming, and design reviews"
+   },
+   {
+    "skill": "Design specifications",
+    "quote": "Produce developer-ready design specifications and assets"
+   },
+   {
+    "skill": "UAT participation",
+    "quote": "Participate in UAT reviews to validate delivered user experience"
+   },
+   {
+    "skill": "Design governance",
+    "quote": "Design Governance & Quality Assurance"
+   },
+   {
+    "skill": "Quality assurance",
+    "quote": "Design Governance & Quality Assurance"
+   },
+   {
+    "skill": "Design principles",
+    "quote": "Ensure adherence to design principles, branding, and experience standards"
+   },
+   {
+    "skill": "Branding",
+    "quote": "Ensure adherence to design principles, branding, and experience standards"
+   },
+   {
+    "skill": "Continuous improvement",
+    "quote": "Support continuous improvement initiatives for user experience maturity"
+   },
+   {
+    "skill": "Design documentation",
+    "quote": "Maintain design artifacts and knowledge repositories"
+   },
+   {
+    "skill": "UX research reporting",
+    "quote": "UX Research Findings Assessment reports, pain points, insights, recommendations"
+   },
+   {
+    "skill": "User persona creation",
+    "quote": "User Personas User profiles and behavioural analysis"
+   },
+   {
+    "skill": "User flow creation",
+    "quote": "User Flows Process and interaction workflows"
+   },
+   {
+    "skill": "UI mockups",
+    "quote": "UI Mockups High-fidelity visual designs"
+   },
+   {
+    "skill": "Design system assets",
+    "quote": "Design System Assets Reusable design components and guidelines"
+   },
+   {
+    "skill": "Usability testing",
+    "quote": "Usability Test Reports Findings, recommendations, and improvements"
+   },
+   {
+    "skill": "Design handoff",
+    "quote": "Developer Handoff Package Design specifications and implementation assets"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:28"
+ },
+ "live_ad730103a35257d4": {
+  "skills": [
+   {
+    "skill": "Data Engineering",
+    "quote": "Data Engineering and Integration Operations Manager"
+   },
+   {
+    "skill": "Data integration",
+    "quote": "large-scale data warehousing and integration projects"
+   },
+   {
+    "skill": "SQL",
+    "quote": "hands-on experience working directly with SQL/Python"
+   },
+   {
+    "skill": "Python",
+    "quote": "hands-on experience working directly with SQL/Python"
+   },
+   {
+    "skill": "APIs",
+    "quote": "integrating data across various platforms—APIs, files, warehouses"
+   },
+   {
+    "skill": "File-based integration",
+    "quote": "troubleshooting intricate issues across APIs or file-based integrations"
+   },
+   {
+    "skill": "Data warehouse",
+    "quote": "integrating data across various platforms—APIs, files, warehouses"
+   },
+   {
+    "skill": "Agile",
+    "quote": "facilitate Agile planning sessions for prioritising technical activities"
+   },
+   {
+    "skill": "Automation tools",
+    "quote": "exposure to automation tools or scripting"
+   },
+   {
+    "skill": "API integration",
+    "quote": "troubleshooting intricate issues across APIs or file-based integrations"
+   },
+   {
+    "skill": "Snowflake",
+    "quote": "modern cloud platforms such as Snowflake, Google BigQuery or Databricks"
+   },
+   {
+    "skill": "Google BigQuery",
+    "quote": "modern cloud platforms such as Snowflake, Google BigQuery or Databricks"
+   },
+   {
+    "skill": "Databricks",
+    "quote": "modern cloud platforms such as Snowflake, Google BigQuery or Databricks"
+   },
+   {
+    "skill": "API troubleshooting",
+    "quote": "Provide technical troubleshooting and root-cause analysis for issues affecting data pipelines, APIs, feeds"
+   },
+   {
+    "skill": "Data delivery",
+    "quote": "Offer guidance on API integration, data delivery methods"
+   },
+   {
+    "skill": "Data warehouse integration",
+    "quote": "warehouse integration best practices"
+   },
+   {
+    "skill": "Process optimisation",
+    "quote": "Identify automation opportunities and process optimisations"
+   },
+   {
+    "skill": "KPI monitoring",
+    "quote": "Monitor operational KPIs and service metrics"
+   },
+   {
+    "skill": "Data warehousing",
+    "quote": "large-scale data warehousing and integration projects"
+   },
+   {
+    "skill": "ETL",
+    "quote": "understanding of architectural principles behind ETL/ELT processes"
+   },
+   {
+    "skill": "ELT",
+    "quote": "understanding of architectural principles behind ETL/ELT processes"
+   },
+   {
+    "skill": "Scripting",
+    "quote": "exposure to automation tools or scripting"
+   },
+   {
+    "skill": "Data warehouse architecture",
+    "quote": "Comprehensive understanding of data warehouse architecture"
+   },
+   {
+    "skill": "Enterprise data interfaces",
+    "quote": "enterprise-level data interfaces"
+   },
+   {
+    "skill": "JSON",
+    "quote": "practical knowledge of JSON, XML"
+   },
+   {
+    "skill": "XML",
+    "quote": "practical knowledge of JSON, XML"
+   },
+   {
+    "skill": "Technical troubleshooting",
+    "quote": "Exceptional technical troubleshooting skills"
+   },
+   {
+    "skill": "Java",
+    "quote": "Experience with Java or other programming languages"
+   },
+   {
+    "skill": "Azure DevOps",
+    "quote": "exposure to Azure DevOps/Splunk/Salesforce/Microsoft Excel/Power BI"
+   },
+   {
+    "skill": "Splunk",
+    "quote": "exposure to Azure DevOps/Splunk/Salesforce/Microsoft Excel/Power BI"
+   },
+   {
+    "skill": "Salesforce",
+    "quote": "exposure to Azure DevOps/Splunk/Salesforce/Microsoft Excel/Power BI"
+   },
+   {
+    "skill": "Microsoft Excel",
+    "quote": "exposure to Azure DevOps/Splunk/Salesforce/Microsoft Excel/Power BI"
+   },
+   {
+    "skill": "Power BI",
+    "quote": "exposure to Azure DevOps/Splunk/Salesforce/Microsoft Excel/Power BI"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:29"
+ },
+ "live_a3f1ad0df4156bd7": {
+  "skills": [
+   {
+    "skill": "SAP",
+    "quote": "supporting or implementing SAP solutions"
+   },
+   {
+    "skill": "SAP certification",
+    "quote": "SAP Certification"
+   },
+   {
+    "skill": "SAP MM",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP FICO",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP SD",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP SuccessFactors",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP PP/QM",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP Basis",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP EWM/WM",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP Ariba",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "SAP PaPM",
+    "quote": "SAP MM, FICO, SD, SuccessFactors, PP/QM, Basis, EWM/WM, Ariba, and PaPM"
+   },
+   {
+    "skill": "Blueprinting",
+    "quote": "Prepare and conduct blueprint workshop"
+   },
+   {
+    "skill": "Data migration",
+    "quote": "Perform data migration tasks"
+   },
+   {
+    "skill": "Functional specifications",
+    "quote": "Develop Functional Specifications for FRICEW development"
+   },
+   {
+    "skill": "Authorization design",
+    "quote": "Develop authorization design and matrix with business process owner"
+   },
+   {
+    "skill": "User Acceptance Testing",
+    "quote": "Define test scenarios, test scripts & conduct UAT"
+   },
+   {
+    "skill": "Training delivery",
+    "quote": "Responsible for Key User Training"
+   },
+   {
+    "skill": "System cutover",
+    "quote": "Conduct final system cutover and data migration"
+   },
+   {
+    "skill": "Post‑implementation support",
+    "quote": "Provide post implementation support"
+   },
+   {
+    "skill": "End‑to‑end implementation",
+    "quote": "Strong end to end implementation skills"
+   },
+   {
+    "skill": "Transformation program delivery",
+    "quote": "project leadership, stakeholder management, and transformation program delivery"
+   },
+   {
+    "skill": "Analytical skills",
+    "quote": "Strong analytical and problem-solving skills"
+   },
+   {
+    "skill": "Program delivery",
+    "quote": "overseeing workstream or program delivery"
+   },
+   {
+    "skill": "Full lifecycle implementation",
+    "quote": "Minimum two full lifecycle implementation"
+   },
+   {
+    "skill": "Consulting",
+    "quote": "Prior consulting experience and background"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:29"
+ },
+ "live_ec0c6a5aa725ffa0": {
+  "skills": [
+   {
+    "skill": "ERP",
+    "quote": "Understanding of ERP functionalities relating to finance modules"
+   },
+   {
+    "skill": "Agile",
+    "quote": "Agile, Product Lifecycle, Requirement Gathering"
+   },
+   {
+    "skill": "Product lifecycle",
+    "quote": "Agile, Product Lifecycle, Requirement Gathering"
+   },
+   {
+    "skill": "Requirement gathering",
+    "quote": "Agile, Product Lifecycle, Requirement Gathering"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:30"
+ },
+ "live_5d1161b174527a2d": {
+  "skills": [
+   {
+    "skill": "Cisco Analytics",
+    "quote": "Cisco Analytics and Knowledge"
+   },
+   {
+    "skill": "Cisco networking",
+    "quote": "Cisco networking solutions"
+   },
+   {
+    "skill": "automation",
+    "quote": "Leverage automation and programmability"
+   },
+   {
+    "skill": "Japanese",
+    "quote": "Proficient Japanese speaker"
+   },
+   {
+    "skill": "Enterprise Networking",
+    "quote": "Strong Enterprise Networking experience"
+   },
+   {
+    "skill": "Routing & Switching",
+    "quote": "Routing & Switching"
+   },
+   {
+    "skill": "SD-WAN",
+    "quote": "SD-WAN"
+   },
+   {
+    "skill": "SDA",
+    "quote": "SDA"
+   },
+   {
+    "skill": "Catalyst Centre",
+    "quote": "Catalyst Centre"
+   },
+   {
+    "skill": "Cisco Nexus",
+    "quote": "Experience with Cisco Nexus and ACI"
+   },
+   {
+    "skill": "Cisco ACI",
+    "quote": "Experience with Cisco Nexus and ACI"
+   },
+   {
+    "skill": "Cisco ASR9K",
+    "quote": "ASR9K/NCS5K is desirable"
+   },
+   {
+    "skill": "Cisco NCS5K",
+    "quote": "ASR9K/NCS5K is desirable"
+   },
+   {
+    "skill": "network automation",
+    "quote": "Experience with network automation, Python/scripting"
+   },
+   {
+    "skill": "Python",
+    "quote": "Python/scripting"
+   },
+   {
+    "skill": "APIs",
+    "quote": "APIs, NETCONF/RESTCONF and YANG"
+   },
+   {
+    "skill": "NETCONF",
+    "quote": "NETCONF/RESTCONF and YANG"
+   },
+   {
+    "skill": "RESTCONF",
+    "quote": "NETCONF/RESTCONF and YANG"
+   },
+   {
+    "skill": "YANG",
+    "quote": "NETCONF/RESTCONF and YANG"
+   },
+   {
+    "skill": "CCNA",
+    "quote": "CCNA required or equivalent experience"
+   },
+   {
+    "skill": "CCNP Enterprise",
+    "quote": "CCNP Enterprise preferred"
+   },
+   {
+    "skill": "CCIE Enterprise",
+    "quote": "CCIE Enterprise preferred"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:31"
+ },
+ "live_64c8c310a608d5e7": {
+  "skills": [
+   {
+    "skill": "Java",
+    "quote": "extensive experience in Java, SpringBoot, MySQL, Kafka and microservices architecture"
+   },
+   {
+    "skill": "SpringBoot",
+    "quote": "extensive experience in Java, SpringBoot, MySQL, Kafka and microservices architecture"
+   },
+   {
+    "skill": "MySQL",
+    "quote": "extensive experience in Java, SpringBoot, MySQL, Kafka and microservices architecture"
+   },
+   {
+    "skill": "Kafka",
+    "quote": "extensive experience in Java, SpringBoot, MySQL, Kafka and microservices architecture"
+   },
+   {
+    "skill": "microservices architecture",
+    "quote": "extensive experience in Java, SpringBoot, MySQL, Kafka and microservices architecture"
+   },
+   {
+    "skill": "banking systems",
+    "quote": "strong understanding of banking and financial systems"
+   },
+   {
+    "skill": "APIs",
+    "quote": "Develop scalable APIs powering our digital banking platform"
+   },
+   {
+    "skill": "core banking systems",
+    "quote": "Integrate with core banking systems and event-driven services"
+   },
+   {
+    "skill": "event-driven services",
+    "quote": "Integrate with core banking systems and event-driven services"
+   },
+   {
+    "skill": "code quality",
+    "quote": "Help maintain code quality, organization, and automatization"
+   },
+   {
+    "skill": "code reviews",
+    "quote": "Participate in code reviews and provide constructive feedback to team members"
+   },
+   {
+    "skill": "technical documentation",
+    "quote": "Write and maintain technical documentation"
+   },
+   {
+    "skill": "RESTful API development",
+    "quote": "Experience with RESTful API development and integration"
+   },
+   {
+    "skill": "Git",
+    "quote": "Git"
+   },
+   {
+    "skill": "Agile development",
+    "quote": "Knowledge of agile development methodologies"
+   },
+   {
+    "skill": "security principles",
+    "quote": "Understanding of security principles and how they apply to banking systems"
+   },
+   {
+    "skill": "Mambu",
+    "quote": "Experience with Mambu is a plus"
+   },
+   {
+    "skill": "AWS",
+    "quote": "Cloud (AWS / Azure / GCP)Java"
+   },
+   {
+    "skill": "Splunk",
+    "quote": "Bonus: Mambu • Splunk • Cursor • Claude Code"
+   },
+   {
+    "skill": "Cursor",
+    "quote": "Bonus: Mambu • Splunk • Cursor • Claude Code"
+   },
+   {
+    "skill": "Claude Code",
+    "quote": "Bonus: Mambu • Splunk • Cursor • Claude Code"
+   },
+   {
+    "skill": "fintech",
+    "quote": "Exposure to banking, fintech, payments, or core banking systems"
+   },
+   {
+    "skill": "payments",
+    "quote": "Exposure to banking, fintech, payments, or core banking systems"
+   },
+   {
+    "skill": "Azure",
+    "quote": "Cloud (AWS / Azure / GCP)Java"
+   },
+   {
+    "skill": "GCP",
+    "quote": "Cloud (AWS / Azure / GCP)Java"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:31"
+ },
+ "live_e62712dd30350df3": {
+  "skills": [
+   {
+    "skill": "Information architecture",
+    "quote": "information architecture, cross-platform flows, layout, typography and visual hierarchy"
+   },
+   {
+    "skill": "Cross-platform flows",
+    "quote": "information architecture, cross-platform flows, layout, typography and visual hierarchy"
+   },
+   {
+    "skill": "Layout",
+    "quote": "information architecture, cross-platform flows, layout, typography and visual hierarchy"
+   },
+   {
+    "skill": "Typography",
+    "quote": "information architecture, cross-platform flows, layout, typography and visual hierarchy"
+   },
+   {
+    "skill": "Visual hierarchy",
+    "quote": "information architecture, cross-platform flows, layout, typography and visual hierarchy"
+   },
+   {
+    "skill": "Design systems",
+    "quote": "maintaining and advocating for design systems"
+   },
+   {
+    "skill": "Design processes",
+    "quote": "Maintain, evolve and advocate for design systems and design processes"
+   },
+   {
+    "skill": "Design initiatives",
+    "quote": "driving design initiatives, owning team rituals"
+   },
+   {
+    "skill": "Claude Design",
+    "quote": "e.g., Claude Design, Figma AI/Make"
+   },
+   {
+    "skill": "Figma AI/Make",
+    "quote": "e.g., Claude Design, Figma AI/Make"
+   },
+   {
+    "skill": "UX research methods",
+    "quote": "teach a wide range of UX research methods"
+   },
+   {
+    "skill": "Visual design fundamentals",
+    "quote": "teach a wide range of ... visual design fundamentals"
+   },
+   {
+    "skill": "Design tools",
+    "quote": "using a broad set of design tools"
+   },
+   {
+    "skill": "Design thinking",
+    "quote": "Strong design thinking and product thinking"
+   },
+   {
+    "skill": "Product thinking",
+    "quote": "Strong design thinking and product thinking"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:32"
+ },
+ "live_e40ae1cf3c0026f3": {
+  "skills": [
+   {
+    "skill": "Requirements analysis",
+    "quote": "Analyze and clarify requirements with engineers or project managers"
+   },
+   {
+    "skill": "Software testing",
+    "quote": "Test current and new products, identifying deficiencies"
+   },
+   {
+    "skill": "Test case design",
+    "quote": "Write test cases for each product, task, or enhancement"
+   },
+   {
+    "skill": "Test automation",
+    "quote": "Develop and execute automation scripts"
+   },
+   {
+    "skill": "Issue tracking",
+    "quote": "Identify problem areas, add them to a tracking system"
+   },
+   {
+    "skill": "Quality investigation",
+    "quote": "Investigate product quality to achieve better customer satisfaction"
+   },
+   {
+    "skill": "Quality planning",
+    "quote": "Plan, create, and manage the overall Quality Planning strategy"
+   },
+   {
+    "skill": "Risk-based testing",
+    "quote": "Identify and prioritize test conditions addressing product risks and features to be tested"
+   },
+   {
+    "skill": "Data collection",
+    "quote": "Collect quality data"
+   },
+   {
+    "skill": "Test documentation",
+    "quote": "Maintain test documentation"
+   },
+   {
+    "skill": "Automation frameworks",
+    "quote": "Minimum of 4 years of automation experience with ability to design and implement automation frameworks"
+   },
+   {
+    "skill": "REST API automation",
+    "quote": "Automated testing expertise in REST Automation (APIs)"
+   },
+   {
+    "skill": "UI automation",
+    "quote": "Automated testing expertise in UI Automation"
+   },
+   {
+    "skill": "Mobile automation",
+    "quote": "Automated testing expertise in Mobile Automation"
+   },
+   {
+    "skill": "Mobile application testing",
+    "quote": "Hands-on experience testing mobile applications (Android & iOS)"
+   },
+   {
+    "skill": "Android",
+    "quote": "Hands-on experience testing mobile applications (Android & iOS)"
+   },
+   {
+    "skill": "iOS",
+    "quote": "Hands-on experience testing mobile applications (Android & iOS)"
+   },
+   {
+    "skill": "Web application testing",
+    "quote": "and web applications across multiple browsers"
+   },
+   {
+    "skill": "Cross-browser testing",
+    "quote": "across multiple browsers"
+   },
+   {
+    "skill": "Selenium",
+    "quote": "Proficiency with automated testing tools such as Selenium"
+   },
+   {
+    "skill": "Cucumber",
+    "quote": "such as Selenium, Cucumber, Katalon Studio"
+   },
+   {
+    "skill": "Katalon Studio",
+    "quote": "Cucumber, Katalon Studio"
+   },
+   {
+    "skill": "Shell",
+    "quote": "Open to learning Shell, Python, PHP, and/or JavaScript"
+   },
+   {
+    "skill": "Python",
+    "quote": "Open to learning Shell, Python, PHP, and/or JavaScript"
+   },
+   {
+    "skill": "PHP",
+    "quote": "Open to learning Shell, Python, PHP, and/or JavaScript"
+   },
+   {
+    "skill": "JavaScript",
+    "quote": "Open to learning Shell, Python, PHP, and/or JavaScript"
+   },
+   {
+    "skill": "SQL",
+    "quote": "Comfortable writing and running SQL queries"
+   },
+   {
+    "skill": "GIT",
+    "quote": "Familiarity with source code management tools (GIT)"
+   },
+   {
+    "skill": "Web security",
+    "quote": "Understanding of web security standards and best practices"
+   },
+   {
+    "skill": "Agile/Scrum",
+    "quote": "Experience working in an Agile/Scrum development process"
+   },
+   {
+    "skill": "ClickUp",
+    "quote": "Experience with project management platforms (ClickUp, Jira)"
+   },
+   {
+    "skill": "Jira",
+    "quote": "Experience with project management platforms (ClickUp, Jira)"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:32"
+ },
+ "live_eca71c72e724fbb4": {
+  "skills": [
+   {
+    "skill": "Antimalware",
+    "quote": "antimalware, IoT security, behavioral analytics, and artificial intelligence"
+   },
+   {
+    "skill": "IoT security",
+    "quote": "antimalware, IoT security, behavioral analytics, and artificial intelligence"
+   },
+   {
+    "skill": "Behavioral analytics",
+    "quote": "antimalware, IoT security, behavioral analytics, and artificial intelligence"
+   },
+   {
+    "skill": "Artificial intelligence",
+    "quote": "antimalware, IoT security, behavioral analytics, and artificial intelligence"
+   },
+   {
+    "skill": "Penetration testing",
+    "quote": "Cybersecurity Consultant focused on Penetration Testing"
+   },
+   {
+    "skill": "Web application penetration testing",
+    "quote": "web and mobile application penetration testing"
+   },
+   {
+    "skill": "Mobile application penetration testing",
+    "quote": "web and mobile application penetration testing"
+   },
+   {
+    "skill": "Network penetration testing",
+    "quote": "network penetration testing"
+   },
+   {
+    "skill": "Source code review",
+    "quote": "source code reviews"
+   },
+   {
+    "skill": "Red team assessment",
+    "quote": "red team assessments"
+   },
+   {
+    "skill": "Social engineering",
+    "quote": "conducting social engineering exercises"
+   },
+   {
+    "skill": "Security controls",
+    "quote": "Knowledge of security controls, penetration testing, networks and operating systems"
+   },
+   {
+    "skill": "Networks",
+    "quote": "Knowledge of security controls, penetration testing, networks and operating systems"
+   },
+   {
+    "skill": "Operating systems",
+    "quote": "Knowledge of security controls, penetration testing, networks and operating systems"
+   },
+   {
+    "skill": "OSCP",
+    "quote": "Minimally possess OSCP or CREST CRT"
+   },
+   {
+    "skill": "CREST CRT",
+    "quote": "Minimally possess OSCP or CREST CRT"
+   },
+   {
+    "skill": "Cloud security assessment",
+    "quote": "cloud security assessments, blockchain security and IoT testing"
+   },
+   {
+    "skill": "Blockchain security",
+    "quote": "cloud security assessments, blockchain security and IoT testing"
+   },
+   {
+    "skill": "IoT testing",
+    "quote": "cloud security assessments, blockchain security and IoT testing"
+   },
+   {
+    "skill": "Threat hunting",
+    "quote": "collaborate with defensive disciplines such as threat hunting"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:33"
+ },
+ "live_4aef39a395a09b3c": {
+  "skills": [
+   {
+    "skill": "backend engineering",
+    "quote": "We are looking for backend engineers to build the core systems"
+   },
+   {
+    "skill": "API development",
+    "quote": "engineers who can build reliable APIs, workflows and financial product infrastructure"
+   },
+   {
+    "skill": "scalable systems",
+    "quote": "systems ... that can scale across markets, partners and millions of users"
+   },
+   {
+    "skill": "backend services",
+    "quote": "Build backend services and APIs for onboarding, accounts, payments, cards, transfers, rewards, travel, FX, KYC and risk flows"
+   },
+   {
+    "skill": "payments",
+    "quote": "Build backend services and APIs for onboarding, accounts, payments, cards, transfers, rewards, travel, FX, KYC and risk flows"
+   },
+   {
+    "skill": "KYC",
+    "quote": "Build backend services and APIs for onboarding, accounts, payments, cards, transfers, rewards, travel, FX, KYC and risk flows"
+   },
+   {
+    "skill": "risk management",
+    "quote": "Build backend services and APIs for onboarding, accounts, payments, cards, transfers, rewards, travel, FX, KYC and risk flows"
+   },
+   {
+    "skill": "system integration",
+    "quote": "Integrate with internal systems, financial partners, payment providers, AI services and third-party platforms"
+   },
+   {
+    "skill": "reliability engineering",
+    "quote": "Own backend quality across reliability, security, latency, observability, data integrity and incident handling"
+   },
+   {
+    "skill": "security",
+    "quote": "Own backend quality across reliability, security, latency, observability, data integrity and incident handling"
+   },
+   {
+    "skill": "observability",
+    "quote": "Own backend quality across reliability, security, latency, observability, data integrity and incident handling"
+   },
+   {
+    "skill": "API design",
+    "quote": "Good understanding of APIs, databases, authentication, authorization, queues, jobs, events and integrations"
+   },
+   {
+    "skill": "databases",
+    "quote": "Good understanding of APIs, databases, authentication, authorization, queues, jobs, events and integrations"
+   },
+   {
+    "skill": "authentication",
+    "quote": "Good understanding of APIs, databases, authentication, authorization, queues, jobs, events and integrations"
+   },
+   {
+    "skill": "authorization",
+    "quote": "Good understanding of APIs, databases, authentication, authorization, queues, jobs, events and integrations"
+   },
+   {
+    "skill": "message queues",
+    "quote": "Good understanding of APIs, databases, authentication, authorization, queues, jobs, events and integrations"
+   },
+   {
+    "skill": "event-driven architecture",
+    "quote": "Good understanding of APIs, databases, authentication, authorization, queues, jobs, events and integrations"
+   },
+   {
+    "skill": "service development",
+    "quote": "Experience building services used by real customers or internal operations at meaningful scale"
+   },
+   {
+    "skill": "Fintech",
+    "quote": "Fintech, payments, banking, wallet, KYC, fraud or risk experience is a strong plus"
+   },
+   {
+    "skill": "banking",
+    "quote": "Fintech, payments, banking, wallet, KYC, fraud or risk experience is a strong plus"
+   },
+   {
+    "skill": "digital wallet",
+    "quote": "Fintech, payments, banking, wallet, KYC, fraud or risk experience is a strong plus"
+   },
+   {
+    "skill": "fraud detection",
+    "quote": "Fintech, payments, banking, wallet, KYC, fraud or risk experience is a strong plus"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:34"
+ },
+ "live_2ec2feca24d1a38b": {
+  "skills": [
+   {
+    "skill": "Quality Assurance",
+    "quote": "Implement QA processes, frameworks, and best practices"
+   },
+   {
+    "skill": "Functional testing",
+    "quote": "covering functional, non-functional, performance, and usability testing"
+   },
+   {
+    "skill": "Non-functional testing",
+    "quote": "covering functional, non-functional, performance, and usability testing"
+   },
+   {
+    "skill": "Performance testing",
+    "quote": "covering functional, non-functional, performance, and usability testing"
+   },
+   {
+    "skill": "Usability testing",
+    "quote": "covering functional, non-functional, performance, and usability testing"
+   },
+   {
+    "skill": "Regression testing",
+    "quote": "functional, regression, sanity, smoke, API, compatibility, and system integration testing"
+   },
+   {
+    "skill": "Sanity testing",
+    "quote": "functional, regression, sanity, smoke, API, compatibility, and system integration testing"
+   },
+   {
+    "skill": "Smoke testing",
+    "quote": "functional, regression, sanity, smoke, API, compatibility, and system integration testing"
+   },
+   {
+    "skill": "API testing",
+    "quote": "functional, regression, sanity, smoke, API, compatibility, and system integration testing"
+   },
+   {
+    "skill": "Compatibility testing",
+    "quote": "functional, regression, sanity, smoke, API, compatibility, and system integration testing"
+   },
+   {
+    "skill": "System integration testing",
+    "quote": "functional, regression, sanity, smoke, API, compatibility, and system integration testing"
+   },
+   {
+    "skill": "Mobile testing",
+    "quote": "testing (mobile and web)"
+   },
+   {
+    "skill": "Web testing",
+    "quote": "testing (mobile and web)"
+   },
+   {
+    "skill": "Test automation",
+    "quote": "Write and maintain automation scripts"
+   },
+   {
+    "skill": "Defect management",
+    "quote": "Log, track, and follow through on defects"
+   },
+   {
+    "skill": "Defect analysis",
+    "quote": "Perform defect analysis and recommend improvements"
+   },
+   {
+    "skill": "Process improvement",
+    "quote": "Identify opportunities for process and tool improvements"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:34"
+ },
+ "live_67e5d581c8e82b12": {
+  "skills": [
+   {
+    "skill": "Cloud technical support",
+    "quote": "engage deeply with Cloud Technical Support Specialist"
+   },
+   {
+    "skill": "Public cloud",
+    "quote": "Serve as a team’s public cloud technical expert"
+   },
+   {
+    "skill": "Ticket handling",
+    "quote": "independently handle complex public cloud user tickets"
+   },
+   {
+    "skill": "Technical guidance",
+    "quote": "Provide real-time technical guidance to team engineers"
+   },
+   {
+    "skill": "Cloud service support",
+    "quote": "Provide after-sales cloud service support for VIP customer groups"
+   },
+   {
+    "skill": "Knowledge base management",
+    "quote": "Participate in the construction and maintenance of the knowledge base"
+   },
+   {
+    "skill": "Technical writing",
+    "quote": "write technical documents and FAT solutions"
+   },
+   {
+    "skill": "Training needs analysis",
+    "quote": "Identify common issues and training needs in first-line public cloud support services"
+   },
+   {
+    "skill": "Training plan development",
+    "quote": "assist in developing training plans"
+   },
+   {
+    "skill": "SLA management",
+    "quote": "Assist the team leader to ensure SLA compliance for first-line public cloud services"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:35"
+ },
+ "live_d28433cc84f332be": {
+  "skills": [
+   {
+    "skill": "Microsoft 365",
+    "quote": "Good knowledge of Windows operating systems, Microsoft 365, and common business applications"
+   },
+   {
+    "skill": "Windows operating systems",
+    "quote": "Good knowledge of Windows operating systems, Microsoft 365, and common business applications"
+   },
+   {
+    "skill": "Endpoint security",
+    "quote": "Assist with endpoint security, antivirus, patching"
+   },
+   {
+    "skill": "Antivirus",
+    "quote": "Assist with endpoint security, antivirus, patching"
+   },
+   {
+    "skill": "Outlook",
+    "quote": "including Outlook, Teams, OneDrive, SharePoint, and Office applications"
+   },
+   {
+    "skill": "Teams",
+    "quote": "including Outlook, Teams, OneDrive, SharePoint, and Office applications"
+   },
+   {
+    "skill": "OneDrive",
+    "quote": "including Outlook, Teams, OneDrive, SharePoint, and Office applications"
+   },
+   {
+    "skill": "SharePoint",
+    "quote": "including Outlook, Teams, OneDrive, SharePoint, and Office applications"
+   },
+   {
+    "skill": "Office applications",
+    "quote": "including Outlook, Teams, OneDrive, SharePoint, and Office applications"
+   },
+   {
+    "skill": "User account management",
+    "quote": "Assist with user account, mailbox, access, and permissions-related issues"
+   },
+   {
+    "skill": "Microsoft 365 administration",
+    "quote": "Support basic administration and troubleshooting of Microsoft 365 services"
+   },
+   {
+    "skill": "LAN",
+    "quote": "Knowledge of networking concepts such as TCP/IP, DNS, DHCP, LAN, Wi-Fi, and VPN"
+   },
+   {
+    "skill": "Wi-Fi",
+    "quote": "Knowledge of networking concepts such as TCP/IP, DNS, DHCP, LAN, Wi-Fi, and VPN"
+   },
+   {
+    "skill": "VPN",
+    "quote": "Knowledge of networking concepts such as TCP/IP, DNS, DHCP, LAN, Wi-Fi, and VPN"
+   },
+   {
+    "skill": "Printers",
+    "quote": "support for office printers, meeting room systems, AV equipment"
+   },
+   {
+    "skill": "AV equipment",
+    "quote": "support for office printers, meeting room systems, AV equipment"
+   },
+   {
+    "skill": "Backup",
+    "quote": "Support backup, antivirus/endpoint protection, patching"
+   },
+   {
+    "skill": "Patching",
+    "quote": "Support backup, antivirus/endpoint protection, patching"
+   },
+   {
+    "skill": "TCP/IP",
+    "quote": "Knowledge of networking concepts such as TCP/IP, DNS, DHCP, LAN, Wi-Fi, and VPN"
+   },
+   {
+    "skill": "DNS",
+    "quote": "Knowledge of networking concepts such as TCP/IP, DNS, DHCP, LAN, Wi-Fi, and VPN"
+   },
+   {
+    "skill": "DHCP",
+    "quote": "Knowledge of networking concepts such as TCP/IP, DNS, DHCP, LAN, Wi-Fi, and VPN"
+   },
+   {
+    "skill": "Laptop support",
+    "quote": "Experience supporting laptops, MacBooks, printers, mobile devices, and other IT peripherals"
+   },
+   {
+    "skill": "MacBook support",
+    "quote": "Experience supporting laptops, MacBooks, printers, mobile devices, and other IT peripherals"
+   },
+   {
+    "skill": "Printer support",
+    "quote": "Experience supporting laptops, MacBooks, printers, mobile devices, and other IT peripherals"
+   },
+   {
+    "skill": "Mobile device support",
+    "quote": "Experience supporting laptops, MacBooks, printers, mobile devices, and other IT peripherals"
+   },
+   {
+    "skill": "IT peripheral support",
+    "quote": "Experience supporting laptops, MacBooks, printers, mobile devices, and other IT peripherals"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:36"
+ },
+ "live_ca39fceedf53e6f6": {
+  "skills": [
+   {
+    "skill": "Network security",
+    "quote": "Expert network security devices handling"
+   },
+   {
+    "skill": "Check Point Firewall",
+    "quote": "Knowledge on CheckPoint Firewalls in terms of troubleshooting issues and also BAU rule base updates."
+   },
+   {
+    "skill": "NAT",
+    "quote": "NAT, application/URL filtering IPS, and other blades"
+   },
+   {
+    "skill": "Application/URL filtering",
+    "quote": "NAT, application/URL filtering IPS, and other blades"
+   },
+   {
+    "skill": "IPS",
+    "quote": "NAT, application/URL filtering IPS, and other blades"
+   },
+   {
+    "skill": "Zscaler Internet Access",
+    "quote": "Knowledge on Zscaler Internet Access / Bluecoat ProxySG product in terms of troubleshooting whitelisting issues, SSL interception, cert validation etc."
+   },
+   {
+    "skill": "Bluecoat ProxySG",
+    "quote": "Knowledge on Zscaler Internet Access / Bluecoat ProxySG product in terms of troubleshooting whitelisting issues, SSL interception, cert validation etc."
+   },
+   {
+    "skill": "F5 BIG-IP",
+    "quote": "Kxpert knowledge on F5 APM, LTM, GTM, configuration and troubleshooting."
+   },
+   {
+    "skill": "Internetworking",
+    "quote": "Expert Internetworking knowledge and experience"
+   },
+   {
+    "skill": "BGP",
+    "quote": "BGP, EIGRP, OSPF, PIM, GRE, VRF etc.), Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "EIGRP",
+    "quote": "BGP, EIGRP, OSPF, PIM, GRE, VRF etc.), Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "OSPF",
+    "quote": "BGP, EIGRP, OSPF, PIM, GRE, VRF etc.), Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "PIM",
+    "quote": "BGP, EIGRP, OSPF, PIM, GRE, VRF etc.), Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "GRE",
+    "quote": "BGP, EIGRP, OSPF, PIM, GRE, VRF etc.), Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "VRF",
+    "quote": "BGP, EIGRP, OSPF, PIM, GRE, VRF etc.), Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "VPC",
+    "quote": "Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "STP",
+    "quote": "Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "EtherChannel",
+    "quote": "Switching (VPC, STP, etherchannel etc.), configuration and troubleshooting."
+   },
+   {
+    "skill": "IPSec VPN",
+    "quote": "VPN technologies experience be it IPSec using firewalls, routers or other interoperable devices, both setup and troubleshooting"
+   },
+   {
+    "skill": "Cisco Nexus",
+    "quote": "Nexus 9K, 7K, 5K, and 2K configuration and troubeshooting"
+   },
+   {
+    "skill": "Wireless LAN",
+    "quote": "Good knowledge on Wireless LAN solutoin"
+   },
+   {
+    "skill": "Cisco Wireless LAN",
+    "quote": "Cisco Wireless LAN configuration and troubleshooting."
+   },
+   {
+    "skill": "Aruba Wireless LAN",
+    "quote": "Aruba Wireless LAN configuration and troubleshooting."
+   },
+   {
+    "skill": "Wireshark",
+    "quote": "Knoweldge on analyzing packet capture/wireshark output"
+   },
+   {
+    "skill": "McAfee NSM",
+    "quote": "Knowledge on supporting McAfee NSM and IPS sensors"
+   },
+   {
+    "skill": "HP Network Automation",
+    "quote": "Knowledge on supporting HP Network Automation (HPNA) Tool"
+   },
+   {
+    "skill": "Cisco ISE",
+    "quote": "Knowledge on supporting Cisco ISE / Cisco ACS"
+   },
+   {
+    "skill": "Cisco ACS",
+    "quote": "Knowledge on supporting Cisco ISE / Cisco ACS"
+   },
+   {
+    "skill": "Azure networking",
+    "quote": "Knowledge on Azure networking (VNET peering, ExpressRoute, NSG etc)"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:36"
+ },
+ "live_a92c87273c2955a9": {
+  "skills": [
+   {
+    "skill": "CrowdStrike",
+    "quote": "tool like CrowdStrike, MS defender and SIEM tools"
+   },
+   {
+    "skill": "MS Defender",
+    "quote": "tool like CrowdStrike, MS defender and SIEM tools"
+   },
+   {
+    "skill": "SIEM",
+    "quote": "tool like CrowdStrike, MS defender and SIEM tools"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:36"
+ },
+ "live_f94d7e50bcca80e3": {
+  "skills": [
+   {
+    "skill": "Windows",
+    "quote": "Provide onsite support for Windows, Linux, Microsoft 365, printers & end-user devices"
+   },
+   {
+    "skill": "Linux",
+    "quote": "Provide onsite support for Windows, Linux, Microsoft 365, printers & end-user devices"
+   },
+   {
+    "skill": "Microsoft 365",
+    "quote": "Provide onsite support for Windows, Linux, Microsoft 365, printers & end-user devices"
+   },
+   {
+    "skill": "LAN",
+    "quote": "Support LAN/WAN/WLAN, switches, routers and firewall operations"
+   },
+   {
+    "skill": "WAN",
+    "quote": "Support LAN/WAN/WLAN, switches, routers and firewall operations"
+   },
+   {
+    "skill": "WLAN",
+    "quote": "Support LAN/WAN/WLAN, switches, routers and firewall operations"
+   },
+   {
+    "skill": "Switches",
+    "quote": "Support LAN/WAN/WLAN, switches, routers and firewall operations"
+   },
+   {
+    "skill": "Routers",
+    "quote": "Support LAN/WAN/WLAN, switches, routers and firewall operations"
+   },
+   {
+    "skill": "Firewall",
+    "quote": "Support LAN/WAN/WLAN, switches, routers and firewall operations"
+   },
+   {
+    "skill": "Windows servers",
+    "quote": "Manage Windows & Linux servers, patching, monitoring and troubleshooting"
+   },
+   {
+    "skill": "Linux servers",
+    "quote": "Manage Windows & Linux servers, patching, monitoring and troubleshooting"
+   },
+   {
+    "skill": "Patching",
+    "quote": "Manage Windows & Linux servers, patching, monitoring and troubleshooting"
+   },
+   {
+    "skill": "Monitoring",
+    "quote": "Manage Windows & Linux servers, patching, monitoring and troubleshooting"
+   },
+   {
+    "skill": "Troubleshooting",
+    "quote": "Manage Windows & Linux servers, patching, monitoring and troubleshooting"
+   },
+   {
+    "skill": "VMware",
+    "quote": "Handle VMware, backup, storage and recovery operations"
+   },
+   {
+    "skill": "Backup",
+    "quote": "Handle VMware, backup, storage and recovery operations"
+   },
+   {
+    "skill": "Storage",
+    "quote": "Handle VMware, backup, storage and recovery operations"
+   },
+   {
+    "skill": "Recovery",
+    "quote": "Handle VMware, backup, storage and recovery operations"
+   },
+   {
+    "skill": "VPN",
+    "quote": "Good knowledge of LAN/WAN, Firewall, VPN & networking"
+   },
+   {
+    "skill": "Networking",
+    "quote": "Good knowledge of LAN/WAN, Firewall, VPN & networking"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:36"
+ },
+ "live_143b3f50af14b124": {
+  "skills": [
+   {
+    "skill": "AI tools",
+    "quote": "exceptional ability to rapidly master sophisticated tech tools, modern AI tools"
+   },
+   {
+    "skill": "Tech tools",
+    "quote": "exceptional ability to rapidly master sophisticated tech tools, modern AI tools"
+   },
+   {
+    "skill": "Software engineering",
+    "quote": "solid understanding of software engineering with hands on application is mandatory"
+   },
+   {
+    "skill": "Computer science",
+    "quote": "A foundation in Computer Science or experience building advanced technical projects is an advantage"
+   },
+   {
+    "skill": "Software architecture",
+    "quote": "prioritizing architectural integrity to deliver high-impact, market-ready solutions"
+   },
+   {
+    "skill": "AI integration",
+    "quote": "practical experience integrating AI into live, production-grade applications"
+   },
+   {
+    "skill": "Production-grade infrastructure",
+    "quote": "how scalable, production-grade tech infrastructure is engineered"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:37"
+ },
+ "live_2ea7c3f21a77d6d9": {
+  "skills": [
+   {
+    "skill": "Artificial Intelligence",
+    "quote": "Artificial Intelligence, Machine Learning, and Generative AI"
+   },
+   {
+    "skill": "Machine Learning",
+    "quote": "Artificial Intelligence, Machine Learning, and Generative AI"
+   },
+   {
+    "skill": "Generative AI",
+    "quote": "Artificial Intelligence, Machine Learning, and Generative AI"
+   },
+   {
+    "skill": "IoT",
+    "quote": "including real-time control, IoT, Big Data and Analytics"
+   },
+   {
+    "skill": "Big Data",
+    "quote": "including real-time control, IoT, Big Data and Analytics"
+   },
+   {
+    "skill": "Analytics",
+    "quote": "including real-time control, IoT, Big Data and Analytics"
+   },
+   {
+    "skill": "Automation",
+    "quote": "automation, and AI to advance smart factory initiatives"
+   },
+   {
+    "skill": "AI agents",
+    "quote": "Design, develop, and deploy AI agents capable of reasoning"
+   },
+   {
+    "skill": "Retrieval-Augmented Generation",
+    "quote": "Build Retrieval-Augmented Generation (RAG) applications"
+   },
+   {
+    "skill": "Vector databases",
+    "quote": "using enterprise data, document repositories, and vector databases"
+   },
+   {
+    "skill": "Prompt engineering",
+    "quote": "Create prompt workflows, prompt templates, and evaluation frameworks"
+   },
+   {
+    "skill": "Large Language Models",
+    "quote": "for Large Language Models (LLMs)"
+   },
+   {
+    "skill": "Data collection",
+    "quote": "Undertake data collection, preprocessing, feature engineering"
+   },
+   {
+    "skill": "Data preprocessing",
+    "quote": "Undertake data collection, preprocessing, feature engineering"
+   },
+   {
+    "skill": "Feature engineering",
+    "quote": "Undertake data collection, preprocessing, feature engineering"
+   },
+   {
+    "skill": "Data analysis",
+    "quote": "and analysis of structured and unstructured data"
+   },
+   {
+    "skill": "APIs",
+    "quote": "integrate LLMs, APIs, enterprise systems"
+   },
+   {
+    "skill": "Predictive modeling",
+    "quote": "Build predictive models, intelligent recommendation systems"
+   },
+   {
+    "skill": "Recommendation systems",
+    "quote": "intelligent recommendation systems, and autonomous monitoring solutions"
+   },
+   {
+    "skill": "Autonomous monitoring",
+    "quote": "and autonomous monitoring solutions"
+   },
+   {
+    "skill": "Model evaluation",
+    "quote": "Evaluate GenAI solutions for accuracy, relevance, hallucination risk"
+   },
+   {
+    "skill": "Data visualization",
+    "quote": "using modern data visualization and AI storytelling techniques"
+   },
+   {
+    "skill": "AI storytelling",
+    "quote": "using modern data visualization and AI storytelling techniques"
+   },
+   {
+    "skill": "Responsible AI",
+    "quote": "and Responsible AI"
+   },
+   {
+    "skill": "Machine learning algorithms",
+    "quote": "Knowledge of machine learning algorithms, deep learning"
+   },
+   {
+    "skill": "Deep learning",
+    "quote": "Knowledge of machine learning algorithms, deep learning"
+   },
+   {
+    "skill": "Python",
+    "quote": "Experience with Python, SQL, and software development practices"
+   },
+   {
+    "skill": "SQL",
+    "quote": "Experience with Python, SQL, and software development practices"
+   },
+   {
+    "skill": "Software development",
+    "quote": "and software development practices"
+   },
+   {
+    "skill": "JSON",
+    "quote": "Familiarity with APIs, JSON, and modern application architectures"
+   },
+   {
+    "skill": "Application architecture",
+    "quote": "and modern application architectures"
+   },
+   {
+    "skill": "OpenAI",
+    "quote": "such as OpenAI, Azure OpenAI, LangChain"
+   },
+   {
+    "skill": "Azure OpenAI",
+    "quote": "such as OpenAI, Azure OpenAI, LangChain"
+   },
+   {
+    "skill": "LangChain",
+    "quote": "such as OpenAI, Azure OpenAI, LangChain"
+   },
+   {
+    "skill": "Function calling",
+    "quote": "function or tool calling"
+   },
+   {
+    "skill": "AI agent design patterns",
+    "quote": "AI agent design patterns, RAG, vector search"
+   },
+   {
+    "skill": "Vector search",
+    "quote": "vector search and embeddings"
+   },
+   {
+    "skill": "Embeddings",
+    "quote": "vector search and embeddings"
+   },
+   {
+    "skill": "LLM evaluation",
+    "quote": "and LLM evaluation techniques"
+   },
+   {
+    "skill": "AI assistants",
+    "quote": "Experience developing AI assistants, chatbots, copilots"
+   },
+   {
+    "skill": "Chatbots",
+    "quote": "AI assistants, chatbots, copilots"
+   },
+   {
+    "skill": "Copilots",
+    "quote": "AI assistants, chatbots, copilots"
+   },
+   {
+    "skill": "Workflow automation",
+    "quote": "intelligent workflow automation solutions"
+   },
+   {
+    "skill": "Data pipelines",
+    "quote": "including data pipelines, ETL, and knowledge management"
+   },
+   {
+    "skill": "ETL",
+    "quote": "including data pipelines, ETL, and knowledge management"
+   },
+   {
+    "skill": "Knowledge management",
+    "quote": "and knowledge management"
+   },
+   {
+    "skill": "Fine-tuning",
+    "quote": "fine-tuning, or deploying GenAI solutions"
+   },
+   {
+    "skill": "GenAI deployment",
+    "quote": "or deploying GenAI solutions using open-source or cloud-based AI platforms"
+   },
+   {
+    "skill": "Open-source AI platforms",
+    "quote": "using open-source or cloud-based AI platforms"
+   },
+   {
+    "skill": "Cloud AI platforms",
+    "quote": "using open-source or cloud-based AI platforms"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:37"
+ },
+ "live_050af1c8591bfa5e": {
+  "skills": [
+   {
+    "skill": "C# .NET",
+    "quote": "Proficiency in C# .NET (including .NET Core) for building robust, scalable, and secure APIs"
+   },
+   {
+    "skill": "Node.js",
+    "quote": "Strong command of Node.js for developing high-performance, event-driven applications"
+   },
+   {
+    "skill": "SQL",
+    "quote": "write optimized SQL queries for both SQL Server and PostgreSQL"
+   },
+   {
+    "skill": "SQL Server",
+    "quote": "specifically SQL Server and PostgreSQL, including database design, optimization, stored procedures"
+   },
+   {
+    "skill": "PostgreSQL",
+    "quote": "specifically SQL Server and PostgreSQL, including database design, optimization, stored procedures"
+   },
+   {
+    "skill": "Database design",
+    "quote": "Develop and maintain robust database schemas"
+   },
+   {
+    "skill": "Docker",
+    "quote": "Hands-on experience with Docker for containerizing applications"
+   },
+   {
+    "skill": "AWS EC2",
+    "quote": "Compute: EC2, Lambda"
+   },
+   {
+    "skill": "AWS Lambda",
+    "quote": "Compute: EC2, Lambda"
+   },
+   {
+    "skill": "AWS S3",
+    "quote": "Storage: S3, RDS (for SQL Server/PostgreSQL)"
+   },
+   {
+    "skill": "AWS RDS",
+    "quote": "Storage: S3, RDS (for SQL Server/PostgreSQL)"
+   },
+   {
+    "skill": "AWS API Gateway",
+    "quote": "Networking: VPC, API Gateway"
+   },
+   {
+    "skill": "AWS SQS",
+    "quote": "Messaging: SQS, SNS"
+   },
+   {
+    "skill": "AWS SNS",
+    "quote": "Messaging: SQS, SNS"
+   },
+   {
+    "skill": "Code review",
+    "quote": "Participate in code reviews, ensuring code quality"
+   },
+   {
+    "skill": "Debugging",
+    "quote": "Troubleshoot, debug, and resolve technical issues"
+   },
+   {
+    "skill": "Stored procedures",
+    "quote": "including database design, optimization, stored procedures, and complex SQL queries"
+   },
+   {
+    "skill": "Database optimization",
+    "quote": "including database design, optimization, stored procedures, and complex SQL queries"
+   },
+   {
+    "skill": "AWS",
+    "quote": "Practical experience with AWS cloud services, including but not limited to:"
+   },
+   {
+    "skill": "AWS VPC",
+    "quote": "Networking: VPC, API Gateway"
+   },
+   {
+    "skill": "AWS CloudWatch",
+    "quote": "Monitoring: CloudWatch"
+   },
+   {
+    "skill": "RESTful APIs",
+    "quote": "Experience with RESTful API design and development"
+   },
+   {
+    "skill": "Git",
+    "quote": "Familiarity with version control systems, particularly Git"
+   },
+   {
+    "skill": "Azure",
+    "quote": "Experience with other cloud platforms (Azure, Google Cloud)"
+   },
+   {
+    "skill": "Google Cloud",
+    "quote": "Experience with other cloud platforms (Azure, Google Cloud)"
+   },
+   {
+    "skill": "Jenkins",
+    "quote": "tools like Jenkins, GitLab CI, or AWS Code Pipeline is a plus"
+   },
+   {
+    "skill": "GitLab CI",
+    "quote": "tools like Jenkins, GitLab CI, or AWS Code Pipeline is a plus"
+   },
+   {
+    "skill": "AWS CodePipeline",
+    "quote": "tools like Jenkins, GitLab CI, or AWS Code Pipeline is a plus"
+   },
+   {
+    "skill": "Microservices architecture",
+    "quote": "Familiarity with microservices architecture patterns"
+   },
+   {
+    "skill": "Unit testing",
+    "quote": "Experience with unit testing, integration testing, and mocking frameworks"
+   },
+   {
+    "skill": "Integration testing",
+    "quote": "Experience with unit testing, integration testing, and mocking frameworks"
+   },
+   {
+    "skill": "Mocking frameworks",
+    "quote": "Experience with unit testing, integration testing, and mocking frameworks"
+   },
+   {
+    "skill": "Web security best practices",
+    "quote": "Understanding of security best practices in web development"
+   },
+   {
+    "skill": "Terraform",
+    "quote": "Familiarity with Terraform for infrastructure as code (IaC) is highly desirable"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:38"
+ },
+ "live_b9cbf9ab9987a49a": {
+  "skills": [
+   {
+    "skill": "Hardware troubleshooting",
+    "quote": "desktop/ computer hardware"
+   },
+   {
+    "skill": "Software troubleshooting",
+    "quote": "software issues"
+   },
+   {
+    "skill": "Ticketing",
+    "quote": "ticketing procedures"
+   },
+   {
+    "skill": "Software application troubleshooting",
+    "quote": "software application issues"
+   },
+   {
+    "skill": "Inventory management",
+    "quote": "equipment inventory"
+   },
+   {
+    "skill": "RMA processing",
+    "quote": "processing RMAs"
+   },
+   {
+    "skill": "Ticket management",
+    "quote": "maintain tickets in a defined ticketing system"
+   },
+   {
+    "skill": "Ticket escalation",
+    "quote": "escalate the ticket"
+   },
+   {
+    "skill": "Ticket closure",
+    "quote": "Sign-off on closed tickets"
+   },
+   {
+    "skill": "Network access",
+    "quote": "access to corporate network"
+   },
+   {
+    "skill": "Wireless networking",
+    "quote": "network/wireless"
+   },
+   {
+    "skill": "VPN",
+    "quote": "over VPN"
+   },
+   {
+    "skill": "Data analysis",
+    "quote": "analyzing situations or data"
+   },
+   {
+    "skill": "Issue identification",
+    "quote": "identify issues"
+   },
+   {
+    "skill": "Network troubleshooting",
+    "quote": "network troubleshooting"
+   },
+   {
+    "skill": "Software installation",
+    "quote": "software application ... installation"
+   },
+   {
+    "skill": "Technical issue resolution",
+    "quote": "resolve technical issues"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:39"
+ },
+ "live_471d55a57402522b": {
+  "skills": [
+   {
+    "skill": "Business Architecture",
+    "quote": "Business Architect / Business Analyst to join our team"
+   },
+   {
+    "skill": "Business Analysis",
+    "quote": "Business Architect / Business Analyst to join our team"
+   },
+   {
+    "skill": "Cards Management System",
+    "quote": "major re-platform implementation for our Cards Management System"
+   },
+   {
+    "skill": "Card Lifecycle Knowledge",
+    "quote": "strong understanding of the card lifecycle"
+   },
+   {
+    "skill": "Card Issuing",
+    "quote": "card issuing, merchant acquiring, and card payment industrial requirements"
+   },
+   {
+    "skill": "Merchant Acquiring",
+    "quote": "card issuing, merchant acquiring, and card payment industrial requirements"
+   },
+   {
+    "skill": "Card Payment Processing",
+    "quote": "card issuing, merchant acquiring, and card payment industrial requirements"
+   },
+   {
+    "skill": "Business Process Modeling",
+    "quote": "Design and document end-to-end card lifecycle business process models"
+   },
+   {
+    "skill": "System Architecture Diagramming",
+    "quote": "system and business architecture diagrams"
+   },
+   {
+    "skill": "Product Lifecycle Management",
+    "quote": "product lifecycle, interfaces, data flows, and integration points"
+   },
+   {
+    "skill": "Data Flow Design",
+    "quote": "data flows, and integration points with other systems"
+   },
+   {
+    "skill": "Integration Design",
+    "quote": "integration points with other systems"
+   },
+   {
+    "skill": "Requirements Gathering",
+    "quote": "understand regional business requirements and translate them into user stories/functional specifications"
+   },
+   {
+    "skill": "User Story Writing",
+    "quote": "translate them into user stories/functional specifications"
+   },
+   {
+    "skill": "Functional Specification",
+    "quote": "translate them into user stories/functional specifications"
+   },
+   {
+    "skill": "System Implementation Alignment",
+    "quote": "ensure the system implementation is aligned with business requirements and industry best practices"
+   },
+   {
+    "skill": "Impact Analysis",
+    "quote": "conduct impact analysis and feasibility studies"
+   },
+   {
+    "skill": "Feasibility Study",
+    "quote": "conduct impact analysis and feasibility studies"
+   },
+   {
+    "skill": "Solution Design",
+    "quote": "provide compelling and innovative solutions"
+   },
+   {
+    "skill": "Consumer Card Product Knowledge",
+    "quote": "Good knowledge of consumer and corporate cards’ product lifecycle"
+   },
+   {
+    "skill": "Corporate Card Product Knowledge",
+    "quote": "Good knowledge of consumer and corporate cards’ product lifecycle"
+   },
+   {
+    "skill": "Credit Card Knowledge",
+    "quote": "credit card, debit card, unsecured loans"
+   },
+   {
+    "skill": "Debit Card Knowledge",
+    "quote": "credit card, debit card, unsecured loans"
+   },
+   {
+    "skill": "Credit Product Domain Knowledge",
+    "quote": "Knowledge in other credit product domain would be added advantages"
+   },
+   {
+    "skill": "Digital Banking",
+    "quote": "Experience in Digital Banking & business process reengineering project will be added advantages"
+   },
+   {
+    "skill": "Business Process Reengineering",
+    "quote": "Experience in Digital Banking & business process reengineering project will be added advantages"
+   },
+   {
+    "skill": "Documentation",
+    "quote": "including documentation and presentation skills"
+   },
+   {
+    "skill": "Agile",
+    "quote": "Experience in agile/SCRUM deliver/SDLC, digital initiatives involving technologies such as microservices, API, cloud etc."
+   },
+   {
+    "skill": "SCRUM",
+    "quote": "Experience in agile/SCRUM deliver/SDLC, digital initiatives involving technologies such as microservices, API, cloud etc."
+   },
+   {
+    "skill": "SDLC",
+    "quote": "Experience in agile/SCRUM deliver/SDLC, digital initiatives involving technologies such as microservices, API, cloud etc."
+   },
+   {
+    "skill": "Microservices",
+    "quote": "digital initiatives involving technologies such as microservices, API, cloud etc."
+   },
+   {
+    "skill": "API",
+    "quote": "digital initiatives involving technologies such as microservices, API, cloud etc."
+   },
+   {
+    "skill": "Cloud Computing",
+    "quote": "digital initiatives involving technologies such as microservices, API, cloud etc."
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:40"
+ },
+ "live_2dfd1835617b539e": {
+  "skills": [
+   {
+    "skill": "Warehouse Management Systems",
+    "quote": "strong background in Warehouse Management Systems (WMS)"
+   },
+   {
+    "skill": "intralogistics automation",
+    "quote": "extensive experience in intralogistics automation"
+   },
+   {
+    "skill": "WES",
+    "quote": "define the Kardex WES functionality for the project scope"
+   },
+   {
+    "skill": "testing",
+    "quote": "Support the implementation of software solutions, including testing"
+   },
+   {
+    "skill": "deployment",
+    "quote": "including testing, deployment, and post-implementation support"
+   },
+   {
+    "skill": "documentation",
+    "quote": "Ensure comprehensive documentation of software configurations"
+   },
+   {
+    "skill": "logistics processes",
+    "quote": "Detailed understanding of logistics and IT processes"
+   },
+   {
+    "skill": "AutoStore",
+    "quote": "AutoStore experience will a definite plus"
+   },
+   {
+    "skill": "SDLC",
+    "quote": "Strong understanding of software development lifecycle (SDLC)"
+   },
+   {
+    "skill": "Agile",
+    "quote": "agile methodologies"
+   },
+   {
+    "skill": "project management",
+    "quote": "project management principles"
+   },
+   {
+    "skill": "PMP",
+    "quote": "Certification in relevant technologies (e.g., PMP, Agile Scrum Master, etc.)"
+   },
+   {
+    "skill": "Agile Scrum Master",
+    "quote": "Certification in relevant technologies (e.g., PMP, Agile Scrum Master, etc.)"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:40"
+ },
+ "live_a5d058f47165ecb8": {
+  "skills": [
+   {
+    "skill": "code review",
+    "quote": "Participate in code reviews to ensure code quality"
+   },
+   {
+    "skill": "debugging",
+    "quote": "Troubleshoot, debug, and upgrade existing software"
+   },
+   {
+    "skill": "Python",
+    "quote": "Proficiency in one or more programming languages (e.g., Python, Java, C++, C#)"
+   },
+   {
+    "skill": "Java",
+    "quote": "Proficiency in one or more programming languages (e.g., Python, Java, C++, C#)"
+   },
+   {
+    "skill": "C++",
+    "quote": "Proficiency in one or more programming languages (e.g., Python, Java, C++, C#)"
+   },
+   {
+    "skill": "C#",
+    "quote": "Proficiency in one or more programming languages (e.g., Python, Java, C++, C#)"
+   },
+   {
+    "skill": "Agile",
+    "quote": "Experience with software development methodologies (e.g., Agile, Scrum)"
+   },
+   {
+    "skill": "Scrum",
+    "quote": "Experience with software development methodologies (e.g., Agile, Scrum)"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:41"
+ },
+ "live_94383f47e31bbf09": {
+  "skills": [
+   {
+    "skill": "React",
+    "quote": "building responsive React interfaces"
+   },
+   {
+    "skill": "Node.js",
+    "quote": "scalable Node.js/TypeScript services"
+   },
+   {
+    "skill": "TypeScript",
+    "quote": "scalable Node.js/TypeScript services"
+   },
+   {
+    "skill": "APIs",
+    "quote": "Design and build scalable APIs and services"
+   },
+   {
+    "skill": "GraphQL",
+    "quote": "including work in our GraphQL data layer"
+   },
+   {
+    "skill": "PostgreSQL",
+    "quote": "PostgreSQL/TimescaleDB"
+   },
+   {
+    "skill": "TimescaleDB",
+    "quote": "PostgreSQL/TimescaleDB"
+   },
+   {
+    "skill": "MongoDB",
+    "quote": "MongoDB"
+   },
+   {
+    "skill": "Amazon SP API",
+    "quote": "Amazon SP API"
+   },
+   {
+    "skill": "Data Kiosk",
+    "quote": "Data Kiosk"
+   },
+   {
+    "skill": "Walmart API",
+    "quote": "Walmart"
+   },
+   {
+    "skill": "AWS",
+    "quote": "services on AWS"
+   },
+   {
+    "skill": "CloudWatch",
+    "quote": "using CloudWatch to diagnose issues"
+   },
+   {
+    "skill": "SQL",
+    "quote": "Proficient in SQL"
+   },
+   {
+    "skill": "REST APIs",
+    "quote": "building and consuming REST APIs"
+   },
+   {
+    "skill": "AI coding assistants",
+    "quote": "Ability to leverage AI coding assistants (e.g., Cursor, Claude)"
+   },
+   {
+    "skill": "Cursor",
+    "quote": "e.g., Cursor, Claude"
+   },
+   {
+    "skill": "Claude",
+    "quote": "e.g., Cursor, Claude"
+   },
+   {
+    "skill": "Python",
+    "quote": "Working knowledge of Python"
+   },
+   {
+    "skill": "e-commerce platforms",
+    "quote": "Familiarity with e-commerce or marketplace platforms (e.g., Amazon, Shopify, WooCommerce)"
+   },
+   {
+    "skill": "Third-party API integration",
+    "quote": "Experience building connectors or integrating third-party APIs (e.g., Amazon SP API, Data Kiosk)"
+   },
+   {
+    "skill": "Analytics",
+    "quote": "Experience with analytics, reporting, or other data-heavy B2B SaaS products"
+   },
+   {
+    "skill": "Reporting",
+    "quote": "Experience with analytics, reporting, or other data-heavy B2B SaaS products"
+   },
+   {
+    "skill": "Cloudflare",
+    "quote": "Familiarity with Cloudflare (CDN and edge caching)"
+   },
+   {
+    "skill": "MCP servers",
+    "quote": "Experience with MCP servers or building AI-powered developer tooling"
+   },
+   {
+    "skill": "AI-powered developer tooling",
+    "quote": "building AI-powered developer tooling"
+   },
+   {
+    "skill": "AI tools",
+    "quote": "we build with AI every day (Cursor + Claude, our own MCP server)"
+   }
+  ],
+  "model": "openai/gpt-oss-120b",
+  "prompt_version": "gpt-oss-120b:evidence-v8",
+  "at": "2026-12-05 18:42"
+ }
+}

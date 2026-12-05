@@ -31,6 +31,15 @@ F1 on 30 NEW ads is higher than without it and recall drops by no more than 0.03
 (development) ads: if F1 rises by less than 0.03 here, stop.
   python scripts/evaluation/evaluate_job_skill_extraction.py check      # 7. checked_skills.json (resumes), checker_log.csv
   python scripts/evaluation/evaluate_job_skill_extraction.py score --checked   # 8. *_checked files + the comparison
+
+Re-run on the final code (5 Dec, before the report): the scores above were measured on the skills stored when the
+ads were fetched (19 Oct extractor). The extractor changed after that (error handling, AI limits, and on 5 Dec skill
+names glued to another word, "PythonC#"), so the same 30 ads are read again with today's code: the same path a fetch
+uses (SkillExtractor.extract_job_skills_with_evidence, then job_skill_store.check_job_skills), on the same ad text
+(ads.json), scored against the same answer key in the same way. Nothing is written to the database. About 30 ads of
+Groq quota: run it on a day with no fetching. The 19 Oct files (scores.txt, per_ad.csv, errors.csv) are kept.
+  python scripts/evaluation/evaluate_job_skill_extraction.py rerun      # 9. rerun_skills.json (resumes)
+  python scripts/evaluation/evaluate_job_skill_extraction.py score --rerun     # 10. *_rerun files + 19 Oct vs now
 """
 import argparse
 import csv
@@ -416,10 +425,78 @@ def check(pause: float):
     print(f"Checked {len(done)} of {len(ads)} ads.")
 
 
-def score(with_checker: bool = False):
+# ── 6. re-run on the final code (5 Dec) ──────────────────────────────────────────────────────────────────────────
+def rerun(pause: float):
+    """Read the 30 ads again with today's extractor and checks (as a fetch does); saved after each ad, so a stopped
+    run continues. Never writes to the database."""
+    from app.nlp.skill_extractor import JOB_EVIDENCE_VERSION, SkillExtractor
+    from app.services.job_skill_store import check_job_skills
+    ads = load("ads.json")
+    done = load("rerun_skills.json") if os.path.exists(path("rerun_skills.json")) else {}
+    extractor = SkillExtractor()
+    for i, a in enumerate(ads, 1):
+        if a["job_ref"] in done:
+            continue
+        try:
+            mentions = extractor.extract_job_skills_with_evidence(a["title"], a["text"])
+        except Exception as e:     # daily limit or network: keep what is done, run again later to continue
+            print(f"Stopped at ad {i}: {type(e).__name__}: {e}")
+            break
+        checked = check_job_skills(mentions, a["text"])
+        done[a["job_ref"]] = {"skills": [{"skill": k["skill"], "quote": k.get("evidence_quote") or ""}
+                                         for k in checked.kept if k.get("type") == "hard"],
+                              "model": extractor.model, "prompt_version": JOB_EVIDENCE_VERSION,
+                              "at": time.strftime("%Y-%m-%d %H:%M")}
+        save("rerun_skills.json", done)
+        print(f"{i:>2}/{len(ads)}  {len(done[a['job_ref']]['skills']):>2} hard skills  {a['title']}")
+        time.sleep(pause)
+    print(f"Read again {len(done)} of {len(ads)} ads.")
+
+
+def compare_rerun(ads, key, found, after) -> list[str]:
+    """Stored (19 Oct) vs re-run skills on the same ads: change in P / R / F1, 95% CI paired bootstrap over ads."""
+    before = []
+    for a in ads:
+        g = clusters({"key": key[a["job_ref"]], "pred": [s["skill"] for s in found.get(a["job_ref"], [])]})
+        before.append({"tp": sum(len(x) == 2 for x in g), "fp": sum(list(x) == ["pred"] for x in g),
+                       "fn": sum(list(x) == ["key"] for x in g)})
+    def tot(rows, k, idx):
+        return sum(rows[i][k] for i in idx)
+    def m(rows, idx):
+        return prf(tot(rows, "tp", idx), tot(rows, "fp", idx), tot(rows, "fn", idx))
+    every = range(len(ads))
+    b, w = m(before, every), m(after, every)
+    rng, d = random.Random(0), []
+    for _ in range(10_000):
+        idx = [rng.randrange(len(ads)) for _ in ads]
+        x, y = m(before, idx), m(after, idx)
+        d.append((y[0] - x[0], y[1] - x[1], y[2] - x[2]))
+    def ci(i):
+        return (sorted(t[i] for t in d)[249], sorted(t[i] for t in d)[9749])
+    lines = ["", "Stored skills (19 Oct extractor) vs re-run on the final code (same ads; change, 95% CI paired bootstrap "
+             "over ads):"]
+    for name, i in (("Precision", 0), ("Recall", 1), ("F1", 2)):
+        lo, hi = ci(i)
+        lines.append(f"{name:<9} {b[i]:.3f} -> {w[i]:.3f}  ({w[i] - b[i]:+.3f}, CI {lo:+.3f} to {hi:+.3f})")
+    changed = sum(1 for x, y in zip(before, after) if (x["tp"], x["fp"], x["fn"]) != (y["tp"], y["fp"], y["fn"]))
+    lines.append(f"Ads whose result changed: {changed} of {len(ads)}")
+    return lines
+
+
+def score(with_checker: bool = False, with_rerun: bool = False):
     ads, key = load("ads.json"), load("answer_key.json")
     found = extracted(ads)
-    if with_checker:
+    if with_checker and with_rerun:
+        sys.exit("Use --checked or --rerun, not both.")
+    if with_rerun:
+        if not os.path.exists(path("rerun_skills.json")):
+            sys.exit("No rerun_skills.json yet: run the rerun step first.")
+        done = load("rerun_skills.json")
+        missing = [a["title"] for a in ads if a["job_ref"] not in done]
+        if missing:
+            sys.exit(f"{len(missing)} ads not read again yet (run rerun again): {', '.join(missing[:3])}...")
+        predicted = {r: [s["skill"] for s in v["skills"]] for r, v in done.items()}
+    elif with_checker:
         if not os.path.exists(path("checked_skills.json")):
             sys.exit("No checked_skills.json yet: run the check step first.")
         done = load("checked_skills.json")
@@ -429,7 +506,7 @@ def score(with_checker: bool = False):
         predicted = {r: v["skills"] for r, v in done.items()}
     else:
         predicted = {r: [s["skill"] for s in v] for r, v in found.items()}
-    end = "_checked" if with_checker else ""
+    end = "_checked" if with_checker else "_rerun" if with_rerun else ""
     per_ad, errors = [], []
     for a in ads:
         groups = clusters({"key": key[a["job_ref"]], "pred": predicted.get(a["job_ref"], [])})
@@ -470,6 +547,11 @@ def score(with_checker: bool = False):
     if with_checker:
         lines[0] = lines[0].replace("E1b extraction", "E1b extraction + checker")
         lines += compare(ads, key, found, per_ad)
+    if with_rerun:
+        run = next(iter(done.values()))
+        lines[0] = lines[0].replace("E1b extraction", f"E1b extraction re-run on the final code ({run['model']}, "
+                                    f"{run['prompt_version']}, {min(v['at'] for v in done.values())[:10]})")
+        lines += compare_rerun(ads, key, found, per_ad)
     with open(path(f"scores{end}.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     for name, rows in ((f"per_ad{end}.csv", per_ad), (f"errors{end}.csv", errors)):
@@ -480,14 +562,16 @@ def score(with_checker: bool = False):
     print("\n".join(lines))
     # 15 Oct: every scored run is also kept in MongoDB evaluation_runs with the setup and the git commit
     from app.services.evaluation_runs import record
-    record("E1b job-ad extraction" + (" + checker" if with_checker else ""), objective=1,
+    record("E1b job-ad extraction" + (" + checker" if with_checker else " re-run on the final code" if with_rerun else ""),
+           objective=1,
            method="extracted hard skills vs answer key (2 of 3 labellers: Claude, Qwen, Gemini), canonical skill key, "
                   "micro P/R/F1, 95% bootstrap over ads (10,000, seed 0)",
            dataset={"ads": len(per_ad), "answer_key_skills": tot(per_ad, "answer_key"),
                     "extracted": tot(per_ad, "predicted"), "sample": "30 live ads, stratified by subcategory, seed 1"},
            metrics=metrics, verdict=next((line.split("-> ")[-1] for line in lines if line.startswith("Rule (")), None),
            files=[path("ads.json"), path("answer_key.json"), path("spot_check.csv")]
-                 + ([path("checked_skills.json")] if with_checker else []))
+                 + ([path("checked_skills.json")] if with_checker else [])
+                 + ([path("rerun_skills.json")] if with_rerun else []))
     print(f"Written scores{end}.txt, per_ad{end}.csv and errors{end}.csv"
           + (" and checker_log.csv (every drop / rename, and whether the answer key had it)." if with_checker
              else " (every extra and missed skill, for the error analysis)."))
@@ -535,12 +619,13 @@ def compare(ads, key, found, after) -> list[str]:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=["sample", "qwen", "gemini", "merge", "score", "check"])
+    ap.add_argument("step", choices=["sample", "qwen", "gemini", "merge", "score", "check", "rerun"])
     ap.add_argument("--checked", action="store_true", help="score: use the checker's skills (checked_skills.json)")
+    ap.add_argument("--rerun", action="store_true", help="score: use the re-run skills (rerun_skills.json)")
     ap.add_argument("--n", type=int, default=N_ADS)
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--pause", type=float, default=2.0, help="seconds between Qwen / checker calls")
     a = ap.parse_args()
     {"sample": lambda: sample(a.n, a.seed), "qwen": lambda: label("qwen", ask_qwen, a.pause),
      "gemini": lambda: label("gemini", ask_gemini, a.pause), "merge": merge,
-     "score": lambda: score(a.checked), "check": lambda: check(a.pause)}[a.step]()
+     "score": lambda: score(a.checked, a.rerun), "check": lambda: check(a.pause), "rerun": lambda: rerun(a.pause)}[a.step]()

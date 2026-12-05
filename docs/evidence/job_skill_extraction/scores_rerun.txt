@@ -1,0 +1,12 @@
+E1b extraction re-run on the final code (openai/gpt-oss-120b, gpt-oss-120b:evidence-v8, 2026-12-05) vs answer key: 30 ads, 522 answer-key skills, 727 extracted hard skills
+TP 431  FP 296  FN 91
+Precision 0.593  (95% CI 0.513-0.665, bootstrap over ads)
+Recall    0.826  (95% CI 0.780-0.870, bootstrap over ads)
+F1        0.690  (95% CI 0.632-0.735, bootstrap over ads)
+Answer-key check by the author (5 ads): 91 of 94 agreed skills correct (97%); 0 skills all three labellers missed; 0 marked unsure (left out)
+
+Stored skills (19 Oct extractor) vs re-run on the final code (same ads; change, 95% CI paired bootstrap over ads):
+Precision 0.610 -> 0.593  (-0.017, CI -0.066 to +0.043)
+Recall    0.807 -> 0.826  (+0.019, CI -0.008 to +0.050)
+F1        0.695 -> 0.690  (-0.005, CI -0.041 to +0.041)
+Ads whose result changed: 23 of 30
