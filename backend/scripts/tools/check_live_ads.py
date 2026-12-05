@@ -18,6 +18,9 @@ Usage (backend/, venv on; the database in DATABASE_URL). Report first, then fix:
   python scripts/tools/check_live_ads.py                 # report only: changes nothing, no AI call
   python scripts/tools/check_live_ads.py --fix           # fix what the report found
   python scripts/tools/check_live_ads.py --fix --pause 10   # slower, if the AI says "too many requests"
+  python scripts/tools/check_live_ads.py --mark-read     # no AI: mark the glued-word ads as already read again
+                                                          # (for ads a --fix run read before the mark existed)
+If the AI's daily limit is reached, --fix stops, saves what it finished and says so: run it again the next day.
 On the server:
   docker compose -f docker-compose.prod.yml exec backend python scripts/tools/check_live_ads.py
   docker compose -f docker-compose.prod.yml exec backend python scripts/tools/check_live_ads.py --fix
@@ -70,7 +73,17 @@ def _glued_skill(text: str) -> bool:
     return any(part in known for part in _unglued(text))
 
 
-def check_skills(job: Job, db, fix: bool) -> tuple[str, list[str]]:
+class AIStopped(Exception):
+    """The AI refused (daily limit reached, or not reachable): stop here, keep what is done."""
+
+
+def _mark(rows) -> None:
+    for r in rows:
+        if not (r.extracted_by or "").endswith(REREAD):
+            r.extracted_by = (r.extracted_by or "")[:200] + REREAD
+
+
+def check_skills(job: Job, db, fix: bool, mark_only: bool = False) -> tuple[str, list[str]]:
     """(what happened, the skills added back)."""
     stored = {skill_key(s.skill_name) for s in db.query(JobSkill).filter(JobSkill.job_id == job.id)}
     record = _latest_record(job.job_id)
@@ -91,18 +104,24 @@ def check_skills(job: Job, db, fix: bool) -> tuple[str, list[str]]:
     rows = db.query(JobSkill).filter(JobSkill.job_id == job.id)
     if any((r.extracted_by or "").endswith(REREAD) for r in rows):
         return "ok", []                            # read again by an earlier --fix
+    if mark_only:
+        _mark(rows)
+        db.commit()
+        return "marked as read", []
     if not fix:
         return "to read again", []
     from app.nlp.skill_extractor import JOB_EVIDENCE_VERSION, SkillExtractor
-    checked = check_job_skills(SkillExtractor().extract_job_skills_with_evidence(job.job_title, job.description),
-                               job.description)
+    try:
+        mentions = SkillExtractor().extract_job_skills_with_evidence(job.job_title, job.description)
+    except Exception as e:                         # e.g. Groq 429: tokens per day used up
+        raise AIStopped(str(e)[:300]) from e
+    checked = check_job_skills(mentions, job.description)
     new = [k["skill"] for k in checked.kept if skill_key(k["skill"]) not in stored]
     if new and checked.hard >= 3:                  # never replace with a thinner list (as fetch_live_jobs.py)
         replace_job_skills(db, job, checked.kept, JOB_EVIDENCE_VERSION + REREAD)
         db.commit()
         return "fixed (read again)", new
-    for r in rows:                                 # nothing new: the stored skills stay, marked as checked
-        r.extracted_by = (r.extracted_by or "")[:200] + REREAD
+    _mark(rows)                                    # nothing new: the stored skills stay, marked as checked
     db.commit()
     return "ok (read again)", []
 
@@ -123,16 +142,25 @@ def main():
     ap.add_argument("--fix", action="store_true", help="fix what is found (may call the AI)")
     ap.add_argument("--pause", type=float, default=6, help="seconds between AI calls (default 6)")
     ap.add_argument("--limit", type=int, default=0, help="check only the first N ads (testing)")
+    ap.add_argument("--mark-read", action="store_true",
+                    help="no AI call: mark the ads with a glued skill word as already read again")
     args = ap.parse_args()
 
     db = SessionLocal()
     q = current_jobs_filter(db.query(Job)).filter(Job.source != "employer").order_by(Job.id)
     jobs = q.limit(args.limit).all() if args.limit else q.all()
-    print(f"{len(jobs)} live ads students can see now. {'Fixing' if args.fix else 'Report only (nothing changed)'}.\n")
-    counts, own, skills_changed = {}, [], False
+    mode = "Fixing" if args.fix else "Marking ads already read again (no AI)" if args.mark_read else \
+        "Report only (nothing changed)"
+    print(f"{len(jobs)} live ads students can see now. {mode}.\n")
+    counts, own, skills_changed, stopped = {}, [], False, None
     for i, job in enumerate(jobs, 1):
-        s, added = check_skills(job, db, args.fix)
-        t = check_tidy(job, db, args.fix)
+        try:
+            s, added = check_skills(job, db, args.fix, args.mark_read)
+            t = "ok" if args.mark_read and cached_bullets(job) is not None else check_tidy(job, db, args.fix)
+        except AIStopped as e:
+            db.rollback()
+            stopped = (i, e)
+            break
         for key in (f"skills: {s}", f"tidy: {t}"):
             counts[key] = counts.get(key, 0) + 1
         if s != "ok" or t != "ok":
@@ -143,6 +171,9 @@ def main():
             own.append(job)
         if args.fix and (t in ("redone", "own text") or "read again" in s):
             time.sleep(args.pause)                 # one AI call at a time, inside the free tier
+    if stopped:
+        print(f"\nStopped at ad {stopped[0]} of {len(jobs)}: the AI refused ({stopped[1]})."
+              "\nEverything before it is saved. Run --fix again later (the daily limit frees up over 24 hours).")
     print(f"\nSummary (the skill reader's proposals were found in MongoDB for {FOUND[0]} of {len(jobs)} ads):")
     for key in sorted(counts):
         print(f"  {key:28} {counts[key]}")
@@ -150,7 +181,7 @@ def main():
         print("\nShown as the ad's own text (no sections); open these yourself before the demo:")
         for job in own:
             print(f"  {job.job_id}  {job.job_title[:70]}")
-    if not args.fix and any(not k.endswith(": ok") for k in counts):
+    if not args.fix and not args.mark_read and any(not k.endswith(": ok") for k in counts):
         print("\nRun again with --fix to fix them.")
     if skills_changed:
         print("\nSkills changed: restart the backend so Job Matches loads them "
