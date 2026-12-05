@@ -83,7 +83,9 @@ def test_project_context_saved_and_shown(client, users, monkeypatch):
     assert r.json()["outcome"] == "Used by 200 members"
     p = client.get("/profile/preview", headers=h).json()["student"]["projects"][0]
     assert (p["role"], p["team_size"], p["outcome"]) == ("Front-end developer", 4, "Used by 200 members")
-    for change, words in (({"team_size": 0}, "Team size"), ({"demo_url": "club page"}, "Demo link")):
+    for change, words in (({"team_size": 0}, "Team size"), ({"demo_url": "club page"}, "Demo link"),
+                          ({"github_url": "https://example.com/my-app"}, "GitHub link"),
+                          ({"github_url": "https://github.com/someone"}, "GitHub link")):
         r = client.post("/profile/projects", headers=h, json={**body, "name": "Other", **change})
         assert r.status_code == 400 and words in r.json()["detail"]
 

@@ -36,7 +36,7 @@ from app.config import settings
 from app.models.programme import Intake, Programme
 from app.models.user_module import UserModule
 from app.services.evidence import check_quote, normalise_text
-from app.services.github_repo import NOT_GITHUB, public_repos, repo_languages, repo_readme, same_repo
+from app.services.github_repo import NOT_GITHUB, parse_repo, public_repos, repo_languages, repo_readme, same_repo
 from app.services.skill_names import canonical_key
 from app.services.showcase import build_showcase
 from app.services.skill_profile import build_skill_profile
@@ -437,6 +437,11 @@ def _check_project(data: ProjectIn, user: User, db: Session, current: UserProjec
     project_id = current.id if current else None
     for label, value in (("Project name", data.name), ("Description", data.description), ("GitHub link", data.github_url)):
         _check_length(label, value)
+    # 5 Dec (security review): the form already asks for a repo address; the API now refuses anything else too, so a
+    # link employers see as "GitHub ↗" is always a GitHub repo. Same words as the form's note.
+    if (data.github_url or "").strip() and not parse_repo(data.github_url):
+        raise HTTPException(status_code=400, detail="GitHub link: enter the address of a single repository, "
+                                                    "for example https://github.com/your-name/your-project.")
     # Option C (her choice "b+c"): the same name AND the same description is an accidental second add, never asked
     # about, always refused (even with allow_duplicate)
     for other in db.query(UserProject).filter(UserProject.user_id == user.id, UserProject.id != (project_id or 0)):
