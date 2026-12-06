@@ -34,10 +34,13 @@ function FormError({ text }) {
 
 // ── Project (moved from Profile.jsx) ──────────────────────────────────────────
 
+const GITHUB_SHARE = /^GitHub: \d{1,3}% of the code$/   // a chip from the repo's languages (profile.py)
+
 // Project pop-up (10 Oct, her flow, the same as certificates and admin modules): fill in the details, "Find skills"
 // (POST /profile/projects/suggest: the AI reads her words, GitHub gives the repo's main languages; nothing saved),
 // check the chips, then add. Changing the name, description or link after finding asks to find them again (skills she
-// typed stay), so what is saved always matches the text. The button says why it can't run yet.
+// typed stay), so what is saved always matches the text; only clearing the link doesn't (setGithub, 6 Dec). The
+// button says why it can't run yet.
 export function ProjectForm({ project, onDone, onCancel, onDirty }) {
   const editing = !!project
   const [initial] = useState(() => ({
@@ -76,6 +79,17 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
   const found = foundFor !== null
   const stale = found && foundFor !== projectKey(form)
   const set = (k) => (e) => { setForm(p => ({ ...p, [k]: e.target.value })); setDupe('') }
+  // 6 Dec (her review): clearing the GitHub link only takes away what came from the repo (its language chips and
+  // GitHub notes); the skills found in her words stay, so "Find skills again" isn't needed for that
+  const setGithub = (e) => {
+    const next = { ...form, github_url: e.target.value }
+    if (!next.github_url.trim() && form.github_url.trim() && foundFor === projectKey(form)) {
+      setSkills(prev => prev.filter(s => !GITHUB_SHARE.test(s.evidence || '')))
+      setNotes(prev => prev.filter(n => !n.includes('GitHub')))
+      setFoundFor(projectKey(next))
+    }
+    setForm(next); setDupe('')
+  }
 
   const find = async () => {
     setBusy('find'); setError(''); setNotes([])
@@ -145,7 +159,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
       </div>
       <div>
         <Field label="GitHub link" optional note={boxNote('pf-github')}>
-          <input id="pf-github" type="url" value={form.github_url} onChange={set('github_url')} onBlur={checkRepo}
+          <input id="pf-github" type="url" value={form.github_url} onChange={setGithub} onBlur={checkRepo}
             placeholder="https://github.com/username/repo" className={inputCls} maxLength={500} />
         </Field>
         {/* 14 Oct (her review: three lines were repetitive): ONE line under the link, by situation. The check never

@@ -427,6 +427,15 @@ def _project_context(data: ProjectIn, project: UserProject | None):
     project.demo_url = demo or None
 
 
+def _github_link(raw: str | None) -> str | None:
+    """6 Dec (review): the link as saved. "github.com/a/b" passes the repo check but, saved as typed, the GitHub link
+    on the profile opened a page of SkillMap itself; add https:// as company_website already does."""
+    link = (raw or "").strip()
+    if link and not link.lower().startswith(("http://", "https://")):
+        link = "https://" + link
+    return link or None
+
+
 def _same(a: str, b: str) -> bool:
     return " ".join((a or "").split()).lower() == " ".join((b or "").split()).lower()
 
@@ -597,7 +606,7 @@ def add_project(data: ProjectIn, current_user: User = Depends(get_current_user),
     else:
         quotes, github_note, skills_note = _project_skills(data, {}, current_user.id)
     project = UserProject(user_id=current_user.id, name=data.name.strip(), description=data.description.strip(),
-                          github_url=(data.github_url or "").strip() or None,
+                          github_url=_github_link(data.github_url),
                           extracted_skills=list(quotes), skill_quotes=quotes)
     _project_context(data, project)
     _set_repo_check(project, current_user, db)
@@ -618,7 +627,7 @@ def edit_project(project_id: int, data: ProjectIn, current_user: User = Depends(
     project = _own_project(project_id, current_user, db)
     _check_project(data, current_user, db, project)
     _project_context(data, project)     # saved with either branch below (21 Oct)
-    github = (data.github_url or "").strip() or None
+    github = _github_link(data.github_url)
     github_note = skills_note = None
     if data.skills is not None:     # checked in the pop-up (found again there if the text changed)
         if not data.name.strip() or not data.description.strip():

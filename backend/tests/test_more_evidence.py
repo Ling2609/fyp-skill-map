@@ -88,6 +88,12 @@ def test_project_context_saved_and_shown(client, users, monkeypatch):
                           ({"github_url": "https://github.com/someone"}, "GitHub link")):
         r = client.post("/profile/projects", headers=h, json={**body, "name": "Other", **change})
         assert r.status_code == 400 and words in r.json()["detail"]
+    # 6 Dec: a repo link typed without https:// is saved with it (it is shown as a link to GitHub)
+    r = client.post("/profile/projects", headers=h, json={**body, "name": "Bare link", "github_url": "github.com/a/b"})
+    assert r.status_code == 201 and r.json()["github_url"] == "https://github.com/a/b", r.text
+    r = client.put(f"/profile/projects/{pid}", headers=h, json={**body, "outcome": "Used by 200 members",
+                                                                "github_url": "github.com/c/d"})
+    assert r.status_code == 200 and r.json()["github_url"] == "https://github.com/c/d", r.text
 
 
 def test_languages_and_cgpa_only_when_she_allows(client, users):
