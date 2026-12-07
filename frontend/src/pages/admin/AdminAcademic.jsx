@@ -10,6 +10,7 @@ import RowMenu from './RowMenu'
 import { Bar, RowSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { Busy } from '../../components/Spinner'
 import { useLatest } from '../../components/useLatest'
+import { useConfirmation } from '../../components/useConfirmation'
 import { ErrorNotice } from '../../components/ui'
 
 // Admin > Academic structure (7 Oct, her pick A; references.md "Admin Academic structure layout"). Modules: a list on
@@ -90,6 +91,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
   const [busy, setBusy] = useState('')          // which action is running
   const [error, setError] = useState('')
   const [showShared, setShowShared] = useState(false)   // the other programmes' codes, on request
+  const { confirm, confirmation } = useConfirmation()
 
   useEffect(() => {
     let cancelled = false     // the component is keyed by module id, so a new module starts with fresh state
@@ -114,6 +116,20 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
   // Year and type as taught in the programme picked; the other programmes that share this module
   const here = row || mod.programmes.find(p => p.id === programmeId) || { year: mod.year, type: mod.type }
   const others = mod.programmes.filter(p => p.id !== programmeId)
+  // X23 (7 Dec): finding skills again changes the module for every programme that shares it and sends a reviewed
+  // module back to "To review", so it asks first (one click used to replace a reviewed module's skills).
+  const findAgain = async () => {
+    const shared = mod.programmes.length
+    const aiCount = mod.skills.filter(s => !s.added_by_admin).length
+    const ok = await confirm({
+      title: 'Find skills again?',
+      message: `The AI reads the description again and replaces its ${aiCount} skill${aiCount === 1 ? '' : 's'} on this module; skills an admin added stay.`
+        + (shared > 1 ? ` This module is shared by ${shared} programmes, so the change applies to all of them.` : '')
+        + (reviewed ? ' The module goes back to "To review".' : ''),
+      confirmLabel: 'Find skills again',
+    })
+    if (ok) run('extract', () => api.post(`/admin/modules/${id}/extract`))
+  }
   const addSkill = (e) => {
     e.preventDefault()
     if (newSkill.trim()) run('add', () => api.post(`/admin/modules/${id}/skills`, { name: newSkill }), () => setNewSkill(''))
@@ -216,15 +232,16 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
       </div>
 
       <ErrorNotice>{error}</ErrorNotice>
+      {confirmation}
     </div>
 
       <div className="mod-foot shrink-0 flex flex-wrap items-center justify-end gap-2 px-6 py-3.5 border-t border-slate-200 bg-slate-50/60 rounded-b-xl">
         <span className="mod-foot-note text-xs text-slate-500 mr-auto">
-          {reviewed ? `Reviewed ${shortDay(mod.reviewed_at)}` : 'Find skills again replaces the AI\'s skills; skills you added stay.'}
+          {reviewed ? `Reviewed ${shortDay(mod.reviewed_at)} · ` : ''}Find skills again replaces the AI&apos;s skills; skills you added stay.
         </span>
         <button type="button" disabled={!!busy || dirty}
           title={dirty ? 'Save the description first' : undefined}
-          onClick={() => run('extract', () => api.post(`/admin/modules/${id}/extract`))}
+          onClick={findAgain}
           className="acad-btn edit disabled:opacity-50">
           {busy === 'extract' ? <Busy>Finding skills…</Busy> : 'Find skills again'}
         </button>

@@ -117,12 +117,18 @@ function CloseDialog({ job, busy, onCancel, onClose }) {
     <Dialog danger title={`Why are you closing "${job.title}"?`} busy={busy} onCancel={onCancel} action="Close job"
       onAction={() => onClose(reason)} disabled={!reason}>
       <div role="radiogroup" aria-label="Reason" className="mt-3 grid gap-2">
-        {CLOSE_REASONS.map(([key, label, hint]) => (
-          <label key={key} className={`flex items-start gap-3 border rounded-xl px-3.5 py-2.5 cursor-pointer ${reason === key ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-blue-300'}`}>
-            <input type="radio" name="close-reason" checked={reason === key} onChange={() => setReason(key)} className="mt-1 accent-blue-700" />
-            <span><span className="block text-sm font-medium text-slate-900">{label}</span><span className="block text-xs text-slate-500">{hint}</span></span>
-          </label>
-        ))}
+        {CLOSE_REASONS.map(([key, label, hint]) => {
+          // 7 Dec (exploratory testing X21): offered only once someone is Accepted (the server refuses it before)
+          const off = key === 'filled_skillmap' && job.accepted === 0
+          return (
+            <label key={key} className={`flex items-start gap-3 border rounded-xl px-3.5 py-2.5 ${off ? 'opacity-55 cursor-not-allowed border-slate-200'
+              : `cursor-pointer ${reason === key ? 'border-blue-600 bg-blue-50' : 'border-slate-200 hover:border-blue-300'}`}`}>
+              <input type="radio" name="close-reason" checked={reason === key} disabled={off} onChange={() => setReason(key)} className="mt-1 accent-blue-700" />
+              <span><span className="block text-sm font-medium text-slate-900">{label}</span><span className="block text-xs text-slate-500">
+                {off ? 'Mark the person you hired as Accepted first' : hint}</span></span>
+            </label>
+          )
+        })}
       </div>
       <div role="note" className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-sm leading-relaxed text-amber-900">
         <svg aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z" /><path d="M12 9v4m0 4h.01" /></svg>
@@ -221,13 +227,15 @@ export function MyJobs() {
   const change = (job, body, done) => {
     setBusy(job.id); setError(''); setNotice('')
     return api.patch(`/employer/jobs/${job.id}`, body)
-      .then(res => { setJobs(prev => prev.map(j => j.id === job.id ? res.data : j)); toast.show(done); setAskClose(null) })
+      .then(res => { setJobs(prev => prev.map(j => j.id === job.id ? res.data : j)); toast.show(typeof done === 'function' ? done(res.data) : done); setAskClose(null) })
       .catch(err => setError(errText(err, "Could not change the job. Please try again.")))
       .finally(() => setBusy(null))
   }
   const close = (job, reason) => change(job, { closed: true, reason },
     `"${job.title}" is closed.${job.waiting ? ` ${job.waiting} waiting applicant${job.waiting === 1 ? ' sees' : 's see'} "Not selected" with your reason.` : ''}`)
-  const reopen = (job) => change(job, { closed: false }, `"${job.title}" is open again.`)
+  // 7 Dec (exploratory testing X22): applicants the close marked "Not selected" are put back where they were
+  const reopen = (job) => change(job, { closed: false }, (res) => `"${job.title}" is open again.${res?.restored
+    ? ` ${res.restored} applicant${res.restored === 1 ? ' closed out by closing it is' : 's closed out by closing it are'} back to where they were.` : ''}`)
   const stop = (job, stopped) => change(job, { stopped }, stopped
     ? `"${job.title}" no longer takes new applications. Applicants are still waiting for your decision by ${fmtDate(job.decide_by)}.`
     : `"${job.title}" takes applications again. Decision date: ${fmtDate(job.decide_by)}.`).then(() => setAskStop(null))

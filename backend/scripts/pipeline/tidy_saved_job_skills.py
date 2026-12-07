@@ -37,7 +37,8 @@ def row_items(rows, ad_text: str) -> list[dict]:
 
 
 def describe(before: list[dict], after: list[dict], unnamed: list[dict], changes: dict) -> list[str]:
-    lines = [f"  REJECT {u['skill']}: quote does not name it (\"{u['evidence_quote'][:70]}\")" for u in unnamed]
+    lines = [f"  REJECT {u['skill']}: {u.get('reason', 'quote does not name the skill')} (\"{u['evidence_quote'][:70]}\")"
+             for u in unnamed]
     old = {b["skill"]: b for b in before}
     for a in after:
         b = old.get(a["skill"], {})

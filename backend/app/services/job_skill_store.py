@@ -6,7 +6,8 @@ so a job saved by either one gets exactly the same skills.
   mentions (every sentence that names a skill)
     -> quote check per mention   (evidence.verify_skills: a mention whose words are not in the ad is rejected)
     -> either-or group check     (with all mentions present, so a group keeps all its members)
-    -> tidy rules 1-3            (job_skill_tidy: quote names the skill, duty is not "required", listed options grouped)
+    -> tidy rules 1-3            (job_skill_tidy: quote names the skill, a device is not a skill, duty is not
+                                  "required", listed options grouped)
     -> one entry per skill       (evidence.merge_mentions: strongest level wins, F25)
     -> tidy rule 4               (job_skill_tidy: "CI/CD" and "CI/CD pipelines" are one skill)
 """
@@ -14,8 +15,8 @@ from dataclasses import dataclass, field
 
 from app.models.job import JobSkill
 from app.services.evidence import merge_mentions, verify_skills
-from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_unnamed, duty_levels,
-                                           merge_descriptor_names, names_skill)
+from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_devices, drop_unnamed, duty_levels,
+                                           is_device, merge_descriptor_names, names_skill)
 from app.services.skill_names import canonical_key
 
 MIN_HARD = 3      # fewer hard skills = the extraction failed or the ad says almost nothing: don't save
@@ -42,7 +43,9 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
     """Tidy rules 1-4 on checked mentions (or on a job's saved rows): (kept, rejected, what changed)."""
     items = [dict(it) for it in items]
     items, unnamed = drop_unnamed(items)
-    changes = {"unnamed": len(unnamed), "duty": duty_levels(items, ad_text), "cue": cue_levels(items, ad_text),
+    items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer" (7 Dec)
+    unnamed += devices
+    changes = {"unnamed": len(unnamed) - len(devices), "device": len(devices), "duty": duty_levels(items, ad_text), "cue": cue_levels(items, ad_text),
                "grouped": choice_groups(items, ad_text)}
     one_each = merge_mentions(items, key=skill_key)
     # merge_mentions drops a group when one member is also asked for on its own ("Java" + "e.g. Python, Java, C#"
@@ -67,7 +70,7 @@ def check_job_skills(mentions: list[dict], ad_text: str) -> CheckedSkills:
     kept_mentions, rejected_mentions = verify_skills(mentions, ad_text)
     kept, unnamed, changes = tidy_skills(kept_mentions, ad_text)
     rejected_mentions += unnamed
-    kept_keys = {skill_key(m["skill"]) for m in kept_mentions if names_skill(m)}
+    kept_keys = {skill_key(m["skill"]) for m in kept_mentions if names_skill(m) and not is_device(m["skill"])}
     rejected, seen = [], set()
     for r in rejected_mentions:
         kk = skill_key(r["skill"])

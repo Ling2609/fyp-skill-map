@@ -30,6 +30,7 @@ const left = (iso) => {
 // first, then to the graduates. An empty list still takes one line.
 const FIRST = 3
 // On a short screen (fewer rows fit than 3 + 3), each list gives up rows down to one, graduates first.
+const PHONE_ROWS = 10   // rows of both lists together on a phone (X24)
 function share(a, b, room, withB) {
   let x = Math.min(a, FIRST), y = withB ? Math.min(b, FIRST) : 0
   while (x + y > room && (y > 1 || x > 1)) { if (y > 1 && y >= x - 1) y--; else x-- }
@@ -110,7 +111,9 @@ export default function Applicants() {
     api.post('/employer/invitations/bulk', { job_id: Number(jobId), student_ids: selG })
       .then(res => {
         const n = res.data.invited.length, skip = res.data.skipped.length
-        toast.show(`${n} graduate${n === 1 ? '' : 's'} invited. Their answer${n === 1 ? '' : 's'} will appear here.`
+        // 7 Dec (exploratory testing X20): the invited move below those not yet invited, so say where to find them
+        toast.show(`${n} graduate${n === 1 ? '' : 's'} invited. They move below the graduates not invited yet; `
+          + `their answer${n === 1 ? '' : 's'} will show on ${n === 1 ? 'their row' : 'their rows'}.`
           + (skip ? ` ${skip} skipped: they had already applied or been invited.` : ''))
         setTicked([]); setAskInvite(false); loadGrads()
       })
@@ -178,6 +181,9 @@ export default function Applicants() {
     const el = box.current
     if (!el || see || !data) return
     const measure = () => {
+      // 7 Dec (exploratory testing X24): on a phone the page scrolls, so there is no screen to fit; one row of
+      // "All 15" looked broken. Show a fair number of each list instead (both still end with "See all N")
+      if (window.matchMedia?.('(max-width: 767px)').matches) { setRoom(r => (r === PHONE_ROWS ? r : PHONE_ROWS)); return }
       const rowsNow = el.querySelectorAll('[data-row]')
       const rowH = rowsNow[0]?.getBoundingClientRect().height
       if (!rowH) return
@@ -347,7 +353,7 @@ export default function Applicants() {
             <svg aria-hidden="true" className="w-7 h-7 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2" /></svg>
             <div>
               <h2 id="fit-none-h" className="text-sm font-bold text-ink m-0">Graduates who fit this job: none yet</h2>
-              <p className="text-sm text-ink-soft m-0 mt-0.5">Visible graduates with 50% or more of the required skills appear here, best match first, and you can invite several at once. New profiles are matched as students add them.</p>
+              <p className="text-sm text-ink-soft m-0 mt-0.5">Visible graduates with 50% or more of the required skills appear here, those not invited yet first, best match first, and you can invite several at once. New profiles are matched as students add them.</p>
             </div>
           </section>
         )}
@@ -355,7 +361,7 @@ export default function Applicants() {
         {showGrads && see !== 'applicants' && (
           <section aria-labelledby="fit-job-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
             <SectionHead id="fit-job-h" title={see ? `Graduates who fit this job · ${fitList.length}` : 'Graduates who fit this job'}
-              note="Students who have not applied yet, best match first." short="Not applied yet · best match first."
+              note="Students who have not applied yet: not invited first, best match first." short="Not applied yet · not invited first."
               more={!see && <MoreButton total={fitList.length} shown={gradsNow.length} onClick={() => seeAll('graduates')} />} />
             <div className={`${CARD} ${see ? 'min-h-0' : ''} flex flex-col overflow-hidden`}>
               <div ref={gstrip} className={`tbl-head shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${selG.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>

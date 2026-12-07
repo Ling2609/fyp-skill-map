@@ -62,6 +62,8 @@ def _row(job: Job, skills: list[JobSkill], statuses: list[str] = ()) -> dict:
             "applicants": len(statuses), "new_applicants": sum(1 for st in statuses if st == "applied"),
             # 12 Oct: still waiting for a decision (closing the job asks what to tell them)
             "waiting": sum(1 for st in statuses if st in ("applied", "shortlisted")),
+            # 7 Dec (X21): "Filled through SkillMap" needs someone Accepted; the close dialog greys it out without
+            "accepted": sum(1 for st in statuses if st == "accepted"),
             # 14 Oct (transparency flow): the promised decision date, whether it was extended (once), whether new
             # applications are stopped, why the job closed
             "decide_by": job.decide_by, "decide_extended": job.decide_extended_reason is not None,
@@ -130,10 +132,30 @@ def close_or_reopen(job_id: int, data: CloseIn, employer: User = Depends(require
             clear_reason(a)
             a.reason = CLOSE_REASONS[data.reason]          # job_filled / job_cancelled: the student sees why
             db.add(ApplicationEvent(application_id=a.id, kind="status", status="rejected", created_at=now))
-    elif data.closed is False:
+    restored = 0
+    if data.closed is False and job.closed_at:
+        # 7 Dec (exploratory testing X22): closing turned everyone still waiting into "Not selected" with the close's
+        # reason; reopening left them there, so a student saw "Not selected: not filling now" on a job that was open
+        # again. Those applicants (rejected by the close itself: same moment, the close's reason) go back to where they
+        # were before it; anyone the employer rejected themselves stays rejected.
+        closed_at = job.closed_at
+        for a in db.query(Application).filter(Application.job_id == job.id, Application.status == "rejected",
+                                               Application.reason.in_(set(CLOSE_REASONS.values()))):
+            if a.status_changed_at != closed_at:
+                continue
+            before = (db.query(ApplicationEvent).filter(ApplicationEvent.application_id == a.id,
+                                                        ApplicationEvent.kind == "status",
+                                                        ApplicationEvent.created_at < closed_at)
+                      .order_by(ApplicationEvent.created_at.desc()).first())
+            back = before.status if before and before.status in WAITING else "applied"
+            a.status, a.status_changed_at = back, now
+            clear_reason(a)
+            db.add(ApplicationEvent(application_id=a.id, kind="status", status=back, created_at=now))
+            restored += 1
         job.closed_at, job.close_reason = None, None
     db.commit()
-    return _row(job, db.query(JobSkill).filter(JobSkill.job_id == job.id).all(), _statuses([job.id], db).get(job.id, []))
+    return {**_row(job, db.query(JobSkill).filter(JobSkill.job_id == job.id).all(), _statuses([job.id], db).get(job.id, [])),
+            "restored": restored}
 
 
 class ExtendIn(BaseModel):

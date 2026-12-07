@@ -38,7 +38,7 @@ def test_cv_points_use_only_her_own_profile(client, users, db, groq):
         sql(db, "delete from modules where code='CVT001'")
     assert r.status_code == 200, r.text
     context = _context(groq)
-    assert "Project: Shop API. An online shop backend with a database. Skills: Python, SQL" in context
+    assert "Project: Shop API (few details). An online shop backend with a database. Skills: Python, SQL" in context
     assert "AWS Cloud Practitioner (Amazon Web Services)" in context
     assert "Strongest modules: Database Systems (A)" in context
     assert "Bus Tracker" not in context                         # another student's project never leaks in

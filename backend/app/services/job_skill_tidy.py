@@ -223,6 +223,27 @@ def drop_unnamed(items: list[dict]) -> tuple[list[dict], list[dict]]:
     return kept, [{**r, "reason": "quote does not name the skill"} for r in rejected]
 
 
+# ── rule 1b (7 Dec, exploratory testing round 3) ─────────────────────────────────────────────────────
+# A device on its own is not a skill: "Help staff with laptops, Windows, printers" gave "Laptop" and "Printer" as
+# required skills, so a student "lacked" a printer. Only the bare device name goes; a skill about a device stays
+# ("Printer support", "Desktop Support", "Computer hardware"), and so does network equipment ("Routers"), which
+# is technical knowledge in an IT job. On the saved live ads this matches 32 rows (Printers 14, Laptops 5 ...).
+_DEVICE = re.compile(r"^(?:laptops?|notebooks?|printers?|computers?|desktops?|pcs?|monitors?|scanners?|"
+                     r"(?:mobile |smart ?)?phones?|tablets?|keyboards?|mouse|mice|projectors?|headsets?|webcams?)$",
+                     re.I)
+
+
+def is_device(name: str) -> bool:
+    return bool(_DEVICE.match(" ".join((name or "").split())))
+
+
+def drop_devices(items: list[dict]) -> tuple[list[dict], list[dict]]:
+    kept, rejected = [], []
+    for it in items:
+        (rejected if is_device(it.get("skill", "")) else kept).append(it)
+    return kept, [{**r, "reason": "a device, not a skill"} for r in rejected]
+
+
 # ── rule 2 ────────────────────────────────────────────────────────────────────────────────────────
 _LABEL = re.compile(r"^([^:]{1,40}):\s*(.+)$")          # "Web Development: Assist in developing ..."
 _CONTINUES = re.compile(r"^(this|these|it)\s+(includes?|involves?|covers?)\b|^including\b", re.I)

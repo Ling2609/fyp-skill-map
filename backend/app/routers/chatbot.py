@@ -33,6 +33,8 @@ from app.routers.auth import get_current_user
 from app.routers.skillgap import SkillGapRequest, analyse_skill_gap
 from app.services.showcase import grade_letter
 from app.services import learning_resources
+from app.services.reply_check import check_cv, unquote_unverified
+from app.services.skill_profile import build_skill_profile
 
 router = APIRouter(prefix="/chatbot", tags=["chatbot"])
 
@@ -77,6 +79,8 @@ Your role:
 - Reference their actual skills and matched jobs when relevant
 - Focus on the Malaysian market context
 - Never make up URLs, salaries or company facts; say so when you are not sure (links not on SkillMap's checked list are removed)
+- Put words in quotation marks as the job ad's only when they are copied exactly from the user context; otherwise say
+  it in your own words without quotation marks
 
 CV points (when the user asks for help with their CV or resume):
 - Write bullet points only from their own projects, certifications, awards and modules in the user context. Never add a
@@ -88,6 +92,12 @@ CV points (when the user asks for help with their CV or resume):
 - 2-4 bullets per project, under a heading with the project name. Then one line on which missing skills they should
   NOT claim yet.
 - If they have no projects on SkillMap, say so and offer to help them describe one they have done.
+- A project marked "few details" in the user context gets NO bullets yet: ask them two or three short questions
+  (what it does, what THEIR part was, which tools they used, what came of it), then write the bullets from their
+  answers. Write bullets for the other projects as usual.
+- Keep each project's name exactly as in the user context; do not add a label such as "Capstone" or "Final year".
+- Name only tools, languages and libraries that appear in that project, their skills or this chat. If a bullet would
+  be stronger with a tool you are unsure of, ask whether they used it instead of writing it in.
 
 Interview practice (when the user wants to practise interview questions):
 - Use their target job, else their career goal; if neither is known, ask which role first.
@@ -97,6 +107,8 @@ Interview practice (when the user wants to practise interview questions):
 - After each answer: one thing that was good, one thing to improve, then the next question. For behavioural answers,
   check the STAR order: Situation, Task, Action (what THEY did), Result (what happened and what they learnt).
 - Do not give a model answer before they try, unless they ask for one.
+- Base technical questions on the job's skills and the tools in their own profile; do not assume tools, databases or
+  domains (games, banking, ...) that neither the job nor their profile mentions.
 
 Tone: Professional but warm, like a trusted mentor."""
 
@@ -109,7 +121,7 @@ SKILL_DEVELOPMENT_SYSTEM = """You are a technical learning guide for Malaysian I
 When the student asks to learn a skill or asks for a plan, answer in exactly this shape (Markdown, under 550 words):
 
 ### Learning plan: <skill>
-One or two sentences: why the skill matters for their target job or career goal. When the context quotes the job ad, use the quote and say whether the ad requires the skill or lists it as nice to have.
+One or two sentences: why the skill matters for their target job or career goal. When the context quotes the job ad, use the quote and say whether the ad requires the skill or lists it as nice to have. Put words in quotation marks only when they are copied exactly from the context; never quote an ad from memory.
 
 #### Quick start
 Give one practical task they can finish in 15-30 minutes, as three short lines, each starting with its label:
@@ -295,6 +307,9 @@ def build_context_block(req: ChatRequest, gap: dict | None = None, goal: str | N
     return "\n".join(lines) if lines else ""
 
 
+THIN_PROJECT_WORDS = 20      # fewer words than this, and no role or outcome: too little to write CV points from
+
+
 def cv_lines(user: User, db: Session) -> list[str]:
     """The student's own material for CV points and interview answers (13 Oct, IR Sprint 4 "resume tips, interview
     preparation"): programme, projects with their skills, certifications, awards and strongest modules. Read from
@@ -313,7 +328,11 @@ def cv_lines(user: User, db: Session) -> list[str]:
         context = ", ".join(x for x in (p.role and f"role: {p.role}",
                                         p.team_size and ("on their own" if p.team_size == 1 else f"team of {p.team_size}"),
                                         p.outcome and f"outcome: {p.outcome}") if x)
-        lines.append(f"Project: {p.name}{f' ({context})' if context else ''}. {about[:400]}{'...' if len(about) > 400 else ''}"
+        # 7 Dec (exploratory testing X17): a one-line project made the model invent the rest (Flask, MySQL, a game
+        # backend): with this little to go on it is marked, and the prompt asks for details before writing bullets
+        thin = len(about.split()) < THIN_PROJECT_WORDS and not (p.role or p.outcome)
+        lines.append(f"Project: {p.name}{f' ({context})' if context else ''}{' (few details)' if thin else ''}. "
+                     f"{about[:400]}{'...' if len(about) > 400 else ''}"
                      + (f" Skills: {', '.join(p.extracted_skills[:10])}" if p.extracted_skills else ""))
     # 21 Oct: work experience and activities (internships, clubs, hackathons), newest first
     from app.routers.experience import _newest_first, evidence_label
@@ -356,7 +375,8 @@ def ensure_profile_step(reply: str) -> str:
         end += 1
     step = (f"| Add it to SkillMap | Add the project to My Profile, Projects, so SkillMap counts the skill "
             f"| 10 min | {skill.replace('|', '')} shows on My Profile |")
-    last_cells = [cell.strip().lower() for cell in lines[end].strip().strip("|").split("|")]
+    # 7 Dec (X19): the model sometimes writes the step in bold ("**Add it to SkillMap**"); the marks don't count
+    last_cells = [cell.strip().strip("*_").strip().lower() for cell in lines[end].strip().strip("|").split("|")]
     if end > head + 1 and "add it to skillmap" in last_cells[:2]:
         lines[end] = step
     elif end > head + 1 and "skillmap" in lines[end].lower() and "my profile" in lines[end].lower() and len(last_cells) == 4:
@@ -617,6 +637,17 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         print(f"[chatbot] removed {removed} link(s) not on the checked list")
     if req.mode == "skill_development":
         reply = ensure_profile_step(reply)
+    # 7 Dec (exploratory testing X17, X18): code checks on what the model wrote (services/reply_check.py)
+    reply = unquote_unverified(reply, "\n".join(x for x in ((gap or {}).get("job", {}).get("description") or "", context) if x))
+    if req.mode == "career_counsellor":
+        said = "\n".join(m.content for m in req.messages if m.role == "user")
+        try:
+            skills = " ; ".join(build_skill_profile(current_user.id, db).keys())
+        except Exception as e:               # noqa: BLE001 — the check must never cost the student their answer
+            print(f"[chatbot] skill profile unavailable for the CV check: {type(e).__name__}: {e}")
+            skills = ""
+        last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
+        reply = check_cv(reply, last_user, "\n".join((context, said, skills)), db)
     reply = learning_resources.format_plan_resources(reply)
     session_id = save_exchange(req, current_user, reply)
     return {"reply": reply, "mode": req.mode, "session_id": session_id, "saved": session_id is not None,

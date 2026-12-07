@@ -139,7 +139,10 @@ def test_closing_a_job_with_waiting_applicants(client, users, post_job, db):
     client.patch(f"/employer/jobs/{job['id']}", headers=users.h(employer), json={"closed": True, "reason": "filled_skillmap"})
     assert sql(db, "select count(*) from application_events").scalar() == n, "closing twice added events"
     client.patch(f"/employer/jobs/{job['id']}", headers=users.h(employer), json={"closed": False})
-    assert mine(client, users, waiting, a1)["status_label"] == "Not selected", "reopening reversed a decision"
+    # 7 Dec (X22, her rule): the close turned a1 down automatically, so reopening puts it back to waiting; the
+    # employer's own decision (a2 Accepted) is untouched. Employer rejections staying rejected: test_round3_fixes.py
+    assert mine(client, users, waiting, a1)["status_label"] != "Not selected", "closed-out applicant not put back"
+    assert mine(client, users, accepted, a2)["status_label"] == "Accepted", "reopening reversed a decision"
 
 
 def test_closing_needs_a_reason_and_tells_everyone_waiting(client, users, post_job):

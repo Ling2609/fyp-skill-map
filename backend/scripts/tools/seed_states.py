@@ -443,6 +443,24 @@ def add(n_generated):
                              json={"job_id": jobs["network"]["id"], "student_id": stu_id["ryan"]}))
         sql("update job_invitations set created_at = now() - interval '15 days' where id=:i", i=inv["id"])
 
+        # ── Dates in order (7 Dec, round 3 note): jobs are posted "now" but the applications and invitations above are
+        # back-dated, so a job read "posted 7 Dec" with an applicant "applied 21 Nov". Each job is moved back to one
+        # day before its first application or invitation; its decision date moves back by the same days, kept at
+        # least 3 days ahead so a job meant to be open does not turn into "date passed".
+        for j in jobs.values():
+            sql("""
+                with first as (
+                  select least((select min(created_at) from applications where job_id = :i),
+                               (select min(created_at) from job_invitations where job_id = :i)) as at)
+                update jobs set
+                  listing_date = first.at - interval '1 day',
+                  decide_by = case when decide_by is null then null
+                                   else greatest(decide_by - (listing_date - (first.at - interval '1 day')),
+                                                 now() + interval '3 days') end
+                from first
+                where jobs.id = :i and first.at is not null and first.at - interval '1 day' < jobs.listing_date
+                  and jobs.decide_by > now()""", i=j["id"])
+
         # ── Other sites (nadia): applied, interviewing, offer ──
         live = [r for (r,) in db.query(Job.job_id).filter(Job.source == "live").order_by(Job.id.desc()).limit(3)]
         for ref, st in zip(live, ("applied", "interviewing", "offer")):
