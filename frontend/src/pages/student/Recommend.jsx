@@ -386,11 +386,14 @@ export default function Recommend() {
     </button>
   )
   // Sort shows plain text with the browser's list invisibly on top (same as the filter buttons), so it is only as
-  // wide as "Best fit" in every browser
+  // wide as its label in every browser. 7 Dec (exploratory testing X02): the default was called "Best fit", but the
+  // Dashboard's "fit best" lists jobs where you have half or more of the required skills, so a 7/45 job above a 2/3
+  // one looked wrong.
+  // The default order mixes more than the share (see the title below), so it is now called "Recommended".
   const sortSelect = (
     <span className="relative inline-flex items-center gap-1.5 text-sm text-muted rounded focus-within:ring-2 focus-within:ring-accent/30">
       Sort by
-      <span className="text-ink-soft font-medium">{sortBy === 'fit' ? 'Best fit' : 'Most skills matched'}</span>
+      <span className="text-ink-soft font-medium">{sortBy === 'fit' ? 'Recommended' : 'Most skills matched'}</span>
       <svg className="w-3.5 h-3.5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
       </svg>
@@ -399,7 +402,7 @@ export default function Recommend() {
           ? 'Mixes skills matched, how close your overall profile is to the role, and entry-level roles first'
           : 'Jobs where you already have the most of the skills they ask for'}
         className="absolute inset-0 w-full opacity-0 cursor-pointer">
-        <option value="fit">Best fit</option>
+        <option value="fit">Recommended</option>
         <option value="skills">Most skills matched</option>
       </select>
     </span>

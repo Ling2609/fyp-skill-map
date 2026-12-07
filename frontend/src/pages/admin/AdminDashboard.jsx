@@ -234,7 +234,9 @@ export default function AdminDashboard() {
                       <span className="min-w-0 flex-1 truncate"><b>{e.name || 'Someone'}</b>{' '}
                         {e.kind === 'joined' ? `signed up as ${e.role === 'employer' ? 'an employer' : 'a student'}`
                           : e.kind === 'approve' ? 'was approved' : e.kind === 'reject' ? 'was not approved'
-                          : e.kind === 'deactivate' ? 'was deactivated' : e.kind === 'reactivate' ? 'was reactivated' : e.kind}</span>
+                          : e.kind === 'deactivate' ? 'was deactivated' : e.kind === 'reactivate' ? 'was reactivated'
+                          // 7 Dec (exploratory testing X07): a deleted employer showed the raw word "delete"
+                          : e.kind === 'delete' ? 'was deleted' : e.kind}</span>
                       <span className="shrink-0 text-xs text-muted">{ago(e.at)}</span>
                     </li>
                   ))}

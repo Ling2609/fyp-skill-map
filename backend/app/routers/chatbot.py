@@ -12,7 +12,7 @@ import hashlib
 import re
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
@@ -40,6 +40,20 @@ MODEL = "openai/gpt-oss-120b"
 # Groq's free daily token limit is per model, and the job-ad extraction runs use the 120b one too. When it is used
 # up, the chat carries on with the smaller model of the same family, which has its own daily limit (6 Oct, her choice)
 FALLBACK_MODEL = "openai/gpt-oss-20b"
+
+
+# 7 Dec (a tester on the live site): asked "who is the president of USA", the assistant answered from its training
+# data ("Joe Biden, since 2021") and said it was "GPT-4 from 2023". The prompts never said what the assistant is,
+# that it has no internet access, today's date, or what it is for. Added to both modes' prompts on every request.
+MYT = timezone(timedelta(hours=8))   # Malaysia time; a fixed offset needs no time-zone data in the container
+
+
+def assistant_rules(now: datetime | None = None) -> str:
+    today = (now or datetime.now(MYT)).astimezone(MYT)
+    return f"""About you and what you help with:
+- You are SkillMap's AI Assistant. You run on an open-weight gpt-oss model made by OpenAI, served through Groq. If asked which model you are, say exactly that. Never claim to be GPT-4, ChatGPT or any other model, and never give a release year.
+- You have no internet access and cannot look anything up. Your general knowledge comes from your training data and may be out of date. Today's date is {today.day} {today:%B %Y}.
+- Only help with careers, job searching and applications, CVs, interviews, and learning ICT skills. For anything else (news, politics, public figures, general knowledge questions), reply in one sentence that you only help with careers and skills on SkillMap, then offer one related thing you can do. Do not answer the other question, even partly."""
 
 
 def _is_rate_limit(e: Exception) -> bool:
@@ -530,7 +544,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
     system_prompt = (
         CAREER_COUNSELLOR_SYSTEM if req.mode == "career_counsellor"
         else SKILL_DEVELOPMENT_SYSTEM
-    )
+    ) + "\n\n" + assistant_rules()
 
     groq_messages = [{"role": "system", "content": system_prompt}]
 

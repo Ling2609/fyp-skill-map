@@ -207,8 +207,14 @@ export default function PostJob() {
   // 13 Oct: no maxLength on the box: a long ad pasted from Word or a website was cut off without a word. Now it
   // pastes whole and the employer is asked to shorten it.
   const tooLong = ad.description.length > MAX_DESCRIPTION
+  // 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was accepted. Two numbers, the first larger = a reversed range.
+  // Anything else typed here ("4k - 3500", "RM 3,500 - 4,500, 13th month") is left as the employer wrote it.
+  const salaryNumbers = ad.salary.replace(/,/g, '').match(/\d+(?:\.\d+)?/g)
+  const salaryReversed = salaryNumbers?.length === 2 && Number(salaryNumbers[0]) > Number(salaryNumbers[1])
   const missing = [
     ad.title.trim().length < 3 && 'a job title',
+    !editing && ad.location.trim().length < 2 && 'where the job is based',
+    !editing && !ad.category && 'a job category',
     desc < MIN_DESCRIPTION && `a description of at least ${MIN_DESCRIPTION} characters`,
   ].filter(Boolean)
   const cantRead = missing.length > 0 || tooLong
@@ -226,14 +232,17 @@ export default function PostJob() {
   const notes = {
     'pj-title': !editing && ad.title.trim().length < 3 && 'Enter the job title (at least 3 characters).',
     'pj-location': !editing && ad.location.trim().length < 2 && 'Enter the job location.',
+    'pj-salary': salaryReversed && 'Enter the range from low to high, e.g. RM 3,500 - 4,500.',
     'pj-category': !editing && !ad.category && 'Select a job category.',
     'pj-description': tooLong ? `Shorten the description to ${MAX_DESCRIPTION.toLocaleString()} characters or fewer.`
       : desc < MIN_DESCRIPTION && `Enter at least ${MIN_DESCRIPTION} characters (${desc} entered).`,
     'pj-other-qualification': qualOther && !reqs.min_qualification.trim() && 'Enter the qualification, or select Not required.',
     'pj-other-languages': langOther && !otherLanguageText.split(',').some(language => language.trim()) && 'Enter at least one language, or deselect Other.',
   }
-  const READ_IDS = ['pj-title', 'pj-description']
-  const PUBLISH_IDS = ['pj-title', 'pj-location', 'pj-category', 'pj-description', 'pj-other-qualification', 'pj-other-languages']
+  // 7 Dec (exploratory testing X05): location and category were only checked on Publish, after SkillMap had already
+  // read the ad; every box of step 1 is now checked before reading
+  const READ_IDS = ['pj-title', 'pj-location', 'pj-salary', 'pj-category', 'pj-description']
+  const PUBLISH_IDS = ['pj-title', 'pj-location', 'pj-salary', 'pj-category', 'pj-description', 'pj-other-qualification', 'pj-other-languages']
   const note = (id) => (id === 'pj-description' && tooLong && notes[id])
     || ((tried === 'publish' ? PUBLISH_IDS : tried === 'read' ? READ_IDS : []).includes(id) && notes[id]) || ''
   const tryRead = () => {
@@ -363,7 +372,8 @@ export default function PostJob() {
             </div>
             <div className="flex-1 basis-48">
               <label htmlFor="pj-salary" className={label}>Salary <span className="font-normal text-slate-500">(optional)</span></label>
-              <input id="pj-salary" value={ad.salary} onChange={set('salary')} maxLength={60} placeholder="e.g. RM 3,500 - 4,500" className={field} />
+              <input id="pj-salary" value={ad.salary} onChange={set('salary')} maxLength={60} placeholder="e.g. RM 3,500 - 4,500" className={field} {...noteProps('pj-salary-note', note('pj-salary'))} />
+              <FieldNote id="pj-salary-note" text={note('pj-salary')} />
             </div>
           </div>
           <div>

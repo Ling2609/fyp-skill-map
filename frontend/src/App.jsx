@@ -38,6 +38,7 @@ const MyApplications = lazy(() => import('./pages/student/MyApplications'))
 const EmployerPreview = lazy(() => import('./pages/student/EmployerPreview'))
 const ProfilePrivacy = lazy(() => import('./pages/student/ProfilePrivacy'))
 const Privacy = lazy(() => import('./pages/Privacy'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RoleRoute({ children, roles }) {
   const { user, loading, serverDown, retrying, retryConnection } = useAuth()
@@ -93,6 +94,14 @@ function NotForYou() {
     // 29 Nov (her review: packed): one short line. 5 Dec: the same toast box as every other
     <ToastBox info text={`That page is for ${who}. Here is your Dashboard.`} onClose={() => setOpen(false)} />
   )
+}
+
+// 7 Dec (exploratory testing X03): any other address. Signed in, the message sits inside the usual menu, so the
+// way back is where it always is; signed out (or while the sign-in check is still running) it stands alone.
+function NotFoundRoute() {
+  const { user, loading } = useAuth()
+  if (loading) return null
+  return user ? <Layout><NotFound signedIn /></Layout> : <NotFound signedIn={false} />
 }
 
 function Layout({ children }) {
@@ -181,6 +190,7 @@ function AppRoutes() {
       <Route path="/my-profile" element={<Navigate to="/profile" replace />} />
       <Route path="/github/callback" element={<RoleRoute roles={['student']}><GithubCallback /></RoleRoute>} />
       <Route path="/account" element={<RoleRoute><Layout><AccountSettings /></Layout></RoleRoute>} />
+      <Route path="*" element={<NotFoundRoute />} />
     </Routes>
     </Suspense>
     </ErrorBoundary>

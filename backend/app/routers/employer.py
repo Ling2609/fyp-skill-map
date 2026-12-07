@@ -180,6 +180,17 @@ def _check_ad(title: str, description: str):
         raise HTTPException(status_code=400, detail=f"Enter a job description of at least {MIN_DESCRIPTION} characters.")
 
 
+# 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was saved as typed. The salary stays free text; only a plain
+# two-number range written high to low is refused. Same rule as the Post a Job form.
+_SALARY_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+def _check_salary(salary: str):
+    numbers = _SALARY_NUMBER.findall(salary.replace(",", ""))
+    if len(numbers) == 2 and float(numbers[0]) > float(numbers[1]):
+        raise HTTPException(status_code=400, detail="Enter the salary range from low to high, e.g. RM 3,500 - 4,500.")
+
+
 @router.post("/jobs/read")
 def read_skills(data: AdIn, employer: User = Depends(require_employer)):
     """The skills SkillMap reads in the ad, for the employer to check. Nothing is saved."""
@@ -311,6 +322,7 @@ def _skill_rows(job: Job, data, skills: list, seen: set) -> list[JobSkill]:
 @router.post("/jobs")
 def publish(data: JobIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
     _check_ad(data.title, data.description)
+    _check_salary(data.salary)
     if len(data.location.strip()) < 2:
         raise HTTPException(status_code=400, detail="Enter the job location.")
     if not data.category.strip():
@@ -409,6 +421,7 @@ def save_edit(job_id: int, data: EditIn, employer: User = Depends(require_employ
     if job.hidden_by_admin_at:
         raise HTTPException(status_code=400, detail="The career office hid this job, so it cannot be edited.")
     _check_ad(job.job_title, data.description)
+    _check_salary(data.salary)
     skills, seen = _checked_skills(data)
     # 21 Oct (outside audit): lock the job's row so an application made at the same moment is either counted here or
     # waits for this edit (applications.apply locks the same row); held until the commit below
