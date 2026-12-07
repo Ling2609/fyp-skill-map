@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import api from '../../api'
 import PageHeader from '../../components/PageHeader'
@@ -8,6 +8,7 @@ import { FieldNote } from '../../components/ui/FieldNote'
 import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 import { Bar, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { ErrorNotice, WarnNotice, Notice } from '../../components/ui'
+import { salaryInput } from './salary'
 
 // Employer > Post a Job (11 Oct; mock-up 9 Oct board 2; one form since 13 Oct). "Read the skills" adds what SkillMap
 // found under the ad (the same extractor and quote check as live jobs). The employer removes what
@@ -200,6 +201,19 @@ export default function PostJob() {
   }, [editing, copy])
 
   const set = (key) => (e) => setAd(a => ({ ...a, [key]: e.target.value }))
+  // Salary: thousands commas appear and go as the employer types (9000 -> 9,000); the cursor stays by its digit.
+  const salaryRef = useRef(null)
+  const salaryCaret = useRef(null)
+  const setSalary = (e) => {
+    const { text, caret } = salaryInput(ad.salary, e.target.value, e.target.selectionStart ?? e.target.value.length)
+    salaryCaret.current = caret
+    setAd(a => ({ ...a, salary: text }))
+  }
+  useLayoutEffect(() => {
+    const el = salaryRef.current
+    if (el && salaryCaret.current !== null && document.activeElement === el) el.setSelectionRange(salaryCaret.current, salaryCaret.current)
+    salaryCaret.current = null
+  }, [ad.salary])
   const adKey = `${ad.title.trim()}\n${ad.description.trim()}`
   const read = readFor !== null
   const stale = read && readFor !== adKey
@@ -372,7 +386,7 @@ export default function PostJob() {
             </div>
             <div className="flex-1 basis-48">
               <label htmlFor="pj-salary" className={label}>Salary <span className="font-normal text-slate-500">(optional)</span></label>
-              <input id="pj-salary" value={ad.salary} onChange={set('salary')} maxLength={60} placeholder="e.g. RM 3,500 - 4,500" className={field} {...noteProps('pj-salary-note', note('pj-salary'))} />
+              <input id="pj-salary" value={ad.salary} ref={salaryRef} onChange={setSalary} maxLength={60} placeholder="e.g. RM 3,500 - 4,500" className={field} {...noteProps('pj-salary-note', note('pj-salary'))} />
               <FieldNote id="pj-salary-note" text={note('pj-salary')} />
             </div>
           </div>
