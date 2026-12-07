@@ -1,0 +1,73 @@
+
+> frontend@0.0.0 build
+> vite build
+
+[36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 826 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                   1.56 kB │ gzip:  0.69 kB
+dist/assets/ui-CehVT4Hj.css                      24.57 kB │ gzip:  5.50 kB
+dist/assets/index-CDkPGxaw.css                  251.07 kB │ gzip: 47.59 kB
+dist/assets/fieldNotes-DyGI3bIL.js                0.15 kB │ gzip:  0.15 kB
+dist/assets/useLatest-6UmXahae.js                 0.19 kB │ gzip:  0.17 kB
+dist/assets/githubConnect-ByCxgny_.js             0.20 kB │ gzip:  0.18 kB
+dist/assets/useAuth-Dj_a2r5E.js                   0.22 kB │ gzip:  0.19 kB
+dist/assets/EmployerJobs-Dy7dMyDK.js              0.24 kB │ gzip:  0.21 kB
+dist/assets/skillName-DUl0589J.js                 0.30 kB │ gzip:  0.23 kB
+dist/assets/useConfirmation-CaH8AsDC.js           0.34 kB │ gzip:  0.25 kB
+dist/assets/Toast--DtRyrOt.js                     0.47 kB │ gzip:  0.31 kB
+dist/assets/greeting-D9nQvOFx.js                  0.58 kB │ gzip:  0.31 kB
+dist/assets/fitBands-BxQUvDdo.js                  0.62 kB │ gzip:  0.32 kB
+dist/assets/experienceKinds-CzCbo-Ur.js           0.63 kB │ gzip:  0.35 kB
+dist/assets/EmployerRecord-CinW0K8O.js            0.81 kB │ gzip:  0.48 kB
+dist/assets/BackLink-CYQJyajj.js                  0.82 kB │ gzip:  0.52 kB
+dist/assets/useUnsavedChanges-DRcsvrBn.js         0.87 kB │ gzip:  0.52 kB
+dist/assets/PageHeader-BeNOYFCS.js                0.88 kB │ gzip:  0.46 kB
+dist/assets/pageCache-4azAYJm9.js                 1.01 kB │ gzip:  0.58 kB
+dist/assets/NotFound-Je8buhcN.js                  1.07 kB │ gzip:  0.58 kB
+dist/assets/InviteLabel-Ci-tJfMz.js               1.18 kB │ gzip:  0.61 kB
+dist/assets/InfoTip-yQBsrRoJ.js                   1.82 kB │ gzip:  0.95 kB
+dist/assets/DeclineInvite-DkNnI387.js             2.26 kB │ gzip:  1.07 kB
+dist/assets/profileUtils-ayJA1WVd.js              2.28 kB │ gzip:  1.18 kB
+dist/assets/Skeleton-BlF364xQ.js                  2.78 kB │ gzip:  0.86 kB
+dist/assets/RowMenu-DFZ1CMW2.js                   2.90 kB │ gzip:  1.35 kB
+dist/assets/GithubCallback-Unj81qCb.js            3.62 kB │ gzip:  1.49 kB
+dist/assets/EmployerPreview-B0HqUvz6.js           3.82 kB │ gzip:  1.76 kB
+dist/assets/StudySetup-CkADXQUW.js                4.85 kB │ gzip:  1.78 kB
+dist/assets/ApplicantProfile-Co1AfR2Q.js          4.87 kB │ gzip:  1.98 kB
+dist/assets/SavedWorkshopProposals-C4juWJrd.js    5.42 kB │ gzip:  2.22 kB
+dist/assets/statusChange-DUPk9gdh.js              5.83 kB │ gzip:  2.51 kB
+dist/assets/GithubAccounts-DyXYMwo8.js            6.66 kB │ gzip:  2.22 kB
+dist/assets/decisions-BXXEb0-N.js                 6.75 kB │ gzip:  2.74 kB
+dist/assets/StartScene-yYAUe1Qo.js                7.37 kB │ gzip:  2.64 kB
+dist/assets/MyPlans-C1lPANPv.js                   8.33 kB │ gzip:  3.18 kB
+dist/assets/Privacy-CfL6fdfU.js                   9.14 kB │ gzip:  3.19 kB
+dist/assets/profileParts-5QZJxIEw.js              9.27 kB │ gzip:  3.34 kB
+dist/assets/AccountSettings-Ck2dL_Lq.js          14.41 kB │ gzip:  4.44 kB
+dist/assets/EmployerView-CFDtpKhA.js             15.25 kB │ gzip:  4.65 kB
+dist/assets/AdminUsers-BvN96NlO.js               16.18 kB │ gzip:  5.61 kB
+dist/assets/ProfilePrivacy-C8uCsyh1.js           16.35 kB │ gzip:  5.47 kB
+dist/assets/AdminDashboard-23SsA9pj.js           19.07 kB │ gzip:  6.69 kB
+dist/assets/Applicants-DLvDLlWG.js               19.54 kB │ gzip:  6.14 kB
+dist/assets/AdminWorkshop-10FgK_aA.js            19.65 kB │ gzip:  6.57 kB
+dist/assets/Chatbot-DJhjc_Rd.js                  22.28 kB │ gzip:  7.28 kB
+dist/assets/Recommend-D2vHPR4h.js                23.37 kB │ gzip:  7.55 kB
+dist/assets/ui-6DFZSPua.js                       23.38 kB │ gzip:  7.03 kB
+dist/assets/NewTag-xWxB2VjO.js                   23.58 kB │ gzip:  7.90 kB
+dist/assets/PostJob-BsqJ4yT9.js                  23.86 kB │ gzip:  7.72 kB
+dist/assets/profileForms-DbJSjbR3.js             30.74 kB │ gzip:  8.77 kB
+dist/assets/MyApplications-vuqh443Z.js           35.35 kB │ gzip: 10.45 kB
+dist/assets/Dashboard-IHpMCpYv.js                39.54 kB │ gzip: 12.17 kB
+dist/assets/JobDetail-DL3nDZo0.js                43.35 kB │ gzip: 13.09 kB
+dist/assets/MyProfile-Btr0BT8p.js                49.96 kB │ gzip: 13.18 kB
+dist/assets/AdminAcademic-CETLB8w4.js            50.49 kB │ gzip: 12.72 kB
+dist/assets/Spinner-CbsSgfIV.js                  51.68 kB │ gzip: 19.50 kB
+dist/assets/EmployerHome-O0rgqcOE.js             66.37 kB │ gzip: 18.19 kB
+dist/assets/jsx-runtime-BgX3aJ0J.js             105.92 kB │ gzip: 35.16 kB
+dist/assets/downloadLearningPlan-CfKCG-T9.js    161.06 kB │ gzip: 48.63 kB
+dist/assets/index-DZKhVmHb.js                   263.94 kB │ gzip: 80.59 kB
+dist/assets/BarChart-CPbeHpJS.js                374.34 kB │ gzip: 99.51 kB
+
+[32m✓ built in 1.12s[39m
