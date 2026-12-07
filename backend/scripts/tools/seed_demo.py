@@ -18,7 +18,8 @@ applications and invitations).
 Run from backend/ with the venv on (your usual DATABASE_URL in backend/.env; MongoDB may be on or off):
     python scripts/tools/seed_demo.py            add the demo data
     python scripts/tools/seed_demo.py --remove   delete every demo account and what belongs to it
-Then restart your backend so the new jobs are in its job list. All demo accounts use the password DEMO_PASSWORD.
+Then restart your backend so the new jobs are in its job list. All demo accounts use the password DEMO_PASSWORD
+(or your own, given in the DEMO_PASSWORD environment variable: required on the live server).
 """
 import argparse
 import os
@@ -35,7 +36,21 @@ os.environ.update(GROQ_API_KEY="", GEMINI_API_KEY="", COHERE_API_KEY="", MISTRAL
                   IP_LIMIT_MULTIPLIER="1000")   # 24 Nov: seeding signs up and in many times from one address
 
 DOMAIN = "skillmap-demo.example.com"    # example.com is reserved (RFC 2606): never a real mailbox
-DEMO_PASSWORD = "Teal-Harbour-58"
+PUBLISHED_PASSWORD = "Teal-Harbour-58"   # nosec B105: a published demo password for example.com accounts
+
+# 7 Dec: the password above is published (this file is on GitHub), so it is for laptops only. On the live server
+# (PRODUCTION=1) anyone who reads this file could sign in to these accounts, so the script refuses there unless you
+# give a password of your own in DEMO_PASSWORD. With one given, the start-up check is skipped for this one process only
+# (it sends no email: SMTP is cleared above); the running backend keeps PRODUCTION=1.
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD") or PUBLISHED_PASSWORD
+if os.environ.get("PRODUCTION", "").strip().lower() in ("1", "true", "yes", "on") and "--remove" not in sys.argv:
+    if DEMO_PASSWORD == PUBLISHED_PASSWORD:
+        sys.exit("\nThis is the live server (PRODUCTION=1) and DEMO_PASSWORD is not set, so these accounts would use the "
+                 "password published on GitHub. Choose one of your own first:\n"
+                 "  read -s -p 'Password for the demo accounts: ' DEMO_PASSWORD; echo; export DEMO_PASSWORD\n"
+                 "  docker compose -f docker-compose.prod.yml exec -e DEMO_PASSWORD=\"$DEMO_PASSWORD\" backend "
+                 "python scripts/tools/seed_demo.py\n")
+    os.environ["PRODUCTION"] = "0"
 
 # ── The demo people ───────────────────────────────────────────────────────────────────────────────────────────────
 # programme: words looked for in your programme names (first match wins, else your first programme)
@@ -312,6 +327,24 @@ def add():
                 db.execute(text("update job_invitations set created_at = now() - interval '15 days' where id=:i"),
                            {"i": inv["id"]})
                 db.commit()
+        # ── Dates in order (7 Dec, as seed_states.py): the jobs are posted "now" but the applications and invitations
+        # above are back-dated, so a job read "posted 19 Nov" with an applicant "applied 3 Nov". Each job is moved back
+        # to one day before its first application or invitation; its decision date moves back by the same days, kept
+        # at least 3 days ahead so an open job does not turn into "date passed".
+        for job in jobs.values():
+            db.execute(text("""
+                with first as (
+                  select least((select min(created_at) from applications where job_id = :i),
+                               (select min(created_at) from job_invitations where job_id = :i)) as at)
+                update jobs set
+                  listing_date = first.at - interval '1 day',
+                  decide_by = case when decide_by is null then null
+                                   else greatest(decide_by - (listing_date - (first.at - interval '1 day')),
+                                                 now() + interval '3 days') end
+                from first
+                where jobs.id = :i and first.at is not null and first.at - interval '1 day' < jobs.listing_date
+                  and jobs.decide_by > now()"""), {"i": job["id"]})
+        db.commit()
         live = [j for (j,) in db.query(Job.job_id).filter(Job.source == "live").order_by(Job.id.desc()).limit(len(OUTSIDE))]
         for who, ref in zip(OUTSIDE, live):
             ok(client.post("/applications/outside", headers=stu_h[who], json={"job_id": ref}))
@@ -321,7 +354,7 @@ def add():
 Demo data added: {len(STUDENTS)} students, {sum(1 for e in EMPLOYERS if e['approved'])} employers with {len(jobs)} jobs,
 1 employer waiting for approval, {len(APPLICATIONS)} applications, {len(INVITES)} invitations (open, declined, no reply), {len(live)} other-site record{'' if len(live) == 1 else 's'}.
 
-Sign in with any of these (password {DEMO_PASSWORD}):
+Sign in with any of these (password {DEMO_PASSWORD if DEMO_PASSWORD == PUBLISHED_PASSWORD else 'the DEMO_PASSWORD you gave'}):
   students   {', '.join(email(s['key']) for s in STUDENTS[:3])} ...
              (izzah: accepted; jiahui: shortlisted; arvind: not selected; weijie: waiting 16 days;
               kaixin: invited; farah: declined one; arvind: didn't answer one;

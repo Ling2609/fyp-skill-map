@@ -30,7 +30,8 @@ Run from backend/ with the venv on (your usual DATABASE_URL in backend/.env; Mon
     python scripts/tools/seed_states.py                 add everything (30 generated students)
     python scripts/tools/seed_states.py --students 60   more volume
     python scripts/tools/seed_states.py --remove        delete every seed account and what belongs to it
-Then restart your backend so the new jobs are in its job list. All seed accounts use the password SEED_PASSWORD.
+Then restart your backend so the new jobs are in its job list. All seed accounts use the password SEED_PASSWORD
+(or your own, given in the SEED_PASSWORD environment variable: required on the live server).
 """
 import argparse
 import os
@@ -46,7 +47,21 @@ os.environ.update(GROQ_API_KEY="", GEMINI_API_KEY="", COHERE_API_KEY="", MISTRAL
                   SMTP_USER="", SMTP_PASSWORD="", E2E_OUTBOX="0", IP_LIMIT_MULTIPLIER="1000")
 
 DOMAIN = "skillmap-seed.example.com"
-SEED_PASSWORD = "Coral-Ferry-73"   # nosec B105: a published demo password for example.com accounts, not a secret
+PUBLISHED_PASSWORD = "Coral-Ferry-73"   # nosec B105: a published demo password for example.com accounts, not a secret
+
+# 7 Dec: the password above is published (this file is on GitHub), so it is for laptops only. On the live server
+# (PRODUCTION=1) anyone who reads this file could sign in to these accounts, so the script refuses there unless you
+# give a password of your own in SEED_PASSWORD. With one given, the start-up check is skipped for this one process only
+# (it sends no email: SMTP is cleared above); the running backend keeps PRODUCTION=1.
+SEED_PASSWORD = os.environ.get("SEED_PASSWORD") or PUBLISHED_PASSWORD
+if os.environ.get("PRODUCTION", "").strip().lower() in ("1", "true", "yes", "on") and "--remove" not in sys.argv:
+    if SEED_PASSWORD == PUBLISHED_PASSWORD:
+        sys.exit("\nThis is the live server (PRODUCTION=1) and SEED_PASSWORD is not set, so these accounts would use the "
+                 "password published on GitHub. Choose one of your own first:\n"
+                 "  read -s -p 'Password for the seed accounts: ' SEED_PASSWORD; echo; export SEED_PASSWORD\n"
+                 "  docker compose -f docker-compose.prod.yml exec -e SEED_PASSWORD=\"$SEED_PASSWORD\" backend "
+                 "python scripts/tools/seed_states.py\n")
+    os.environ["PRODUCTION"] = "0"
 
 # ── Employers and their jobs ───────────────────────────────────────────────────────────────────────────────────────
 # state: what happens to the account; each job's "then" says what happens to the job after applications are in
@@ -483,7 +498,7 @@ def add(n_generated):
 
     print(f"""
 Seed data added: 2 admins, {len(EMPLOYERS)} employers ({len(jobs)} jobs in every state), {len(NAMED)} named students
-and {n_generated} generated ones. Password for every account: {SEED_PASSWORD}
+and {n_generated} generated ones. Password for every account: {SEED_PASSWORD if SEED_PASSWORD == PUBLISHED_PASSWORD else 'the SEED_PASSWORD you gave'}
 
   career office  {email('office')}  (second admin: {email('office2')})
   employers      {email('seri')}      jobs in every state; a long applicant list on Graduate Backend Developer
