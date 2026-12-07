@@ -67,11 +67,14 @@ export function salaryInput(prev, next, caret, inputType = '') {
 
 // A salary range written high to low ("RM 9,000 - 2,000"). Only two numbers joined by "-", "–", "—" or "to" count as
 // a range, both in thousands ("5k - 4k") or neither: "RM 5000 (approx USD 1100)" and "4k - 3500" are left as written
-// (8 Dec, P3). Same rule as the server's _check_salary (backend/app/routers/employer.py).
+// (8 Dec, P3). Plain numbers count as money only from 100 up, so working hours ("RM 3000, 9-6 Mon-Fri") are not a
+// range. Same rule as the server's _check_salary (backend/app/routers/employer.py).
 const RANGE = /(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:-|–|—|\bto\b)\s*(?:RM\s*)?(\d+(?:\.\d+)?)\s*(k\b)?/gi
 export function salaryReversed(text) {
   for (const m of (text || '').replace(/,/g, '').matchAll(RANGE)) {
-    if (!m[2] === !m[4] && Number(m[1]) > Number(m[3])) return true
+    const low = Number(m[1]), high = Number(m[3])
+    const isMoney = (m[2] && m[4]) || (!m[2] && !m[4] && Math.min(low, high) >= 100)
+    if (isMoney && low > high) return true
   }
   return false
 }

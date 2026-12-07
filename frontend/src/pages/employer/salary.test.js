@@ -60,7 +60,8 @@ describe('salary box: comma left in front, Delete, ranges', () => {
   })
   it('only a dash or "to" between two numbers is a range', () => {
     for (const s of ['RM 9,000 - 2,000', 'RM 5000 to 3000', '5k - 4k', 'RM 4,500 – RM 3,500']) expect(salaryReversed(s)).toBe(true)
-    for (const s of ['', 'RM 3,500 - 4,500', 'RM 5000 (approx USD 1100)', '4k - 3500', 'RM 3,500 - 4,500, 13th month', 'Negotiable'])
+    for (const s of ['', 'RM 3,500 - 4,500', 'RM 5000 (approx USD 1100)', '4k - 3500', 'RM 3,500 - 4,500, 13th month', 'Negotiable',
+      'RM 3000, 9-6 Mon-Fri', 'Working 10-7, RM 2800'])
       expect(salaryReversed(s)).toBe(false)
   })
 })
