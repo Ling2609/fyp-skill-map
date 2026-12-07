@@ -52,17 +52,17 @@ describe('an expired sign-in (401) sends the student back to sign in', () => {
     await api.get('/recommend/goal').catch(() => {})
     expect(localStorage.getItem('signedIn')).toBeNull()
     expect(sessionStorage.getItem('x')).toBeNull()
-    expect(loginRedirect()).toBe('/login?expired=1')
+    expect(loginRedirect()).toBe('/login?expired=1&next=%2Fdashboard')
   })
   it('says so when the password was changed on another device', async () => {
     api.defaults.adapter = answer(401, { detail: 'Your password was changed. Please sign in again.' })
     await api.get('/auth/me').catch(() => {})
-    expect(loginRedirect()).toBe('/login?expired=password')
+    expect(loginRedirect()).toBe('/login?expired=password&next=%2Fdashboard')
   })
   it('says so when the account was deactivated', async () => {
     api.defaults.adapter = answer(401, { detail: 'This account has been deactivated.' })
     await api.get('/auth/me').catch(() => {})
-    expect(loginRedirect()).toBe('/login?expired=deactivated')
+    expect(loginRedirect()).toBe('/login?expired=deactivated&next=%2Fdashboard')
   })
   it('leaves a wrong password on the sign-in form alone (also a 401)', async () => {
     api.defaults.adapter = answer(401, { detail: 'Incorrect username or password' })

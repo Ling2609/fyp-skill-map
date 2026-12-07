@@ -42,7 +42,7 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RoleRoute({ children, roles }) {
   const { user, loading, serverDown, retrying, retryConnection } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   if (loading) return null
   if (!user && serverDown) return (
     <div className="min-h-[calc(100dvh-var(--bar-h))] flex items-center justify-center bg-slate-100 p-4">
@@ -54,7 +54,8 @@ function RoleRoute({ children, roles }) {
       </div>
     </div>
   )
-  if (!user) return <Navigate to="/login" replace />
+  // 8 Dec (exploratory testing P2): Sign in opens this page again afterwards (returnTo.js)
+  if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />
   // 22 Oct (her review of the browser test): say why she was brought back, instead of a silent jump to the Dashboard
   if (roles && !roles.includes(user.role)) return <Navigate to="/dashboard" replace state={{ notFor: roles }} />
   // An employer the career office hasn't approved only sees their status (on /dashboard) and account settings
@@ -143,7 +144,8 @@ function Logout() {
       logout()
     }
     const reason = state?.expiredReason
-    navigate(reason ? `/login?expired=${reason}` : '/login', { replace: true })
+    // 8 Dec (P2): a session that ran out on a page goes back to that page after signing in again
+    navigate(reason ? `/login?expired=${reason}` : '/login', { replace: true, state: state?.from ? { from: state.from } : undefined })
   }, [logout, navigate, state])
   return null
 }
@@ -219,7 +221,8 @@ function SessionExpiredDialog() {
       cancelLabel: null,
     }} onAnswer={() => {
       setReason('')
-      navigate('/logout', { replace: true, state: { logout: true, expiredReason: reason } })
+      navigate('/logout', { replace: true, state: { logout: true, expiredReason: reason,
+        from: window.location.pathname + window.location.search } })
     }} />
   )
 }

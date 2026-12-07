@@ -6,6 +6,7 @@ import { useAuth } from '../../context/useAuth'
 import { AuthShell, AUTH_FIELD, AUTH_TONE, Notice, RevealButton } from '../../components/ui'
 import { PressButton } from '../../components/ui'
 import { Busy } from '../../components/Spinner'
+import { safeReturn } from '../../returnTo'
 
 // 27 Nov (her review: the floating message covered "Welcome back"): the message the previous page passed ("Account
 // created…", "Password changed…", "…were deleted") now sits inside the card, like "Email verified"
@@ -28,11 +29,15 @@ export default function Login() {
   const deleted = new URLSearchParams(location.search).get('deleted') === '1'
   const toastMessage = deleted ? 'Your account and its data were deleted.' : location.state?.message
   const shownMessage = toastMessage || location.state?.message
+  // 8 Dec (exploratory testing P2): the page the user was sent here from (RoleRoute's state, or ?next= after a
+  // session expired on a full reload), opened again after signing in; only a page of this app (returnTo.js)
+  const returnTo = safeReturn(location.state?.from) || safeReturn(new URLSearchParams(location.search).get('next'))
 
   // Show "session expired" once, then tidy the URL so a refresh doesn't show it again
   useEffect(() => {
-    if (sessionExpired || deleted) navigate('/login', { replace: true, state: deleted ? { message: toastMessage } : undefined })
-  }, [sessionExpired, deleted, toastMessage, navigate])
+    if (sessionExpired || deleted) navigate('/login', { replace: true,
+      state: deleted ? { message: toastMessage } : returnTo ? { from: returnTo } : undefined })
+  }, [sessionExpired, deleted, toastMessage, returnTo, navigate])
 
   const [notes, setNotes] = useState({})          // 4 Dec: what's missing, under its box
   const handleSubmit = async (e) => {
@@ -45,7 +50,7 @@ export default function Login() {
     try {
       const res = await api.post('/auth/login', form)
       await login(res.data.access_token)
-      navigate('/dashboard')
+      navigate(returnTo || '/dashboard', { replace: !!returnTo })
     } catch (err) {
       // 23 Nov: the right password for an account whose email isn't verified yet: back to Check your email
       const d = err.response?.data?.detail

@@ -11,6 +11,17 @@ function group(digits) {
 // Returns the formatted text and where the cursor should be, so typing in the middle keeps the cursor
 // beside the same digit.
 export function formatSalary(text, caret = text.length) {
+  // 8 Dec (exploratory testing P3): a comma left in front of a number ("RM ,000" after the 9 of "RM 9,000" was
+  // deleted) is dropped; a comma between two digits, or after a number ("RM 4,000, bonus"), stays
+  let cleaned = ''
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === ',' && /\d/.test(text[i + 1] || '') && !/\d/.test(text[i - 1] || '')) {
+      if (i < caret) caret--
+      continue
+    }
+    cleaned += text[i]
+  }
+  text = cleaned
   let out = ''
   let last = 0
   let newCaret = null
@@ -40,11 +51,27 @@ export function formatSalary(text, caret = text.length) {
 }
 
 // Backspace or Delete on a comma would do nothing (the comma comes straight back), so remove the digit
-// next to it instead, as banking apps do.
-export function salaryInput(prev, next, caret) {
+// next to it instead, as banking apps do: Backspace the digit before the comma, Delete the digit after it.
+// inputType is the browser's InputEvent.inputType (8 Dec, P3: the three values alone can't tell Delete from
+// Backspace, so Delete removed the digit before the comma); without it, Backspace is assumed.
+export function salaryInput(prev, next, caret, inputType = '') {
   if (prev.length - next.length === 1 && prev.slice(0, caret) + prev.slice(caret + 1) === next && prev[caret] === ',') {
-    const backspace = caret > 0 && next.length >= caret
-    if (backspace && /\d/.test(next[caret - 1] || '')) return formatSalary(next.slice(0, caret - 1) + next.slice(caret), caret - 1)
+    if (inputType === 'deleteContentForward') {
+      if (/\d/.test(next[caret] || '')) return formatSalary(next.slice(0, caret) + next.slice(caret + 1), caret)
+    } else if (caret > 0 && /\d/.test(next[caret - 1] || '')) {
+      return formatSalary(next.slice(0, caret - 1) + next.slice(caret), caret - 1)
+    }
   }
   return formatSalary(next, caret)
+}
+
+// A salary range written high to low ("RM 9,000 - 2,000"). Only two numbers joined by "-", "–", "—" or "to" count as
+// a range, both in thousands ("5k - 4k") or neither: "RM 5000 (approx USD 1100)" and "4k - 3500" are left as written
+// (8 Dec, P3). Same rule as the server's _check_salary (backend/app/routers/employer.py).
+const RANGE = /(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:-|–|—|\bto\b)\s*(?:RM\s*)?(\d+(?:\.\d+)?)\s*(k\b)?/gi
+export function salaryReversed(text) {
+  for (const m of (text || '').replace(/,/g, '').matchAll(RANGE)) {
+    if (!m[2] === !m[4] && Number(m[1]) > Number(m[3])) return true
+  }
+  return false
 }

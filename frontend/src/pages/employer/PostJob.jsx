@@ -8,7 +8,7 @@ import { FieldNote } from '../../components/ui/FieldNote'
 import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 import { Bar, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { ErrorNotice, WarnNotice, Notice } from '../../components/ui'
-import { salaryInput } from './salary'
+import { salaryInput, salaryReversed as isReversed } from './salary'
 
 // Employer > Post a Job (11 Oct; mock-up 9 Oct board 2; one form since 13 Oct). "Read the skills" adds what SkillMap
 // found under the ad (the same extractor and quote check as live jobs). The employer removes what
@@ -205,7 +205,7 @@ export default function PostJob() {
   const salaryRef = useRef(null)
   const salaryCaret = useRef(null)
   const setSalary = (e) => {
-    const { text, caret } = salaryInput(ad.salary, e.target.value, e.target.selectionStart ?? e.target.value.length)
+    const { text, caret } = salaryInput(ad.salary, e.target.value, e.target.selectionStart ?? e.target.value.length, e.nativeEvent?.inputType)
     salaryCaret.current = caret
     setAd(a => ({ ...a, salary: text }))
   }
@@ -221,10 +221,9 @@ export default function PostJob() {
   // 13 Oct: no maxLength on the box: a long ad pasted from Word or a website was cut off without a word. Now it
   // pastes whole and the employer is asked to shorten it.
   const tooLong = ad.description.length > MAX_DESCRIPTION
-  // 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was accepted. Two numbers, the first larger = a reversed range.
-  // Anything else typed here ("4k - 3500", "RM 3,500 - 4,500, 13th month") is left as the employer wrote it.
-  const salaryNumbers = ad.salary.replace(/,/g, '').match(/\d+(?:\.\d+)?/g)
-  const salaryReversed = salaryNumbers?.length === 2 && Number(salaryNumbers[0]) > Number(salaryNumbers[1])
+  // 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was accepted. 8 Dec (P3): only two numbers joined by a dash
+  // or "to" are a range, so "RM 5000 (approx USD 1100)" is no longer refused (salary.js salaryReversed)
+  const salaryReversed = isReversed(ad.salary)
   const missing = [
     ad.title.trim().length < 3 && 'a job title',
     !editing && ad.location.trim().length < 2 && 'where the job is based',

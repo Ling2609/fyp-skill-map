@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatSalary, salaryInput } from './salary'
+import { formatSalary, salaryInput, salaryReversed } from './salary'
 
 const f = (s) => formatSalary(s).text
 
@@ -39,5 +39,28 @@ describe('salaryInput', () => {
   it('normal typing just formats', () => {
     expect(salaryInput('RM 900', 'RM 9000', 7)).toEqual({ text: 'RM 9,000', caret: 8 })
     expect(salaryInput('RM 9,000', 'RM 9,00', 7)).toEqual({ text: 'RM 900', caret: 6 })
+  })
+})
+
+// 8 Dec (exploratory testing P3)
+describe('salary box: comma left in front, Delete, ranges', () => {
+  it('drops a comma left in front of a number', () => {
+    // "RM 9,000", caret before the comma, Backspace deletes the 9 -> "RM ,000" must not stay
+    expect(salaryInput('RM 9,000', 'RM ,000', 3)).toEqual({ text: 'RM 000', caret: 3 })
+    expect(f('RM ,000')).toBe('RM 000')
+    // a comma after a number, or between words, stays
+    expect(f('RM 4,000, bonus')).toBe('RM 4,000, bonus')
+    expect(f('Negotiable, with bonus')).toBe('Negotiable, with bonus')
+  })
+  it('Delete on a comma removes the digit after it', () => {
+    // "RM 19,000", caret before the comma (index 5), Delete -> "RM 19000" -> the first 0 goes instead
+    expect(salaryInput('RM 19,000', 'RM 19000', 5, 'deleteContentForward')).toEqual({ text: 'RM 1,900', caret: 6 })
+    // Backspace with the caret after the comma still removes the digit before it
+    expect(salaryInput('RM 19,000', 'RM 19000', 5, 'deleteContentBackward')).toEqual({ text: 'RM 1,000', caret: 4 })
+  })
+  it('only a dash or "to" between two numbers is a range', () => {
+    for (const s of ['RM 9,000 - 2,000', 'RM 5000 to 3000', '5k - 4k', 'RM 4,500 – RM 3,500']) expect(salaryReversed(s)).toBe(true)
+    for (const s of ['', 'RM 3,500 - 4,500', 'RM 5000 (approx USD 1100)', '4k - 3500', 'RM 3,500 - 4,500, 13th month', 'Negotiable'])
+      expect(salaryReversed(s)).toBe(false)
   })
 })

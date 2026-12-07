@@ -203,13 +203,16 @@ def _check_ad(title: str, description: str):
 
 
 # 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was saved as typed. The salary stays free text; only a plain
-# two-number range written high to low is refused. Same rule as the Post a Job form.
-_SALARY_NUMBER = re.compile(r"\d+(?:\.\d+)?")
+# two-number range written high to low is refused. Same rule as the Post a Job form (salary.js salaryReversed).
+# 8 Dec (exploratory testing P3): only two numbers joined by "-", "–", "—" or "to" are a range, both in thousands
+# ("5k - 4k") or neither, so "RM 5000 (approx USD 1100)" and "4k - 3500" are kept as written.
+_SALARY_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:-|–|—|\bto\b)\s*(?:RM\s*)?(\d+(?:\.\d+)?)\s*(k\b)?", re.I)
 
 
 def _check_salary(salary: str):
-    numbers = _SALARY_NUMBER.findall(salary.replace(",", ""))
-    if len(numbers) == 2 and float(numbers[0]) > float(numbers[1]):
+    reversed_range = any(bool(m[2]) == bool(m[4]) and float(m[1]) > float(m[3])
+                         for m in _SALARY_RANGE.finditer((salary or "").replace(",", "")))
+    if reversed_range:
         raise HTTPException(status_code=400, detail="Enter the salary range from low to high, e.g. RM 3,500 - 4,500.")
 
 

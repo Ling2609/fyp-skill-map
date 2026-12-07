@@ -69,7 +69,8 @@ api.interceptors.response.use(
       const reason = detail.startsWith('Your password was changed') ? 'password'
         : detail.startsWith('This account has been deactivated') ? 'deactivated' : '1'
       const unhandled = window.dispatchEvent(new CustomEvent(SESSION_EXPIRED, { detail: reason, cancelable: true }))
-      if (unhandled) window.location.href = `/login?expired=${reason}`
+      // 8 Dec (P2): the page is passed on, so Sign in can open it again (returnTo.js checks it)
+      if (unhandled) window.location.href = `/login?expired=${reason}&next=${encodeURIComponent(window.location.pathname + (window.location.search || ""))}`
     }
     return Promise.reject(error)
   }
