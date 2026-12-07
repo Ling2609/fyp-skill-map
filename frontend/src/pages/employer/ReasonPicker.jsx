@@ -2,7 +2,10 @@ import { NOTE_MAX, REASONS } from './reasons'
 
 // Reason chips for "Not selected" (optional). Picking "Other" opens a box to write the reason (required then); for a
 // preset, a short note can't be added, to keep it one tap. value: { reason, note }
-export default function ReasonPicker({ value, onChange }) {
+// 7 Dec (exploratory testing X08): full = this one applicant has every required skill, so "Missing required skills"
+// is not offered (it would contradict their own Job Detail); many = several applicants at once, where those who have
+// every required skill get no reason.
+export default function ReasonPicker({ value, onChange, full = false, name = '', many = false }) {
   const pick = (r) => onChange({ reason: value.reason === r ? null : r, note: r === 'other' ? value.note : '' })
   return (
     <div>
@@ -10,7 +13,8 @@ export default function ReasonPicker({ value, onChange }) {
       <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Reason">
         {REASONS.map(([key, label]) => (
           <button key={key} type="button" aria-pressed={value.reason === key} onClick={() => pick(key)}
-            className={`text-xs font-medium rounded-full px-3 py-1.5 border transition ${value.reason === key
+            disabled={full && key === 'missing_skills'}
+            className={`text-xs font-medium rounded-full px-3 py-1.5 border transition disabled:opacity-45 disabled:cursor-not-allowed disabled:hover:border-slate-300 ${value.reason === key
               ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-300 text-slate-700 hover:border-blue-300'}`}>
             {label}
           </button>
@@ -25,7 +29,9 @@ export default function ReasonPicker({ value, onChange }) {
             <span className="tabular-nums">{(value.note || '').length} / {NOTE_MAX}</span></p>
         </div>
       )}
-      {value.reason === 'missing_skills' && <p className="text-[11px] text-slate-500 mt-1.5">Each student sees their own missing skills.</p>}
+      {full && <p className="text-[11px] text-slate-500 mt-1.5">{name || 'This applicant'} has every required skill, so "Missing required skills" is not offered.</p>}
+      {value.reason === 'missing_skills' && <p className="text-[11px] text-slate-500 mt-1.5">Each student sees their own missing skills.{many
+        ? ' Anyone who has every required skill is sent no reason.' : ''}</p>}
     </div>
   )
 }

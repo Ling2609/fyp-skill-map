@@ -101,4 +101,13 @@ describe('Check your email', () => {
     await userEvent.type(screen.getByLabelText('6-digit code'), '123456{Enter}')
     expect(await screen.findByText('This page has expired')).toBeInTheDocument()
   })
+
+  // 7 Dec (exploratory testing X13): sending failed and no earlier code works: no "We sent" and no "cannot be used any more"
+  it('when the first email could not be sent, does not say a code was sent', () => {
+    open({ ticket: 't', verification: { ...SENT, result: 'send_failed', sent_at: null, expires_at: null }, from: 'register' })
+    expect(screen.getByText(/We could not send a code to/)).toBeInTheDocument()
+    expect(screen.queryByText(/We sent a 6-digit code/)).toBeNull()
+    expect(screen.queryByText(/cannot be used any more/)).toBeNull()
+    expect(screen.getByText(/No code has reached you yet/)).toBeInTheDocument()
+  })
 })

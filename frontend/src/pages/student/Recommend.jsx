@@ -322,12 +322,16 @@ export default function Recommend() {
   // A typed search puts jobs matching it (title, company or location; search_match 3..0 from the backend) first;
   // the chosen sort only orders jobs within each group. Without a typed search every value is 0: nothing changes.
   const titleOf = (job) => job.search_match ?? 0
+  // 7 Dec (exploratory testing X15, her pick): a job whose application has ended (Not selected, withdrawn) can't be
+  // applied for again, so it goes below the others in either sort, keeping its grey tag; one still in progress keeps
+  // its place. A typed search still comes first, so a student looking for that job finds it.
+  const endedOf = (job) => (mine[job.job_id]?.applied && ENDED.includes(mine[job.job_id]?.status) ? 1 : 0)
   const sortedJobs = sortBy === 'skills'
     // by how sure the coverage is (Wilson lower bound from the backend), so 1 of 1 doesn't beat 9 of 10 (5 Oct)
-    ? [...placeJobs].sort((a, b) => titleOf(b) - titleOf(a)
+    ? [...placeJobs].sort((a, b) => titleOf(b) - titleOf(a) || endedOf(a) - endedOf(b)
         || (b.coverage_confidence ?? 0) - (a.coverage_confidence ?? 0) || coverageOf(b) - coverageOf(a)
         || b.match_score - a.match_score)
-    : placeJobs
+    : [...placeJobs].sort((a, b) => titleOf(b) - titleOf(a) || endedOf(a) - endedOf(b))
   const visibleJobs = sortedJobs.slice(0, visibleCount)
   const hasMore = results && visibleCount < sortedJobs.length
 

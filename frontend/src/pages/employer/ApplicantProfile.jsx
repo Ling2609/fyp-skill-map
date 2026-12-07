@@ -73,7 +73,8 @@ export default function ApplicantProfile() {
             <label className="shrink-0 text-xs text-slate-500 flex flex-col gap-1">
               Status for this job
               <select value={data.application.status} disabled={status.busy === data.application.id}
-                onChange={e => status.request({ id: data.application.id, name: s.name, status: data.application.status, job_title: data.job.title }, e.target.value)}
+                onChange={e => status.request({ id: data.application.id, name: s.name, status: data.application.status, job_title: data.job.title,
+                  have: fit?.have, total: fit?.total }, e.target.value)}
                 className={`text-sm font-semibold border rounded-lg px-3 py-1.5 ${STATUS_CLS[data.application.status]}`}>
                 {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>

@@ -591,7 +591,8 @@ export default function MyApplications() {
     const prev = o.status
     api.patch(`/applications/outside/${o.id}`, { status })
       .then(res => {
-        setOutside(list => list.map(x => x.id === o.id ? res.data : x))
+        // 7 Dec (exploratory testing X10): merged, so the match chip from GET /outside (not sent by PATCH) stays
+        setOutside(list => list.map(x => x.id === o.id ? { ...x, ...res.data } : x))
         if (status === 'offer') cheer(document.getElementById(`os-${o.id}`))
         toast.show(`Status changed to ${res.data.status_label}.`, () => setStatus(res.data, prev))
       })

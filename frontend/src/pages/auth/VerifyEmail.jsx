@@ -133,12 +133,15 @@ export default function VerifyEmail() {
     : r === 'reused' ? { tone: 'info', role: 'status', text: <>Your code from <b>{clock(v.sent_at)}</b> still works, so we did not send another.</> }
     : employer ? { tone: 'info', role: 'status', text: <>After you verify, the career office reviews your company. Until it&apos;s approved, you can sign in but not post jobs.</> }
     : null
+  // 7 Dec (exploratory testing X13): sending failed and no earlier code works, so no code ever reached them: the
+  // page must not say "We sent a code" or that a code "cannot be used any more"
+  const noCode = r === 'send_failed' && !usable
   const steps = employer ? ['Account details', 'Verify email', 'Career office review'] : ['Account details', 'Verify email']
 
   return (
     <AuthShell
       title={<span ref={headRef} tabIndex={-1} className="outline-none">{fromSignIn ? 'Verify your email first' : 'Check your email'}</span>}
-      sub={<>We sent a 6-digit code to <span className="inline-flex max-w-full rounded-full bg-well px-2.5 py-0.5 font-semibold text-ink wrap-anywhere">{v.email}</span></>}
+      sub={<>{noCode ? 'We could not send a code to ' : 'We sent a 6-digit code to '}<span className="inline-flex max-w-full rounded-full bg-well px-2.5 py-0.5 font-semibold text-ink wrap-anywhere">{v.email}</span></>}
       steps={steps} step={1}
       intro={{ headline: <>One last step: <em>your email</em>.</>, story: employer ? 'e' : 's' }}
       formFirst
@@ -161,6 +164,7 @@ export default function VerifyEmail() {
         <div id="verify-times" className="mb-2 flex flex-wrap justify-between gap-x-3 text-small text-muted">
           {usable
             ? <><span>Sent at <b className="text-ink">{clock(v.sent_at)}</b></span><span>Works until <b className="text-ink">{clock(v.expires_at)}</b> ({v.minutes || 10} minutes)</span></>
+            : noCode ? <span>No code has reached you yet. Send a new one: it works for {v.minutes || 10} minutes.</span>
             : <span>This code cannot be used any more. Send a new one: it works for {v.minutes || 10} minutes.</span>}
         </div>
         {usable && (

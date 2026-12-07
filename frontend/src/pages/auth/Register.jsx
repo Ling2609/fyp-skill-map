@@ -28,6 +28,8 @@ export default function Register() {
   })
   const [accepted, setAccepted] = useState(false)     // 14 Oct: privacy notice (PDPA)
   const [errors, setErrors] = useState({})
+  // 7 Dec (exploratory testing X14): an email the server says is taken is marked on the Email box itself
+  const [takenEmail, setTakenEmail] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
@@ -158,6 +160,12 @@ export default function Register() {
     } catch (err) {
       // FastAPI sends a string for our own errors, but a list for validation (422) errors
       const detail = err.response?.data?.detail
+      if (typeof detail === 'string' && /email address is already registered/i.test(detail)) {
+        setTakenEmail(form.email.trim().toLowerCase())
+        setError('')
+        document.getElementById('reg-email')?.focus()
+        return
+      }
       setError(
         Array.isArray(detail)
           ? detail.map(d => (d.msg || '').replace(/^Value error, /, '')).join('. ')
@@ -281,7 +289,8 @@ export default function Register() {
           )}
         </div>
 
-        <Field label="Email" id="reg-email" required error={!attemptedSubmit ? '' : !form.email ? 'Enter your email address.' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Enter a full email address.' : ''}>
+        <Field label="Email" id="reg-email" required error={takenEmail && form.email.trim().toLowerCase() === takenEmail ? 'This email is already registered. Sign in, or use another email.'
+          : !attemptedSubmit ? '' : !form.email ? 'Enter your email address.' : !EMAIL_SHAPE.test(form.email.trim()) ? 'Enter a full email address.' : ''}>
           <Input
             id="reg-email" autoComplete="email" type="email"
             value={form.email}

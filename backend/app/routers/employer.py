@@ -518,15 +518,24 @@ class StatusIn(BaseModel):
     note: str | None = Field(default=None, max_length=400)
 
 
-def _change_status(a: Application, job: Job, student: User, data: "StatusIn", db: Session):
+def _change_status(a: Application, job: Job, student: User, data: "StatusIn", db: Session, strict: bool = True):
     """One status change with its event; "rejected" keeps the reason, note and (for missing skills) the student's
-    missing required skills at that moment; any other status clears them."""
+    missing required skills at that moment; any other status clears them.
+    7 Dec (exploratory testing X08): "Missing required skills" for a student who has every required skill told them a
+    reason that their own Job Detail contradicts (4 of 4, nothing to learn). One applicant: refused with a message
+    (the dialog doesn't offer it then). Several at once (strict=False): those students get no reason instead."""
     if data.status == "rejected":
         missing = None
-        if data.reason == "missing_skills":
+        reason = data.reason
+        if reason == "missing_skills":
             gap = _fit(student, job, db)
             missing = [m["job_skill"] for m in gap["missing_skills"]] if gap else []
-        set_reason(a, data.reason, data.note, missing)
+            if gap and not missing:
+                if strict:
+                    raise HTTPException(status_code=400, detail=f"{student.first_name} {student.last_name} has every "
+                                        "required skill. Choose another reason, or none.")
+                reason, missing = None, None
+        set_reason(a, reason, data.note, missing)
     else:
         clear_reason(a)
     if a.status != data.status:
@@ -565,7 +574,12 @@ def set_status(app_id: int, data: StatusIn, employer: User = Depends(require_emp
     elif a.status != data.status or data.status == "rejected":
         _change_status(a, job, student, data, db)
         db.commit()
-    return {"id": a.id, "status": a.status, "status_changed_at": a.status_changed_at, "reason": a.reason, "note": a.note}
+    # 7 Dec (X09): a decision counts as a look (first_seen), so the row's "Not viewed yet" goes at once, as the
+    # student's Viewed step already shows
+    from app.services.application_progress import first_seen
+    events = db.query(ApplicationEvent).filter(ApplicationEvent.application_id == a.id).all()
+    return {"id": a.id, "status": a.status, "status_changed_at": a.status_changed_at, "reason": a.reason, "note": a.note,
+            "opened": first_seen(a, events) is not None}
 
 
 class BulkIn(BaseModel):
@@ -592,7 +606,7 @@ def set_status_many(data: BulkIn, employer: User = Depends(require_employer), db
     else:
         one = StatusIn(status="rejected", reason=data.reason, note=data.note)
     for a, job, student in rows:
-        _change_status(a, job, student, one, db)
+        _change_status(a, job, student, one, db, strict=False)
     db.commit()
     return {"updated": len(rows)}
 

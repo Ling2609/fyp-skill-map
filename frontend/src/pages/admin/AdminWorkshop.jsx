@@ -366,8 +366,11 @@ function WorkshopEditor() {
             <textarea id="ws-note" rows={2} maxLength={300} value={note} onChange={e => setNote(e.target.value)}
               placeholder="e.g. a speaker from industry, use Power BI" className="ws-text border" />
           </div>
-          <button type="button" onClick={draft} disabled={!skills.length || !!busy || !!openState} className="head-cta h-10 px-4 text-sm mt-auto self-start disabled:opacity-45">
-            {busy === 'draft' ? <Busy>Drafting…</Busy> : p ? 'Redraft proposal' : 'Draft proposal'}</button>
+          {/* 7 Dec (exploratory testing X12): pinned to the panel's foot, so it shows on a short screen (1440x735) */}
+          <div className="ws-act">
+            <button type="button" onClick={draft} disabled={!skills.length || !!busy || !!openState} className="head-cta h-10 px-4 text-sm disabled:opacity-45">
+              {busy === 'draft' ? <Busy>Drafting…</Busy> : p ? 'Redraft proposal' : 'Draft proposal'}</button>
+          </div>
         </section>
 
         <article className="emp-tile ws-doc bg-white rounded-2xl border" aria-label="Proposal">

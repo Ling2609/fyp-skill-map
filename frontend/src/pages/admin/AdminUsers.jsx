@@ -68,6 +68,8 @@ export default function AdminUsers() {
   const [oldest, setOldest] = useState(false)
   const sorted = users && (oldest ? [...users].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)) : users)
   const [counts, setCounts] = useState(null)
+  // 7 Dec (exploratory testing X11): the header shows every account; only the filter chips follow the search
+  const [totals, setTotals] = useState(null)
   const [error, setError] = useState('')
   // 25 Oct (her review: green banners stayed): "done" messages are a short toast at the bottom that closes itself
   const toast = useToast()
@@ -103,8 +105,10 @@ export default function AdminUsers() {
   const startCounts = useLatest()
   const loadCounts = useCallback(() => {
     const isLatest = startCounts()
-    api.get(`/admin/users/counts${search ? `?q=${encodeURIComponent(search)}` : ''}`)
-      .then(res => { if (isLatest()) setCounts(res.data) }).catch(() => { if (isLatest()) setCounts(null) })
+    const get = (s) => api.get(`/admin/users/counts${s ? `?q=${encodeURIComponent(s)}` : ''}`).then(res => res.data)
+    Promise.all([get(search), search ? get('') : null])
+      .then(([found, all]) => { if (isLatest()) { setCounts(found); setTotals(all || found) } })
+      .catch(() => { if (isLatest()) setCounts(null) })
   }, [search, startCounts])
   useEffect(() => { loadCounts() }, [loadCounts])
   useEffect(() => {
@@ -186,7 +190,7 @@ export default function AdminUsers() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Users</h1>
           <p className="text-sm text-slate-500 mt-1">Approve employers, deactivate accounts that should not sign in, and delete an employer's account when they ask.</p>
           </div>
-          {counts && <HeadStats items={[[counts.students, 'Students', 'blue'], [counts.employers, 'Employers'], [counts.waiting, 'Waiting', counts.waiting ? 'todo' : '']]} />}
+          {totals && <HeadStats items={[[totals.students, 'Students', 'blue'], [totals.employers, 'Employers'], [totals.waiting, 'Waiting', totals.waiting ? 'todo' : '']]} />}
         </div>
       </PageHeader>
 

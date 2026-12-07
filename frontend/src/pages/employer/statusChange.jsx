@@ -21,7 +21,7 @@ const DONE = {
   rejected: (n) => `${n} marked Rejected. They see "Not selected" on My Applications.`,
 }
 
-// app: { id, name, status, job_title }; onSaved(id, { status, status_changed_at })
+// app: { id, name, status, job_title, have?, total? }; onSaved(id, { status, status_changed_at, opened })
 export function useStatusChange(onSaved) {
   const [ask, setAsk] = useState(null)          // { app, next }
   const [toast, setToast] = useState(null)      // { text, undo: { app, prev } | null, error }

@@ -23,7 +23,8 @@ export default function ConfirmDecision({ app, d, busy, onConfirm, onCancel, tit
           <p id="decide-text" className="text-sm text-slate-600 mt-1.5 leading-relaxed">
             {text || <>They will see <b>"{d.see}"</b> for {app.job_title} on their My Applications page straight away.{d.extra || ''}</>}
           </p>
-          {d.danger && <div className="mt-4"><ReasonPicker value={why} onChange={setWhy} /></div>}
+          {d.danger && <div className="mt-4"><ReasonPicker value={why} onChange={setWhy} many={!app}
+            full={!!app && app.total > 0 && app.have === app.total} name={app?.name} /></div>}
         </div>
         <div className="app-modal-footer shrink-0 flex flex-wrap justify-end gap-2 px-6 pb-5 pt-3 bg-white rounded-b-2xl">
           <button type="button" onClick={onCancel} disabled={busy}
