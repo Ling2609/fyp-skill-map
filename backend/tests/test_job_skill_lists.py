@@ -26,6 +26,15 @@ def test_a_such_as_list_ending_in_and_is_the_stack_so_all_are_wanted():
     items = _items(["Java", "AWS", "Docker"], quote)
     choice_groups(items, f"Requirements\nDesign, develop, test, and deploy {quote}.")
     assert _groups(items) == [["AWS"], ["Docker"], ["Java"]]
+    quote = ("reliability practices such as SLIs, SLOs, error budgets, safe deployments, rollback strategies, "
+             "capacity planning, and postmortem follow ups")                              # Grab: "and" 3 items on
+    items = _items(["SLIs", "SLOs", "Error budgets", "Safe deployments"], quote)
+    choice_groups(items, f"Requirements\nYou understand {quote}.")
+    assert _groups(items) == [["Error budgets"], ["SLIs"], ["SLOs"], ["Safe deployments"]]
+    quote = "frameworks such as React, Angular, VueJS, etc. and databases such as PostgreSQL"  # Manatal: "etc" ends it
+    items = _items(["React", "Angular", "VueJS"], quote)
+    choice_groups(items, f"Requirements\nExperience with {quote}.")
+    assert _groups(items) == [["Angular", "React", "VueJS"]]
 
 
 def test_a_such_as_list_with_or_and_an_eg_list_with_and_are_one_choice():

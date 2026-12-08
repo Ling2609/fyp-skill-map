@@ -504,6 +504,19 @@ def _list_words(quote: str) -> list[str]:
 _OPEN_END = ("or equivalent", "or similar", "or other", "or any", "or related", "or comparable")
 
 
+def _list_joiner(words: list[str], i: int) -> str:
+    """The word that joins the last item of a list going on from words[i]: "and", "or", "and/or", "etc", or ""
+    when the list has ended first (an item longer than four words is a new part of the sentence, not an item)."""
+    item = 0
+    for w in words[i:]:
+        if w in {"and", "or", "and/or", "etc"}:
+            return w
+        item = 0 if w == "," else item + 1
+        if item > 4:
+            return ""
+    return ""
+
+
 def _is_choice(words: list[str], run: list[tuple], starts: set[int] = frozenset()) -> bool:
     """A choice, and the whole list: a run that is only part of a longer list ("Docker, Azure, React or vector
     databases" with Docker and Azure not among the skills) is left alone, never half-grouped."""
@@ -517,9 +530,13 @@ def _is_choice(words: list[str], run: list[tuple], starts: set[int] = frozenset(
     # cues ("one or more", "any of", "either") say "examples / any one" outright, so they still group an "and" list.
     if "and" in gaps and (not cue or (found.group(1) == "such as" and not {"or", "and/or"} & set(gaps))):
         return False                                    # "Jira and Confluence": all wanted
+    # The list can go on past the saved skills before it ends in "and": Experian "such as Java, ..., Gradle, and
+    # related tools"; Grab "such as SLIs, SLOs, error budgets, safe deployments, rollback strategies, capacity
+    # planning, and postmortem follow ups" (8 Dec server dry run, the "and" three items on). Follow the list
+    # comma by comma to the word that joins its last item; a long stretch with no comma means the list has ended.
     if cue and found.group(1) == "such as" and not {"or", "and/or"} & set(gaps) \
-            and [w for w in words[run[-1][1] + 1:run[-1][1] + 3] if w != ","][:1] == ["and"]:
-        return False                                    # Experian: "such as Java, ..., Gradle, and related tools"
+            and _list_joiner(words, run[-1][1] + 1) == "and":
+        return False
     if not cue and before[-1:] == ["including"]:         # "one or more languages, including Go, Python"
         cue = bool(_COUNT_CHOICE.search(" ".join(words[max(0, run[0][0] - 9):run[0][0]])))
     after = " ".join(w for w in words[run[-1][1] + 1:run[-1][1] + 4] if w != ",")
