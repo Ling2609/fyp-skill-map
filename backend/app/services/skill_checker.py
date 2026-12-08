@@ -103,22 +103,22 @@ def _post_json(url: str, key: str, body: dict, name: str) -> dict:
     return r.json()
 
 
-def ask_cohere(prompt: str) -> dict:
+def ask_cohere(prompt: str, model_name: str | None = None) -> dict:
     from app.config import settings
     if not settings.cohere_api_key:
         raise RuntimeError("COHERE_API_KEY is not set in backend/.env")
     data = _post_json(COHERE_URL, settings.cohere_api_key, {
-        "model": model(), "temperature": 0, "max_tokens": 8000, "response_format": {"type": "json_object"},
+        "model": model_name or model(), "temperature": 0, "max_tokens": 8000, "response_format": {"type": "json_object"},
         "messages": [{"role": "user", "content": prompt}]}, "Cohere")
     parts = (data.get("message") or {}).get("content") or []
     return json.loads(next((p.get("text") for p in parts if p.get("type", "text") == "text"), "") or "{}")
 
 
-def ask_groq(prompt: str) -> dict:
+def ask_groq(prompt: str, model_name: str | None = None) -> dict:
     from groq import Groq
     from app.config import settings
     r = Groq(api_key=settings.groq_api_key).chat.completions.create(
-        model=model(), temperature=0, max_completion_tokens=8192,
+        model=model_name or model(), temperature=0, max_completion_tokens=8192,
         response_format={"type": "json_object"}, messages=[{"role": "user", "content": prompt}])
     return json.loads(r.choices[0].message.content or "{}")
 
@@ -175,3 +175,71 @@ def check_skills(title: str, ad_text: str, skills: list[dict], ask=ask) -> tuple
             seen.add(n.lower())
             names.append(n)
     return names, log
+
+
+# ── Category check in the app (8 Dec) ─────────────────────────────────────────────────────────────────────────────
+# The keep / drop checker above failed its gate (11 Oct, scores_checked.txt): of its 77 drops, 17 were real skills, all
+# in categories that need judgement (business area, "generic", task, role: Banking, KYC, Typography, Kotlin). Its drops
+# for "spoken language" (2) and "quality of a system" (10) were wrong once (Data integrity), and its "soft skill" drops
+# were all soft skills. So the app asks a narrower question: which items fall in one of four plain categories, and acts
+# only on those. Everything else stays, whatever the model thinks of it. No word list: the model reads each name with
+# its quote, so a word that is a skill in one ad ("Security") and not in another is judged where it stands.
+# Input = title + names + quotes (not the whole ad): ~10x fewer tokens, so the free tier covers a daily fetch.
+CATEGORY_PROMPT = """You check names that another model extracted from a job ad as skills. Each comes with the ad's own
+words. Find ONLY the names that are one of these four things:
+
+- "spoken_language": a human language the person speaks or writes (English, Mandarin, Bahasa Malaysia). A programming
+  language is NOT a spoken language.
+- "system_quality": a property a system or product should have, named on its own (latency, cost, scalability,
+  reliability, speed, correctness, uptime). NOT a skill or practice about it ("performance tuning", "security",
+  "observability", "high availability design", "error handling").
+- "device": a physical object used at work, named on its own (laptop, printer, phone, scanner). NOT the skill of
+  supporting or configuring it ("printer support", "desktop support"), and NOT network equipment in an IT job
+  (routers, switches, firewalls).
+- "soft_skill": a personal or interpersonal ability (communication, teamwork, analytical thinking, problem solving,
+  time management, leadership). NOT a technical method ("troubleshooting", "debugging", "root cause analysis").
+
+When unsure, leave the name out. Most names are real skills: leave them out. Never judge whether a skill is important
+or required; only whether it is one of the four things above.
+
+Return only JSON: {{"found": [{{"id": 1, "category": "spoken_language|system_quality|device|soft_skill",
+"reason": "at most 8 words"}}]}} ({{"found": []}} when none).
+
+Job title: {title}
+
+Names (id. name -- the ad's words):
+{skills}"""
+
+CATEGORIES = ("spoken_language", "system_quality", "device", "soft_skill")
+# 8 Dec measurement (docs/evidence/job_skill_extraction/category_check.json + 40 saved jobs outside the 30): the
+# soft_skill calls were right every time; the device calls were mostly wrong (LiDAR, GNSS, RTU, HMI are real skills)
+# and the system_quality calls were mixed (QoS). So the app ACTS only on these two, and only by moving a "hard" name
+# to soft: nothing is ever dropped. Devices and system qualities stay with the fixed tidy rules (job_skill_tidy 1b/1c).
+SOFT_CATEGORIES = ("soft_skill", "spoken_language")
+
+
+def categorise(title: str, skills: list[dict], ask=ask) -> dict[int, dict]:
+    """skills: [{"skill", "quote"}]. Returns {index (0-based): {"category", "reason"}} for the names the model puts in
+    one of CATEGORIES; answers naming any other category or an unknown id are ignored."""
+    if not skills:
+        return {}
+    listed = "\n".join(f"{i}. {s['skill']} -- \"{(s.get('quote') or '').strip()[:200]}\""
+                       for i, s in enumerate(skills, 1))
+    answer = ask(CATEGORY_PROMPT.format(title=title, skills=listed))
+    out = {}
+    for d in answer.get("found", []) if isinstance(answer, dict) else []:
+        try:
+            i = int(d.get("id")) - 1
+        except (TypeError, ValueError):
+            continue
+        cat = str(d.get("category") or "").strip().lower()
+        if 0 <= i < len(skills) and cat in CATEGORIES:
+            out[i] = {"category": cat, "reason": " ".join(str(d.get("reason") or "").split())}
+    return out
+
+
+def app_ask(provider_name: str):
+    """The ask function for the app's category check, by provider ("groq" or "cohere"), with that provider's model
+    (CHECKER_MODELS), whatever CHECKER_PROVIDER says for the evaluation script."""
+    call = {"groq": ask_groq, "cohere": ask_cohere}[provider_name]
+    return lambda prompt: call(prompt, CHECKER_MODELS[provider_name])

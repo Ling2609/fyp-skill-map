@@ -1,0 +1,72 @@
+"""How a job ad's lists and level words become requirements (8 Dec, Mintel "Software Engineer (Agentic AI)" on the
+live site showed 40 required skills). Rule 3 in app/services/job_skill_tidy.py: examples after "such as" are one
+either-or requirement even when the list ends in "and"; "A or B, together with ..." is one choice. Rule 2c: "is
+particularly valuable" in the quote, or "or a willingness to" in the sentence, makes a skill nice to have."""
+from app.services.job_skill_tidy import choice_groups, optional_levels
+
+
+def _items(names, quote, level="required"):
+    return [{"skill": n, "evidence_quote": quote, "type": "hard", "level": level} for n in names]
+
+
+def _groups(items):
+    out = {}
+    for it in items:
+        out.setdefault(it.get("alternative_group") or it["skill"], []).append(it["skill"])
+    return sorted(sorted(v) for v in out.values())
+
+
+def test_examples_after_such_as_are_one_requirement_even_with_and():
+    quote = "an understanding of concepts such as prompting, tool use, retrieval, structured outputs, agents, and LLM orchestration"
+    items = _items(["Prompting", "Tool use", "Retrieval", "Structured outputs", "Agents", "LLM orchestration"], quote)
+    choice_groups(items, f"Requirements\nHands-on experience with LLMs, with {quote}.")
+    assert _groups(items) == [["Agents", "LLM orchestration", "Prompting", "Retrieval", "Structured outputs", "Tool use"]]
+
+
+def test_a_list_joined_by_and_without_such_as_stays_all_wanted():
+    quote = "together with SQL, APIs, authentication, and system integrations"
+    items = _items(["SQL", "APIs", "Authentication", "System integration"], quote)
+    choice_groups(items, f"Requirements\nGood backend skills, {quote}.")
+    assert _groups(items) == [["APIs"], ["Authentication"], ["SQL"], ["System integration"]]
+
+
+def test_or_before_the_last_item_closes_the_list():
+    ad = "Requirements\nBackend development using Python and technologies such as FastAPI or Django, together with SQL, APIs."
+    items = _items(["Python"], "backend development using Python") + \
+        _items(["FastAPI", "Django"], "technologies such as FastAPI or Django") + _items(["SQL"], "together with SQL")
+    choice_groups(items, ad)
+    assert _groups(items) == [["Django", "FastAPI"], ["Python"], ["SQL"]]
+
+
+def test_a_name_is_placed_where_all_its_words_stand():
+    quote = ("Experience with LLM evaluation, or a strong understanding of evaluation approaches, including concepts such "
+             "as evaluation datasets, quality metrics, deterministic evaluation, human evaluation")
+    items = _items(["Evaluation datasets", "Quality metrics", "Deterministic evaluation", "Human evaluation"], quote)
+    choice_groups(items, f"Requirements\n{quote}.")
+    assert len(_groups(items)) == 1
+
+
+def test_welcome_not_needed_becomes_preferred():
+    ad = ("Requirements\nExposure to DevOps. Hands-on AWS experience is particularly valuable.\n"
+          "Experience with, or a willingness to work across, frontend technologies such as React and TypeScript.\n"
+          "Python is required; Docker is a plus.")
+    items = (_items(["AWS"], "Hands-on AWS experience is particularly valuable")
+             + _items(["React", "TypeScript"], "frontend technologies such as React and TypeScript")
+             + _items(["DevOps"], "Exposure to DevOps") + _items(["Python"], "Python is required"))
+    assert optional_levels(items, ad) == 3
+    level = {it["skill"]: it["level"] for it in items}
+    assert level == {"AWS": "preferred", "React": "preferred", "TypeScript": "preferred", "DevOps": "required",
+                     "Python": "required"}       # a cue for another skill in the same sentence never moves Python
+
+
+def test_a_plus_for_another_item_does_not_move_this_skill():
+    """The 8 Dec dry run on 844 jobs: the cue belonged to the item in brackets, not to the skill."""
+    cases = [("JavaScript", "Experience with Javascript (Typescript is a plus)"),
+             ("SQL", "Databases: Basic knowledge of SQL (Oracle exposure is an advantage)"),
+             ("English", "Ability to communicate in English, Mandarin is a plus, given the need"),
+             ("JUnit", "Testing: JUnit, Mockito (plus integration testing is a bonus)")]
+    for skill, quote in cases:
+        items = _items([skill], quote)
+        assert optional_levels(items, f"Requirements\n{quote}.") == 0, skill
+    items = _items(["TypeScript"], "Experience with Javascript (Typescript is a plus)")
+    assert optional_levels(items, "Requirements\nExperience with Javascript (Typescript is a plus).") == 1

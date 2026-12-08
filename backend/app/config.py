@@ -16,6 +16,11 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     mistral_api_key: str = ""   # skill checker option (app/services/skill_checker.py), Mistral's free API tier
     cohere_api_key: str = ""    # skill checker (app/services/skill_checker.py), Cohere trial key
+    # 8 Dec: AI check on extracted job skills: soft skills and spoken languages saved as "hard" are moved to soft, nothing
+    # is dropped (app/services/job_skill_store.soft_skill_check; measured in docs/evidence/job_skill_extraction/
+    # category_check_result.txt). "groq" or "cohere"; empty = off
+    # (the word rules in job_skill_tidy.py still run). Off in tests, so they never call a model.
+    non_skill_check: str = ""
     jsearch_key: str = ""   # RapidAPI key for JSearch (live jobs)
     # MongoDB: chatbot conversations (app/mongo.py). Defaults match a local install; override in backend/.env
     mongodb_url: str = "mongodb://localhost:27017"

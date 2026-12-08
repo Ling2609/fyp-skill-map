@@ -100,7 +100,8 @@ function MessageBubble({ msg, onDownload, downloading, onChoose }) {
         {isUser
           ? <p className="text-sm text-white leading-relaxed">{msg.content}</p>
           : <>
-              {msg.plan && <PlanTrail plan={msg.plan} />}
+              {/* 8 Dec (her test): only above a plan; a short answer ("what is CrewAI?") had the bar too */}
+              {msg.plan && isPlan(msg) && <PlanTrail plan={msg.plan} />}
               <ChatMarkdown plan={/^#{1,4}\s*Learning plan:/i.test(msg.content)}>{msg.content}</ChatMarkdown>
             </>
         }

@@ -1,7 +1,7 @@
 """Words the AI reads from a job ad that are not skills, dropped before the job is saved (rules 1b and 1c in
 app/services/job_skill_tidy.py): a device on its own ("Laptop", "Printer"; exploratory testing round 3, 7 Dec) and a
 quality of a system on its own ("Latency", "Cost"; found in the live smoke test, 8 Dec)."""
-from app.services.job_skill_store import check_job_skills
+from app.services.job_skill_store import check_job_skills, soft_skill_check
 from app.services.job_skill_tidy import is_device, is_quality
 
 
@@ -32,3 +32,34 @@ def test_a_quality_of_a_system_is_not_a_skill():
     assert sorted(k["skill"] for k in checked.kept) == ["Error Handling", "Observability", "Security"]
     assert {r["skill"] for r in checked.rejected} >= {"Reliability", "Latency", "Cost"}
     assert checked.tidy["quality"] == 3
+
+
+def test_soft_skills_saved_as_hard_move_to_soft_and_nothing_is_dropped():
+    """8 Dec: the AI check (soft_skill_check) only moves a "hard" soft skill or spoken language to soft; its other
+    answers (device, quality) are ignored, because measured on saved jobs they named real skills (LiDAR, RTU, QoS)."""
+    kept = [{"skill": "Python", "evidence_quote": "Python", "type": "hard"},
+            {"skill": "Analytical skills", "evidence_quote": "strong analytical skills", "type": "hard"},
+            {"skill": "Mandarin", "evidence_quote": "Mandarin will be an advantage", "type": "hard"},
+            {"skill": "LiDAR", "evidence_quote": "LiDAR, cameras", "type": "hard"},
+            {"skill": "Teamwork", "evidence_quote": "team player", "type": "soft"}]
+    seen = []
+
+    def ask(prompt):
+        seen.append(prompt)
+        return {"found": [{"id": 2, "category": "soft_skill", "reason": "a way of thinking"},
+                          {"id": 3, "category": "spoken_language", "reason": "a language"},
+                          {"id": 4, "category": "device", "reason": "sensor"}]}
+    out, counts = soft_skill_check("Data Engineer", kept, ask=ask)
+    assert [k["type"] for k in out] == ["hard", "soft", "soft", "hard", "soft"]
+    assert [k["skill"] for k in out] == [k["skill"] for k in kept]
+    assert counts == {"to_soft": 2}
+    assert "Teamwork" not in seen[0]                 # soft already: not sent
+
+
+def test_the_soft_skill_check_never_costs_a_job_its_skills():
+    kept = [{"skill": "SQL", "evidence_quote": "SQL", "type": "hard"}]
+
+    def broken(prompt):
+        raise TimeoutError("Groq down")
+    assert soft_skill_check("Analyst", kept, ask=broken) == (kept, {"skipped": 1})
+    assert soft_skill_check("Analyst", kept) == (kept, {})            # NON_SKILL_CHECK empty: off

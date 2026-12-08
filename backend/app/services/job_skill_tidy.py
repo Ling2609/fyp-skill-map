@@ -136,6 +136,19 @@ def _initials(name: str) -> str:
     return "".join(p[0] for p in parts) if len(parts) >= 2 else ""
 
 
+def _whole_at(name: str, words: list[str]) -> int | None:
+    """First index where every word of the name stands in order ("human evaluation" in "... human evaluation ,"), or
+    None. 8 Dec (Mintel): a list of "evaluation datasets, ..., human evaluation" in a sentence that starts "Experience
+    with LLM evaluation" was placed at that first "evaluation", so the list looked broken and was not grouped."""
+    toks = [t for t in _tokens(name) if t not in STOP]
+    if len(toks) < 2:
+        return None
+    for i in range(len(words) - len(toks) + 1):
+        if all(_word_hits(t, words[i + k]) for k, t in enumerate(toks)):
+            return i
+    return None
+
+
 def _positions(name: str, words: list[str]) -> list[int]:
     """Indexes of quote words that name the skill (any significant token, or its initials)."""
     sig, ini = _significant(name), _initials(name)
@@ -345,6 +358,50 @@ def cue_levels(items: list[dict], ad_text: str) -> int:
     return changed
 
 
+# ── rule 2c (8 Dec, Mintel, live) ───────────────────────────────────────────────────────────────────
+# "required" when the ad's own words make it optional: "Hands-on AWS experience is particularly valuable" and
+# "Experience with, or a willingness to work across, frontend technologies such as React and TypeScript" were saved
+# as required, so React, TypeScript and AWS counted against a student's match. Narrow on purpose (sentence cues were
+# wrong on mixed sentences, rule 2b): "valuable / a plus / an advantage" only inside the quote itself, and "or a
+# willingness to" (experience OR willingness = not a must) in its sentence.
+_OPTIONAL_QUOTE = re.compile(r"\b(?:is|are|would be) (?:particularly |especially |highly |very |extremely )?"
+                             r"(?:valuable|a plus|a bonus|an? (?:\w+ )?advantage|advantageous|desirable)\b")
+_OPTIONAL_SENTENCE = re.compile(r"\bor (?:a |the |show )?willing(?:ness)? to\b")
+
+
+def _cue_is_about(skill: str, quote: str) -> bool:
+    """The "welcome" words follow this skill's own name in the same short clause: "Hands-on AWS experience is
+    particularly valuable" (AWS). Not when they belong to another item: "Javascript (Typescript is a plus)",
+    "SQL (Oracle exposure is an advantage)", "English, Mandarin is a plus" (the dry run on 844 jobs, 8 Dec)."""
+    q = " ".join((quote or "").lower().split())        # not normalise_text: it drops the brackets and commas we need
+    m = _OPTIONAL_QUOTE.search(q)
+    if not m:
+        return False
+    words = q[:m.start()].split()
+    sig = _significant(skill)
+    last = max((i for i, w in enumerate(words) if any(_word_hits(t, w.strip("(),;:.")) for t in sig)), default=None)
+    if last is None or re.search(r"[),;:.]$", words[last]):
+        return False
+    between = words[last + 1:]
+    return len(between) <= 4 and not any(re.search(r"[(),;:]", w) for w in between)
+
+
+def optional_levels(items: list[dict], ad_text: str) -> int:
+    """required -> preferred when the ad says the skill is welcome, not needed (in place). Returns how many changed."""
+    changed = 0
+    for it in items:
+        if it.get("level") != "required":
+            continue
+        quote = it.get("evidence_quote", "")
+        where = locate(ad_text, quote) if ad_text else None
+        if _cue_is_about(it["skill"], quote) or (where and _OPTIONAL_SENTENCE.search(normalise_text(where[1]))):
+            it["level"] = "preferred"
+            it["level_conflict"] = False
+            it["tidy"] = "required -> preferred (the ad says it is welcome, not needed)"
+            changed += 1
+    return changed
+
+
 # ── rule 3 ────────────────────────────────────────────────────────────────────────────────────────
 def choice_groups(items: list[dict], ad_text: str = "") -> int:
     """Group skills listed as options/examples in one quote (in place). Returns how many skills were grouped.
@@ -364,9 +421,13 @@ def choice_groups(items: list[dict], ad_text: str = "") -> int:
         for m in members:
             pos = _positions(m["skill"], words)
             if pos and m["skill"].strip().lower() not in {s.lower() for s in spans}:
-                start = end = min(pos)              # first place it is named (a word can recur: "Power BI ... Power Apps")
-                while end + 1 in pos:
-                    end += 1
+                whole = _whole_at(m["skill"], words)
+                if whole is not None:               # where the whole name stands, not a lone word of it earlier
+                    start, end = whole, whole + len([t for t in _tokens(m["skill"]) if t not in STOP]) - 1
+                else:
+                    start = end = min(pos)          # first place it is named (a word can recur: "Power BI ... Power Apps")
+                    while end + 1 in pos:
+                        end += 1
                 name_words = set(_tokens(m["skill"]))   # widen over the name's other words: "data analytics"
                 while start > 0 and any(_word_hits(t, words[start - 1]) for t in name_words):
                     start -= 1
@@ -434,22 +495,29 @@ def _is_choice(words: list[str], run: list[tuple], starts: set[int] = frozenset(
     """A choice, and the whole list: a run that is only part of a longer list ("Docker, Azure, React or vector
     databases" with Docker and Azure not among the skills) is left alone, never half-grouped."""
     gaps = [g for prev, cur in zip(run, run[1:]) for g in words[prev[1] + 1:cur[0]]]
-    if "and" in gaps:
-        return False                                    # "Jira and Confluence": all wanted
     before = words[max(0, run[0][0] - 5):run[0][0]]
     cue = bool(_EXPLICIT_CHOICE.search(" ".join(w for w in before if w != ",")))
+    # 8 Dec (Mintel, live): "concepts such as prompting, tool use, retrieval, structured outputs, agents, and LLM
+    # orchestration" came back as 6 required skills. Right after "such as" / "e.g." the list gives examples even when
+    # it ends in "and" (the reason in the module notes), so "and" splits it only without that cue.
+    if "and" in gaps and not cue:
+        return False                                    # "Jira and Confluence": all wanted
     if not cue and before[-1:] == ["including"]:         # "one or more languages, including Go, Python"
         cue = bool(_COUNT_CHOICE.search(" ".join(words[max(0, run[0][0] - 9):run[0][0]])))
     after = " ".join(w for w in words[run[-1][1] + 1:run[-1][1] + 4] if w != ",")
     open_end = after.startswith(_OPEN_END)
+    # "or" before the last item closes an English list ("A, B or C"), so a comma after it starts a new part of the
+    # sentence: "such as FastAPI or Django, together with SQL" (Mintel) was two required skills, not one choice.
+    # After "such as", every item in the run is an example, so a run that is part of a longer list is grouped too.
+    closed = bool(run[1:]) and any(g in {"or", "and/or"} for g in words[run[-2][1] + 1:run[-1][0]])
     if before[-1:] == [","] and not cue:
         return False                                    # the list starts earlier, with items we don't have
-    if words[run[-1][1] + 1:run[-1][1] + 2] == [","] and not open_end:
+    if words[run[-1][1] + 1:run[-1][1] + 2] == [","] and not (open_end or closed or cue):
         return False                                    # the list goes on after the run
-    if after.startswith(("or ", "and/or ")) and not open_end:
+    if after.startswith(("or ", "and/or ")) and not (open_end or cue):
         return False                                    # "... or Kafka" with Kafka not among the skills
     nxt = run[-1][1] + 2                                # the word after "and"
-    if after.startswith("and ") and nxt not in starts:
+    if after.startswith("and ") and nxt not in starts and not cue:
         return False                                    # "SFC, ERP and local applications": all of them
     return "or" in gaps or "and/or" in gaps or cue or open_end
 

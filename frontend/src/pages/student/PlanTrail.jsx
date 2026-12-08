@@ -21,9 +21,13 @@ export default function PlanTrail({ plan }) {
     )
   }
   if (!plan?.dots?.length) return null
-  const have = plan.dots.filter(d => d.have).length
+  // 8 Dec (her test, Mintel): the dots stop at 14, so counting them said "14 of 40 ... Nothing is missing" when the
+  // student had 19 and lacked 21. The counts come from the gap itself; the names only when the dots list them all.
+  const have = plan.have ?? plan.dots.filter(d => d.have).length
   const of = plan.of ?? plan.dots.length
-  const missing = plan.dots.filter(d => !d.have).map(d => d.name)
+  const listed = plan.dots.filter(d => !d.have).map(d => d.name)
+  const missingCount = Math.max(of - have, 0)
+  const missing = listed.length === missingCount ? listed : []
   const share = of ? have / of : 0
   return (
     <div className="plan-trail">
@@ -38,7 +42,8 @@ export default function PlanTrail({ plan }) {
       </div>
       <p className="sr-only">
         {have} of {of} of this ad's skills are already on your profile.
-        {missing.length ? ` Still missing: ${missing.join(', ')}.` : ' Nothing is missing for this ad.'}
+        {missing.length ? ` Still missing: ${missing.join(', ')}.`
+          : missingCount ? ` ${missingCount} still missing.` : ' Nothing is missing for this ad.'}
       </p>
     </div>
   )

@@ -419,7 +419,7 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
                         groq_limit = True
                         break
                     raise
-                checked = check_job_skills(mentions, desc)
+                checked = check_job_skills(mentions, desc, title)
                 stats["rejected"] += len(checked.rejected)
                 # 14 Oct: what the AI proposed and what the checks kept / rejected, kept in MongoDB for the evaluation
                 record("job_ad", source=job_ref, model=extractor.model, prompt_version=JOB_EVIDENCE_VERSION,

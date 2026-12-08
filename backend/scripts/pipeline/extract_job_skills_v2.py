@@ -185,7 +185,7 @@ def main():
                               f"command again tomorrow, it carries on where it stopped.")
                         break
                     raise
-                checked = check_job_skills(items, text)      # one entry per skill, strongest level (F25)
+                checked = check_job_skills(items, text, job.job_title)      # one entry per skill, strongest level (F25)
                 totals["ads"] += 1                            # extractions done (the run may stop at the daily limit)
                 kept, rejected = checked.kept, checked.rejected
                 totals["mentions"] += checked.mentions

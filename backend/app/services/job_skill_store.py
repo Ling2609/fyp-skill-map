@@ -16,7 +16,8 @@ from dataclasses import dataclass, field
 from app.models.job import JobSkill
 from app.services.evidence import merge_mentions, verify_skills
 from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_devices, drop_qualities, drop_unnamed,
-                                           duty_levels, is_device, is_quality, merge_descriptor_names, names_skill)
+                                           duty_levels, is_device, is_quality, merge_descriptor_names, names_skill,
+                                           optional_levels)
 from app.services.skill_names import canonical_key
 
 MIN_HARD = 3      # fewer hard skills = the extraction failed or the ad says almost nothing: don't save
@@ -46,7 +47,8 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
     items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer" (7 Dec)
     items, qualities = drop_qualities(items)  # rule 1c: "Latency", "Cost" (8 Dec)
     unnamed += devices + qualities
-    changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "cue": cue_levels(items, ad_text),
+    changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "optional": optional_levels(items, ad_text),
+               "cue": cue_levels(items, ad_text),
                "grouped": choice_groups(items, ad_text)}
     one_each = merge_mentions(items, key=skill_key)
     # merge_mentions drops a group when one member is also asked for on its own ("Java" + "e.g. Python, Java, C#"
@@ -66,10 +68,14 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
     return kept, unnamed, changes
 
 
-def check_job_skills(mentions: list[dict], ad_text: str) -> CheckedSkills:
-    """Quote check, group check, tidy and merge. A skill counts as rejected only if none of its mentions is kept."""
+def check_job_skills(mentions: list[dict], ad_text: str, title: str | None = None) -> CheckedSkills:
+    """Quote check, group check, tidy and merge. A skill counts as rejected only if none of its mentions is kept.
+    With the job title (and NON_SKILL_CHECK set), soft skills saved as "hard" are then moved to soft (soft_skill_check)."""
     kept_mentions, rejected_mentions = verify_skills(mentions, ad_text)
     kept, unnamed, changes = tidy_skills(kept_mentions, ad_text)
+    if title is not None:
+        kept, soft = soft_skill_check(title, kept)
+        changes.update(soft)
     rejected_mentions += unnamed
     kept_keys = {skill_key(m["skill"]) for m in kept_mentions if names_skill(m) and not is_device(m["skill"])
                  and not (m.get("type") != "soft" and is_quality(m["skill"]))}
@@ -96,3 +102,33 @@ def replace_job_skills(db, job, kept: list[dict], version: str) -> int:
     rows = job_skill_rows(job, kept, version)
     db.add_all(rows)
     return len(rows)
+
+
+def soft_skill_check(title: str, kept: list[dict], ask=None) -> tuple[list[dict], dict]:
+    """Second check on kept skills (8 Dec; app/services/skill_checker.categorise): a model reads each name with its
+    quote; a soft skill or a spoken language saved as "hard" (e.g. "Analytical skills", "Mandarin") becomes "soft", so
+    it is shown with the soft skills and not scored or offered as a skill to learn. Nothing is dropped. Off
+    (settings.non_skill_check empty, no ask given) or any failure = the skills unchanged, so a fetch never stops.
+    Returns (kept, counts)."""
+    from app.config import settings
+    from app.services import skill_checker
+    if ask is None:
+        if not settings.non_skill_check:
+            return kept, {}
+        ask = skill_checker.app_ask(settings.non_skill_check)
+    hard = [i for i, k in enumerate(kept) if k.get("type") != "soft"]
+    if not hard:
+        return kept, {}
+    try:
+        found = skill_checker.categorise(title, [{"skill": kept[i]["skill"], "quote": kept[i].get("evidence_quote", "")}
+                                                 for i in hard], ask=ask)
+    except Exception as e:                                       # noqa: BLE001 — the check must never cost a job its skills
+        print(f"[soft-skill check] skipped: {type(e).__name__}: {e}")
+        return kept, {"skipped": 1}
+    out, moved = list(kept), 0
+    for j, f in found.items():
+        if f["category"] in skill_checker.SOFT_CATEGORIES:
+            i = hard[j]
+            out[i] = {**kept[i], "type": "soft", "tidy": f"hard -> soft ({f['category'].replace('_', ' ')}: {f['reason']})"}
+            moved += 1
+    return out, {"to_soft": moved} if moved else {}

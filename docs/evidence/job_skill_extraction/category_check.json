@@ -1,0 +1,207 @@
+{
+ "live_aff472a6bd39f9ae": {
+  "title": "VMWare Admin (Windows)",
+  "found": [
+   {
+    "skill": "Analytical",
+    "quote": "Strong analytical, troubleshooting and problem solving skills",
+    "category": "soft_skill",
+    "reason": "analytical thinking"
+   }
+  ]
+ },
+ "live_fa6a8ad82db6e431": {
+  "title": "Autonomous Driving, Robotics & Physical AI Engineer",
+  "found": [
+   {
+    "skill": "LiDAR",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders",
+    "category": "device",
+    "reason": "LiDAR sensor device"
+   },
+   {
+    "skill": "Cameras",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders",
+    "category": "device",
+    "reason": "Camera sensor device"
+   },
+   {
+    "skill": "GNSS",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders",
+    "category": "device",
+    "reason": "GNSS navigation device"
+   },
+   {
+    "skill": "IMU",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders",
+    "category": "device",
+    "reason": "IMU inertial device"
+   },
+   {
+    "skill": "Encoders",
+    "quote": "Integrate and calibrate LiDAR, cameras, GNSS, IMUs, encoders",
+    "category": "device",
+    "reason": "Encoder motor device"
+   }
+  ]
+ },
+ "live_7fdb8e26f07560f7": {
+  "title": "Senior Android Platform Engineer",
+  "found": []
+ },
+ "live_bcc0de4d2d69a8e6": {
+  "title": "SAP Basis Consultant",
+  "found": []
+ },
+ "live_9ac6e5a328f45fb8": {
+  "title": "Data Engineer (Regional Role)",
+  "found": [
+   {
+    "skill": "Mandarin",
+    "quote": "Mandarin proficiency",
+    "category": "spoken_language",
+    "reason": "Mandarin proficiency"
+   }
+  ]
+ },
+ "live_80d6f269f676b931": {
+  "title": "Data Engineer",
+  "found": []
+ },
+ "live_319eb8479a356b7d": {
+  "title": "UI/UX Analyst",
+  "found": []
+ },
+ "live_ad730103a35257d4": {
+  "title": "Data Engineering & Integration Operations Manager",
+  "found": []
+ },
+ "live_a3f1ad0df4156bd7": {
+  "title": "SAP Implementation Consultant/Lead (KUL)",
+  "found": [
+   {
+    "skill": "Analytical skills",
+    "quote": "Strong analytical and problem-solving skills",
+    "category": "soft_skill",
+    "reason": "analytical skills"
+   }
+  ]
+ },
+ "live_ec0c6a5aa725ffa0": {
+  "title": "Senior Business Analyst",
+  "found": []
+ },
+ "live_5d1161b174527a2d": {
+  "title": "Technical Consulting Engineer, Networking (Japanese Speaker)",
+  "found": [
+   {
+    "skill": "Japanese",
+    "quote": "Proficient Japanese speaker",
+    "category": "spoken_language",
+    "reason": "Proficient Japanese speaker"
+   }
+  ]
+ },
+ "live_64c8c310a608d5e7": {
+  "title": "Software Engineer - Core Banking",
+  "found": []
+ },
+ "live_e62712dd30350df3": {
+  "title": "Senior UI/UX Design Expert",
+  "found": []
+ },
+ "live_e40ae1cf3c0026f3": {
+  "title": "Senior Software QA Engineer (Automation)",
+  "found": []
+ },
+ "live_eca71c72e724fbb4": {
+  "title": "Cybersecurity Consultant - Penetration Testing",
+  "found": []
+ },
+ "live_4aef39a395a09b3c": {
+  "title": "Back End Developer",
+  "found": []
+ },
+ "live_2ec2feca24d1a38b": {
+  "title": "Senior Specialist, Software Quality Assurance",
+  "found": []
+ },
+ "live_67e5d581c8e82b12": {
+  "title": "IT Operations Analyst",
+  "found": []
+ },
+ "live_d28433cc84f332be": {
+  "title": "Senior Executive, IT (Contract)",
+  "found": [
+   {
+    "skill": "Printers",
+    "quote": "support for office printers, meeting room systems, AV equipment",
+    "category": "device",
+    "reason": "physical object used at work"
+   },
+   {
+    "skill": "AV equipment",
+    "quote": "support for office printers, meeting room systems, AV equipment",
+    "category": "device",
+    "reason": "physical object used at work"
+   }
+  ]
+ },
+ "live_ca39fceedf53e6f6": {
+  "title": "Network Engineer",
+  "found": []
+ },
+ "live_a92c87273c2955a9": {
+  "title": "Cybersecurity SOC",
+  "found": []
+ },
+ "live_f94d7e50bcca80e3": {
+  "title": "Network Support Engineer",
+  "found": []
+ },
+ "live_143b3f50af14b124": {
+  "title": "Software Engineering & AI Internships",
+  "found": []
+ },
+ "live_2ea7c3f21a77d6d9": {
+  "title": "AI/ML, GenAI Intern",
+  "found": []
+ },
+ "live_050af1c8591bfa5e": {
+  "title": "Backend Developer",
+  "found": []
+ },
+ "live_b9cbf9ab9987a49a": {
+  "title": "Service Desk Specialist I",
+  "found": []
+ },
+ "live_471d55a57402522b": {
+  "title": "Business Architect / Business Analyst, Technology Solutions (Cards)",
+  "found": []
+ },
+ "live_2dfd1835617b539e": {
+  "title": "Software Project Manager",
+  "found": []
+ },
+ "live_a5d058f47165ecb8": {
+  "title": "Software Engineer",
+  "found": []
+ },
+ "live_94383f47e31bbf09": {
+  "title": "Full-Stack Engineer",
+  "found": [
+   {
+    "skill": "Data Kiosk",
+    "quote": "Data Kiosk",
+    "category": "device",
+    "reason": "Data Kiosk device"
+   },
+   {
+    "skill": "MCP servers",
+    "quote": "Experience with MCP servers or building AI-powered developer tooling",
+    "category": "device",
+    "reason": "MCP servers device"
+   }
+  ]
+ }
+}

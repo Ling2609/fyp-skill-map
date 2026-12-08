@@ -7,9 +7,14 @@ Dry run by default: prints every change per job and a total. --save writes the t
 extracted_by version, so the bulk run still counts these jobs as done). The rows before tidying are copied once
 to job_skills_pre_tidy; --undo puts them back. Restart uvicorn afterwards.
 
+--soft-check (8 Dec) also asks the AI check (job_skill_store.soft_skill_check, NON_SKILL_CHECK, default groq) which
+"hard" names are soft skills or spoken languages and moves them to soft. One model call per job, so only jobs students
+can see (live and employer posts that are not gone or closed).
+
 Usage (from backend/, venv active):
   python scripts/pipeline/tidy_saved_job_skills.py            # show what would change
   python scripts/pipeline/tidy_saved_job_skills.py --save     # write it
+  python scripts/pipeline/tidy_saved_job_skills.py --soft-check             # also soft skills saved as hard
   python scripts/pipeline/tidy_saved_job_skills.py --undo     # put the rows from before tidying back
 """
 import argparse
@@ -24,7 +29,7 @@ from app.database import SessionLocal  # noqa: E402
 from app.models.job import Job, JobSkill  # noqa: E402
 from app.nlp.skill_extractor import JOB_EVIDENCE_VERSION  # noqa: E402
 from app.services.evidence import cue_level  # noqa: E402
-from app.services.job_skill_store import MIN_HARD, replace_job_skills, tidy_skills  # noqa: E402
+from app.services.job_skill_store import MIN_HARD, replace_job_skills, soft_skill_check, tidy_skills  # noqa: E402
 from extract_job_skills_v2 import full_text_live  # noqa: E402
 
 BACKUP = "job_skills_pre_tidy"
@@ -46,6 +51,8 @@ def describe(before: list[dict], after: list[dict], unnamed: list[dict], changes
             lines.append(f"  LEVEL  {a['skill']}: {b.get('level')} -> {a['level']} (\"{a['evidence_quote'][:70]}\")")
         if (a.get("alternative_group") or "") != (b.get("alternative_group") or ""):
             lines.append(f"  GROUP  {a['skill']} [{a['alternative_group']}]")
+    lines += [f"  SOFT   {a['skill']}: {a.get('tidy', 'hard -> soft')}" for a in after
+              if a.get("type") == "soft" and old.get(a["skill"], {}).get("type") not in (None, "soft")]
     lines += [f"  MERGE  {gone} -> {kept}" for gone, kept in changes["merged"]]
     lines += [f"  DROP   {name}: only an option in [{group}]; {by or 'another option'} is asked for on its own"
               for name, group, by in changes["covered"]]
@@ -68,6 +75,7 @@ def undo(db):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--save", action="store_true", help="write the tidied skills")
+    ap.add_argument("--soft-check", action="store_true", help="also move soft skills saved as hard to soft (AI)")
     ap.add_argument("--undo", action="store_true", help="restore the rows from before tidying")
     args = ap.parse_args()
     db = SessionLocal()
@@ -76,21 +84,30 @@ def main():
             undo(db)
             return
         ids = [i for (i,) in db.query(JobSkill.job_id).filter(JobSkill.extracted_by == JOB_EVIDENCE_VERSION).distinct()]
-        jobs = db.query(Job).filter(Job.id.in_(ids)).order_by(Job.id).all()
+        q = db.query(Job).filter(Job.id.in_(ids))
+        if args.soft_check:
+            from app.config import settings
+            from app.services.skill_checker import app_ask
+            ask = app_ask(settings.non_skill_check or "groq")
+            q = q.filter(Job.source != "dataset", Job.gone_at.is_(None), Job.closed_at.is_(None))
+        jobs = q.order_by(Job.id).all()
         full = full_text_live()
         print(f"Jobs saved with {JOB_EVIDENCE_VERSION}: {len(jobs)}; full ad text from the live cache: "
               f"{'yes' if full else 'NO (using the stored first 6,000 characters)'}")
-        totals = {"jobs": 0, "changed": 0, "unnamed": 0, "duty": 0, "cue": 0, "grouped": 0, "merged": 0, "covered": 0,
-                  "skills": 0}
+        totals = {"jobs": 0, "changed": 0, "unnamed": 0, "device": 0, "quality": 0, "duty": 0, "optional": 0, "cue": 0, "grouped": 0, "merged": 0, "covered": 0,
+                  "to_soft": 0, "skills": 0}
         for job in jobs:
             ad = full.get(job.job_id) or job.description or ""
             rows = db.query(JobSkill).filter(JobSkill.job_id == job.id).order_by(JobSkill.id).all()
             before = row_items(rows, ad)
             after, unnamed, changes = tidy_skills(before, ad)
+            if args.soft_check:
+                after, soft = soft_skill_check(job.job_title, after, ask=ask)
+                totals["to_soft"] += soft.get("to_soft", 0)
             lines = describe(before, after, unnamed, changes)
             totals["jobs"] += 1
             totals["skills"] += len(before)
-            for k in ("unnamed", "duty", "cue", "grouped"):
+            for k in ("unnamed", "device", "quality", "duty", "optional", "cue", "grouped"):
                 totals[k] += changes[k]
             totals["merged"] += len(changes["merged"])
             totals["covered"] += len(changes["covered"])
@@ -110,10 +127,12 @@ def main():
                 db.commit()
                 print(f"  SAVED {len(after)} skills (was {len(before)})")
         print(f"\n{totals['jobs']} jobs, {totals['skills']} skills checked; {totals['changed']} jobs change: "
-              f"{totals['unnamed']} quotes not naming their skill, {totals['duty']} duties required -> unspecified, "
+              f"{totals['unnamed']} quotes not naming their skill, {totals['device']} devices, {totals['quality']} qualities, {totals['duty']} duties required -> unspecified, "
+              f"{totals['optional']} required -> preferred (welcome, not needed), "
               f"{totals['cue']} levels taken from the heading, "
               f"{totals['grouped']} listed options grouped, {totals['merged']} names merged, "
-              f"{totals['covered']} options dropped (choice already asked for on its own).")
+              f"{totals['covered']} options dropped (choice already asked for on its own)"
+              + (f", {totals['to_soft']} soft skills or languages moved from hard to soft." if args.soft_check else "."))
         if not args.save and totals["changed"]:
             print("Dry run: nothing written. Add --save to write it.")
         elif args.save:
