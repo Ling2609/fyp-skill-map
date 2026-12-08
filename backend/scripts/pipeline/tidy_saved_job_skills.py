@@ -51,7 +51,8 @@ def describe(before: list[dict], after: list[dict], unnamed: list[dict], changes
         if a.get("level") != b.get("level"):
             lines.append(f"  LEVEL  {a['skill']}: {b.get('level')} -> {a['level']} (\"{a['evidence_quote'][:70]}\")")
         if (a.get("alternative_group") or "") != (b.get("alternative_group") or ""):
-            lines.append(f"  GROUP  {a['skill']} [{a['alternative_group']}]")
+            lines.append(f"  GROUP  {a['skill']} [{a['alternative_group']}]" if a.get("alternative_group")
+                         else f"  UNGROUP {a['skill']} (was [{b.get('alternative_group')}]): all wanted")
     lines += [f"  SOFT   {a['skill']}: {a.get('tidy', 'hard -> soft')}" for a in after
               if a.get("type") == "soft" and old.get(a["skill"], {}).get("type") not in (None, "soft")]
     lines += [f"  MERGE  {gone} -> {kept}" for gone, kept in changes["merged"]]
@@ -137,7 +138,7 @@ def main():
               f"{totals['unnamed']} quotes not naming their skill, {totals['device']} devices, {totals['quality']} qualities, {totals['duty']} duties required -> unspecified, "
               f"{totals['optional']} required -> preferred (welcome, not needed), "
               f"{totals['cue']} levels taken from the heading, "
-              f"{totals['grouped']} listed options grouped, {totals['merged']} names merged, "
+              f"{totals['grouped']} listed options grouped or ungrouped, {totals['merged']} names merged, "
               f"{totals['covered']} options dropped (choice already asked for on its own)"
               + (f", {totals['to_soft']} soft skills or languages moved from hard to soft"
                  f" ({totals['skipped']} jobs not checked: the AI could not be reached; run again)." if args.soft_check else "."))

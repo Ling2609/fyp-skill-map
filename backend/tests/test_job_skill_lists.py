@@ -105,3 +105,14 @@ def test_a_short_line_before_a_list_is_a_heading_but_a_sentence_is_not():
     segs = _segments("Nice to have\n- Docker\nYou will work with the team.\n- Kafka")
     assert segs[0] == ("Nice to have", "Docker")
     assert ("", "You will work with the team.") in segs     # ends in a full stop: content, not a heading
+
+
+def test_a_group_saved_by_an_older_rule_is_read_again_but_the_llms_own_group_is_kept():
+    quote = "Malaysian requirements such as MFRS, SST and LHDN e-Invoicing"            # YGL, server 8 Dec
+    items = _items(["MFRS", "SST"], quote)
+    for it in items:
+        it["alternative_group"] = "one of: MFRS / SST"
+    items += [dict(it, alternative_group="Microcontroller") for it in
+              _items(["ESP32", "STM32"], "microcontrollers such as ESP32, STM32, and RP2040")]
+    assert choice_groups(items, f"What you'll do\nHelp keep the product current with {quote}.") == 2
+    assert _groups(items) == [["ESP32", "STM32"], ["MFRS"], ["SST"]]

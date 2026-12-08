@@ -69,6 +69,8 @@ _TASK_VERBS = {
 _EXPLICIT_CHOICE = re.compile(r"\b(e\.?g\.?|eg|such as|for example|one or more|at least one|any of|one of|either)$")
 # Says "any one will do" even with words between it and the list: "one or more languages, including Go, Python"
 _COUNT_CHOICE = re.compile(r"\b(one or more|at least one|any one of|any of|one of|either)\b")
+# Any word that makes a list a choice (rule 3, groups saved earlier)
+_CHOICE_WORDS = re.compile(r"\b(or|and/or|e\.?g\.?|eg|for example|one of|any of|either|at least one)\b")
 
 
 # ── word helpers ──────────────────────────────────────────────────────────────────────────────────
@@ -410,12 +412,21 @@ def choice_groups(items: list[dict], ad_text: str = "") -> int:
     The list is read in the quote's whole sentence when the ad is given: the LLM often quotes only the list
     ("including Go, Python, C++, Java, Rust") and leaves out the words that make it a choice (Bitdeer, 6 Oct: "one
     or more languages, including Go, Python, C++, Java, Rust, or related technologies" became 5 requirements)."""
+    # 8 Dec server spot check: groups this rule saved earlier ("one of: ...") were never looked at again, so a list
+    # grouped by an older version of the rule (YGL "such as MFRS, SST and LHDN e-Invoicing") stayed grouped. Such a
+    # group is undone when its quote has no word that makes a choice (only "such as ... and"), then read again. A
+    # quote with "or" / "e.g." keeps its group: the list may now be part-saved and could not be regrouped whole
+    # (INSPHERE "MES, EAP, SCADA, SPC or RMS"). The LLM's own groups (its own labels) are always left alone.
+    before = [it.get("alternative_group") or "" for it in items]
+    for it in items:
+        if (it.get("alternative_group") or "").startswith("one of: ") \
+                and not _CHOICE_WORDS.search(normalise_text(it.get("evidence_quote", ""))):
+            it["alternative_group"] = ""
     by_quote: dict[tuple, list[dict]] = {}
     for it in items:
         if not (it.get("alternative_group") or "").strip() and it.get("type") == "hard":
             by_quote.setdefault(normalise_text(it.get("evidence_quote", "")), []).append(it)
     used = {(it.get("alternative_group") or "").lower() for it in items}
-    grouped = 0
     for quote, members in by_quote.items():
         where = locate(ad_text, members[0].get("evidence_quote", "")) if ad_text else None
         words = _list_words(where[1] if where else members[0].get("evidence_quote", ""))
@@ -462,8 +473,8 @@ def choice_groups(items: list[dict], ad_text: str = "") -> int:
                                       and not (it.get("alternative_group") or "").strip()):
                         it["alternative_group"] = label
                         it["tidy"] = "grouped: any one counts"
-                grouped += 1
-    return grouped
+    # only what changed counts: a group read again and made the same is not news
+    return sum(1 for it, old in zip(items, before) if (it.get("alternative_group") or "") != old)
 
 
 def _split_mixed(words: list[str], run: list[tuple]) -> list[list[tuple]]:
