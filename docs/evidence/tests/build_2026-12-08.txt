@@ -70,4 +70,4 @@ dist/assets/downloadLearningPlan-B38BA9FQ.js    161.06 kB │ gzip: 48.63 kB
 dist/assets/index-BRkioibM.js                   264.44 kB │ gzip: 80.79 kB
 dist/assets/BarChart-CPbeHpJS.js                374.34 kB │ gzip: 99.51 kB
 
-[32m✓ built in 769ms[39m
+[32m✓ built in 1.14s[39m

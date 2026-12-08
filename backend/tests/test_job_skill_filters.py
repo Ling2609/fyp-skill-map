@@ -56,7 +56,9 @@ def test_soft_skills_saved_as_hard_move_to_soft_and_nothing_is_dropped():
     assert "Teamwork" not in seen[0]                 # soft already: not sent
 
 
-def test_the_soft_skill_check_never_costs_a_job_its_skills():
+def test_the_soft_skill_check_never_costs_a_job_its_skills(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "non_skill_check", "")   # off whatever .env says
     kept = [{"skill": "SQL", "evidence_quote": "SQL", "type": "hard"}]
 
     def broken(prompt):

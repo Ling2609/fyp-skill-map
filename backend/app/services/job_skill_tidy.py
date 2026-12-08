@@ -394,10 +394,12 @@ def optional_levels(items: list[dict], ad_text: str) -> int:
             continue
         quote = it.get("evidence_quote", "")
         where = locate(ad_text, quote) if ad_text else None
-        if _cue_is_about(it["skill"], quote) or (where and _OPTIONAL_SENTENCE.search(normalise_text(where[1]))):
+        under_heading = heading_level(ad_text, quote) == "preferred" if ad_text else False   # "Nice to have" list (8 Dec)
+        if under_heading or _cue_is_about(it["skill"], quote) or (where and _OPTIONAL_SENTENCE.search(normalise_text(where[1]))):
             it["level"] = "preferred"
             it["level_conflict"] = False
-            it["tidy"] = "required -> preferred (the ad says it is welcome, not needed)"
+            it["tidy"] = ("required -> preferred (listed under a nice-to-have heading)" if under_heading
+                          else "required -> preferred (the ad says it is welcome, not needed)")
             changed += 1
     return changed
 

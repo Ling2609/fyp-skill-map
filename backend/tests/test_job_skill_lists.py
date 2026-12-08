@@ -70,3 +70,22 @@ def test_a_plus_for_another_item_does_not_move_this_skill():
         assert optional_levels(items, f"Requirements\n{quote}.") == 0, skill
     items = _items(["TypeScript"], "Experience with Javascript (Typescript is a plus)")
     assert optional_levels(items, "Requirements\nExperience with Javascript (Typescript is a plus).") == 1
+
+
+def test_required_under_a_nice_to_have_list_becomes_preferred():
+    """8 Dec spot check (Astreya): "Nice to have" (sentence case, no colon) was not seen as a heading, so ServiceNow
+    and CompTIA under it stayed required. The list above it ("Required") must not move."""
+    ad = ("Required\n• 3+ years of IT support experience.\n• Basic Linux.\n"
+          "Nice to have\n• Experience with ITSM tools (e.g., ServiceNow).\n• Certifications such as CompTIA A+.")
+    items = (_items(["Linux"], "Basic Linux") + _items(["ServiceNow"], "Experience with ITSM tools (e.g., ServiceNow)")
+             + _items(["CompTIA A+"], "Certifications such as CompTIA A+"))
+    assert optional_levels(items, ad) == 2
+    assert {it["skill"]: it["level"] for it in items} == {"Linux": "required", "ServiceNow": "preferred",
+                                                          "CompTIA A+": "preferred"}
+
+
+def test_a_short_line_before_a_list_is_a_heading_but_a_sentence_is_not():
+    from app.services.evidence import _segments
+    segs = _segments("Nice to have\n- Docker\nYou will work with the team.\n- Kafka")
+    assert segs[0] == ("Nice to have", "Docker")
+    assert ("", "You will work with the team.") in segs     # ends in a full stop: content, not a heading

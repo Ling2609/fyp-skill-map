@@ -77,20 +77,26 @@ def _title_like(line: str) -> bool:
     return len(words) <= 6 and sum(w[0].isupper() for w in words) >= max(1, len(words) - 1)
 
 
+def _is_bullet(raw: str) -> bool:
+    return raw.lstrip().startswith(("-", "*", "•", "·"))
+
+
 def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, str]]:
     """(section heading, sentence) for every sentence of the ad. A heading covers the list under it and
     one paragraph; a paragraph after its list, or a second paragraph, starts unheaded text.
     include_headings: also return the heading lines themselves (as their own sentence), so the extractor sees
     every line of the ad: a short line like "Python, SQL, Docker" looks like a heading but holds skills."""
     out, heading, in_list, paragraph_used = [], "", False, False
-    for raw in (ad_text or "").splitlines():
-        bullet = raw.lstrip().startswith(("-", "*", "\u2022", "\u00b7"))     # a list item is never a heading
+    raws = [r for r in (ad_text or "").splitlines() if r.strip(" \t-*\u2022\u00b7")]
+    for i, raw in enumerate(raws):
+        bullet = _is_bullet(raw)                                           # a list item is never a heading
         line = raw.strip(" \t-*\u2022\u00b7")
-        if not line:
-            continue
         inline_text = ":" in line and not line.rstrip().endswith(":")    # "Desirable: Kafka." is content
+        # 8 Dec spot check (Astreya): "Nice to have" is sentence case with no colon, so the 7 skills under it kept
+        # "required". A short line with no closing punctuation that a bullet list follows is a heading too.
+        opens_list = i + 1 < len(raws) and _is_bullet(raws[i + 1]) and not line.endswith((".", ",", ";", "!", "?"))
         if not bullet and not inline_text and len(line) <= _HEADING_MAX and (
-                line.endswith(":") or line.isupper() or _title_like(line)):
+                line.endswith(":") or line.isupper() or _title_like(line) or opens_list):
             if include_headings:
                 out.append((heading, line))
             heading, in_list, paragraph_used = line, False, False
