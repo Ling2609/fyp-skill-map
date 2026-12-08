@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 
 from app.models.job import JobSkill
 from app.services.evidence import merge_mentions, verify_skills
-from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_devices, drop_unnamed, duty_levels,
-                                           is_device, merge_descriptor_names, names_skill)
+from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_devices, drop_qualities, drop_unnamed,
+                                           duty_levels, is_device, is_quality, merge_descriptor_names, names_skill)
 from app.services.skill_names import canonical_key
 
 MIN_HARD = 3      # fewer hard skills = the extraction failed or the ad says almost nothing: don't save
@@ -44,8 +44,9 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
     items = [dict(it) for it in items]
     items, unnamed = drop_unnamed(items)
     items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer" (7 Dec)
-    unnamed += devices
-    changes = {"unnamed": len(unnamed) - len(devices), "device": len(devices), "duty": duty_levels(items, ad_text), "cue": cue_levels(items, ad_text),
+    items, qualities = drop_qualities(items)  # rule 1c: "Latency", "Cost" (8 Dec)
+    unnamed += devices + qualities
+    changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "cue": cue_levels(items, ad_text),
                "grouped": choice_groups(items, ad_text)}
     one_each = merge_mentions(items, key=skill_key)
     # merge_mentions drops a group when one member is also asked for on its own ("Java" + "e.g. Python, Java, C#"
@@ -70,7 +71,8 @@ def check_job_skills(mentions: list[dict], ad_text: str) -> CheckedSkills:
     kept_mentions, rejected_mentions = verify_skills(mentions, ad_text)
     kept, unnamed, changes = tidy_skills(kept_mentions, ad_text)
     rejected_mentions += unnamed
-    kept_keys = {skill_key(m["skill"]) for m in kept_mentions if names_skill(m) and not is_device(m["skill"])}
+    kept_keys = {skill_key(m["skill"]) for m in kept_mentions if names_skill(m) and not is_device(m["skill"])
+                 and not (m.get("type") != "soft" and is_quality(m["skill"]))}
     rejected, seen = [], set()
     for r in rejected_mentions:
         kk = skill_key(r["skill"])

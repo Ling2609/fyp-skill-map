@@ -244,6 +244,27 @@ def drop_devices(items: list[dict]) -> tuple[list[dict], list[dict]]:
     return kept, [{**r, "reason": "a device, not a skill"} for r in rejected]
 
 
+# ── rule 1c (8 Dec, live smoke test) ────────────────────────────────────────────────────────────────
+# A quality of a system on its own is not a skill: "the challenges of ... reliability, observability, error handling,
+# security, latency, cost" gave "Latency" and "Cost" as required skills, so a student had to "learn Cost". Only the
+# bare word goes; a skill about it stays ("Performance tuning", "Scalable systems design", "High availability"), and
+# so do areas people learn and are hired for (Security, Observability, Compliance). On the saved ads this matches
+# about 40 of 53,598 rows (Scalability 11, Reliability 6, Maintainability 4 ...).
+_QUALITY = re.compile(r"^(?:latency|costs?|reliability|scalability|maintainability|performance|availability|uptime|"
+                      r"accuracy|resilience|usability|quality|efficiency|robustness|stability|throughput)$", re.I)
+
+
+def is_quality(name: str) -> bool:
+    return bool(_QUALITY.match(" ".join((name or "").split())))
+
+
+def drop_qualities(items: list[dict]) -> tuple[list[dict], list[dict]]:
+    kept, rejected = [], []
+    for it in items:
+        (rejected if it.get("type") != "soft" and is_quality(it.get("skill", "")) else kept).append(it)
+    return kept, [{**r, "reason": "a quality of a system, not a skill"} for r in rejected]
+
+
 # ── rule 2 ────────────────────────────────────────────────────────────────────────────────────────
 _LABEL = re.compile(r"^([^:]{1,40}):\s*(.+)$")          # "Web Development: Assist in developing ..."
 _CONTINUES = re.compile(r"^(this|these|it)\s+(includes?|involves?|covers?)\b|^including\b", re.I)

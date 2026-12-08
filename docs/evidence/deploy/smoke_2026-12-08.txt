@@ -1,0 +1,23 @@
+PASS  1. the API answers  (HTTP 200)
+PASS  2. the browser may call the API (CORS for https://34-126-94-25.sslip.io)  (HTTP 200, allow-origin: https://34-126-94-25.sslip.io)
+PASS  3. the web app is served, and a deep link (/login) gets the same page  (/ HTTP 200, /login HTTP 200)
+PASS  4. the built JavaScript file is served  (/assets/index-r0PhaIqT.js HTTP 200)
+PASS  5. the database holds job data  (13 job categories)
+SKIP  6. a student can register and sign in  (live site: needs the emailed code; done by hand in the browser)
+SKIP  7. a signed-in call reads the database (/profile/skills)  (live site: needs the emailed code; done by hand in the browser)
+SKIP  8. the student can delete their account again  (live site: needs the emailed code; done by hand in the browser)
+PASS  9. an idle connection stays open for 7 s (uvicorn --timeout-keep-alive 15)
+
+6 of 6 checks passed (3 skipped: done by hand).
+
+The new build is live: the JavaScript file changed from index-rMCHXxF9.js (5 Dec) to index-r0PhaIqT.js.
+
+By hand in an incognito browser window (8 Dec, after the redeploy), all passed:
+PASS  a. a student signs in; the student Dashboard opens
+PASS  b. signed out, a job link (/jobs/live_bdff79832de7f66d) goes to Sign in, and after signing in the job opens,
+         not the Dashboard (P2)                          -> live_return_to_job_2026-12-08.png
+PASS  c. Post a Job, Salary: typing 9000 shows 9,000
+PASS  d. Backspace with the cursor just before the comma gives 000, not ,000 (P3)
+                                                         -> live_salary_comma_2026-12-08.png
+PASS  e. the career office signs in; the admin Dashboard opens
+Nothing was published (c and d were left without saving).

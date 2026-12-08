@@ -1,6 +1,7 @@
-"""Exploratory testing round 2 (7 Dec 2026). X08: "Missing required skills" can't be the reason for an applicant who
-has every required skill (refused for one; dropped, not refused, in a bulk change). X09: the status change answers
-whether the employer has now opened the application, so the row's "Not viewed yet" goes away at once."""
+"""An employer's decision on an applicant (exploratory testing round 2, 7 Dec 2026). X08: "Missing required skills"
+can't be the reason for an applicant who has every required skill (refused for one; dropped, not refused, in a bulk
+change). X09: the status change answers whether the employer has now opened the application, so the row's "Not viewed
+yet" goes away at once."""
 from test_transparency import _apply, _mine, _post
 
 

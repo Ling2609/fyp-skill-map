@@ -28,7 +28,7 @@
     },
     {
       "name": "Student Dashboard",
-      "passes": 40,
+      "passes": 34,
       "problems": 0
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "name": "Job Detail (ad + skill gap)",
-      "passes": 39,
+      "passes": 41,
       "problems": 0
     },
     {
@@ -93,7 +93,7 @@
     },
     {
       "name": "Apply pop-up",
-      "passes": 43,
+      "passes": 41,
       "problems": 0
     },
     {
