@@ -85,7 +85,11 @@ def main():
         if args.undo:
             undo(db)
             return
-        ids = [i for (i,) in db.query(JobSkill.job_id).filter(JobSkill.extracted_by == JOB_EVIDENCE_VERSION).distinct()]
+        # 8 Dec server spot check: ads read again by check_live_ads.py --fix are saved as "<version> +reread-5dec"
+        # (761 skills on the server); "==" skipped them, so their lists were never tidied (Manatal, "such as React,
+        # Angular, VueJS, etc." stayed 3 required skills).
+        ids = [i for (i,) in db.query(JobSkill.job_id)
+               .filter(JobSkill.extracted_by.startswith(JOB_EVIDENCE_VERSION)).distinct()]
         q = db.query(Job).filter(Job.id.in_(ids))
         if args.soft_check:
             from app.config import settings
@@ -131,7 +135,7 @@ def main():
                 db.execute(sql(f"CREATE TABLE IF NOT EXISTS {BACKUP} AS TABLE job_skills WITH NO DATA"))
                 db.execute(sql(f"INSERT INTO {BACKUP} SELECT * FROM job_skills WHERE job_id = :j "
                                f"AND NOT EXISTS (SELECT 1 FROM {BACKUP} WHERE job_id = :j)"), {"j": job.id})
-                replace_job_skills(db, job, after, JOB_EVIDENCE_VERSION)
+                replace_job_skills(db, job, after, rows[0].extracted_by or JOB_EVIDENCE_VERSION)   # keeps "+reread-5dec"
                 db.commit()
                 print(f"  SAVED {len(after)} skills (was {len(before)})")
         print(f"\n{totals['jobs']} jobs, {totals['skills']} skills checked; {totals['changed']} jobs change: "

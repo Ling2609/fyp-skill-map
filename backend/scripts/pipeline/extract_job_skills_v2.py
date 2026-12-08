@@ -128,7 +128,8 @@ def main():
             return
         jobs = []
         if args.all_live:
-            done = {i for (i,) in db.query(JobSkill.job_id).filter(JobSkill.extracted_by == JOB_EVIDENCE_VERSION).distinct()}
+            done = {i for (i,) in db.query(JobSkill.job_id)        # incl. "+reread-5dec": already read, twice
+                    .filter(JobSkill.extracted_by.startswith(JOB_EVIDENCE_VERSION)).distinct()}
             pool = db.query(Job).filter(Job.source == "live").order_by(Job.id).all()
             jobs += [j for j in pool if j.id not in done]
             print(f"Live jobs: {len(pool)}, already saved with {JOB_EVIDENCE_VERSION}: {len(pool) - len(jobs)}, to do: {len(jobs)}")
