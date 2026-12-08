@@ -498,12 +498,17 @@ def _is_choice(words: list[str], run: list[tuple], starts: set[int] = frozenset(
     databases" with Docker and Azure not among the skills) is left alone, never half-grouped."""
     gaps = [g for prev, cur in zip(run, run[1:]) for g in words[prev[1] + 1:cur[0]]]
     before = words[max(0, run[0][0] - 5):run[0][0]]
-    cue = bool(_EXPLICIT_CHOICE.search(" ".join(w for w in before if w != ",")))
-    # 8 Dec (Mintel, live): "concepts such as prompting, tool use, retrieval, structured outputs, agents, and LLM
-    # orchestration" came back as 6 required skills. Right after "such as" / "e.g." the list gives examples even when
-    # it ends in "and" (the reason in the module notes), so "and" splits it only without that cue.
-    if "and" in gaps and not cue:
+    found = _EXPLICIT_CHOICE.search(" ".join(w for w in before if w != ","))
+    cue = bool(found)
+    # 8 Dec server dry run: "technologies such as React, Node.js, and PostgreSQL" (RAPSYS, all three in the job
+    # title), "such as Python, SQL, LangChain, LangGraph and FastAPI" (Coca-Cola) name the stack the job uses, so
+    # after "such as" a list ending in "and" is all wanted; with "or" it is still a choice. "e.g." and the counting
+    # cues ("one or more", "any of", "either") say "examples / any one" outright, so they still group an "and" list.
+    if "and" in gaps and (not cue or (found.group(1) == "such as" and not {"or", "and/or"} & set(gaps))):
         return False                                    # "Jira and Confluence": all wanted
+    if cue and found.group(1) == "such as" and not {"or", "and/or"} & set(gaps) \
+            and [w for w in words[run[-1][1] + 1:run[-1][1] + 3] if w != ","][:1] == ["and"]:
+        return False                                    # Experian: "such as Java, ..., Gradle, and related tools"
     if not cue and before[-1:] == ["including"]:         # "one or more languages, including Go, Python"
         cue = bool(_COUNT_CHOICE.search(" ".join(words[max(0, run[0][0] - 9):run[0][0]])))
     after = " ".join(w for w in words[run[-1][1] + 1:run[-1][1] + 4] if w != ",")

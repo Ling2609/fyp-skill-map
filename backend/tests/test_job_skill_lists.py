@@ -1,6 +1,7 @@
 """How a job ad's lists and level words become requirements (8 Dec, Mintel "Software Engineer (Agentic AI)" on the
-live site showed 40 required skills). Rule 3 in app/services/job_skill_tidy.py: examples after "such as" are one
-either-or requirement even when the list ends in "and"; "A or B, together with ..." is one choice. Rule 2c: "is
+live site showed 40 required skills). Rule 3 in app/services/job_skill_tidy.py: a "such as" list ending in "and"
+names the stack, so all of it is wanted (server dry run, RAPSYS / Coca-Cola); "such as A or B" and "e.g. A, B and C"
+are one choice; "A or B, together with ..." is one choice. Rule 2c: "is
 particularly valuable" in the quote, or "or a willingness to" in the sentence, makes a skill nice to have."""
 from app.services.job_skill_tidy import choice_groups, optional_levels
 
@@ -16,11 +17,26 @@ def _groups(items):
     return sorted(sorted(v) for v in out.values())
 
 
-def test_examples_after_such_as_are_one_requirement_even_with_and():
-    quote = "an understanding of concepts such as prompting, tool use, retrieval, structured outputs, agents, and LLM orchestration"
-    items = _items(["Prompting", "Tool use", "Retrieval", "Structured outputs", "Agents", "LLM orchestration"], quote)
-    choice_groups(items, f"Requirements\nHands-on experience with LLMs, with {quote}.")
-    assert _groups(items) == [["Agents", "LLM orchestration", "Prompting", "Retrieval", "Structured outputs", "Tool use"]]
+def test_a_such_as_list_ending_in_and_is_the_stack_so_all_are_wanted():
+    quote = "technologies such as React, Node.js, and PostgreSQL"
+    items = _items(["React", "Node.js", "PostgreSQL"], quote)
+    choice_groups(items, f"Requirements\nHands-on experience using {quote}.")
+    assert _groups(items) == [["Node.js"], ["PostgreSQL"], ["React"]]
+    quote = "software using technologies such as Java, AWS, Docker, and related tools"     # Experian
+    items = _items(["Java", "AWS", "Docker"], quote)
+    choice_groups(items, f"Requirements\nDesign, develop, test, and deploy {quote}.")
+    assert _groups(items) == [["AWS"], ["Docker"], ["Java"]]
+
+
+def test_a_such_as_list_with_or_and_an_eg_list_with_and_are_one_choice():
+    quote = "ETL tools such as Airflow, SSIS, or AWS Step Functions"
+    items = _items(["Airflow", "SSIS", "AWS Step Functions"], quote)
+    choice_groups(items, f"Requirements\nExposure to {quote}.")
+    assert _groups(items) == [["AWS Step Functions", "Airflow", "SSIS"]]
+    quote = "a programming language (e.g., Python, Java and C++)"
+    items = _items(["Python", "Java", "C++"], quote)
+    choice_groups(items, f"Requirements\nGood knowledge of {quote}.")
+    assert _groups(items) == [["C++", "Java", "Python"]]
 
 
 def test_a_list_joined_by_and_without_such_as_stays_all_wanted():
