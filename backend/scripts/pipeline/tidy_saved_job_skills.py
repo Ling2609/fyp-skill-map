@@ -19,6 +19,7 @@ Usage (from backend/, venv active):
 """
 import argparse
 import sys
+import time
 
 sys.path.append(".")
 sys.path.append("scripts/pipeline")
@@ -95,15 +96,21 @@ def main():
         print(f"Jobs saved with {JOB_EVIDENCE_VERSION}: {len(jobs)}; full ad text from the live cache: "
               f"{'yes' if full else 'NO (using the stored first 6,000 characters)'}")
         totals = {"jobs": 0, "changed": 0, "unnamed": 0, "device": 0, "quality": 0, "duty": 0, "optional": 0, "cue": 0, "grouped": 0, "merged": 0, "covered": 0,
-                  "to_soft": 0, "skills": 0}
+                  "to_soft": 0, "skipped": 0, "skills": 0}
         for job in jobs:
             ad = full.get(job.job_id) or job.description or ""
             rows = db.query(JobSkill).filter(JobSkill.job_id == job.id).order_by(JobSkill.id).all()
             before = row_items(rows, ad)
             after, unnamed, changes = tidy_skills(before, ad)
             if args.soft_check:
-                after, soft = soft_skill_check(job.job_title, after, ask=ask)
+                for wait in (0, 20, 60):                 # Groq's per-minute limit: wait and ask again
+                    time.sleep(wait or 3)
+                    tried, soft = soft_skill_check(job.job_title, after, ask=ask)
+                    if not soft.get("skipped"):
+                        break
+                after = tried
                 totals["to_soft"] += soft.get("to_soft", 0)
+                totals["skipped"] += soft.get("skipped", 0)
             lines = describe(before, after, unnamed, changes)
             totals["jobs"] += 1
             totals["skills"] += len(before)
@@ -132,7 +139,8 @@ def main():
               f"{totals['cue']} levels taken from the heading, "
               f"{totals['grouped']} listed options grouped, {totals['merged']} names merged, "
               f"{totals['covered']} options dropped (choice already asked for on its own)"
-              + (f", {totals['to_soft']} soft skills or languages moved from hard to soft." if args.soft_check else "."))
+              + (f", {totals['to_soft']} soft skills or languages moved from hard to soft"
+                 f" ({totals['skipped']} jobs not checked: the AI could not be reached; run again)." if args.soft_check else "."))
         if not args.save and totals["changed"]:
             print("Dry run: nothing written. Add --save to write it.")
         elif args.save:
