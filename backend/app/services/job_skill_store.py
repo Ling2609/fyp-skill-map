@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from app.models.job import JobSkill
 from app.services.evidence import merge_mentions, verify_skills
-from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_devices, drop_qualities, drop_unnamed,
+from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_company_text, drop_devices, drop_qualities, drop_unnamed,
                                            duty_levels, is_device, is_quality, merge_descriptor_names, names_skill,
                                            optional_levels)
 from app.services.skill_names import canonical_key
@@ -46,6 +46,8 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
     items, unnamed = drop_unnamed(items)
     items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer" (7 Dec)
     items, qualities = drop_qualities(items)  # rule 1c: "Latency", "Cost" (8 Dec)
+    items, company = drop_company_text(items, ad_text)  # rule 1d: YGL's own products from "About us" (9 Dec)
+    qualities += company                      # reported with rule 1c: not a skill asked of the candidate
     unnamed += devices + qualities
     changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "optional": optional_levels(items, ad_text),
                "cue": cue_levels(items, ad_text),

@@ -51,10 +51,15 @@ DESCRIPTORS = set(FILLER) | {
 # Not "Job Description" or "About the role": ads often put duties AND requirements under one such heading
 _DUTY_HEADING = re.compile(r"responsibilit|duties|\bduty\b|what you( ?'? ?ll| will) (do|be doing|work on)"
                            r"|your role|role overview|key tasks|day[ -]to[ -]day"
-                           r"|job scope|scope of work|accountabilit|key result|your mission")
+                           r"|job scope|scope of work|accountabilit|key result|your mission"
+                           r"|purpose")                     # 9 Dec: LRQA "Role Purpose", Maybank "Job Purposes"
 _REQ_HEADING = re.compile(r"requirement|qualification|looking for|who you are|about you|you have|you bring|must have"
                           r"|skills|experience|competenc|criteria|profile|nice to have|preferred|bonus|desirable"
                           r"|what we need|what you need|ideal candidate|eligib")
+# Narrower than _REQ_HEADING, for raising a level: no bare "experience" / "profile", which some ads use for the duties
+# (Asiakom's "Experience" heading lists "Execute regular data backup activities ...").
+_ASKED_HEADING = re.compile(r"requirement|qualification|competenc|skills|must have|looking for|who you are|about you"
+                            r"|you have|you bring|what we need|what you need|criteria|eligib|ideal candidate")
 _REQ_WORDS = re.compile(r"\b(must|required|requirements?|essential|mandatory|minimum|at least|qualifications?"
                         r"|proficien\w*|experience (in|with)|knowledge (of|in)|familiar\w*|strong|good|solid"
                         r"|understanding of|years?)\b")
@@ -273,6 +278,34 @@ def is_quality(name: str) -> bool:
     return bool(_QUALITY.match(" ".join((name or "").split())))
 
 
+# "About us", "About Capco", "Who we are", "Why join Mintel": text about the employer. Not "About the role / job /
+# position / team / you / requirements", "Who we are looking for" or "Why join this program", which describe the
+# work or the candidate.
+_COMPANY_HEADING = re.compile(r"^(about (?!(the |this |your |our )?(role|job|position|team|manager|opportunity|candidate"
+                              r"|requirements?|program(me)?|internship|vacancy)\b|you)"
+                              r"|who we are(?! looking)|our company|company (overview|profile|description)|why join\b(?! this))")
+
+
+def drop_company_text(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]]:
+    """9 Dec spot check (YGL): MES, WMS and ESG solutions were taken from "About us" ("YGL builds and implements
+    NERVO ERP, along with MES, smart WMS and ESG solutions"): the employer's products, not asked of the candidate.
+    A skill quoted from such a section is dropped, unless the ad names it again elsewhere (NERVO ERP is in the
+    duties, so it stays)."""
+    from app.services.evidence import _segments
+    if not ad_text:
+        return items, []
+    segs = _segments(ad_text)
+    kept, dropped = [], []
+    for it in items:
+        where = locate(ad_text, it.get("evidence_quote", ""))
+        name = normalise_text(it.get("skill", ""))
+        about = where is not None and _COMPANY_HEADING.search(normalise_text(where[0]))
+        elsewhere = any(not _COMPANY_HEADING.search(normalise_text(h)) and name and name in normalise_text(s)
+                        for h, s in segs)
+        (dropped if about and not elsewhere else kept).append(it)
+    return kept, [{**d, "reason": "taken from the text about the company, not asked of the candidate"} for d in dropped]
+
+
 def drop_qualities(items: list[dict]) -> tuple[list[dict], list[dict]]:
     kept, rejected = [], []
     for it in items:
@@ -282,6 +315,7 @@ def drop_qualities(items: list[dict]) -> tuple[list[dict], list[dict]]:
 
 # ── rule 2 ────────────────────────────────────────────────────────────────────────────────────────
 _LABEL = re.compile(r"^([^:]{1,40}):\s*(.+)$")          # "Web Development: Assist in developing ..."
+_YOU_WILL = re.compile(r"^(?:[^.]{0,80}? )?you ?(?:ll|will)(?: \w+ly)? (\w+)(?: responsible)?")
 _CONTINUES = re.compile(r"^(this|these|it)\s+(includes?|involves?|covers?)\b|^including\b", re.I)
 
 
@@ -310,10 +344,19 @@ def is_duty(ad_text: str, quote: str, _depth: int = 0) -> bool:
     sentence = normalise_text(sentence)
     if _REQ_WORDS.search(sentence) or _REQ_HEADING.search(heading):
         return False
-    if heading:
-        return bool(_DUTY_HEADING.search(heading))
-    first = sentence.split()[0] if sentence else ""
-    return first in _TASK_VERBS
+    # 9 Dec spot check: "As a ... Engineer, you will be responsible for integrating, validating, and debugging"
+    # (Intel), "You will support ... working across WAN, LAN, VPN" (LRQA) are duties told to "you", wherever they
+    # stand. Only "you will" + a task verb or "be responsible": "you will have / need" is a requirement.
+    m = _YOU_WILL.search(sentence)
+    if m and (m.group(1) in _TASK_VERBS - {"be"} or m.group(0).endswith("be responsible")):
+        return True
+    if heading and _DUTY_HEADING.search(heading):
+        return True
+    # 9 Dec spot check (Stampede): duties under topic headings ("Teamwork": "Collaborate with team members ...",
+    # "Testing": "To review and test software components ...") were saved as required. A heading that names
+    # neither duties nor requirements says nothing, so the sentence's first verb decides, as with no heading.
+    words = [w for w in sentence.split() if w != "to"][:1]
+    return bool(words) and words[0] in _TASK_VERBS
 
 
 def duty_levels(items: list[dict], ad_text: str) -> int:
@@ -349,15 +392,37 @@ def cue_levels(items: list[dict], ad_text: str) -> int:
     Heading only (sentence cues were wrong on mixed sentences: 6 of 28 on the saved jobs); never for "required"."""
     changed = 0
     for it in items:
-        if it.get("level") != "unspecified":
+        if it.get("level") not in ("unspecified", "required"):
             continue
         level = heading_level(ad_text, it.get("evidence_quote", ""))
+        # 9 Dec spot check (Intel): 9 items under "Preferred Qualifications" were saved as required. The heading
+        # alone decides here too, and only "preferred": a "you will learn" heading never lowers a requirement.
+        if it["level"] == "required" and level != "preferred":
+            continue
+        if not level and it["level"] == "unspecified" and _asked_for(ad_text, it.get("evidence_quote", "")):
+            level = "required"
         if level:
+            it["tidy"] = f"{it['level']} -> {level} (the heading says so)"
             it["level"] = level
             it["level_conflict"] = False
-            it["tidy"] = f"unspecified -> {level} (the heading says so)"
             changed += 1
     return changed
+
+
+def _asked_for(ad_text: str, quote: str) -> bool:
+    """9 Dec spot check (HFG, Avensys, GienTech): items under the ad's "Requirements" / "Competencies" heading were
+    saved as unspecified ("Familiarity with EPM platforms such as Anaplan ..."). Under such a heading, a sentence
+    that is not a task ("Monitor and maintain IT systems" under Asiakom's "Experience" heading is one) and says
+    nothing about being optional is a requirement."""
+    where = locate(ad_text, quote)
+    if where is None:
+        return False
+    heading, sentence = normalise_text(where[0]), normalise_text(where[1])
+    if not _ASKED_HEADING.search(heading) or _DUTY_HEADING.search(heading) or _PREFERRED.search(sentence):
+        return False
+    first = sentence.split()[0] if sentence else ""
+    m = _YOU_WILL.search(sentence)
+    return first not in _TASK_VERBS and not (m and m.group(1) in _TASK_VERBS)
 
 
 # ── rule 2c (8 Dec, Mintel, live) ───────────────────────────────────────────────────────────────────
@@ -422,10 +487,15 @@ def choice_groups(items: list[dict], ad_text: str = "") -> int:
         if (it.get("alternative_group") or "").startswith("one of: ") \
                 and not _CHOICE_WORDS.search(normalise_text(it.get("evidence_quote", ""))):
             it["alternative_group"] = ""
+    # 9 Dec spot check: the LLM sometimes quotes each option on its own ("Adobe AJO", "Hightouch"; Hilti "CDPs such
+    # as Data 360 (Salesforce) OR Adobe AJO, OR Microsoft Dynamics 365, Hightouch"; Mintel "such as OpenAI Agents
+    # SDK, LangGraph, AutoGen, CrewAI, or similar"), so no two shared a quote and the choice was never read. Skills
+    # are put together by the ad sentence their quote comes from, and only by the quote when it cannot be found.
     by_quote: dict[tuple, list[dict]] = {}
     for it in items:
         if not (it.get("alternative_group") or "").strip() and it.get("type") == "hard":
-            by_quote.setdefault(normalise_text(it.get("evidence_quote", "")), []).append(it)
+            where = locate(ad_text, it.get("evidence_quote", "")) if ad_text else None
+            by_quote.setdefault(normalise_text(where[1] if where else it.get("evidence_quote", "")), []).append(it)
     used = {(it.get("alternative_group") or "").lower() for it in items}
     for quote, members in by_quote.items():
         where = locate(ad_text, members[0].get("evidence_quote", "")) if ad_text else None

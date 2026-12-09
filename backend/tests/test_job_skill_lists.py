@@ -125,3 +125,54 @@ def test_a_group_saved_by_an_older_rule_is_read_again_but_the_llms_own_group_is_
               _items(["ESP32", "STM32"], "microcontrollers such as ESP32, STM32, and RP2040")]
     assert choice_groups(items, f"What you'll do\nHelp keep the product current with {quote}.") == 2
     assert _groups(items) == [["ESP32", "STM32"], ["MFRS"], ["SST"]]
+
+
+# ── 9 Dec spot checks of 19 live ads: where the ad's layout hid its sections ─────────────────────────────────
+def test_an_ad_stored_as_one_line_gets_its_headings_back():
+    from app.services.job_skill_tidy import cue_levels, duty_levels
+    ad = ("The Role. As an Engineer, you will be responsible for integrating, validating, and debugging software. "
+          "Your contributions will play a key role in delivering reliable and innovative solutions across our domains. "
+          "Key Responsibilities - Perform verification and validation on software. - Create validation plans. "
+          "Qualifications: Minimum Qualifications - Proficiency in languages such as C, C++, or Python. "
+          "Preferred Qualifications - Knowledge of OS internals and device drivers. - Strong analytical skills.")
+    duty = _items(["Debugging"], "integrating, validating, and debugging software")
+    task = _items(["Verification"], "Perform verification and validation on software")
+    extra = _items(["Device drivers"], "Knowledge of OS internals and device drivers")
+    duty_levels(duty + task, ad)
+    cue_levels(extra, ad)
+    assert [duty[0]["level"], task[0]["level"], extra[0]["level"]] == ["unspecified", "unspecified", "preferred"]
+
+
+def test_a_heading_written_as_a_bullet_still_heads_its_list():
+    from app.services.job_skill_tidy import cue_levels
+    ad = ("Key Responsibilities\n• Support system implementation and UAT.\n• Requirements\n"
+          "• Familiarity with EPM platforms such as Anaplan, TM1, Jedox and Hyperion.")
+    items = _items(["Anaplan"], "Familiarity with EPM platforms such as Anaplan", level="unspecified")
+    cue_levels(items, ad)
+    assert items[0]["level"] == "required"
+
+
+def test_duties_under_an_experience_heading_are_not_raised_to_required():
+    from app.services.job_skill_tidy import cue_levels
+    ad = "Experience\n• Monitor and maintain IT systems and servers.\n• Conduct preventive maintenance."
+    items = _items(["Server administration"], "Monitor and maintain IT systems and servers", level="unspecified")
+    cue_levels(items, ad)
+    assert items[0]["level"] == "unspecified"
+
+
+def test_options_quoted_one_by_one_are_read_in_their_sentence():
+    ad = ("Nice to have\n• Experience with Agentic AI frameworks such as OpenAI Agents SDK, LangGraph, AutoGen, "
+          "CrewAI, or similar technologies.\n• Good SQL and relational database skills (e.g. Oracle, SQL Server, DB2).")
+    items = [_items([n], n, level="preferred")[0] for n in ["OpenAI Agents SDK", "LangGraph", "AutoGen", "CrewAI"]]
+    items += _items(["Oracle", "SQL Server", "DB2"], "Oracle, SQL Server, DB2")
+    choice_groups(items, ad)
+    assert _groups(items) == [["AutoGen", "CrewAI", "LangGraph", "OpenAI Agents SDK"], ["DB2", "Oracle", "SQL Server"]]
+
+
+def test_the_companys_own_products_in_about_us_are_not_skills():
+    from app.services.job_skill_tidy import drop_company_text
+    ad = ("About us\nYGL builds and implements NERVO ERP, along with MES and smart WMS solutions.\n\n"
+          "What you'll do\n• Write functional specifications for NERVO ERP setups.")
+    items = _items(["MES", "NERVO ERP"], "builds and implements NERVO ERP, along with MES and smart WMS solutions")
+    kept, dropped = drop_company_text(items, ad)
+    assert [k["skill"] for k in kept] == ["NERVO ERP"] and [d["skill"] for d in dropped] == ["MES"]

@@ -81,16 +81,45 @@ def _is_bullet(raw: str) -> bool:
     return raw.lstrip().startswith(("-", "*", "•", "·"))
 
 
+# Words that name a section of a job ad (not skills): used only to tell a heading written as a bullet
+# ("\u2022 Requirements", "\u2022 Competencies/Skills") from a list item.
+_SECTION_WORDS = re.compile(r"\b(requirements?|qualifications?|responsibilit\w*|duties|competenc\w*|skills"
+                            r"|nice to have|good to have|preferred|desirable|must have|what you|about you)\b", re.I)
+_INLINE_DASH = re.compile(r"\s+-\s+")
+_DUTIES = re.compile(r"responsibilit|duties|\bduty\b|your role|what you('ll| will) do", re.I)
+
+
+def _unflatten(raw: str) -> list[str]:
+    """9 Dec spot check (Intel): an ad stored as ONE line, its headings and bullets inline ("... efficiency. Key
+    Responsibilities - Perform verification ... - Define, architect ..."), had no heading to read, so 9 duties and
+    9 preferred qualifications were all "required". Such a line is split back into its heading and bullet lines:
+    every " - " starts a bullet, and a short title at the end of the text before it ("Key Responsibilities",
+    "Qualifications: Minimum Qualifications") becomes a heading line."""
+    if len(raw) < 400 or len(_INLINE_DASH.findall(raw)) < 3:
+        return [raw]
+    out = []
+    for i, piece in enumerate(_INLINE_DASH.split(raw)):
+        head, _, tail = piece.rpartition(". ")
+        if head and len(tail.split()) <= 5 and not tail.rstrip().endswith((".", "!", "?")):
+            out += [("- " if i else "") + head + ".", tail.strip() + ":"]
+        else:
+            out.append(("- " if i else "") + piece)
+    return out
+
+
 def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, str]]:
     """(section heading, sentence) for every sentence of the ad. A heading covers the list under it and
     one paragraph; a paragraph after its list, or a second paragraph, starts unheaded text.
     include_headings: also return the heading lines themselves (as their own sentence), so the extractor sees
     every line of the ad: a short line like "Python, SQL, Docker" looks like a heading but holds skills."""
     out, heading, in_list, paragraph_used = [], "", False, False
-    raws = [r for r in (ad_text or "").splitlines() if r.strip(" \t-*\u2022\u00b7")]
+    raws = [r for raw in (ad_text or "").splitlines() for r in _unflatten(raw) if r.strip(" \t-*\u2022\u00b7")]
     for i, raw in enumerate(raws):
-        bullet = _is_bullet(raw)                                           # a list item is never a heading
         line = raw.strip(" \t-*\u2022\u00b7")
+        # A list item is never a heading, unless it is only a section name: 9 Dec spot check, HFG "\u2022 Requirements"
+        # and Avensys "\u2022 Competencies/Skills" were read as items, so what followed them kept the duties above.
+        bullet = _is_bullet(raw) and not (len(line.split()) <= 4 and _SECTION_WORDS.search(line)
+                                          and not line.endswith((".", ",", ";", "!", "?")))
         inline_text = ":" in line and not line.rstrip().endswith(":")    # "Desirable: Kafka." is content
         # 8 Dec spot check (Astreya): "Nice to have" is sentence case with no colon, so the 7 skills under it kept
         # "required". A short line with no closing punctuation that a bullet list follows is a heading too.
@@ -104,10 +133,17 @@ def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, s
         if bullet:
             in_list = True
         else:
-            if in_list or paragraph_used:
+            # 9 Dec spot check (Evonik): duties written as plain paragraphs between the bullets ("You analyze and
+            # solve global tickets ...", "Where necessary, you will take over ...") lost the "Responsibilities"
+            # heading and were saved as required. A paragraph that speaks to "you" stays in the section it is in.
+            # Only under a duties heading: under "Nice to have", "You will work with the team." is not an extra.
+            speaks_to_you = "you" in [w.strip(",").lower() for w in line.split()[:4]]
+            if (in_list or paragraph_used) and not (_DUTIES.search(heading) and speaks_to_you):
                 heading, in_list = "", False
             paragraph_used = True
-        out += [(heading, s) for s in re.split(r"(?<=[.!?])\s+", line) if s]
+        # not after "e.g." / "i.e.": 9 Dec spot check (We Asia) "skills (e.g. Oracle, SQL Server, DB2)" was cut in two,
+        # and the "e.g." that makes the list a choice was lost
+        out += [(heading, s) for s in re.split(r"(?<=[.!?])(?<!e\.g\.)(?<!i\.e\.)(?<!E\.g\.)\s+", line) if s]
     return out
 
 

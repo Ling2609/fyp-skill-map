@@ -34,6 +34,9 @@ from app.services.job_skill_store import MIN_HARD, replace_job_skills, soft_skil
 from extract_job_skills_v2 import full_text_live  # noqa: E402
 
 BACKUP = "job_skills_pre_tidy"
+# 9 Dec: every evidence version (v8 ads not re-read yet and v9), not only the current one: the tidy rules are the
+# same for both, and a re-read can stop part-way at the AI's daily limit.
+EVIDENCE_PREFIX = JOB_EVIDENCE_VERSION.split("-v")[0] + "-v"
 
 
 def row_items(rows, ad_text: str) -> list[dict]:
@@ -89,7 +92,7 @@ def main():
         # (761 skills on the server); "==" skipped them, so their lists were never tidied (Manatal, "such as React,
         # Angular, VueJS, etc." stayed 3 required skills).
         ids = [i for (i,) in db.query(JobSkill.job_id)
-               .filter(JobSkill.extracted_by.startswith(JOB_EVIDENCE_VERSION)).distinct()]
+               .filter(JobSkill.extracted_by.startswith(EVIDENCE_PREFIX)).distinct()]
         q = db.query(Job).filter(Job.id.in_(ids))
         if args.soft_check:
             from app.config import settings
@@ -98,7 +101,7 @@ def main():
             q = q.filter(Job.source != "dataset", Job.gone_at.is_(None), Job.closed_at.is_(None))
         jobs = q.order_by(Job.id).all()
         full = full_text_live()
-        print(f"Jobs saved with {JOB_EVIDENCE_VERSION}: {len(jobs)}; full ad text from the live cache: "
+        print(f"Jobs saved with {EVIDENCE_PREFIX}*: {len(jobs)}; full ad text from the live cache: "
               f"{'yes' if full else 'NO (using the stored first 6,000 characters)'}")
         totals = {"jobs": 0, "changed": 0, "unnamed": 0, "device": 0, "quality": 0, "duty": 0, "optional": 0, "cue": 0, "grouped": 0, "merged": 0, "covered": 0,
                   "to_soft": 0, "skipped": 0, "skills": 0}
