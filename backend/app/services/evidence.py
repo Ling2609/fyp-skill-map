@@ -84,7 +84,10 @@ def _is_bullet(raw: str) -> bool:
 # Words that name a section of a job ad (not skills): used only to tell a heading written as a bullet
 # ("\u2022 Requirements", "\u2022 Competencies/Skills") from a list item.
 _SECTION_WORDS = re.compile(r"\b(requirements?|qualifications?|responsibilit\w*|duties|competenc\w*|skills"
-                            r"|nice to have|good to have|preferred|desirable|must have|what you|about you)\b", re.I)
+                            r"|nice[- ]to[- ]have|good[- ]to[- ]have|preferred|desirable|must[- ]have|what you|about you)\b",
+                            re.I)
+_SECTION_HEAD = re.compile(r"(?:\d+[.)]\s*)?(?:(?:key|main|core|job|your|the|technical|preferred|additional|minimum|basic|general"
+                           r"|essential|other|soft|professional)\s+)?" + _SECTION_WORDS.pattern, re.I)
 _INLINE_DASH = re.compile(r"\s+-\s+")
 _DUTIES = re.compile(r"responsibilit|duties|\bduty\b|your role|what you('ll| will) do", re.I)
 
@@ -118,7 +121,9 @@ def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, s
         line = raw.strip(" \t-*\u2022\u00b7")
         # A list item is never a heading, unless it is only a section name: 9 Dec spot check, HFG "\u2022 Requirements"
         # and Avensys "\u2022 Competencies/Skills" were read as items, so what followed them kept the duties above.
-        bullet = _is_bullet(raw) and not (len(line.split()) <= 4 and _SECTION_WORDS.search(line)
+        # The section name opens the line ("Requirements", "Key Responsibilities", "Preferred Qualifications"):
+        # Randstad's item "Agile methodology preferred" and an item like "Good communication skills" are content.
+        bullet = _is_bullet(raw) and not (len(line.split()) <= 4 and _SECTION_HEAD.match(line)
                                           and not line.endswith((".", ",", ";", "!", "?")))
         inline_text = ":" in line and not line.rstrip().endswith(":")    # "Desirable: Kafka." is content
         # 8 Dec spot check (Astreya): "Nice to have" is sentence case with no colon, so the 7 skills under it kept
