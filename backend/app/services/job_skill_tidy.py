@@ -486,9 +486,16 @@ def choice_groups(items: list[dict], ad_text: str = "") -> int:
     # quote with "or" / "e.g." keeps its group: the list may now be part-saved and could not be regrouped whole
     # (INSPHERE "MES, EAP, SCADA, SPC or RMS"). The LLM's own groups (its own labels) are always left alone.
     before = [it.get("alternative_group") or "" for it in items]
+    # 9 Dec second pass (Roche "(e.g., Tableau, QlikView)", quoted "e.g., Tableau" and "QlikView"): a group is read
+    # in its members' ad sentence, as it was made, and undone whole, so one bare quote cannot split it every run.
+    def _choice_text(it):
+        where = locate(ad_text, it.get("evidence_quote", "")) if ad_text else None
+        return normalise_text(where[1] if where else it.get("evidence_quote", ""))
+    undo = {it["alternative_group"] for it in items
+            if (it.get("alternative_group") or "").startswith("one of: ")
+            and not _CHOICE_WORDS.search(_choice_text(it))}
     for it in items:
-        if (it.get("alternative_group") or "").startswith("one of: ") \
-                and not _CHOICE_WORDS.search(normalise_text(it.get("evidence_quote", ""))):
+        if (it.get("alternative_group") or "") in undo:
             it["alternative_group"] = ""
     # 9 Dec spot check: the LLM sometimes quotes each option on its own ("Adobe AJO", "Hightouch"; Hilti "CDPs such
     # as Data 360 (Salesforce) OR Adobe AJO, OR Microsoft Dynamics 365, Hightouch"; Mintel "such as OpenAI Agents
