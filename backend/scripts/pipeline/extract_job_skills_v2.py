@@ -114,6 +114,7 @@ def main():
     ap.add_argument("--save", action="store_true", help="write the checked skills to the database")
     ap.add_argument("--all-live", action="store_true", help="every live job not yet saved with this prompt version")
     ap.add_argument("--undo", action="store_true", help="restore the skills stored before --save")
+    ap.add_argument("--open", action="store_true", help="with --all-live: only ads still open on the site")
     ap.add_argument("--print-ad", action="store_true", help="also print the ad text that was checked")
     args = ap.parse_args()
 
@@ -130,7 +131,10 @@ def main():
         if args.all_live:
             done = {i for (i,) in db.query(JobSkill.job_id)        # incl. "+reread-5dec": already read, twice
                     .filter(JobSkill.extracted_by.startswith(JOB_EVIDENCE_VERSION)).distinct()}
-            pool = db.query(Job).filter(Job.source == "live").order_by(Job.id).all()
+            pool = db.query(Job).filter(Job.source == "live")
+            if args.open:              # 9 Dec: v9 re-read only the ads students can see (not gone, closed or hidden)
+                pool = pool.filter(Job.gone_at.is_(None), Job.closed_at.is_(None), Job.hidden_by_admin_at.is_(None))
+            pool = pool.order_by(Job.id).all()
             jobs += [j for j in pool if j.id not in done]
             print(f"Live jobs: {len(pool)}, already saved with {JOB_EVIDENCE_VERSION}: {len(pool) - len(jobs)}, to do: {len(jobs)}")
         if args.title:

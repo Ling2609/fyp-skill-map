@@ -93,7 +93,7 @@ Return ONLY a JSON array, example: ["Python", "REST API", "SQL", "Docker", "Agil
 # ── Job skills with evidence (fix plan, Stage 1) ─────────────────────────────────────────────────
 # Every skill must quote the ad; app/services/evidence.py checks the quote is really there, so skills
 # with no supporting words are rejected. Level and type are tagged from the quote's context.
-JOB_EVIDENCE_VERSION = "gpt-oss-120b:evidence-v8"   # stored in job_skills.extracted_by
+JOB_EVIDENCE_VERSION = "gpt-oss-120b:evidence-v9"   # stored in job_skills.extracted_by
 # v2 (1 Oct dry run on 10 live ads): v1 returned ~2x the old count, with duties ("Escalation", "Research"),
 # work conditions ("Willingness to travel"), generic parents ("Programming language" next to Python) and
 # quotes joined with "...". v2 adds rules for each. v3 (Nokia ad): team / track names listed as skills
@@ -114,6 +114,12 @@ JOB_EVIDENCE_VERSION = "gpt-oss-120b:evidence-v8"   # stored in job_skills.extra
 # model and its hidden reasoning shares the output budget (Groq: the default "may be too low for complex
 # reasoning"), so long reasoning cuts the JSON short. Fix: max_completion_tokens 16384, reasoning_effort low,
 # and every call reports finish_reason / tokens so a cut-off answer is visible.
+# v9 (9 Dec, three random spot checks of 19 live ads on the server, 500 of 598 skills right): the errors the tidy
+# rules cannot fix need the reader. Headings saved as skills (Stampede "Teamwork"), single words cut from a
+# purpose sentence (Maybank "Monitoring", "Hunting", "Response"), one skill under two names in two sentences
+# ("Iceberg" / "Apache Iceberg", "UAT" / "UAT Testing"), examples in brackets or slashes not grouped ("CI/CD
+# (Jenkins/GitHub Actions/Azure DevOps)", "Azure/AWS basics"), and options quoted by their bare name ("Adobe
+# AJO"), which hid the "or" from the group rule. One rule each, below.
 EVIDENCE_MAX_TOKENS = 16384
 EVIDENCE_REASONING = "low"
 
@@ -148,17 +154,30 @@ Do NOT list:
   "Driving licence")
 - degrees, years of experience, languages spoken, benefits, or the company's own products unless the
   advert asks for skill in them
+- section headings on their own ("Teamwork", "Testing", "Research" as a heading line); list the skills
+  in the sentences under them instead
+- words cut out of a longer phrase, or what the role achieves: "timely monitoring, hunting, response and
+  remediation actions" is not "Monitoring", "Hunting", "Response"; "strengthens cyber resilience" and
+  "protects critical services" are outcomes, not skills
 - a generic parent next to its specific items: if the advert says "Python or Java", list Python and Java,
   not also "Programming languages"; a bare category word ("Networks", "Storage", "Operating systems") only
   when the advert names nothing more specific for it
 One skill per idea: if two names in the advert mean the same thing, list it once with the more specific
 name ("network automation" and "automation" -> "Network automation"; "computer networking" and "network
-fundamentals" -> "Computer networking").
+fundamentals" -> "Computer networking"). Use the SAME name each time a skill comes up in another sentence
+("Apache Iceberg" and "Iceberg" -> "Apache Iceberg"; "UAT" and "UAT testing" -> "UAT"; "month-end close" and
+"month-end closing" -> "Month-end close"), so it is counted once.
 Group sensibly: modules or editions of one product are one skill ("F5 LTM, GTM, APM" -> "F5 BIG-IP");
 separate technologies stay separate ("BGP, OSPF" -> "BGP", "OSPF").
 - alternative_group: when the advert accepts ANY ONE of several options ("C#, Python, or equivalent",
   "OSCP or CREST CRT", "tools such as Power BI or Tableau"), list each option and give them the same short
   label (e.g. "BI tool"); otherwise "". Items that are all wanted ("SQL and Python") get "".
+  Examples in brackets after a skill are options for it: "CI/CD (Jenkins/GitHub Actions/Azure DevOps)" ->
+  "CI/CD" on its own, and Jenkins, GitHub Actions, Azure DevOps share one label; "Azure/AWS basics" ->
+  Azure and AWS share one label. When one skill applies to each option, only the options are a group:
+  "Reverse engineering malware, data obfuscators, or ciphers" -> "Reverse engineering" on its own.
+- evidence_quote for an option must include the words that make it one ("such as", "e.g.", "or", "any"),
+  not the bare name: "CDPs such as Data 360 OR Adobe AJO", never just "Adobe AJO".
 
 Example advert: "Requirements: Bachelor in IT. Strong SQL and Python skills. Experience with Power BI or Tableau is a plus.
 You will learn our ETL tooling during onboarding. Good communication skills."
