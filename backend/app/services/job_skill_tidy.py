@@ -421,8 +421,11 @@ def _asked_for(ad_text: str, quote: str) -> bool:
     if not _ASKED_HEADING.search(heading) or _DUTY_HEADING.search(heading) or _PREFERRED.search(sentence):
         return False
     first = sentence.split()[0] if sentence else ""
+    # "You will play a pivotal role in building out APIs" (Restive, under "Who You Are") tells the work, not a need;
+    # "You'll have demonstrated expertise" and "you will bring" are needs.
     m = _YOU_WILL.search(sentence)
-    return first not in _TASK_VERBS and not (m and m.group(1) in _TASK_VERBS)
+    work = bool(m) and m.group(1) not in {"have", "bring", "need", "possess"} and bool(re.match(r"you ?(ll|will) ", sentence))
+    return first not in _TASK_VERBS and not (m and m.group(1) in _TASK_VERBS) and not work
 
 
 # ── rule 2c (8 Dec, Mintel, live) ───────────────────────────────────────────────────────────────────
