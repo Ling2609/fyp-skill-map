@@ -152,6 +152,27 @@ def test_a_heading_written_as_a_bullet_still_heads_its_list():
     assert items[0]["level"] == "required"
 
 
+def test_a_heading_stuck_to_the_last_duty_still_heads_its_list():
+    from app.services.job_skill_tidy import cue_levels
+    ad = ("Job Responsibilities:\n• Write unit and integration tests.\n"                    # Cognizant, v9 9 Dec
+          "• Participate actively in sprint ceremonies, retrospectives, and team discussions.Job Requirements:\n"
+          "• Experience integrating Large Language Model (LLM) APIs into enterprise-grade applications.")
+    items = _items(["LLM APIs"], "integrating Large Language Model (LLM) APIs into enterprise-grade applications",
+                   level="unspecified")
+    cue_levels(items, ad)
+    assert items[0]["level"] == "required"
+
+
+def test_a_long_heading_with_a_note_in_brackets_is_still_a_heading():
+    from app.services.job_skill_tidy import cue_levels
+    ad = ("Essential Skills\n• T-SQL database programming\n"                                # Commerz, v9 9 Dec
+          "Additional preferred Skills (technical, methodology and business):\n"
+          "• Experience in software methodology, processes and quality assurance")
+    items = _items(["Quality assurance"], "quality assurance", level="unspecified")
+    cue_levels(items, ad)
+    assert items[0]["level"] == "preferred"
+
+
 def test_duties_under_an_experience_heading_are_not_raised_to_required():
     from app.services.job_skill_tidy import cue_levels
     ad = "Experience\n• Monitor and maintain IT systems and servers.\n• Conduct preventive maintenance."

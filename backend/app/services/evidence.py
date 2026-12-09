@@ -110,13 +110,27 @@ def _unflatten(raw: str) -> list[str]:
     return out
 
 
+_GLUED_HEAD = re.compile(r"^(.*[a-z0-9)][.!?])([A-Z][^.!?:]{0,58}:)\s*$")
+
+
+def _unglue(raw: str) -> list[str]:
+    """9 Dec v9 spot check (Cognizant): "... and team discussions.Job Requirements:" had no line break before the
+    heading, so every requirement under it was read as a duty. A section heading stuck to the end of a sentence
+    (no space after the full stop, ends in ":") is split off onto its own line."""
+    m = _GLUED_HEAD.match(raw)
+    if m and _SECTION_WORDS.search(m.group(2)):
+        return [m.group(1), m.group(2)]
+    return [raw]
+
+
 def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, str]]:
     """(section heading, sentence) for every sentence of the ad. A heading covers the list under it and
     one paragraph; a paragraph after its list, or a second paragraph, starts unheaded text.
     include_headings: also return the heading lines themselves (as their own sentence), so the extractor sees
     every line of the ad: a short line like "Python, SQL, Docker" looks like a heading but holds skills."""
     out, heading, in_list, paragraph_used = [], "", False, False
-    raws = [r for raw in (ad_text or "").splitlines() for r in _unflatten(raw) if r.strip(" \t-*\u2022\u00b7")]
+    raws = [g for raw in (ad_text or "").splitlines() for r in _unflatten(raw) for g in _unglue(r)
+            if g.strip(" \t-*\u2022\u00b7")]
     for i, raw in enumerate(raws):
         line = raw.strip(" \t-*\u2022\u00b7")
         # A list item is never a heading, unless it is only a section name: 9 Dec spot check, HFG "\u2022 Requirements"
@@ -129,7 +143,10 @@ def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, s
         # 8 Dec spot check (Astreya): "Nice to have" is sentence case with no colon, so the 7 skills under it kept
         # "required". A short line with no closing punctuation that a bullet list follows is a heading too.
         opens_list = i + 1 < len(raws) and _is_bullet(raws[i + 1]) and not line.endswith((".", ",", ";", "!", "?"))
-        if not bullet and not inline_text and len(line) <= _HEADING_MAX and (
+        # 9 Dec v9 spot check (Commerz): "Additional preferred Skills (technical, methodology and business):" is 66
+        # characters, so the 3 skills under it lost "preferred". A note in brackets does not count to the length.
+        short = len(re.sub(r"\s*\([^)]*\)", "", line)) <= _HEADING_MAX
+        if not bullet and not inline_text and short and (
                 line.endswith(":") or line.isupper() or _title_like(line) or opens_list):
             if include_headings:
                 out.append((heading, line))
