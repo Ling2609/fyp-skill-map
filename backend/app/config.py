@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # category_check_result.txt). "groq" or "cohere"; empty = off
     # (the word rules in job_skill_tidy.py still run). Off in tests, so they never call a model.
     non_skill_check: str = ""
+    # 10 Dec: a model labels each sentence of a job ad (duty, requirement, nice to have ...) and the label moves a
+    # skill's level (app/services/ad_sections.py, job_skill_tidy.section_levels). "groq" = on (gpt-oss-20b);
+    # empty = off (heading rules only). Off in tests, so they never call a model.
+    ad_sections: str = ""
     jsearch_key: str = ""   # RapidAPI key for JSearch (live jobs)
     # MongoDB: chatbot conversations (app/mongo.py). Defaults match a local install; override in backend/.env
     mongodb_url: str = "mongodb://localhost:27017"

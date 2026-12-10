@@ -17,7 +17,7 @@ from app.models.job import JobSkill
 from app.services.evidence import merge_mentions, verify_skills
 from app.services.job_skill_tidy import (choice_groups, cue_levels, drop_company_text, drop_devices, drop_qualities, drop_unnamed,
                                            duty_levels, is_device, is_quality, merge_descriptor_names, names_skill,
-                                           optional_levels)
+                                           optional_levels, section_levels)
 from app.services.skill_names import canonical_key
 
 MIN_HARD = 3      # fewer hard skills = the extraction failed or the ad says almost nothing: don't save
@@ -40,8 +40,9 @@ def skill_key(name: str) -> str:
     return canonical_key(name) or (name or "").strip().lower()
 
 
-def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict], dict]:
-    """Tidy rules 1-4 on checked mentions (or on a job's saved rows): (kept, rejected, what changed)."""
+def tidy_skills(items: list[dict], ad_text: str, labelled: list | None = None) -> tuple[list[dict], list[dict], dict]:
+    """Tidy rules 1-4 on checked mentions (or on a job's saved rows): (kept, rejected, what changed).
+    labelled: the ad's sentences with the model's labels (ad_sections.label_sentences); None = heading rules only."""
     items = [dict(it) for it in items]
     items, unnamed = drop_unnamed(items)
     items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer" (7 Dec)
@@ -51,6 +52,7 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
     unnamed += devices + qualities
     changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "optional": optional_levels(items, ad_text),
                "cue": cue_levels(items, ad_text),
+               "section": section_levels(items, labelled),   # rule 2d: after the heading rules, so the label wins
                "grouped": choice_groups(items, ad_text)}
     one_each = merge_mentions(items, key=skill_key)
     # merge_mentions drops a group when one member is also asked for on its own ("Java" + "e.g. Python, Java, C#"
@@ -73,8 +75,13 @@ def tidy_skills(items: list[dict], ad_text: str) -> tuple[list[dict], list[dict]
 def check_job_skills(mentions: list[dict], ad_text: str, title: str | None = None) -> CheckedSkills:
     """Quote check, group check, tidy and merge. A skill counts as rejected only if none of its mentions is kept.
     With the job title (and NON_SKILL_CHECK set), soft skills saved as "hard" are then moved to soft (soft_skill_check)."""
+    from app.config import settings
     kept_mentions, rejected_mentions = verify_skills(mentions, ad_text)
-    kept, unnamed, changes = tidy_skills(kept_mentions, ad_text)
+    labelled = None
+    if settings.ad_sections:                        # rule 2d: off by default; any failure = heading rules only
+        from app.services.ad_sections import label_sentences
+        labelled = label_sentences(ad_text)
+    kept, unnamed, changes = tidy_skills(kept_mentions, ad_text, labelled)
     if title is not None:
         kept, soft = soft_skill_check(title, kept)
         changes.update(soft)

@@ -678,3 +678,65 @@ def merge_descriptor_names(kept: list[dict]) -> tuple[list[dict], list[tuple[str
         merged += [(o, it["skill"]) for o in others]
         out.append(entry)
     return out, merged
+
+
+# ── rule 2d (10 Dec): the model's sentence labels (app/services/ad_sections.py) ─────────────────────────
+# The 9-10 Dec spot checks (16 jobs, 539 skills): 66 of 113 errors were levels, and they came from layout the heading
+# rules cannot see: Lenovo's summary "The candidate will lead ..." and Mastercard's "About the Role" saved as required,
+# Great Eastern's duty list with no heading, Commerz's "We are seeking candidates with ... expertise in" saved as
+# unspecified. A model labels every sentence once (duty, summary, requirement, nice to have, company); the label then
+# moves the level. It only moves a level in the label's direction and never invents or renames a skill.
+def _labels_of(labelled: list[tuple[str, str]], quote: str) -> list[tuple[str, str]]:
+    """Every (sentence, label) that holds the quote word for word (each part of a "..." quote). A short quote
+    ("Python", "switching") is often in several sentences (the summary and the requirements): the caller decides from
+    all of them. Only when no sentence holds it word for word (a quote slightly reworded) the closest one is used:
+    a loose match on every sentence tied "ACI environments" to "SAN infrastructure in production environments"."""
+    from app.services.evidence import QUOTE_MATCH, check_quote, quote_parts
+    parts = [normalise_text(p) for p in quote_parts(quote or "") if len(p.strip()) >= 2]
+    if not parts:
+        return []
+    exact = [(s, lab) for s, lab in labelled if all(p in normalise_text(s) for p in parts)]
+    if exact:
+        return exact
+    q = max(parts, key=len)
+    best = max(((check_quote(q, s)[1], s, lab) for s, lab in labelled), default=(0, "", ""))
+    return [(best[1], best[2])] if best[0] >= QUOTE_MATCH else []
+
+
+def _named_in(name: str, sentence: str) -> bool:
+    """Every main word of the skill's name is in the sentence ("Fibre Channel" in "Fibre Channel protocols")."""
+    words = _words(sentence)
+    return all(any(_word_hits(t, w) for w in words) for t in _significant(name))
+
+
+def section_levels(items: list[dict], labelled: list[tuple[str, str]] | None) -> int:
+    """required -> unspecified for a duty or summary sentence, unspecified -> required for a requirement sentence,
+    required / unspecified -> preferred for a nice-to-have sentence (in place). Returns how many changed.
+    A sentence that itself says "must", "required", "minimum" ... is never lowered (the label would be wrong)."""
+    if not labelled:
+        return 0
+    changed = 0
+    for it in items:
+        found = _labels_of(labelled, it.get("evidence_quote", ""))
+        if not found:
+            continue
+        labels = {lab for _, lab in found}
+        level, new = it.get("level"), None
+        # lowered only when EVERY sentence holding the quote is a duty or summary (Mastercard: "machine learning" is in
+        # the summary and in the requirements: it stays required); raised when ANY of them is a requirement
+        # nor when a requirement sentence names the skill itself (Millennium: "Fibre Channel technologies" is quoted
+        # from the summary, but the requirements ask for "Fibre Channel protocols")
+        if (level == "required" and labels <= {"duty", "summary"}
+                and not any(_REQ_WORDS.search(normalise_text(s)) for s, _ in found)
+                and not any(lab == "requirement" and _named_in(it.get("skill", ""), s) for s, lab in labelled)):
+            new, label = "unspecified", "/".join(sorted(labels))
+        elif level == "unspecified" and "requirement" in labels:
+            new, label = "required", "requirement"
+        elif level in ("required", "unspecified") and labels == {"preferred"}:
+            new, label = "preferred", "nice to have"
+        if new:
+            it["tidy"] = f"{level} -> {new} (the sentence is a {label})"
+            it["level"] = new
+            it["level_conflict"] = False
+            changed += 1
+    return changed
