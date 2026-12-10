@@ -52,7 +52,7 @@ def tidy_skills(items: list[dict], ad_text: str, labelled: list | None = None) -
     unnamed += devices + qualities
     changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "optional": optional_levels(items, ad_text),
                "cue": cue_levels(items, ad_text),
-               "section": section_levels(items, labelled),   # rule 2d: after the heading rules, so the label wins
+               "section": section_levels(items, labelled, ad_text),   # rule 2d: after the heading rules, so the label wins
                "grouped": choice_groups(items, ad_text)}
     one_each = merge_mentions(items, key=skill_key)
     # merge_mentions drops a group when one member is also asked for on its own ("Java" + "e.g. Python, Java, C#"

@@ -63,3 +63,32 @@ def test_without_labels_nothing_changes():
     items = [_item("Data mapping", "data mappings", "required")]
     kept, _, changes = tidy_skills(items, AD)
     assert changes["section"] == 0
+
+
+SKILLS_AD = """Key Responsibilities:
+• Design and maintain reporting solutions.
+
+Technical requirements
+
+Backend
+• Designing and building REST APIs, scheduled jobs and background tasks.
+
+Experience
+• Monitor and maintain IT systems and servers.
+"""
+
+
+def test_never_lowered_under_a_requirements_heading():
+    # 10 Dec server dry run (TSH, Accenture): a bare list item under "Technical requirements" -> "Backend" was
+    # labelled a duty and lowered. A topic sub-heading passes the question to the heading above it; a section
+    # heading of its own ("Experience", which Asiakom fills with duties) does not.
+    labelled = [("Design and maintain reporting solutions.", "duty"),
+                ("Designing and building REST APIs, scheduled jobs and background tasks.", "duty"),
+                ("Monitor and maintain IT systems and servers.", "duty")]
+    items = [_item("Reporting", "reporting solutions", "required"),
+             _item("REST APIs", "REST APIs", "required"),
+             _item("Server maintenance", "maintain IT systems and servers", "required")]
+    assert section_levels(items, labelled, SKILLS_AD) == 2
+    assert [i["level"] for i in items] == ["unspecified", "required", "unspecified"]
+    preferred = [_item("REST APIs", "REST APIs", "required")]
+    assert section_levels(preferred, [(labelled[1][0], "preferred")], SKILLS_AD) == 0
