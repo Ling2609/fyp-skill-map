@@ -709,12 +709,41 @@ def _named_in(name: str, sentence: str) -> bool:
     return all(any(_word_hits(t, w) for w in words) for t in _significant(name))
 
 
-def section_levels(items: list[dict], labelled: list[tuple[str, str]] | None) -> int:
+def _asked_headings(ad_text: str) -> dict[str, bool]:
+    """sentence -> True when the nearest heading above it that names a section kind asks for skills
+    ("Technical requirements", "Must have Back Office skills"), False under a duties heading or none.
+    Topic sub-headings ("Backend", "Cloud and delivery") say nothing: the heading above them decides."""
+    from app.services.evidence import _segments
+    units = _segments(ad_text or "", include_headings=True)
+    parent = {s: units[i][0] for i, (_, s) in enumerate(units[:-1]) if units[i + 1][0] == s}
+    out: dict[str, bool] = {}
+    for heading, sentence in units:
+        h, seen, asked = heading, set(), False
+        while h and h not in seen:
+            seen.add(h)
+            low = normalise_text(h)
+            if _DUTY_HEADING.search(low):
+                break
+            if _ASKED_HEADING.search(low):
+                asked = True
+                break
+            if _REQ_HEADING.search(low):     # a section of its own that may hold duties (Asiakom's "Experience")
+                break
+            h = parent.get(h, "")
+        out.setdefault(sentence, asked)
+    return out
+
+
+def section_levels(items: list[dict], labelled: list[tuple[str, str]] | None, ad_text: str = "") -> int:
     """required -> unspecified for a duty or summary sentence, unspecified -> required for a requirement sentence,
     required / unspecified -> preferred for a nice-to-have sentence (in place). Returns how many changed.
-    A sentence that itself says "must", "required", "minimum" ... is never lowered (the label would be wrong)."""
+    A sentence that itself says "must", "required", "minimum" ... is never lowered (the label would be wrong).
+    10 Dec server dry run: the model labels a bare list item ("Settlement and payment processing.", "Docker, Git,
+    pull-request reviews and CI/CD pipelines.") a duty even under "Must have Back Office skills" (Accenture) or
+    "Technical requirements" (TSH): 57 skills were lowered. Under such a heading a duty label never lowers."""
     if not labelled:
         return 0
+    asked = _asked_headings(ad_text) if ad_text else {}
     changed = 0
     for it in items:
         found = _labels_of(labelled, it.get("evidence_quote", ""))
@@ -722,17 +751,22 @@ def section_levels(items: list[dict], labelled: list[tuple[str, str]] | None) ->
             continue
         labels = {lab for _, lab in found}
         level, new = it.get("level"), None
+        # 10 Dec: under a requirements heading the label never lowers, to "unspecified" or to "preferred" (Robert
+        # Walters: "Experience troubleshooting equipment issues ..." under "What you bring" was labelled nice to have);
+        # a real nice-to-have there says so ("is a plus") and the cue rule already caught it
+        under_asked = any(asked.get(s) for s, _ in found)
         # lowered only when EVERY sentence holding the quote is a duty or summary (Mastercard: "machine learning" is in
         # the summary and in the requirements: it stays required); raised when ANY of them is a requirement
         # nor when a requirement sentence names the skill itself (Millennium: "Fibre Channel technologies" is quoted
         # from the summary, but the requirements ask for "Fibre Channel protocols")
         if (level == "required" and labels <= {"duty", "summary"}
                 and not any(_REQ_WORDS.search(normalise_text(s)) for s, _ in found)
+                and not under_asked
                 and not any(lab == "requirement" and _named_in(it.get("skill", ""), s) for s, lab in labelled)):
             new, label = "unspecified", "/".join(sorted(labels))
         elif level == "unspecified" and "requirement" in labels:
             new, label = "required", "requirement"
-        elif level in ("required", "unspecified") and labels == {"preferred"}:
+        elif level in ("required", "unspecified") and labels == {"preferred"} and not under_asked:
             new, label = "preferred", "nice to have"
         if new:
             it["tidy"] = f"{level} -> {new} (the sentence is a {label})"
