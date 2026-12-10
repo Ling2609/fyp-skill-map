@@ -1,4 +1,4 @@
-# Lighthouse accessibility, every page (2026-12-07)
+# Lighthouse accessibility, every page (2026-12-10)
 
 Lighthouse 13.4.1, desktop, Accessibility only; `node scripts/lighthouse_all.mjs` on the e2e data. One report per page in this folder.
 
