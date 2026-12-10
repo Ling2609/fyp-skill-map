@@ -1,0 +1,254 @@
+﻿date,job_id,source,job_title,skill,result,type,level,level_cue,match_score,alternative_group,evidence_quote
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",IOC,keep,hard,unspecified,,1.0,,"Validate, enrich, prioritise and distribute IOCs, IOAs and relevant threat information"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",IOA,keep,hard,unspecified,,1.0,,"Validate, enrich, prioritise and distribute IOCs, IOAs and relevant threat information"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Threat-hunting hypothesis development,keep,hard,required,required,1.0,,Threat-hunting hypothesis development and intelligence-led detection
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Incident response,keep,hard,unspecified,,1.0,,"Support CSIRT, incident response and forensics during investigations"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Forensics,keep,hard,unspecified,,1.0,,"Support CSIRT, incident response and forensics during investigations"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Vulnerability monitoring,keep,hard,unspecified,,1.0,,Monitor newly disclosed and actively exploited vulnerabilities
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Intelligence reporting,keep,hard,unspecified,,1.0,,"Prepare daily summaries, weekly reports, monthly threat reports, threat control status reports advisories and executive briefings"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",CTI lifecycle,keep,hard,unspecified,,1.0,,"Execute the CTI lifecycle: collection, processing, analysis, distribution, tracking, reporting and housekeeping"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Process automation,keep,hard,unspecified,,1.0,,"Support process automation, training, role-play and weekly status reviews"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",GIAC Cyber Threat Intelligence (GCTI),keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",GCIH,keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",GCFA,keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",CISSP,keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",CTIA,keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",CompTIA Security+,keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",CREST threat-intelligence certification,keep,hard,required,required,1.0,Threat-intelligence certification,"GIAC Cyber Threat Intelligence (GCTI), GCIH, GCFA, CISSP, CTIA, CompTIA Security+, or a relevant CREST threat-intelligence certification"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Cyber threat intelligence analysis,keep,hard,required,required,1.0,,Cyber threat intelligence analysis and structured analytic techniques
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Structured analytic techniques,keep,hard,required,required,1.0,,Cyber threat intelligence analysis and structured analytic techniques
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",IOC analysis,keep,hard,required,required,1.0,,"IOC, IOA, infrastructure, malware and campaign analysis"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",IOA analysis,keep,hard,required,required,1.0,,"IOC, IOA, infrastructure, malware and campaign analysis"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Malware analysis,keep,hard,required,required,1.0,,"IOC, IOA, infrastructure, malware and campaign analysis"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Campaign analysis,keep,hard,required,required,1.0,,"IOC, IOA, infrastructure, malware and campaign analysis"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Threat actor profiling,keep,hard,required,required,1.0,,Threat actor profiling and MITRE ATT&CK mapping
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",MITRE ATT&CK mapping,keep,hard,required,required,1.0,,Threat actor profiling and MITRE ATT&CK mapping
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Intelligence-led detection,keep,hard,required,required,1.0,,Threat-hunting hypothesis development and intelligence-led detection
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Vulnerability intelligence,keep,hard,required,required,1.0,,Vulnerability intelligence and active-exploitation assessment
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Active-exploitation assessment,keep,hard,required,required,1.0,,Vulnerability intelligence and active-exploitation assessment
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",OSINT collection,keep,hard,required,required,1.0,,"OSINT collection, source evaluation, confidence assessment and handling discipline"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Source evaluation,keep,hard,required,required,1.0,,"OSINT collection, source evaluation, confidence assessment and handling discipline"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Confidence assessment,keep,hard,required,required,1.0,,"OSINT collection, source evaluation, confidence assessment and handling discipline"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",SIEM,keep,hard,required,required,1.0,,"Working knowledge of SIEM, EDR, SOAR, threat-intelligence platforms and case-management tools"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",EDR,keep,hard,required,required,1.0,,"Working knowledge of SIEM, EDR, SOAR, threat-intelligence platforms and case-management tools"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",SOAR,keep,hard,required,required,1.0,,"Working knowledge of SIEM, EDR, SOAR, threat-intelligence platforms and case-management tools"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Threat-intelligence platforms,keep,hard,required,required,1.0,,"Working knowledge of SIEM, EDR, SOAR, threat-intelligence platforms and case-management tools"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Case-management tools,keep,hard,required,required,1.0,,"Working knowledge of SIEM, EDR, SOAR, threat-intelligence platforms and case-management tools"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Intelligence writing,keep,hard,required,required,1.0,,"Proficiency in clear intelligence writing, stakeholder briefings and executive summaries"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Stakeholder briefings,keep,hard,required,required,1.0,,"Proficiency in clear intelligence writing, stakeholder briefings and executive summaries"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Executive summaries,keep,hard,required,required,1.0,,"Proficiency in clear intelligence writing, stakeholder briefings and executive summaries"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Teamwork,keep,soft,required,required,1.0,,"Good teamwork, stakeholder management, ownership and continuous-learning mindset"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Stakeholder management,keep,soft,required,required,1.0,,"Good teamwork, stakeholder management, ownership and continuous-learning mindset"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Shell scripting,keep,hard,required,required,1.0,,"Shell scripting or automation of simple tasks using Perl, Python, or Ruby"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Perl,keep,hard,required,required,1.0,scripting language,"Shell scripting or automation of simple tasks using Perl, Python, or Ruby"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Python,keep,hard,required,required,1.0,scripting language,"Shell scripting or automation of simple tasks using Perl, Python, or Ruby"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Ruby,keep,hard,required,required,1.0,scripting language,"Shell scripting or automation of simple tasks using Perl, Python, or Ruby"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Exploit development,keep,hard,preferred,preferred,1.0,,"Developing, extending, or modifying exploits, shellcode or exploit tools is a bonus"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Shellcode,keep,hard,preferred,preferred,1.0,,"Developing, extending, or modifying exploits, shellcode or exploit tools is a bonus"
+2026-12-09,live_dcb32298f499f9b8,live,"Senior/Lead, SOC Cyber Threat Intelligence Analyst I Group Cyber & IT Security, Group Technology & Digital",Reverse engineering,keep,hard,required,required,1.0,,"Reverse engineering malware, data obfuscators, or ciphers"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Financial data platforms,keep,hard,required,,1.0,,strong expertise in financial data platforms
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Regulatory reporting,keep,hard,required,,1.0,,strong expertise in ... regulatory reporting
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Financial crime analytics,keep,hard,required,,1.0,,strong expertise in ... financial crime analytics
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Enterprise data management,keep,hard,required,,1.0,,strong expertise in ... enterprise data management
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,SDLC,keep,hard,unspecified,,1.0,,driving end-to-end SDLC delivery
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data quality,keep,hard,unspecified,,1.0,,ensuring data quality
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data governance,keep,hard,required,required,1.0,,understanding of data governance
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data lineage,keep,hard,unspecified,,1.0,,"governance, lineage, and regulatory compliance"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Regulatory compliance,keep,hard,unspecified,,1.0,,"governance, lineage, and regulatory compliance"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Stakeholder collaboration,keep,soft,unspecified,,1.0,,"collaborating with business stakeholders, technology teams, and data engineering teams"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data solution design,keep,hard,required,,1.0,,"designing, analyzing, and delivering complex data solutions"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Financial risk analytics,keep,hard,required,,1.0,,"across financial risk, credit risk, and regulatory reporting domains"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Credit risk analytics,keep,hard,required,,1.0,,"across financial risk, credit risk, and regulatory reporting domains"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Teradata,keep,hard,required,,1.0,,strong technical expertise in Teradata
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Cloudera Hadoop,keep,hard,required,,1.0,,strong technical expertise in ... Cloudera Hadoop
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Informatica,keep,hard,required,,1.0,,strong technical expertise in ... Informatica
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,SQL,keep,hard,required,,1.0,,strong technical expertise in ... SQL
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Python,keep,hard,required,,1.0,,strong technical expertise in ... Python
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Modern data engineering technologies,keep,hard,required,,1.0,,strong technical expertise in ... modern data engineering technologies
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Requirements analysis,keep,hard,unspecified,required,1.0,,"Gather, analyse, and translate business requirements"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Impact analysis,keep,hard,unspecified,,1.0,,"Conduct impact analysis, data analysis, gap assessments, and solution design"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data Analysis,keep,hard,required,required,1.0,,"experience in Data Analysis, System Analysis, Data Management or Data Engineering"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Gap assessment,keep,hard,unspecified,,1.0,,"Conduct impact analysis, data analysis, gap assessments, and solution design"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Solution design,keep,hard,unspecified,,1.0,,"Conduct impact analysis, data analysis, gap assessments, and solution design"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Credit scoring,keep,hard,unspecified,,1.0,,"Support Financial Crime, Finance, Credit Risk Analytics, Credit Scoring, and Decision Systems"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Decision systems,keep,hard,unspecified,,1.0,,"Support Financial Crime, Finance, Credit Risk Analytics, Credit Scoring, and Decision Systems"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data mart design,keep,hard,unspecified,,1.0,,"Design, enhance, and maintain Retail and Wholesale Banking Data Marts"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Distributed data processing,keep,hard,unspecified,,1.0,,and distributed data processing environments
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Informatica PowerCenter,keep,hard,required,required,1.0,,"Informatica tools, including PowerCenter"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Informatica BDM,keep,hard,unspecified,,1.0,,BDM
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Informatica IDQ,keep,hard,unspecified,,1.0,,IDQ
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Hive,keep,hard,required,required,1.0,,Good knowledge of data technologies including Hive
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Impala,keep,hard,unspecified,,1.0,,Impala
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Spark,keep,hard,unspecified,,1.0,,Spark
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Apache Iceberg,keep,hard,required,required,1.0,,Apache Iceberg
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Trino,keep,hard,unspecified,,1.0,,Trino
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,BTEQ,keep,hard,unspecified,,1.0,,BTEQ scripts
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Batch processing,keep,hard,unspecified,,1.0,,"Support batch, Change Data Capture (CDC), and streaming data integration pipelines"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Change Data Capture,keep,hard,unspecified,,1.0,,Change Data Capture (CDC)
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Streaming data integration,keep,hard,unspecified,,1.0,,streaming data integration pipelines
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Metadata management,keep,hard,unspecified,,1.0,,metadata management
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Enterprise Data Catalogue,keep,hard,unspecified,,1.0,,Enterprise Data Catalogue initiatives
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data quality controls,keep,hard,unspecified,,1.0,,Establish data quality controls
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Reconciliation frameworks,keep,hard,unspecified,,1.0,,reconciliation frameworks
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Validation mechanisms,keep,hard,unspecified,,1.0,,validation mechanisms
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,BCBS 239,keep,hard,unspecified,required,1.0,,Ensure compliance with BCBS 239
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,MAS regulatory requirements,keep,hard,unspecified,required,1.0,,MAS regulatory requirements
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,AML/CFT standards,keep,hard,unspecified,required,1.0,,AML/CFT standards
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Power BI,keep,hard,required,required,1.0,,BI and reporting tools such as Power BI
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Qlik Sense,keep,hard,unspecified,,1.0,,using Power BI and Qlik Sense
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,FSLDM,keep,hard,unspecified,,1.0,,"including FSLDM, OFDM, and BDWM"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,OFDM,keep,hard,unspecified,,1.0,,"including FSLDM, OFDM, and BDWM"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,BDWM,keep,hard,unspecified,,1.0,,"including FSLDM, OFDM, and BDWM"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,AI analytics,keep,hard,unspecified,,1.0,,Support AI and NLP-driven analytics initiatives
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,NLP analytics,keep,hard,unspecified,,1.0,,AI and NLP-driven analytics initiatives
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,System Analysis,keep,hard,required,required,1.0,Data role,"Data Analysis, System Analysis, Data Management or Data Engineering"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data Management,keep,hard,required,required,1.0,Data role,"Data Analysis, System Analysis, Data Management or Data Engineering"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data Engineering,keep,hard,required,required,1.0,Data role,"Data Analysis, System Analysis, Data Management or Data Engineering"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,GCFR,keep,hard,required,required,1.0,,financial data platforms such as GCFR
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Banking,keep,hard,required,required,1.0,,"Experience in banking, financial services, risk analytics or regulatory reporting"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Financial services,keep,hard,required,required,1.0,,financial services
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Risk analytics,keep,hard,unspecified,,1.0,,risk analytics
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,AML/CFT,keep,hard,preferred,preferred,1.0,,"Knowledge of AML/CFT, financial crime analytics, credit risk or regulatory compliance"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Credit risk,keep,hard,preferred,,1.0,,credit risk
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,SDLC delivery,keep,hard,required,required,1.0,,Experience in end-to-end SDLC delivery
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Large-scale data initiatives,keep,hard,required,required,1.0,,large-scale data initiatives
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data lakehouse technologies,keep,hard,preferred,preferred,1.0,,Knowledge of data lakehouse technologies
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,AI/ML,keep,hard,preferred,preferred,1.0,,AI/ML
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Analytical skills,keep,soft,required,required,1.0,,"Strong analytical, problem-solving, communication and stakeholder management skills"
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Problem-solving,keep,soft,required,required,1.0,,problem-solving
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Communication,keep,soft,required,required,1.0,,communication
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Stakeholder management,keep,soft,required,required,1.0,,stakeholder management
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Independent work,keep,soft,required,required,1.0,,Ability to work independently
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Project management,keep,soft,required,required,1.0,,manage complex projects
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Data Engineering certification,keep,hard,required,required,1.0,,technical certifications in Data Engineering
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Cloud Technologies certification,keep,hard,required,required,1.0,,technical certifications in ... Cloud Technologies
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,BI certification,keep,hard,required,required,1.0,,technical certifications in ... BI
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Enterprise Data Management certification,keep,hard,required,required,1.0,,technical certifications in ... Enterprise Data Management
+2026-12-09,live_0d010e1699e9c42e,live,Senior Data System Analyst,Big Data Analytics certification,keep,hard,required,required,1.0,,technical certifications in ... Big Data Analytics
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Java,keep,hard,required,required,1.0,,Strong Java skills including modern Java (Java 8+)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Spring Boot,keep,hard,required,,1.0,,build and maintain backend services using Spring Boot
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,microservices,keep,hard,required,,1.0,,build and maintain backend services using Spring Boot and microservices
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Spring Framework,keep,hard,required,required,1.0,,Strong hands-on experience in Spring Framework / Spring Boot
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,RESTful APIs,keep,hard,required,required,1.0,,"RESTful APIs, API versioning, backward compatibility"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,authentication,keep,hard,unspecified,,1.0,,Implement authentication/authorization
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,authorization,keep,hard,unspecified,,1.0,,Implement authentication/authorization
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,validation,keep,hard,unspecified,,1.0,,"Implement authentication/authorization, validation"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,logging,keep,hard,unspecified,,1.0,,"validation, logging, and error handling patterns"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,error handling,keep,hard,unspecified,,1.0,,"logging, and error handling patterns"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,unit testing,keep,hard,unspecified,,1.0,,Write unit and integration tests
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,integration testing,keep,hard,unspecified,,1.0,,Write unit and integration tests
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,code reviews,keep,soft,unspecified,,1.0,,participate in code reviews and refactoring
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,refactoring,keep,hard,unspecified,,1.0,,code reviews and refactoring
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,collaboration,keep,soft,unspecified,,1.0,,"Collaborate with Product, QA, and DevOps"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,DevOps,keep,hard,required,required,1.0,,Exposure to DevOps practices and Azure/AWS basics
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,troubleshooting,keep,hard,unspecified,,1.0,,Troubleshoot production issues
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,performance optimization,keep,hard,unspecified,,1.0,,optimize performance and reliability
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,CI/CD,keep,hard,required,required,1.0,,Understanding of CI/CD (Jenkins/GitHub Actions/Azure DevOps)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,streams,keep,hard,required,required,1.0,,"streams, lambdas, optional, concurrency fundamentals"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,lambdas,keep,hard,required,required,1.0,,"streams, lambdas, optional, concurrency fundamentals"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,concurrency,keep,hard,required,required,1.0,,"streams, lambdas, optional, concurrency fundamentals"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,OOP,keep,hard,required,required,1.0,,"Core Java foundations: OOP, collections, exceptions"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,collections,keep,hard,required,required,1.0,,"OOP, collections, exceptions, generics, multithreading basics"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,exceptions,keep,hard,required,required,1.0,,"OOP, collections, exceptions, generics, multithreading basics"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,generics,keep,hard,required,required,1.0,,"exceptions, generics, multithreading basics"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,multithreading,keep,hard,required,required,1.0,,"generics, multithreading basics"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,API versioning,keep,hard,required,required,1.0,,"RESTful APIs, API versioning, backward compatibility"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,backward compatibility,keep,hard,required,required,1.0,,"API versioning, backward compatibility"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,PostgreSQL,keep,hard,required,required,1.0,Database,SQL/NoSQL: PostgreSQL/MySQL/MongoDB (any)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,MySQL,keep,hard,required,required,1.0,Database,SQL/NoSQL: PostgreSQL/MySQL/MongoDB (any)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,MongoDB,keep,hard,required,required,1.0,Database,SQL/NoSQL: PostgreSQL/MySQL/MongoDB (any)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,JUnit,keep,hard,required,preferred,1.0,,"Testing: JUnit, Mockito (plus integration testing is a bonus)"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Mockito,keep,hard,required,preferred,1.0,,"Testing: JUnit, Mockito (plus integration testing is a bonus)"
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Git,keep,hard,required,required,1.0,,Git and standard branching/version control practices
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Jenkins,keep,hard,required,required,1.0,CI/CD tool,CI/CD (Jenkins/GitHub Actions/Azure DevOps)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,GitHub Actions,keep,hard,required,required,1.0,CI/CD tool,CI/CD (Jenkins/GitHub Actions/Azure DevOps)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Azure DevOps,keep,hard,required,required,1.0,CI/CD tool,CI/CD (Jenkins/GitHub Actions/Azure DevOps)
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,Azure,keep,hard,required,required,1.0,Cloud,Azure/AWS basics
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,AWS,keep,hard,required,required,1.0,Cloud,Azure/AWS basics
+2026-12-09,live_a116d53d4a332c64,live,Senior Java Software Engineer,reliability,"reject: a quality of a system, not a skill",hard,unspecified,,1.0,,optimize performance and reliability
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,software development,keep,hard,required,required,1.0,,utilizing industry standard software development and design methodologies
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,design methodologies,keep,hard,required,required,1.0,,utilizing industry standard software development and design methodologies
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,code refactoring,keep,hard,required,required,1.0,,improve and refactor when possible
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,troubleshooting,keep,hard,required,required,1.0,,participate in troubleshooting exercises
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,interface design,keep,hard,unspecified,,1.0,,"develop the software concept, interface design, and architecture"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,software architecture,keep,hard,unspecified,,1.0,,"develop the software concept, interface design, and architecture"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,software testing,keep,hard,required,required,1.0,,review and test software components for adherence
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,test automation,keep,hard,required,,1.0,,embrace and implement test automation to deliver your codes
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,PHP,keep,hard,required,required,1.0,one of: PHP / Laravel,Solid knowledge & hands-on experience in PHP (Laravel) or similar programming languages
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,Laravel,keep,hard,required,required,1.0,one of: PHP / Laravel,Solid knowledge & hands-on experience in PHP (Laravel) or similar programming languages
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,SQL,keep,hard,required,required,1.0,,Good understanding of SQL/MySQL and database concepts
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,MySQL,keep,hard,required,required,1.0,,Good understanding of SQL/MySQL and database concepts
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,database concepts,keep,hard,required,required,1.0,,Good understanding of SQL/MySQL and database concepts
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,HTML,keep,hard,required,required,1.0,,"Familiar with HTML, CSS, JavaScript/jQuery"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,CSS,keep,hard,required,required,1.0,,"Familiar with HTML, CSS, JavaScript/jQuery"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,JavaScript,keep,hard,required,required,1.0,,"Familiar with HTML, CSS, JavaScript/jQuery"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,jQuery,keep,hard,required,required,1.0,,"Familiar with HTML, CSS, JavaScript/jQuery"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,problem-solving,keep,soft,required,required,1.0,,Creative problem-solving abilities
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,REST APIs,keep,hard,preferred,preferred,1.0,one of: REST APIs / Git / deployment processes,"Familiarity with REST APIs, Git, or deployment processes"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,Git,keep,hard,preferred,preferred,1.0,one of: REST APIs / Git / deployment processes,"Familiarity with REST APIs, Git, or deployment processes"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,deployment processes,keep,hard,preferred,preferred,1.0,one of: REST APIs / Git / deployment processes,"Familiarity with REST APIs, Git, or deployment processes"
+2026-12-09,live_524fc859591bfd00,live,Mid-Level PHP Software Engineer,Agile development,keep,hard,preferred,preferred,1.0,,Exposure to Agile development practices
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Customer Data Platform,keep,hard,unspecified,,1.0,,Own and evolve Hilti’s Customer Data Platform
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Salesforce Data Cloud,keep,hard,unspecified,,1.0,,with Salesforce Data Cloud at its core
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Product ownership,keep,soft,required,,1.0,,"product ownership of digital, data or MarTech platforms"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Data 360,keep,hard,required,,1.0,CDP,"Hands-on experience with CDPs such as Data 360 (Salesforce) OR Adobe AJO, OR Microsoft Dynamics 365, Hightouch"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Adobe AJO,keep,hard,required,,1.0,CDP,"Hands-on experience with CDPs such as Data 360 (Salesforce) OR Adobe AJO, OR Microsoft Dynamics 365, Hightouch"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Microsoft Dynamics 365,keep,hard,required,,1.0,CDP,"Hands-on experience with CDPs such as Data 360 (Salesforce) OR Adobe AJO, OR Microsoft Dynamics 365, Hightouch"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Hightouch,keep,hard,required,,1.0,CDP,"Hands-on experience with CDPs such as Data 360 (Salesforce) OR Adobe AJO, OR Microsoft Dynamics 365, Hightouch"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,AI,keep,hard,required,,1.0,,"interest in customer engagement, AI and martech"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Martech,keep,hard,required,,1.0,,"interest in customer engagement, AI and martech"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Customer engagement,keep,soft,required,,1.0,,"interest in customer engagement, AI and martech"
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,Marketing cloud,keep,hard,preferred,preferred,1.0,Marketing/CRM,Marketing cloud or CRM experience is a plus
+2026-12-09,live_ae45d0db8576a23d,live,MarTech Product Owner – Customer Data Platform,CRM,keep,hard,preferred,preferred,1.0,Marketing/CRM,Marketing cloud or CRM experience is a plus
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Manual Testing,keep,hard,required,required,1.0,,"Mandatory skills; Manual Testing, UAT Testing, Test Automation, Test Management, Agile Testing, Banking"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,UAT Testing,keep,hard,required,required,1.0,,"Mandatory skills; Manual Testing, UAT Testing, Test Automation, Test Management, Agile Testing, Banking"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Test Automation,keep,hard,required,required,1.0,,"Mandatory skills; Manual Testing, UAT Testing, Test Automation, Test Management, Agile Testing, Banking"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Test Management,keep,hard,required,required,1.0,,"Mandatory skills; Manual Testing, UAT Testing, Test Automation, Test Management, Agile Testing, Banking"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Agile Testing,keep,hard,required,required,1.0,,"Mandatory skills; Manual Testing, UAT Testing, Test Automation, Test Management, Agile Testing, Banking"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Banking,keep,hard,required,required,1.0,,"Mandatory skills; Manual Testing, UAT Testing, Test Automation, Test Management, Agile Testing, Banking"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Agile certification,keep,hard,preferred,,1.0,certification,Agile or UAT-related certifications (added advantage)
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,UAT certification,keep,hard,preferred,,1.0,certification,Agile or UAT-related certifications (added advantage)
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,UAT,keep,hard,required,,1.0,one of: UAT / QA / Business testing,"2–5 years of UAT, QA or business testing experience"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,QA,keep,hard,required,,1.0,one of: UAT / QA / Business testing,"2–5 years of UAT, QA or business testing experience"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Business testing,keep,hard,required,,1.0,one of: UAT / QA / Business testing,"2–5 years of UAT, QA or business testing experience"
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Test design,keep,hard,required,required,1.0,,Ability to develop test conditions and expected results based on the application requirements
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Documentation,keep,hard,required,,1.0,,able to document and follow detailed instructions within test scripts as well as defects tracking documents
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Defect tracking,keep,hard,required,,1.0,,able to document and follow detailed instructions within test scripts as well as defects tracking documents
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Testing concepts,keep,hard,required,,1.0,,Understanding of testing concepts and how testing fits in with the overall project life cycle
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Independent work,keep,soft,required,required,1.0,,Able to handle assignment independently with minimum supervision
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,DevOps,keep,hard,required,required,1.0,,Must be familiar with Agile testing and DevOps methodologies
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Communication,keep,soft,required,,1.0,,Good email Etiqutte and communication skills
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Learning ability,keep,soft,required,,1.0,,Fast learning
+2026-12-09,live_0b1027ce9ac0bb92,live,UAT Tester/Functional Tester,Stress management,keep,soft,required,,1.0,,Able to work under pressure
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,NERVO ERP,keep,hard,unspecified,,1.0,,builds and implements NERVO ERP
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Communication,keep,soft,required,,1.0,,explain them to both accountants and developers
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Financial analysis,keep,hard,trained,,1.0,,learn how a manufacturer runs its finances
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,General Ledger,keep,hard,required,,1.0,,"Good understanding of accounting and finance processes: GL, AP/AR, bank reconciliation, inventory and month-end closing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Costing,keep,hard,unspecified,required,1.0,,"GL, AP/AR, costing, inventory valuation, month-end close"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Inventory valuation,keep,hard,unspecified,required,1.0,,"GL, AP/AR, costing, inventory valuation, month-end close"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Month-end close,keep,hard,unspecified,required,1.0,,"GL, AP/AR, costing, inventory valuation, month-end close"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Test scripting,keep,hard,unspecified,,1.0,,"write test scripts, run UAT"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,UAT,keep,hard,unspecified,,1.0,,"write test scripts, run UAT"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Financial reporting,keep,hard,unspecified,,1.0,,Build financial reports and dashboards
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Dashboarding,keep,hard,unspecified,,1.0,,Build financial reports and dashboards
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,User training,keep,soft,unspecified,,1.0,,Train end users and support them through go-live and hypercare
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Go-live support,keep,soft,unspecified,,1.0,,Train end users and support them through go-live and hypercare
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Hypercare support,keep,soft,unspecified,,1.0,,Train end users and support them through go-live and hypercare
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,MFRS,keep,hard,required,required,1.0,,"Malaysian requirements such as MFRS, SST and LHDN e-Invoicing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,SST,keep,hard,required,required,1.0,,"Malaysian requirements such as MFRS, SST and LHDN e-Invoicing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,LHDN e-Invoicing,keep,hard,required,required,1.0,,"Malaysian requirements such as MFRS, SST and LHDN e-Invoicing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,ERP,keep,hard,required,required,1.0,,"experience with ERP or accounting software such as AutoCount, UBS or SQL Account"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,AutoCount,keep,hard,required,required,1.0,accounting software,"experience with ERP or accounting software such as AutoCount, UBS or SQL Account"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,UBS,keep,hard,required,required,1.0,accounting software,"experience with ERP or accounting software such as AutoCount, UBS or SQL Account"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,SQL Account,keep,hard,required,required,1.0,accounting software,"experience with ERP or accounting software such as AutoCount, UBS or SQL Account"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,AP/AR,keep,hard,required,,1.0,,"Good understanding of accounting and finance processes: GL, AP/AR, bank reconciliation, inventory and month-end closing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Bank reconciliation,keep,hard,required,,1.0,,"Good understanding of accounting and finance processes: GL, AP/AR, bank reconciliation, inventory and month-end closing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Inventory management,keep,hard,required,,1.0,,"Good understanding of accounting and finance processes: GL, AP/AR, bank reconciliation, inventory and month-end closing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Month-end closing,keep,hard,required,,1.0,,"Good understanding of accounting and finance processes: GL, AP/AR, bank reconciliation, inventory and month-end closing"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Process documentation,keep,hard,required,,1.0,,"Able to document processes clearly (flowcharts, specs, SOPs)"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,English,keep,soft,required,preferred,1.0,,Good written and spoken English and Bahasa Malaysia; Mandarin is an advantage
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Bahasa Malaysia,keep,soft,required,preferred,1.0,,Good written and spoken English and Bahasa Malaysia; Mandarin is an advantage
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Mandarin,keep,soft,preferred,preferred,1.0,,Mandarin is an advantage
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Requirements gathering,reject: quote does not name the skill,hard,trained,,1.0,,turn them into specifications
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Accounts Payable,reject: quote does not name the skill,hard,unspecified,required,1.0,,"GL, AP/AR, costing, inventory valuation, month-end close"
+2026-12-09,live_d6d9d474e5556ced,live,Finance Business Analyst,Accounts Receivable,reject: quote does not name the skill,hard,unspecified,required,1.0,,"GL, AP/AR, costing, inventory valuation, month-end close"
