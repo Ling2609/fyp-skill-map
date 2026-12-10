@@ -15,6 +15,7 @@ Usage (from backend/, venv active):
   python scripts/pipeline/tidy_saved_job_skills.py            # show what would change
   python scripts/pipeline/tidy_saved_job_skills.py --save     # write it
   python scripts/pipeline/tidy_saved_job_skills.py --soft-check             # also soft skills saved as hard
+  python scripts/pipeline/tidy_saved_job_skills.py --sections # also the AI sentence labels (10 Dec; open jobs only)
   python scripts/pipeline/tidy_saved_job_skills.py --undo     # put the rows from before tidying back
 """
 import argparse
@@ -81,6 +82,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--save", action="store_true", help="write the tidied skills")
     ap.add_argument("--soft-check", action="store_true", help="also move soft skills saved as hard to soft (AI)")
+    ap.add_argument("--sections", action="store_true",
+                    help="also label each ad sentence with the AI (duty, requirement, nice to have ...) and use it for levels")
+    ap.add_argument("--ids", default="", help="only these job ids, comma-separated (for a dry run on judged jobs)")
     ap.add_argument("--undo", action="store_true", help="restore the rows from before tidying")
     args = ap.parse_args()
     db = SessionLocal()
@@ -93,7 +97,11 @@ def main():
         # Angular, VueJS, etc." stayed 3 required skills).
         ids = [i for (i,) in db.query(JobSkill.job_id)
                .filter(JobSkill.extracted_by.startswith(EVIDENCE_PREFIX)).distinct()]
+        if args.ids:
+            ids = [i for i in ids if str(i) in set(args.ids.split(","))]
         q = db.query(Job).filter(Job.id.in_(ids))
+        if args.sections and not args.soft_check:     # one model call per ad: only jobs students can see
+            q = q.filter(Job.source != "dataset", Job.gone_at.is_(None), Job.closed_at.is_(None))
         if args.soft_check:
             from app.config import settings
             from app.services.skill_checker import app_ask
@@ -104,12 +112,22 @@ def main():
         print(f"Jobs saved with {EVIDENCE_PREFIX}*: {len(jobs)}; full ad text from the live cache: "
               f"{'yes' if full else 'NO (using the stored first 6,000 characters)'}")
         totals = {"jobs": 0, "changed": 0, "unnamed": 0, "device": 0, "quality": 0, "duty": 0, "optional": 0, "cue": 0, "grouped": 0, "merged": 0, "covered": 0,
-                  "to_soft": 0, "skipped": 0, "skills": 0}
+                  "to_soft": 0, "skipped": 0, "skills": 0,
+                  "section": 0, "unlabelled": 0}
         for job in jobs:
             ad = full.get(job.job_id) or job.description or ""
             rows = db.query(JobSkill).filter(JobSkill.job_id == job.id).order_by(JobSkill.id).all()
             before = row_items(rows, ad)
-            after, unnamed, changes = tidy_skills(before, ad)
+            labelled = None
+            if args.sections:
+                from app.services.ad_sections import label_sentences
+                for wait in (0, 20, 60):                 # Groq's per-minute limit: wait and ask again
+                    time.sleep(wait or 2)
+                    labelled = label_sentences(ad)
+                    if labelled:
+                        break
+                totals["unlabelled"] += labelled is None
+            after, unnamed, changes = tidy_skills(before, ad, labelled)
             if args.soft_check:
                 for wait in (0, 20, 60):                 # Groq's per-minute limit: wait and ask again
                     time.sleep(wait or 3)
@@ -122,7 +140,7 @@ def main():
             lines = describe(before, after, unnamed, changes)
             totals["jobs"] += 1
             totals["skills"] += len(before)
-            for k in ("unnamed", "device", "quality", "duty", "optional", "cue", "grouped"):
+            for k in ("unnamed", "device", "quality", "duty", "optional", "cue", "section", "grouped"):
                 totals[k] += changes[k]
             totals["merged"] += len(changes["merged"])
             totals["covered"] += len(changes["covered"])
@@ -145,6 +163,7 @@ def main():
               f"{totals['unnamed']} quotes not naming their skill, {totals['device']} devices, {totals['quality']} qualities, {totals['duty']} duties required -> unspecified, "
               f"{totals['optional']} required -> preferred (welcome, not needed), "
               f"{totals['cue']} levels taken from the heading, "
+              f"{totals['section']} levels taken from the sentence labels ({totals['unlabelled']} ads not labelled), "
               f"{totals['grouped']} listed options grouped or ungrouped, {totals['merged']} names merged, "
               f"{totals['covered']} options dropped (choice already asked for on its own)"
               + (f", {totals['to_soft']} soft skills or languages moved from hard to soft"
