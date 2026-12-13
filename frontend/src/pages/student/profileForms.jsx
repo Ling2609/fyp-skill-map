@@ -500,7 +500,7 @@ export function StudyFields({ options, value, onChange }) {
     <div className="space-y-4">
       <div>
         <label htmlFor="study-programme" className="block text-xs font-medium text-gray-600 mb-1.5">Programme <span className="text-red-400">*</span></label>
-        <select id="study-programme" value={value.programme_id ?? ''} className={inputCls} required
+        <select id="study-programme" value={value.programme_id ?? ''} className={`${inputCls} sel-native`} required
           onChange={e => onChange({ programme_id: e.target.value ? Number(e.target.value) : null, intake_id: null })}>
           <option value="" disabled>Select your programme</option>
           {options.programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -510,7 +510,7 @@ export function StudyFields({ options, value, onChange }) {
       </div>
       <div>
         <label htmlFor="study-intake" className="block text-xs font-medium text-gray-600 mb-1.5">Intake <span className="text-red-400">*</span></label>
-        <select id="study-intake" value={value.intake_id ?? ''} className={inputCls} disabled={!programme || !programme.intakes.length}
+        <select id="study-intake" value={value.intake_id ?? ''} className={`${inputCls} sel-native`} disabled={!programme || !programme.intakes.length}
           required={!!programme?.intakes.length}
           onChange={e => onChange({ ...value, intake_id: e.target.value ? Number(e.target.value) : null })}>
           <option value="" disabled>{programme && !programme.intakes.length ? 'No intakes yet' : 'Select your intake'}</option>
@@ -720,7 +720,7 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
           <input id="xf-end" type="month" value={form.ongoing ? '' : form.end_month} min={form.start_month || undefined} disabled={form.ongoing}
             onChange={set('end_month')} className={`${inputCls} disabled:bg-gray-50`} />
         </Field></div>
-        <label className="flex items-center gap-2 text-sm text-gray-700 sm:mt-[30px]">
+        <label className="flex items-center gap-2 text-sm text-gray-700 sm:mt-7.5">
           <input type="checkbox" checked={form.ongoing} onChange={e => setForm(f => ({ ...f, ongoing: e.target.checked }))} />
           {work ? 'I still work here' : 'I still do this'}
         </label>
