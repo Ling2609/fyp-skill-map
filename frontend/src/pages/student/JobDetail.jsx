@@ -50,11 +50,11 @@ function markSkills(text, marks, whole) {
 }
 
 // The grade itself, not its weight: the weight is the same for C+ and C, so a C showed as "C+" (5 Oct)
-const GRADE_LETTERS = { '4.0': 'A', '3.7': 'A-', '3.3': 'B+', '3.0': 'B', '2.7': 'B-', '2.3': 'C+', '2.0': 'C' }
+const GRADE_LETTERS = { '4.0': 'A+', '3.7': 'A', '3.3': 'B+', '3.0': 'B', '2.7': 'C+', '2.3': 'C', '2.0': 'C-' }
 
 const gradeLabel = (grade) => (grade == null ? '' : GRADE_LETTERS[Number(grade).toFixed(1)] || '')
 // B4 (decided 27 Sep, built 9 Oct): a grade says how strong the academic evidence is, never how skilled she is, and it
-// never decides a match. A/A- strong, B+/B/B- good, below fair.
+// never decides a match. A+/A strong, B+/B/C+ good, below fair.
 const evidenceStrength = (grade) => (grade == null ? '' : grade >= 3.7 ? 'strong evidence' : grade >= 2.7 ? 'good evidence' : 'fair evidence')
 
 function SkillStatusList({ matched, missing, basis, openChat, showBasis = true }) {

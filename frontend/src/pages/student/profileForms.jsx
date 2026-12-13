@@ -526,7 +526,7 @@ export function StudyFields({ options, value, onChange }) {
 
 // ── Programme and intake, changed from the Modules tab (9 Oct) ─────────────
 
-const GRADE_LETTER = { '4.0': 'A', '3.7': 'A-', '3.3': 'B+', '3.0': 'B', '2.7': 'B-', '2.3': 'C+', '2.0': 'C' }
+const GRADE_LETTER = { '4.0': 'A+', '3.7': 'A', '3.3': 'B+', '3.0': 'B', '2.7': 'C+', '2.3': 'C', '2.0': 'C-' }
 
 export function StudyForm({ onDone, onCancel, onDirty }) {
   const [options, setOptions] = useState(null)      // the programmes and intakes to pick from

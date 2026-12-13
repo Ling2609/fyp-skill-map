@@ -7,7 +7,7 @@ test.describe.serial('Student', () => {
   test('TC-01 a grade turns a module into skills', async ({ page }) => {
     await signIn(page, STUDENT)
     await page.goto('/profile')
-    await page.getByLabel('Grade for Python Programming').selectOption({ label: 'A (4.0)' })
+    await page.getByLabel('Grade for Python Programming').selectOption({ label: 'A+ (4.0)' })
     await page.getByRole('button', { name: 'Save grades' }).click()
     // the header's count strip (19 Nov redesign): "Skills found" 0 before, 3 after (Python, Programming, Debugging)
     await expect(page.getByRole('term').filter({ hasText: /^Skills? found$/ }).locator('xpath=..')).toContainText('3')
