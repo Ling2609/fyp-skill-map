@@ -22,11 +22,11 @@ from app.services.skill_profile import build_skill_profile
 
 TOP_SKILLS = 8          # how many skills the "Top skills" card shows
 STRONG_MODULES = 12     # how many modules the "Strongest modules" card can list (it shows what fits, then "See all")
-GRADE_LETTERS = {4.0: "A", 3.7: "A-", 3.3: "B+", 3.0: "B", 2.7: "B-", 2.3: "C+", 2.0: "C"}
+GRADE_LETTERS = {4.0: "A+", 3.7: "A", 3.3: "B+", 3.0: "B", 2.7: "C+", 2.3: "C", 2.0: "C-"}   # APU letters (13 Dec, D3)
 
 
 def grade_letter(grade: float | None) -> str:
-    """4.0 -> "A", 3.7 -> "A-" (the same letters the Skill Profile's grade list uses)."""
+    """4.0 -> "A+", 3.7 -> "A" (the same letters the Skill Profile's grade list uses)."""
     return GRADE_LETTERS.get(round(grade, 1), "") if grade is not None else ""
 
 

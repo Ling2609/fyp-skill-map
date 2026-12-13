@@ -1162,7 +1162,7 @@ def get_showcase(current_user: User = Depends(get_current_user), db: Session = D
 
 
 # ── Module grades ──────────────────────────────────────────────────────────────
-PASS_GRADES = {4.0, 3.7, 3.3, 3.0, 2.7, 2.3, 2.0}     # A, A-, B+, B, B-, C+, C (GRADE_OPTIONS in ModulesEditor.jsx)
+PASS_GRADES = {4.0, 3.7, 3.3, 3.0, 2.7, 2.3, 2.0}     # A+, A, B+, B, C+, C, C- (APU letters; GRADE_OPTIONS in ModulesEditor.jsx)
 
 
 class ModuleGradeInput(BaseModel):
@@ -1185,7 +1185,7 @@ def save_module_grades(
         if round(item.grade, 1) not in PASS_GRADES:
             raise HTTPException(
                 status_code=422,
-                detail=f"Grade for {item.module_code} must be one of A, A-, B+, B, B-, C+ or C."
+                detail=f"Grade for {item.module_code} must be one of A+, A, B+, B, C+, C or C-."
             )
 
     incoming_codes = {item.module_code for item in payload.grades}

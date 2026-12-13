@@ -11,13 +11,13 @@ import { ErrorNotice } from '../../components/ui'
 // (My Profile handles that through onUnsavedChange).
 
 const GRADE_OPTIONS = [
-  { label: 'A (4.0)', value: 4.0 },
-  { label: 'A- (3.7)', value: 3.7 },
+  { label: 'A+ (4.0)', value: 4.0 },   // APU letters (13 Dec, testing D3: was A / A- / B- / C+ / C)
+  { label: 'A (3.7)', value: 3.7 },
   { label: 'B+ (3.3)', value: 3.3 },
   { label: 'B (3.0)', value: 3.0 },
-  { label: 'B- (2.7)', value: 2.7 },
-  { label: 'C+ (2.3)', value: 2.3 },
-  { label: 'C (2.0)', value: 2.0 },
+  { label: 'C+ (2.7)', value: 2.7 },
+  { label: 'C (2.3)', value: 2.3 },
+  { label: 'C- (2.0)', value: 2.0 },
 ]
 
 // Under each module: its code and "3 skills ▾" (9 Oct, her idea: shows where the skill count comes from, i.e. why a

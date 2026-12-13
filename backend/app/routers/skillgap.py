@@ -105,7 +105,7 @@ def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
             "matched_via_module": skill_module_map.get(best_match, ""),
             "similarity": round(float(best_scores[j_idx]), 3),
             "grade_weight": graduate_skills.get(best_match, 0),
-            "grade": skill_grade.get(best_match),              # e.g. 3.7; shown as "A-" (weights merge C+ and C)
+            "grade": skill_grade.get(best_match),              # e.g. 3.7; shown as "A" (APU letters; weights merge C and C-)
             "evidence_source": skill_source_type.get(best_match, "module"),  # module / project / cert
             "evidence": "direct",
         }
