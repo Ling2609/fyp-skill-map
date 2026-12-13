@@ -56,3 +56,19 @@ def test_a_project_with_few_details_is_marked(users, db):
     assert any("Shop API" in line and "(few details)" in line for line in cv_lines(user, db))
 
 
+
+
+# 14 Dec (testing D5): the student asked for CV points, the assistant asked for details, the student said "Just write the
+# bullets"; the reply (her real one, shortened) named Flask, Django, MySQL, AWS and GCP and was not checked, because
+# only the last message was read for "CV" and the gap mark was "[percentage?]", not "[number?]"
+REAL = """* Developed a full-stack room-booking web application using Python (Flask/Django) for the back-end
+* Designed and optimized the database schema (e.g., PostgreSQL/MySQL), reducing query latency by [percentage?]
+* Deployed the app on a cloud platform (e.g., AWS/GCP) and managed version control with Git"""
+
+
+def test_a_cv_request_in_an_earlier_message_is_still_checked():
+    asked = "Write 3 CV bullet points for my final year project.\nI did the full stack. Just write the bullets."
+    assert looks_like_cv("- Built it with Flask", asked)                 # "CV" in an earlier message
+    assert looks_like_cv(REAL, "Just write the bullets.")              # any [ …? ] gap mark
+    names = {n.lower(): n for n in ("Python", "Flask", "Django", "PostgreSQL", "MySQL", "AWS", "GCP", "Git")}
+    assert unlisted_tools(REAL, "Skills: Python, PostgreSQL, Git", names) == ["Flask", "Django", "MySQL", "AWS", "GCP"]

@@ -42,8 +42,14 @@ _NOT_CLAIM = re.compile(r"\b(not|don.?t|never)\b[^.]{0,20}\bclaim|\bmissing\b", 
 _TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9+#]*(?:[.\-][A-Za-z0-9+#]+)*")
 
 
-def looks_like_cv(reply: str, last_user: str) -> bool:
-    return "[number?]" in reply or bool(re.search(r"\b(cv|resume|résumé)\b", last_user or "", re.I))
+# 14 Dec (testing D5): the CV request is often in an EARLIER message ("Write 3 CV bullet points…", the assistant asks
+# for details, "Just write the bullets"), so every message of the student in this chat is read, not only the last; and
+# the model's gap marks vary ("[number?]", "[percentage?]"), so any short "[…?]" counts.
+_GAP_MARK = re.compile(r"\[[^\]\n]{1,30}\?\]")
+
+
+def looks_like_cv(reply: str, asked: str) -> bool:
+    return bool(_GAP_MARK.search(reply)) or bool(re.search(r"\b(cv|resume|résumé)\b", asked or "", re.I))
 
 
 def _contains(haystack: str, name: str) -> bool:
@@ -90,8 +96,8 @@ def cv_note(tools: list[str]) -> str:
             f"otherwise remove {it} from the bullet.")
 
 
-def check_cv(reply: str, last_user: str, allowed: str, db: Session) -> str:
-    if not looks_like_cv(reply, last_user):
+def check_cv(reply: str, asked: str, allowed: str, db: Session) -> str:
+    if not looks_like_cv(reply, asked):
         return reply
     try:
         names = tool_names(db)
