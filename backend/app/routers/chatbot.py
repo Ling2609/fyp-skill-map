@@ -649,8 +649,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         except Exception as e:               # noqa: BLE001 — the check must never cost the student their answer
             print(f"[chatbot] skill profile unavailable for the CV check: {type(e).__name__}: {e}")
             skills = ""
-        last_user = next((m.content for m in reversed(req.messages) if m.role == "user"), "")
-        reply = check_cv(reply, last_user, "\n".join((context, said, skills)), db)
+        reply = check_cv(reply, said, "\n".join((context, said, skills)), db)   # said: the CV ask may be earlier (D5)
     reply = learning_resources.format_plan_resources(reply)
     session_id = save_exchange(req, current_user, reply)
     return {"reply": reply, "mode": req.mode, "session_id": session_id, "saved": session_id is not None,
