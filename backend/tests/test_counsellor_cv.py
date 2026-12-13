@@ -40,7 +40,7 @@ def test_cv_points_use_only_her_own_profile(client, users, db, groq):
     context = _context(groq)
     assert "Project: Shop API (few details). An online shop backend with a database. Skills: Python, SQL" in context
     assert "AWS Cloud Practitioner (Amazon Web Services)" in context
-    assert "Strongest modules: Database Systems (A)" in context
+    assert "Strongest modules: Database Systems (A+)" in context   # 4.0 = A+ on APU's scale (13 Dec, D3)
     assert "Bus Tracker" not in context                         # another student's project never leaks in
     rules = groq.sent[0]["content"]
     assert "[number?]" in rules and "never invent" in rules       # results are asked for, not made up
