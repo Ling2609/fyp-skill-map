@@ -244,6 +244,8 @@
   .auth2, .sm-caption p { transition: none !important; }
   .sm-chapters .now .bar i { animation: none; width: 100%; }
   .sm-stage *, .sm-stage *::before, .sm-stage *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+  /* 13 Dec (testing D1): the typing dots are hidden by an animation, which reduced motion turns off; hide them here */
+  .sm-stage .bub.typing { visibility: hidden; }
 }
 
 /* the AI plan in the stage keeps its 1-2-3 (the app base removes list markers) */
