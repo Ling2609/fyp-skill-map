@@ -2914,5 +2914,5 @@ h1[tabindex="-1"]:focus { outline: none; }
    with the title. */
 @media (max-width: 639px) {
   .page-glass [role="dialog"] p.text-sm.mt-1:not(.inline):not(.inline-block) { display: block; }
-  .page-glass [role="dialog"] button[aria-label="Close"] { margin-top: -8px; }
+  .page-glass [role="dialog"] button[aria-label="Close"] { margin-top: -10px; }
 }
