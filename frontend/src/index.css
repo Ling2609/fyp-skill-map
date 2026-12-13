@@ -2907,3 +2907,12 @@ h1[tabindex="-1"]:focus { outline: none; }
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
   }
 }
+
+/* 13 Dec (testing D4): on phones the page header hides its description line (p.text-sm.mt-1, 25 Nov), and that rule also
+   hid the Apply pop-up's sentence (what the employer sees, contact details only after shortlisting, cannot be taken
+   back). A pop-up inside the header keeps its text; its close button (36px tall here for touch) is raised to sit level
+   with the title. */
+@media (max-width: 639px) {
+  .page-glass [role="dialog"] p.text-sm.mt-1:not(.inline):not(.inline-block) { display: block; }
+  .page-glass [role="dialog"] button[aria-label="Close"] { margin-top: -8px; }
+}
