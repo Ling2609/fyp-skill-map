@@ -184,11 +184,17 @@ function MoreTips({ title, tips }) {
     // Shown whenever there is room for a line (longer lists scroll inside, with the fade); checked again
     // whenever the card or the list changes size, so it never stays hidden
     const box = ul.closest('.emp-more')
+    // The heading always shows, and only the tips that fit whole: no cut line, no scrollbar. With no room
+    // for one tip the box stays hidden.
     const check = () => {
       if (!box) return
-      box.dataset.tight = ''
-      if (ul.clientHeight < 34) box.dataset.tight = '1'      // little room: the tips without their heading
-      box.dataset.empty = ul.clientHeight < 30 ? '1' : ''
+      const items = [...ul.children]
+      items.forEach(li => { li.style.display = '' })
+      const bottom = ul.getBoundingClientRect().bottom + 1
+      let shown = 0
+      for (const li of items) { if (li.getBoundingClientRect().bottom <= bottom) shown++; else li.style.display = 'none' }
+      for (const li of items.slice(shown)) li.style.display = 'none'
+      box.dataset.empty = shown ? '' : '1'
     }
     check()
     let frame = 0
