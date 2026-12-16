@@ -595,9 +595,21 @@ def one_line(parts, width, sizes=(12, 11.5, 11, 10.5, 10, 9.6)):
     return build(24), sizes[-1]
 
 
+def end_table_at_prose(markdown: str) -> str:
+    """A note written straight under a table (no blank line) would become a one-cell table row; end the table first."""
+    out, in_table = [], False
+    for line in (markdown or "").split("\n"):
+        text = line.strip()
+        if in_table and text and "|" not in text:
+            out.append("")
+        in_table = text.startswith("|") or (in_table and "|" in text)
+        out.append(line)
+    return "\n".join(out)
+
+
 def plan_flowables(markdown: str, width: float, skip_title: bool = True, per_week: float | None = None) -> list:
     """The plan's Markdown as PDF blocks, in order."""
-    return _blocks(MD.parse(markdown or ""), width, skip_title, per_week=per_week)
+    return _blocks(MD.parse(end_table_at_prose(markdown or "")), width, skip_title, per_week=per_week)
 
 
 def _blocks(tokens, width, skip_title=False, *, in_list=False, per_week=None):

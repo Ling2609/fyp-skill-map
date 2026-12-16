@@ -72,3 +72,10 @@ def test_the_assistants_narrow_spaces_and_days_are_read():
     assert parse_hours("1\u202fweek (5\u202fh)") == 5.0
     assert parse_hours("2\u202fdays (2\u202fh)") == 2.0
     assert hours_per_week_in("1\u202fweek (5\u202fh)") == 5.0
+
+
+def test_a_note_under_the_step_table_is_not_a_table_row():
+    md = "| Step | What |\n|---|---|\n| 1 | Learn it |\n*The ad does not ask for GraphQL.*"
+    assert P.end_table_at_prose(md) == "| Step | What |\n|---|---|\n| 1 | Learn it |\n\n*The ad does not ask for GraphQL.*"
+    rows = [t for t in P.MD.parse(P.end_table_at_prose(md)) if t.type == "tr_open"]
+    assert len(rows) == 2                    # header + one step; the note is a paragraph
