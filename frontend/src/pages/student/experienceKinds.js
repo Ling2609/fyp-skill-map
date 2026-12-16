@@ -1,6 +1,6 @@
-// 21 Oct (references.md "What employers look for in graduates", "Languages and CGPA"): the choices for work
-// experience, activities and languages. The same keys as the backend (models/profile.py EXPERIENCE_CATEGORIES,
-// routers/experience.py CATEGORY_LABELS, routers/profile.py LANGUAGE_LEVELS). "Other" is always offered.
+// The choices for work experience, activities and languages. The same keys as the backend (models/profile.py
+// EXPERIENCE_CATEGORIES, routers/experience.py CATEGORY_LABELS, routers/profile.py LANGUAGE_LEVELS). "Other"
+// is always offered.
 export const CATEGORIES = {
   work: [['internship', 'Internship'], ['placement', 'Industrial placement'], ['part_time', 'Part-time job'],
          ['freelance', 'Freelance'], ['other', 'Other']],

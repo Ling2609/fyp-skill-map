@@ -1,6 +1,6 @@
-// 3 Dec (her request): when a dropdown, menu or pop-over opens over the page, everything behind it darkens a little,
-// so the eye goes to what was opened; closing it brings the page back. One watcher for the whole app (like
-// keepInView.js), so every pop-up is covered without opting in.
+// When a dropdown, menu or pop-over opens over the page, everything behind it darkens a little, so the eye goes to
+// what was opened; closing it brings the page back. One watcher for the whole app (like keepInView.js), so every
+// pop-up is covered without opting in.
 //
 // How: a fixed dim layer (.dim-scrim) sits over the page. The open pop-up is lifted above it: if it sits inside a
 // stacking context (the glass header, a fixed bar), that outermost context is lifted instead, since nothing inside

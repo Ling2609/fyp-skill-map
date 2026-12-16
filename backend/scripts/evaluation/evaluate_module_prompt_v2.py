@@ -1,10 +1,10 @@
 """
-E1 modules, round 2 (15 Oct, her choice "option B"): does module prompt v2 find module skills better than v1?
-Step 3's error analysis (docs/evidence/module_skill_extraction/error_analysis.txt) found v1 leaves out the module's
-main subject, drops tools written "X or Y" and adds words to plain skill names. Prompt v2 (app/nlp/skill_extractor.py
-MODULE_PROMPT_V2) was written from those 30 modules, so it is tested on 30 NEW ones.
+E1 modules, round 2: does module prompt v2 find module skills better than v1? Step 3's error analysis
+(docs/evidence/module_skill_extraction/error_analysis.txt) found v1 leaves out the module's main subject, drops tools
+written "X or Y" and adds words to plain skill names. Prompt v2 (app/nlp/skill_extractor.py MODULE_PROMPT_V2) was
+written from those 30 modules, so it is tested on 30 NEW ones.
 
-Plan, fixed on 15 Oct BEFORE any v2 result was seen:
+Plan, fixed before any v2 result was seen:
   - 30 new modules with a description, none of step 3's 30, stratified by family, seed 2
   - v1, v2 and v2b all run on the same 30 descriptions (v1 and v2 fresh, 60 Groq calls, frozen in
     module_extractions.json); v2b = v2 + every O*NET software product name found in the description

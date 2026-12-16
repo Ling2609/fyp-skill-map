@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    // 23 Oct: the browser tests and their config run in Node.js (process, fs), not in the page
+    // The browser tests and their config run in Node.js (process, fs), not in the page
     files: ['e2e/**/*.js', 'playwright.config.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },

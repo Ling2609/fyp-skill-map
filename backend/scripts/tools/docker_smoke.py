@@ -1,5 +1,5 @@
 """
-Docker smoke test (28 Oct 2026, system test TC-67): is SkillMap really running in the containers?
+Docker smoke test: is SkillMap really running in the containers?
 
 Run it from backend/ AFTER `docker compose up --build` has finished starting (the backend shows "healthy" in
 `docker compose ps`). It talks to the running containers from outside, like a browser would, with Python's standard
@@ -7,7 +7,7 @@ library only (no packages needed), and removes the account it makes:
 
   python scripts/tools/docker_smoke.py            # defaults: API http://localhost:8000, web app http://localhost:5173
   python scripts/tools/docker_smoke.py --api http://localhost:8000 --web http://localhost:5173
-  python scripts/tools/docker_smoke.py --live --api https://<site>/api --web https://<site>   # the live server (26 Nov)
+  python scripts/tools/docker_smoke.py --live --api https://<site>/api --web https://<site> # the live server
 
 --live: the server runs with PRODUCTION=1, so a new account must type the emailed code before it can sign in. Checks
 6-8 are then skipped (SKIP, not counted) and done by hand in the browser: register with a real address, type the
@@ -21,10 +21,10 @@ What it checks, in this order (each prints PASS or FAIL; the exit code is 1 if a
   5. the database holds job data                        the load test's dropped connections came from the 5 s default)
 Check 5 fails on an empty database: restore the dump (README, "Run with Docker") or load jobs first.
 
-2 Dec: check 1 asks / (the API's status), not /openapi.json, which PRODUCTION=1 no longer serves (code audit item 1).
-Since 23 Nov a new account must verify its email before it can sign in. On local Docker (not --live) the script marks
-ITS OWN test account as verified in the Docker database (`docker compose exec db psql`), the step a person does by
-typing the emailed code, then signs in; if that isn't possible, checks 6-8 are skipped with the reason.
+Check 1 asks / (the API's status), not /openapi.json, which PRODUCTION=1 no longer serves (code audit item 1). Since 23
+Nov a new account must verify its email before it can sign in. On local Docker (not --live) the script marks ITS OWN
+test account as verified in the Docker database (`docker compose exec db psql`), the step a person does by typing the
+emailed code, then signs in; if that isn't possible, checks 6-8 are skipped with the reason.
 """
 import argparse
 import http.client
@@ -64,10 +64,10 @@ def call(method, url, body=None, headers=None, timeout=30):
 def keep_alive_check(api, idle_seconds):
     """Two calls on ONE connection with a pause between them: the second fails if the server closed the idle connection."""
     u = urlparse(api)
-    # 26 Nov: https and a path prefix too (the live site answers on https://<site>/api; port 80 only redirects)
+    # Https and a path prefix too (the live site answers on https://<site>/api; port 80 only redirects)
     conn = (http.client.HTTPSConnection(u.hostname, u.port or 443, timeout=30) if u.scheme == "https"
             else http.client.HTTPConnection(u.hostname, u.port or 80, timeout=30))
-    path = u.path.rstrip("/") + "/"   # 2 Dec: / answers in every mode; production has no /openapi.json
+    path = u.path.rstrip("/") + "/"   # / answers in every mode; production has no /openapi.json
     try:
         conn.request("GET", path)
         conn.getresponse().read()
@@ -149,7 +149,7 @@ def main():
     if registered:
         s2, _, body2 = call("POST", api + "/auth/login", {"email": user, "password": password})
         if s2 != 200:
-            # a new account waits for email verification (23 Nov): do the person's step for this test account only
+            # a new account waits for email verification: do the person's step for this test account only
             if not verify_in_docker(user):
                 for n in ("6. a student can register and sign in", "7. a signed-in call reads the database (/profile/skills)",
                           "8. the student can delete their account again"):

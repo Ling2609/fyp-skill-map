@@ -1,5 +1,5 @@
 """
-Run once for registration email verification (23 Nov 2026). Safe to rerun: a rerun never marks anyone verified.
+Run once for registration email verification. Safe to rerun: a rerun never marks anyone verified.
 
 users.email_verified_at: when the owner proved the email is theirs. NULL = not verified (every new account).
 email_code_sends: one row per attempt to email a registration code (cooldown and daily limit).

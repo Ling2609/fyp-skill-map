@@ -118,8 +118,8 @@ export function Field({ label, hint, error, id, className = '', children }) {
             'aria-invalid': !!error || undefined,
           })
         : error && isValidElement(children) && children.props.id === inputId && children.props['aria-invalid'] === undefined
-          // 4 Dec (her review: the email and company boxes stayed grey beside a red password box): a box with an
-          // error is marked invalid, so the shared red edge in index.css applies to every field the same way
+          // A box with an error is marked invalid, so the shared red edge in index.css applies to every field
+          // the same way
           ? cloneElement(children, { 'aria-invalid': true, 'aria-describedby': [children.props['aria-describedby'], `${inputId}-err`].filter(Boolean).join(' ') })
           : children}
       {hint && !error && <p id={`${inputId}-hint`} className="text-small text-faint m-0 leading-snug">{hint}</p>}
@@ -142,8 +142,8 @@ const NOTICE_TONES = {
   bad: 'bg-missing-soft border-missing/30 text-missing-strong',
 }
 
-// 23 Nov (her review): `icon` adds a small mark in the tone's colour (✓ good, i info, ! warn / bad), so the kind of
-// message is not told by colour alone (WCAG 1.4.1). Off by default: pages opt in.
+// `icon` adds a small mark in the tone's colour (✓ good, i info,! warn / bad), so the kind of message is not told
+// by colour alone (WCAG 1.4.1). Off by default: pages opt in.
 const NOTICE_ICONS = {
   good: <><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" strokeLinecap="round" strokeLinejoin="round" /></>,
   info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" strokeLinecap="round" /></>,
@@ -151,8 +151,7 @@ const NOTICE_ICONS = {
   bad: <><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5h.01" strokeLinecap="round" /></>,
 }
 
-// 26 Nov (her report: "Email already registered" sat above a scrolled form and was only seen after switching tabs):
-// an error notice always has its mark and scrolls itself into view when it appears
+// An error notice always has its mark and scrolls itself into view when it appears
 export function Notice({ tone = 'info', icon, className = '', children }) {
   const box = useRef(null)
   const bad = tone === 'bad'
@@ -174,9 +173,9 @@ export function Notice({ tone = 'info', icon, className = '', children }) {
   )
 }
 
-// 4 Dec (her review: "every element consistent"): the one look for a message that something failed, used by every
-// form and page (pop-ups, Post a job, auth, admin). Field errors stay under their own box (FieldNote); save bars keep
-// their dot. Renders nothing without a message, so callers can write <ErrorNotice>{error}</ErrorNotice>.
+// The one look for a message that something failed, used by every form and page (pop-ups, Post a job, auth, admin).
+// Field errors stay under their own box (FieldNote); save bars keep their dot. Renders nothing without a message, so
+// callers can write <ErrorNotice>{error}</ErrorNotice>.
 export function ErrorNotice({ id, className = '', children }) {
   if (!children) return null
   return <Notice tone="bad" className={className}><span id={id} role="alert">{children}</span></Notice>

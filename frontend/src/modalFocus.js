@@ -1,6 +1,6 @@
-// 4 Dec (audit, WCAG 2.4.3 / 2.1.2): a pop-up that says aria-modal="true" keeps the keyboard inside it, the way a
-// native <dialog> opened with showModal() does. One watcher for the whole app (like dimBehind.js), so every custom
-// pop-up is covered without editing it:
+// A pop-up that says aria-modal="true" keeps the keyboard inside it, the way a native <dialog> opened with
+// showModal does. One watcher for the whole app (like dimBehind.js), so every custom pop-up is covered without
+// editing it:
 //  - when one opens, focus moves into it (its [autofocus] box, else its first control) unless it is already inside;
 //  - Tab and Shift+Tab wrap around inside the top pop-up instead of reaching the page behind;
 //  - when it closes, focus goes back to what had it before (usually the button that opened it).

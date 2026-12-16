@@ -1,8 +1,8 @@
 import { useState } from 'react'
 
-// 26 Nov (her ask): the SSM sites take no search in the link, so the number copies with one click and the two
-// official SSM sites open in a new tab; they search by company name or registration number
-// one site (her pick, 26 Nov): MyData SSM, the newer of SSM's two portals, free to search by name or number
+// The SSM sites take no search in the link, so the number copies with one click and the two official SSM
+// sites open in a new tab; they search by company name or registration number one site: MyData SSM, the newer
+// of SSM's two portals, free to search by name or number
 const SSM_SEARCH = 'https://www.mydata-ssm.com.my/homePage'
 
 const COPY_ICON = <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
@@ -24,8 +24,8 @@ function CopyButton({ text, what }) {
   )
 }
 
-// 8 Dec (her review of the live site): Look up also copies the SSM number, so on MyData SSM she only pastes it
-// (Ctrl+V) into the search box. The link still opens as a normal link (new tab), copied or not.
+// Look up also copies the SSM number, so on MyData SSM she only pastes it (Ctrl+V) into the search box. The
+// link still opens as a normal link (new tab), copied or not.
 function LookupLink({ ssm }) {
   const [copied, setCopied] = useState(false)
   const copy = () => {
@@ -40,11 +40,10 @@ function LookupLink({ ssm }) {
   )
 }
 
-// 20 Nov: what the career office checks before approving: the website (opens in a new tab), the SSM number, and a
-// flag when the email isn't a company address or doesn't match the website.
-// 26 Nov (her review: loose chips, then labelled lines, made the row too tall): ONE line of two chips, the row as tall
-// as a row without them. The email check is a mark on the website chip (✓ / !, explained on hover and read out);
-// the SSM chip carries Copy and Look up (MyData SSM: search by company name or SSM number) as small icon buttons.
+// What the career office checks before approving: the website (opens in a new tab), the SSM number, and a flag when
+// the email isn't a company address or doesn't match the website. ONE line of two chips, the row as tall as a row
+// without them. The email check is a mark on the website chip (✓ / !, explained on hover and read out); the SSM chip
+// carries Copy and Look up (MyData SSM: search by company name or SSM number) as small icon buttons.
 export function CompanyChecks({ u }) {
   if (u.role !== 'employer' || (!u.company_website && !u.company_ssm)) return u.role === 'employer'
     ? <span className="co-check warn">No website or SSM (older sign-up)</span> : null

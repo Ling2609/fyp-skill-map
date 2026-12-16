@@ -1,6 +1,6 @@
-"""CV points and interview practice in the AI Assistant's career counsellor (13 Oct; IR Sprint 4 "resume tips,
-interview preparation"). The assistant gets the student's OWN projects, certifications and strongest modules from the
-database, and is told never to invent a result. The language model is replaced by a stand-in (no API key needed)."""
+"""CV points and interview practice in the AI Assistant's career counsellor (IR Sprint 4 "resume tips, interview
+preparation"). The assistant gets the student's OWN projects, certifications and strongest modules from the database,
+and is told never to invent a result. The language model is replaced by a stand-in (no API key needed)."""
 import pytest
 
 from app.routers import chatbot
@@ -40,7 +40,7 @@ def test_cv_points_use_only_her_own_profile(client, users, db, groq):
     context = _context(groq)
     assert "Project: Shop API (few details). An online shop backend with a database. Skills: Python, SQL" in context
     assert "AWS Cloud Practitioner (Amazon Web Services)" in context
-    assert "Strongest modules: Database Systems (A+)" in context   # 4.0 = A+ on APU's scale (13 Dec, D3)
+    assert "Strongest modules: Database Systems (A+)" in context   # 4.0 = A+ on APU's scale
     assert "Bus Tracker" not in context                         # another student's project never leaks in
     rules = groq.sent[0]["content"]
     assert "[number?]" in rules and "never invent" in rules       # results are asked for, not made up

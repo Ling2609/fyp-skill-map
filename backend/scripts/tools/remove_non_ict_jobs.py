@@ -25,7 +25,7 @@ def main():
     db = SessionLocal()
     try:
         live = db.query(Job).filter(Job.source == "live").all()
-        decisions = load_decisions()   # 5 Dec: titles the AI title check let in are IT jobs too
+        decisions = load_decisions()   # Titles the AI title check let in are IT jobs too
         to_delete = [j for j in live if not is_ict(j.job_title, decisions)]
         if not to_delete:
             print(f"All {len(live)} live jobs have an ICT title.")

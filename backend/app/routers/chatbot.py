@@ -1,12 +1,7 @@
 """
-Chatbot router — two modes:
-  - career_counsellor: personality/work style questions, goal setting, career direction
-  - skill_development: per missing skill, suggests specific resources (Coursera, YouTube, docs)
-
-Context-aware: receives user skill profile, target job, and exact skill gaps.
-
-Conversations are saved in MongoDB (app/mongo.py, 6 Oct): each reply is added to the student's chat session, and
-the page lists past chats to continue. If MongoDB is off, the chat still works; it is just not saved.
+AI Assistant router, two modes: career_counsellor (career direction, goals) and skill_development (a learning
+plan for a missing skill). Each reply uses the student's skill profile, target job and skill gaps.
+Conversations are saved in MongoDB; if MongoDB is off the chat still works, it is just not saved.
 """
 import hashlib
 import re
@@ -39,14 +34,14 @@ from app.services.skill_profile import build_skill_profile
 router = APIRouter(prefix="/chatbot", tags=["chatbot"])
 
 MODEL = "openai/gpt-oss-120b"
-# Groq's free daily token limit is per model, and the job-ad extraction runs use the 120b one too. When it is used
-# up, the chat carries on with the smaller model of the same family, which has its own daily limit (6 Oct, her choice)
+# Groq's free daily token limit is per model, and the job-ad extraction runs use the 120b one too. When it is used up,
+# the chat carries on with the smaller model of the same family, which has its own daily limit
 FALLBACK_MODEL = "openai/gpt-oss-20b"
 
 
-# 7 Dec (a tester on the live site): asked "who is the president of USA", the assistant answered from its training
-# data ("Joe Biden, since 2021") and said it was "GPT-4 from 2023". The prompts never said what the assistant is,
-# that it has no internet access, today's date, or what it is for. Added to both modes' prompts on every request.
+# Asked "who is the president of USA", the assistant answered from its training data ("Joe Biden, since 2021") and
+# said it was "GPT-4 from 2023". The prompts never said what the assistant is, that it has no internet access,
+# today's date, or what it is for. Added to both modes' prompts on every request.
 MYT = timezone(timedelta(hours=8))   # Malaysia time; a fixed offset needs no time-zone data in the container
 
 
@@ -112,10 +107,10 @@ Interview practice (when the user wants to practise interview questions):
 
 Tone: Professional but warm, like a trusted mentor."""
 
-# 13 Oct (learning plan, her approval): a plan the student can follow and tick off. Each step has a time that fits
-# their hours a week and a "done when" they can see (SMART goals: specific, measurable, time-bound; Vanderbilt
-# University ILP guide, references.md "Learning plan"). The last step puts the result on My Profile, so SkillMap counts
-# the new skill. Links only from the checked list (app/services/learning_resources.py); any other link is removed.
+# A plan the student can follow and tick off. Each step has a time that fits their hours a week and a "done when" they
+# can see (SMART goals: specific, measurable, time-bound; Vanderbilt University ILP guide). The last step puts the
+# result on My Profile, so SkillMap counts the new skill. Links only from the checked list
+# (app/services/learning_resources.py); any other link is removed.
 SKILL_DEVELOPMENT_SYSTEM = """You are a technical learning guide for Malaysian ICT graduates. You turn a skill the student is missing into a learning plan they can follow and tick off.
 
 When the student asks to learn a skill or asks for a plan, answer in exactly this shape (Markdown, under 550 words):
@@ -185,19 +180,19 @@ class ChatRequest(BaseModel):
     messages: list[Message] = Field(max_length=40)  # keeps each Groq call small
     user_skills: list[str] | None = None
     missing_skills: list[str] | None = None
-    # 27 Nov: [{skill, jobs, of_top}] from /recommend/ (skills_to_learn), so a plan that starts without a job can
-    # still say how many of the student's matches ask for the skill
+    # [{skill, jobs, of_top}] from /recommend/ (skills_to_learn), so a plan that starts without a job can still
+    # say how many of the student's matches ask for the skill
     skill_demand: list[dict] | None = Field(default=None, max_length=10)
     matched_jobs: list[dict] | None = None
     target_skill: str | None = None
     job_title: str | None = None
-    # "Learn →" on a job (E3, 9 Oct): the backend reads that job's skill gap itself, the same numbers Job Detail shows
+    # "Learn →" on a job: the backend reads that job's skill gap itself, the same numbers Job Detail shows
     job_id: str | None = Field(default=None, max_length=200)
-    # 21 Oct (her review): "Prepare for the interview" from a shortlisted application: the chat gets the job's own ad
-    # (responsibilities, requirements) so practice questions are about THIS job, not general ones
+    # "Prepare for the interview" from a shortlisted application: the chat gets the job's own ad (responsibilities,
+    # requirements) so practice questions are about THIS job, not general ones
     purpose: str | None = Field(default=None, pattern="^interview$")
     session_id: str | None = Field(default=None, max_length=64)   # continue a saved chat; None = start a new one
-    hours_per_week: int | None = Field(default=None, ge=1, le=40)   # 13 Oct: the plan's times fit this
+    hours_per_week: int | None = Field(default=None, ge=1, le=40)   # The plan's times fit this
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -229,7 +224,7 @@ def job_gap_lines(gap: dict, target_skill: str | None) -> list[str]:
     if nice:
         lines.append("Nice to have, not yet: " + ", ".join(nice[:6]))
     nice_have = [n["job_skill"] for n in gap.get("nice_to_have", []) if n["has"]]
-    if nice_have:      # 21 Oct: extra selling points the ad would welcome
+    if nice_have:      # Extra selling points the ad would welcome
         lines.append("Nice to have, and already has: " + ", ".join(nice_have[:6]))
     if target_skill:
         t = target_skill.lower()
@@ -246,11 +241,10 @@ AD_CHARS_FOR_INTERVIEW = 2000      # enough for the responsibilities and require
 
 
 def interview_lines(gap: dict) -> list[str]:
-    """21 Oct: for interview preparation, what the student was shortlisted for and the ad itself."""
+    """For interview preparation, what the student was shortlisted for and the ad itself."""
     job = gap["job"]
     ad = " ".join((job.get("description") or "").split())
-    # 21 Oct (her review: preparing means knowing the company, the role's responsibilities and how one's own projects,
-    # awards, certifications and modules show the ability, as stories): a fixed order for the preparation
+    # A fixed order for the preparation
     lines = [f"Purpose: the user has been SHORTLISTED for {job['job_title']} at {job['company']} and wants to prepare "
              "for the interview. Everything must be specific to this company and this ad; no generic advice that would "
              "fit any job. Prepare them in this order, briefly, and offer to go deeper on any part: "
@@ -306,7 +300,7 @@ def build_context_block(req: ChatRequest, gap: dict | None = None, goal: str | N
         found = learning_resources.find_skills(req.target_skill, question, gaps)
         lines += learning_resources.context_lines(found)
         if req.target_skill and not any(learning_resources.find_skills(req.target_skill)):
-            lines.append(learning_resources.search_line(req.target_skill))   # a skill not on the list (13 Oct)
+            lines.append(learning_resources.search_line(req.target_skill))   # a skill not on the list
     return "\n".join(lines) if lines else ""
 
 
@@ -314,7 +308,7 @@ THIN_PROJECT_WORDS = 20      # fewer words than this, and no role or outcome: to
 
 
 def cv_lines(user: User, db: Session) -> list[str]:
-    """The student's own material for CV points and interview answers (13 Oct, IR Sprint 4 "resume tips, interview
+    """The student's own material for CV points and interview answers (IR Sprint 4 "resume tips, interview
     preparation"): programme, projects with their skills, certifications, awards and strongest modules. Read from
     the database, not sent by the browser, so the assistant can only write about what is on their profile."""
     lines = []
@@ -324,20 +318,20 @@ def cv_lines(user: User, db: Session) -> list[str]:
             lines.append(f"Programme: {prog.name}")
     if user.headline:
         lines.append(f"Their headline: {user.headline}")
-    if user.about:      # 21 Oct: "About you" (what role they want, what they enjoy)
+    if user.about:      # "About you" (what role they want, what they enjoy)
         lines.append(f"About them, in their words: {' '.join(user.about.split())[:300]}")
     for p in db.query(UserProject).filter(UserProject.user_id == user.id).order_by(UserProject.id).limit(6):
         about = " ".join((p.description or "").split())
         context = ", ".join(x for x in (p.role and f"role: {p.role}",
                                         p.team_size and ("on their own" if p.team_size == 1 else f"team of {p.team_size}"),
                                         p.outcome and f"outcome: {p.outcome}") if x)
-        # 7 Dec (exploratory testing X17): a one-line project made the model invent the rest (Flask, MySQL, a game
-        # backend): with this little to go on it is marked, and the prompt asks for details before writing bullets
+        # A one-line project made the model invent the rest (Flask, MySQL, a game backend): with this little to go
+        # on it is marked, and the prompt asks for details before writing bullets
         thin = len(about.split()) < THIN_PROJECT_WORDS and not (p.role or p.outcome)
         lines.append(f"Project: {p.name}{f' ({context})' if context else ''}{' (few details)' if thin else ''}. "
                      f"{about[:400]}{'...' if len(about) > 400 else ''}"
                      + (f" Skills: {', '.join(p.extracted_skills[:10])}" if p.extracted_skills else ""))
-    # 21 Oct: work experience and activities (internships, clubs, hackathons), newest first
+    # Work experience and activities (internships, clubs, hackathons), newest first
     from app.routers.experience import _newest_first, evidence_label
     for e in _newest_first(db.query(UserExperience).filter(UserExperience.user_id == user.id)).limit(6):
         did = " ".join((e.description or "").split())
@@ -366,7 +360,7 @@ def cv_lines(user: User, db: Session) -> list[str]:
 
 def ensure_profile_step(reply: str) -> str:
     """A plan's table always ends with putting the work on My Profile (the prompt asks; this makes sure)."""
-    # 13 Oct: plan_title lives in learning_resources, not plan_pdf, so a chat works even before the PDF library
+    # Plan_title lives in learning_resources, not plan_pdf, so a chat works even before the PDF library
     # (reportlab) is installed
     skill = learning_resources.plan_title(reply)
     lines = reply.split("\n")
@@ -378,7 +372,7 @@ def ensure_profile_step(reply: str) -> str:
         end += 1
     step = (f"| Add it to SkillMap | Add the project to My Profile, Projects, so SkillMap counts the skill "
             f"| 10 min | {skill.replace('|', '')} shows on My Profile |")
-    # 7 Dec (X19): the model sometimes writes the step in bold ("**Add it to SkillMap**"); the marks don't count
+    # The model sometimes writes the step in bold ("**Add it to SkillMap**"); the marks don't count
     last_cells = [cell.strip().strip("*_").strip().lower() for cell in lines[end].strip().strip("|").split("|")]
     if end > head + 1 and "add it to skillmap" in last_cells[:2]:
         lines[end] = step
@@ -466,7 +460,7 @@ def list_sessions(current_user: User = Depends(get_current_user)):
              "updated_at": d["updated_at"], "message_count": d.get("count", 0)} for d in docs]
 
 
-MAX_HISTORY_MESSAGES = 20      # 27 Nov: the longest conversation sent to Groq in one call
+MAX_HISTORY_MESSAGES = 20      # The longest conversation sent to Groq in one call
 
 PLAN_HEADING = r"^#{1,4}[^\S\r\n]*Learning plan:[^\S\r\n]*(.*)$"
 PLAN_PAGE_SIZE = 12
@@ -557,7 +551,7 @@ def delete_session(session_id: str, current_user: User = Depends(get_current_use
 
 @router.post("/")
 def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(current_user)   # Per-user AI limit
     t_start = time.perf_counter()
     if req.mode not in ("career_counsellor", "skill_development"):
         raise HTTPException(status_code=400, detail="mode must be 'career_counsellor' or 'skill_development'")
@@ -571,8 +565,8 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
 
     groq_messages = [{"role": "system", "content": system_prompt}]
 
-    # Grounded in the student's real data (E3): the job's skill gap when the chat came from a job, and the career goal.
-    # A job that is gone or a profile that is empty just leaves those lines out; the chat still works.
+    # Grounded in the student's real data: the job's skill gap when the chat came from a job, and the career goal. A
+    # job that is gone or a profile that is empty just leaves those lines out; the chat still works.
     gap = None
     if req.job_id:
         try:
@@ -580,7 +574,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         except HTTPException:
             gap = None
     context = build_context_block(req, gap, current_user.target_category)
-    if req.mode == "career_counsellor":       # CV points and interview practice use their own projects (13 Oct)
+    if req.mode == "career_counsellor":       # CV points and interview practice use their own projects
         context = "\n".join(x for x in (context, *cv_lines(current_user, db)) if x)
     if context:
         groq_messages.append({
@@ -588,16 +582,16 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
             "content": f"User context (use this to personalise your responses):\n{context}"
         })
 
-    # 27 Nov (deployment audit): the client may send 40 messages of 4,000 characters, and all of them went to
-    # Groq on every call (up to ~160,000 characters, most of the free daily allowance). The last 20 carry the
-    # conversation that matters, so older turns are dropped here.
+    # The client may send 40 messages of 4,000 characters, and all of them went to Groq on every call (up to
+    # ~160,000 characters, most of the free daily allowance). The last 20 carry the conversation that
+    # matters, so older turns are dropped here.
     for msg in req.messages[-MAX_HISTORY_MESSAGES:]:
         if msg.role not in ("user", "assistant"):
             continue
         groq_messages.append({"role": msg.role, "content": msg.content})
 
     reply, last_error = None, None
-    t_context = time.perf_counter() - t_start      # 24 Oct (her "the reply takes long"): where the time goes
+    t_context = time.perf_counter() - t_start      # Where the time goes
     for model in (MODEL, FALLBACK_MODEL):
         try:
             t_model = time.perf_counter()
@@ -612,7 +606,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         except AILimitReached:
             raise                            # AI limit reached: tell the user, don't fall back
         except Exception as e:
-            # The real error stays in the server log; the student gets a plain message (external audit, 6 Oct)
+            # The real error stays in the server log; the student gets a plain message
             print(f"[chatbot] Groq call failed ({model}): {type(e).__name__}: {e}")
             last_error = e
             if _is_rate_limit(e):
@@ -640,7 +634,7 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         print(f"[chatbot] removed {removed} link(s) not on the checked list")
     if req.mode == "skill_development":
         reply = ensure_profile_step(reply)
-    # 7 Dec (exploratory testing X17, X18): code checks on what the model wrote (services/reply_check.py)
+    # Code checks on what the model wrote (services/reply_check.py)
     reply = unquote_unverified(reply, "\n".join(x for x in ((gap or {}).get("job", {}).get("description") or "", context) if x))
     if req.mode == "career_counsellor":
         said = "\n".join(m.content for m in req.messages if m.role == "user")
@@ -649,15 +643,15 @@ def chat(req: ChatRequest, current_user: User = Depends(get_current_user), db: S
         except Exception as e:               # noqa: BLE001 — the check must never cost the student their answer
             print(f"[chatbot] skill profile unavailable for the CV check: {type(e).__name__}: {e}")
             skills = ""
-        reply = check_cv(reply, said, "\n".join((context, said, skills)), db)   # said: the CV ask may be earlier (D5)
+        reply = check_cv(reply, said, "\n".join((context, said, skills)), db)   # said: the CV ask may be earlier
     reply = learning_resources.format_plan_resources(reply)
     session_id = save_exchange(req, current_user, reply)
     return {"reply": reply, "mode": req.mode, "session_id": session_id, "saved": session_id is not None,
             "plan": plan_strip(gap, req.target_skill, req.skill_demand) if req.mode == "skill_development" else None}
 
 
-# 27 Nov: one dot per skill of the ad for the strip above a learning plan (teal = has it, coral = missing), so the
-# plan starts with the gap it closes instead of only prose. Capped, because a 30-skill ad would not fit a row.
+# One dot per skill of the ad for the strip above a learning plan (teal = has it, coral = missing), so the plan
+# starts with the gap it closes instead of only prose. Capped, because a 30-skill ad would not fit a row.
 PLAN_DOTS = 14
 def plan_strip(gap: dict | None, target_skill: str | None, demand: list[dict] | None = None) -> dict | None:
     if not gap:
@@ -680,15 +674,15 @@ def plan_strip(gap: dict | None, target_skill: str | None, demand: list[dict] | 
 class PlanPdfIn(BaseModel):
     content: str = Field(min_length=1, max_length=12000)     # the plan message, as shown in the chat
     job_id: str | None = Field(default=None, max_length=200)  # the chat's job: its have / missing go in the header
-    # 28 Nov (her question: "does the timeline depend on hours a week?"): yes — the chat knows them, so the PDF gets
-    # them too and the timeline can be drawn in weeks instead of hours of work
+    # Yes — the chat knows them, so the PDF gets them too and the timeline can be drawn in weeks instead of hours of
+    # work
     hours_per_week: int | None = Field(default=None, ge=1, le=40)
 
 
 @router.post("/plan-pdf")
 def plan_pdf(req: PlanPdfIn, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """The plan message as an A4 PDF to print and tick off (13 Oct, mock-up v4_plan_pdf). Links are checked again,
-    so a saved chat from before a link failed its check doesn't print it."""
+    """The plan message as an A4 PDF to print and tick off. Links are checked again, so a saved chat from before a
+    link failed its check doesn't print it."""
     from app.services.plan_pdf import build_pdf
     content, _ = learning_resources.strip_unlisted_links(req.content)
     content = learning_resources.format_plan_resources(content)

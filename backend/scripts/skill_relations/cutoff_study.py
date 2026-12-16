@@ -1,5 +1,5 @@
 """
-Cut-off study for the final relationship model (4 Dec, supervisor asked how accuracy could be raised).
+Cut-off study for the final relationship model.
 
 The app says "you have it" when the model's p_satisfies >= RELATION_CUTOFF (0.6). A higher cut-off gives fewer false
 "has it" but also misses more real ones. This script checks every cut-off from 0.50 to 0.95:

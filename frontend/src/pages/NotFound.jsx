@@ -1,9 +1,9 @@
 import { Link, useLocation } from 'react-router-dom'
 import { Logo } from '../components/ui'
 
-// 7 Dec (AI-assisted exploratory testing, X03): an address SkillMap doesn't have (a mistyped or old link) showed a
-// blank page with no menu and no way back. It now says so and offers the way home: the Dashboard when signed in
-// (shown inside the usual menu, App.jsx NotFoundRoute), else Sign in.
+// An address SkillMap doesn't have (a mistyped or old link) showed a blank page with no menu and no way back. It
+// now says so and offers the way home: the Dashboard when signed in (shown inside the usual menu, App.jsx
+// NotFoundRoute), else Sign in.
 export default function NotFound({ signedIn }) {
   const { pathname } = useLocation()
   const home = signedIn ? { to: '/dashboard', text: 'Go to your Dashboard' } : { to: '/login', text: 'Go to Sign in' }

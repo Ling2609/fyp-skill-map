@@ -1,4 +1,4 @@
-"""Delete my account (13 Oct): a student's own data goes, with the password asked again; other people's data stays."""
+"""Delete my account: a student's own data goes, with the password asked again; other people's data stays."""
 import pytest
 
 from conftest import PASSWORD, sql

@@ -19,8 +19,8 @@ export function AuthProvider({ children }) {
     let cancelled = false
 
     const init = async () => {
-      // 5 Dec: the token is an httpOnly cookie now; a token left in localStorage by the old app is removed (that
-      // person signs in once more). No SIGNED_IN mark = nobody signed in on this browser, so /auth/me isn't asked.
+      // The token is an httpOnly cookie now; a token left in localStorage by the old app is removed (that person
+      // signs in once more). No SIGNED_IN mark = nobody signed in on this browser, so /auth/me isn't asked.
       try { localStorage.removeItem('token') } catch { /* storage blocked */ }
       if (!isSignedIn()) {
         if (!cancelled) { setUser(null); setLoading(false); setRetrying(false) }
@@ -52,7 +52,7 @@ export function AuthProvider({ children }) {
     return () => { cancelled = true }
   }, [retryAttempt])
 
-  // 5 Dec: the sign-in answer has already set the httpOnly cookie; this only loads the account
+  // The sign-in answer has already set the httpOnly cookie; this only loads the account
   const login = async () => {
     sessionStorage.clear()   // don't show a previous user's cached job matches
     try {
@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
   }
 
   const logout = () => {
-    api.post('/auth/logout').catch(() => {})   // 5 Dec: the server removes the httpOnly cookie (scripts cannot)
+    api.post('/auth/logout').catch(() => {})   // The server removes the httpOnly cookie (scripts cannot)
     localStorage.removeItem(SIGNED_IN)
     localStorage.removeItem('moduleSelections')
     localStorage.removeItem('selectedModules')

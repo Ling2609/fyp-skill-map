@@ -1,7 +1,7 @@
-// 30 Nov (audit): a page that throws while drawing, or a page's code file that is gone after a redeploy while a tab was
-// open ("Failed to fetch dynamically imported module"), used to blank the whole screen. This shows a short message
-// with Reload instead. A missing code file reloads the page once by itself, which fetches the new build.
-// React only catches render errors in a class component (react.dev "Catching rendering errors with an error boundary").
+// A page that throws while drawing, or a page's code file that is gone after a redeploy while a tab was open ("Failed
+// to fetch dynamically imported module"), used to blank the whole screen. This shows a short message with Reload
+// instead. A missing code file reloads the page once by itself, which fetches the new build. React only catches render
+// errors in a class component (react.dev "Catching rendering errors with an error boundary").
 import { Component } from 'react'
 
 const STALE = /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|ChunkLoadError/i
@@ -27,8 +27,8 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidMount() {
-    // 30 Nov review: the page has loaded and stayed up, so the one automatic reload is available again for a later
-    // redeploy in the same tab (an error within these seconds still shows the message, so a missing file can't loop)
+    // The page has loaded and stayed up, so the one automatic reload is available again for a later redeploy in the
+    // same tab (an error within these seconds still shows the message, so a missing file can't loop)
     this.clearFlag = setTimeout(() => { try { sessionStorage.removeItem(RELOADED) } catch { /* storage blocked */ } }, 10000)
   }
 

@@ -16,9 +16,9 @@ import { errText } from './profileUtils'
 import StartScene from '../../components/StartScene'
 import { ErrorNotice } from '../../components/ui'
 
-// Dashboard (9 Oct redesign, her choice after the "Dashboard on One Screen" mock-ups). A dashboard tells the student
-// what she doesn't know yet (NN/g: "communicating critical information"), so:
-//   left:  the goal card: how close she is to the jobs she wants ("7/10"), what's missing, a plan for it; with no
+// Dashboard. A dashboard tells the student what she doesn't know yet (NN/g: "communicating critical information"),
+// so:
+//   left: the goal card: how close the student is to the jobs they want ("7/10"), what's missing, a plan for it; with no
 //          goal, the job categories her skills fit best and the career counsellor
 //   right: top job matches and "your skills employers want most", both for her goal (or all jobs), and saying so
 // On a laptop it fills the screen under the header; long lists scroll inside their card; narrow screens stack.
@@ -27,11 +27,10 @@ import { ErrorNotice } from '../../components/ui'
 const pct = (share) => `${Math.round(share * 100)}%`
 const listAnd = (items) => items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
 
-// The goal picker at the top of the goal card (13 Oct, replaces the separate market page; references.md "Market
-// page and student sidebar"): every career, best fit first, each with how many of its 10 most-asked skills she has, so
-// she can compare careers when she picks or changes a goal. A plain <select> can't draw the bars, so it is a button and
-// a list. With no goal the fit comes with /recommend/goal; with a goal it is asked for (/recommend/fit) only when the
-// list is opened, so the Dashboard doesn't get slower.
+// The goal picker at the top of the goal card (replaces the separate market page): every career, best fit first, each
+// with how many of its 10 most-asked skills she has, so she can compare careers when she picks or changes a goal. A
+// plain <select> can't draw the bars, so it is a button and a list. With no goal the fit comes with /recommend/goal;
+// with a goal it is asked for (/recommend/fit) only when the list is opened, so the Dashboard doesn't get slower.
 // "Developers/Programmers" may break after the slash on a phone, not in the middle of a word
 const slashBreaks = (text) => text.split('/').flatMap((part, i) => i ? ['/', <wbr key={i} />, part] : [part])
 
@@ -109,10 +108,10 @@ function GoalPicker({ goal, categories, fit, busy, onChange, showLabel = true })
   )
 }
 
-// 18 Nov (her pick after the bento mock, review/dashboard-bento.html): six cards of different sizes that fit one
-// laptop screen. Your goal (glass + map, footprint trail) · My Applications (progress track) · Still to learn ·
-// Top job matches (fit bands + the jobs that fit) · Skills employers want most (chips) · AI Assistant (ready questions).
-// Card names follow the platform's own (menu, Job Matches, AI modes). Every number is an integer the API returns.
+// Six cards of different sizes that fit one laptop screen. Your goal (glass + map, footprint trail) · My Applications
+// (progress track) · Still to learn · Top job matches (fit bands + the jobs that fit) · Skills employers want most
+// (chips) · AI Assistant (ready questions). Card names follow the platform's own (menu, Job Matches, AI modes). Every
+// number is an integer the API returns.
 const TOPO_PRINT = 'M-1 -6 C 3.5 -6.5 5.5 -3 5 1.5 C 4.6 5 4.6 8 3.4 11 C 2.2 14 -2.6 14 -3.6 10.5 C -4.6 7 -5.4 4 -5.2 0.5 C -5 -3.5 -4 -5.6 -1 -6 Z' +
   ' M-3.4 -9.6 a2.3 2.6 0 1 0 0.01 0 Z M0.4 -10.8 a1.6 1.8 0 1 0 0.01 0 Z M3.1 -9.8 a1.4 1.6 0 1 0 0.01 0 Z M5.2 -7.9 a1.2 1.4 0 1 0 0.01 0 Z M6.7 -5.6 a1 1.2 0 1 0 0.01 0 Z'
 const STATEMENT = 'm-0 font-display text-[21px] leading-[1.18] font-bold tracking-[-0.03em] text-ink [text-wrap:balance] dash-short:text-[18px] max-sm:text-[19px]'
@@ -188,8 +187,8 @@ function CountUp({ to, delay = 300 }) {
 // your plan, dashed coral = still to learn. A soft white glow under the dashed path lifts it off the map lines.
 function Trail({ readiness, picked, goal }) {
   const box = useRef(null)
-  // 20 Nov (her review: blank space on the right): the drawing's width is scaled to the height it is shown at, so a
-  // shorter trail (short screens) still runs the full width instead of shrinking with its height
+  // The drawing's width is scaled to the height it is shown at, so a shorter trail (short screens) still runs the
+  // full width instead of shrinking with its height
   const [size, setSize] = useState({ w: 520, h: 104 })
   useEffect(() => {
     const el = box.current
@@ -249,7 +248,7 @@ function GoalTile({ data, picked, busy, onGoal }) {
   return (
     <Tile n={0} look="glass" area="a-goal" labelledBy="t-goal" icon="goal" title="Your goal"
       action={<GoalPicker goal={data.goal} categories={data.categories} busy={busy} onChange={onGoal} showLabel={false} />}>
-      {/* 26 Nov (her phone review): phones skip this line; the goal picker right above says the same */}
+      {/* Phones skip this line; the goal picker right above says the same */}
       <p className="m-0 -mt-0.5 text-small text-muted max-sm:hidden">Here's where you stand for {data.goal}.</p>
       <div className="mt-1 grid min-h-0 flex-1 gap-x-6 gap-y-2 md:grid-cols-[minmax(0,190px)_minmax(0,1fr)]">
         <div className="flex flex-col justify-center">
@@ -274,9 +273,8 @@ function GoalTile({ data, picked, busy, onGoal }) {
 }
 
 function AppsTile({ invites, apps, outside = [], onDecline }) {
-  // 20 Nov (her review: "overall numbers", say whether other sites count, "something simple and the latest"): the same
-  // three counts as the My Applications header, over SkillMap AND other sites, then only the newest update; the
-  // full lists and steps are on My Applications
+  // The same three counts as the My Applications header, over SkillMap AND other sites, then only the newest update;
+  // the full lists and steps are on My Applications
   const list = apps || []
   const total = list.length + outside.length
   const offers = list.filter(a => a.status === 'accepted').length + outside.filter(o => o.status === 'offer').length
@@ -374,8 +372,8 @@ function GrowTile({ data, picked, toggle, onPlan, more = [] }) {
             </label>
           )
         })}
-        {/* 20 Nov (her review: a short list left the card blank): skills missing most often in her best matches (from
-            the same /recommend answer as Top job matches) that the goal's top-10 list doesn't already show; tick to plan */}
+        {/* Skills missing most often in her best matches (from the same /recommend answer as Top job matches) that the goal's top-10
+            list doesn't already show; tick to plan */}
         {extra.length > 0 && (<>
           <p className="m-0 mt-1 shrink-0 text-small font-bold text-ink-soft">Also missing in your best matches</p>
           <div className="dash-extra flex shrink-0 flex-wrap gap-1.5">
@@ -403,12 +401,12 @@ function GrowTile({ data, picked, toggle, onPlan, more = [] }) {
 // jobs that fit by half or more ("+N more that fit" when there are more), else the three closest
 function JobsTile({ matches, others = [], scope, onOpen, onSee }) {
   const fits = (matches || []).filter(m => HALF_OR_MORE.test(shareOf(m)))
-  const SHOW = 6   // 20 Nov: as many as the card holds (the list scrolls), so no blank under it
+  const SHOW = 6   // As many as the card holds (the list scrolls), so no blank under it
   const shown = (fits.length ? fits : matches || []).slice(0, SHOW)
-  // 20 Nov (her review: blank under the list): when fewer than SHOW fit by half, the next closest follow under their
-  // own line, so the card holds useful rows instead of space
+  // When fewer than SHOW fit by half, the next closest follow under their own line, so the card holds useful rows
+  // instead of space
   const behind = fits.length ? (matches || []).filter(m => !fits.includes(m)).sort((a, b) => shareOf(b) - shareOf(a)).slice(0, Math.max(0, SHOW - shown.length)) : []
-  // 20 Nov (her review: a goal with 1-2 live jobs left the card blank): then the best fits outside the goal follow
+  // Then the best fits outside the goal follow
   const inGoal = new Set((matches || []).map(m => m.job_id))
   const outside = others.filter(m => !inGoal.has(m.job_id) && shareOf(m) > 0).sort((a, b) => shareOf(b) - shareOf(a))
     .slice(0, Math.max(0, SHOW - shown.length - behind.length))
@@ -433,7 +431,7 @@ function JobsTile({ matches, others = [], scope, onOpen, onSee }) {
             <span className="text-have-strong"><CountUp to={fits.length} /></span> {fits.length === 1 ? 'job fits' : 'jobs fit'} you by 50% or more. <span className="text-muted">Out of {matches.length} live.</span>
           </p>
           {fresh > 0 && <p className="m-0 mt-1 text-small text-muted"><b className="text-ink">{fresh}</b> new this week</p>}
-          {/* 25 Nov (her phone mock): phones skip the fit chart; the list under it says the same */}
+          {/* Phones skip the fit chart; the list under it says the same */}
           <FitStrip shares={matches.map(shareOf)} onPick={onSee} className="mt-2.5 shrink-0 max-sm:hidden" />
           <p className="m-0 mt-2 flex items-baseline justify-between gap-3 text-small font-bold text-have-strong">
             {fits.length ? `The ${fits.length === 1 ? 'one' : Math.min(SHOW, fits.length)} that ${fits.length === 1 ? 'fits' : 'fit'} best` : 'Closest matches'}
@@ -453,7 +451,7 @@ function JobsTile({ matches, others = [], scope, onOpen, onSee }) {
 }
 
 // Skills employers want most: her own skills, as chips; deeper teal = more of these ads ask for it.
-// 3 Dec (her review: a wide blank on the right of each row): the chips grow to fill their row
+// The chips grow to fill their row
 const wantTone = (s) => (s >= 0.3 ? 'bg-fit3' : s >= 0.19 ? 'bg-fit2' : s >= 0.15 ? 'bg-fit1' : 'bg-have-soft')
 function WantTile({ wanted }) {
   return (
@@ -529,8 +527,8 @@ function ChooseTile({ data, busy, onGoal, onCounsellor }) {
       <div className="dash-frost mt-4 flex min-h-0 flex-1 flex-col rounded-2xl px-4 py-3">
         <h3 className="m-0 text-body font-bold text-ink">Where the {data.categories.reduce((a, c) => a + c.jobs, 0)} live ICT jobs are</h3>
         <p className="m-0 text-small text-muted">Deeper blue = more jobs of that type</p>
-        {/* 3 Dec (her report: the last rows spilled out of the card when there are many job types): on a laptop the list
-            scrolls inside its box (rows spread with auto margins, which never push a row out of reach) */}
+        {/* On a laptop the list scrolls inside its box (rows spread with auto margins, which never push a row out of
+            reach) */}
         <ul tabIndex={0} aria-label="Live ICT jobs by job type" className="m-0 mt-2 flex min-h-0 flex-1 list-none flex-col gap-1.5 p-0 lg:overflow-y-auto lg:pr-1 [&>li]:my-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 rounded-lg">
           {data.categories.map((c, k) => (
             <li key={c.name} className="grid grid-cols-[minmax(0,210px)_minmax(0,1fr)_28px] items-center gap-3 text-body max-sm:grid-cols-[minmax(0,1fr)_72px_24px]">
@@ -545,7 +543,7 @@ function ChooseTile({ data, busy, onGoal, onCounsellor }) {
   )
 }
 
-// While the Dashboard loads: the same two columns and cards, grey bars where the text goes (9 Oct)
+// While the Dashboard loads: the same two columns and cards, grey bars where the text goes
 function DashboardSkeleton() {
   const side = (rows) => (
     <section className="bg-card rounded-panel border border-line shadow-card flex flex-col lg:flex-1 min-h-56 overflow-hidden">
@@ -581,7 +579,7 @@ function StartCard({ onGo }) {
     { tab: 'certs', icon: '🎓', title: 'Certificates', text: 'Courses and badges you earned.' },
     { tab: 'awards', icon: '🏆', title: 'Awards', text: 'Competitions, scholarships, dean\'s list.' },
   ]
-  // 2 Dec (her review): two cards, the welcome intro on its own above, then what to add
+  // Two cards, the welcome intro on its own above, then what to add
   return (
     <>
       <div className="start-glass flex min-h-0 flex-col md:flex-1">
@@ -608,7 +606,7 @@ function StartCard({ onGo }) {
 }
 
 
-// 19 Oct: every way into the AI Assistant says where it came from, for its "← Back to …" link
+// Every way into the AI Assistant says where it came from, for its "← Back to …" link
 const FROM_DASHBOARD = { from: 'Dashboard' }
 export default function Dashboard() {
   const navigate = useNavigate()
@@ -628,7 +626,7 @@ export default function Dashboard() {
   const [emptyProfile, setEmptyProfile] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [busy, setBusy] = useState(false)
-  // 12 Oct (her review): an employer's invitation to apply shows here, where she looks first; only when there is one
+  // An employer's invitation to apply shows here, where she looks first; only when there is one
   const [invites, setInvites] = useState([])
   const [chats, setChats] = useState(null)   // the last AI chat, for "Continue"
   useEffect(() => { api.get('/chatbot/sessions').then(res => setChats(res.data.slice(0, 1))).catch(() => setChats([])) }, [])
@@ -637,11 +635,11 @@ export default function Dashboard() {
   const [picked, setPicked] = useState([])
   const toggle = (skill) => setPicked(p => p.includes(skill) ? p.filter(x => x !== skill) : [...p, skill])
   useEffect(() => { api.get('/applications/invitations').then(res => setInvites(res.data)).catch(() => {}) }, [])
-  // 17 Nov: /applications/counts only returns invitations, so the old "N sent" was always 0; count the real list
+  // /applications/counts only returns invitations, so the old "N sent" was always 0; count the real list
   useEffect(() => { api.get('/applications/mine').then(res => setApps(res.data)).catch(() => setApps([])) }, [])
   const [outside, setOutside] = useState([])   // jobs she applied for on other sites (My Applications' second list)
   useEffect(() => { api.get('/applications/outside').then(res => setOutside(res.data)).catch(() => {}) }, [])
-  // 25 Oct (option D): "No thanks" asks for an optional reason first; the employer sees the answer
+  // "No thanks" asks for an optional reason first; the employer sees the answer
   const [declining, setDeclining] = useState(null)
   const [declineBusy, setDeclineBusy] = useState(false)
   const [declineError, setDeclineError] = useState('')
@@ -657,9 +655,9 @@ export default function Dashboard() {
       .finally(() => setDeclineBusy(false))
   }
 
-  // Only sets state when an answer comes back (so it can run from an effect)
-  // 23 Oct (bug sweep): changing the goal while the first goal's jobs were still loading could show the old goal's jobs
-  // under the new goal; only the latest load may now fill the page
+  // Only sets state when an answer comes back (so it can run from an effect). Changing the goal while the first goal's
+  // jobs were still loading could show the old goal's jobs under the new goal; only the latest load may now fill the
+  // page
   const start = useLatest()
   const load = useCallback(() => {
     const isLatest = start()
@@ -699,7 +697,7 @@ export default function Dashboard() {
 
   const plan = (skills) => navigate(`/chatbot?skill=${encodeURIComponent(listAnd(skills))}`
     + (goalData?.goal ? `&job=${encodeURIComponent(goalData.goal)}` : ''), { state: FROM_DASHBOARD })
-  // The counsellor chat opens with this message in the box, not sent: she can change it first (9 Oct)
+  // The counsellor chat opens with this message in the box, not sent: she can change it first
   const counsellor = () => {
     const strong = (goalData?.wanted || []).slice(0, 3).map(w => skillName(w.skill))
     const fits = (goalData?.best_fit || []).slice(0, 3).map(b => b.category)
@@ -718,8 +716,8 @@ export default function Dashboard() {
   const gapsByJobs = (goalData?.readiness || []).filter(r => !r.has).sort((a, b) => b.opens_count - a.opens_count)
   const [firstGap, secondGap] = gapsByJobs
   const askCounsellor = (q) => () => navigate(`/chatbot?mode=career_counsellor&ask=${encodeURIComponent(q)}`, { state: FROM_DASHBOARD })
-  // ready questions for the AI Assistant, most useful first; the card shows as many as fit its height (20 Nov, her
-  // review: no blank in the card). All are things the two modes already do (Chatbot.jsx starters)
+  // ready questions for the AI Assistant, most useful first; the card shows as many as fit its height (no blank in
+  // the card). All are things the two modes already do (Chatbot.jsx starters)
   const asks = [
     firstGap && { text: `How do I learn ${skillName(firstGap.skill)}?`, go: () => plan([skillName(firstGap.skill)]) },
     { text: 'Which job type suits my skills?', go: counsellor },
@@ -766,7 +764,7 @@ export default function Dashboard() {
           {hasGoal
             ? <GoalTile key={goalData.goal} data={goalData} picked={picked} busy={busy} onGoal={changeGoal} />
             : <ChooseTile key={goalData.goal_saved || 'none'} data={goalData} busy={busy} onGoal={changeGoal} onCounsellor={counsellor} />}
-          {/* 20 Nov (her call): without a goal, choosing one is the point; My Applications and the AI Assistant wait */}
+          {/* Without a goal, choosing one is the point; My Applications and the AI Assistant wait */}
           {hasGoal && <AppsTile invites={invites} apps={apps} outside={outside} onDecline={(inv) => { setDeclineError(''); setDeclining(inv) }} />}
           {hasGoal && <GrowTile data={goalData} picked={picked} toggle={toggle} onPlan={plan} more={[...moreToLearn, ...allToLearn.filter(x => !moreToLearn.some(y => y.skill.toLowerCase() === x.skill.toLowerCase()))]} />}
           <JobsTile matches={matches} others={allMatches} scope={scope}

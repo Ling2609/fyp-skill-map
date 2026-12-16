@@ -1,7 +1,7 @@
 """
-Run once to add jobs.closed_at (11 Oct, Employer flow batch 1): an employer closes one of their own job posts (it
-leaves Job Matches at once) and can open it again. Running it twice changes nothing.
-Usage (from backend/): python migrations/migrate_employer_jobs.py
+Run once to add jobs.closed_at: an employer closes one of their own job posts (it leaves Job Matches at once) and
+can open it again. Running it twice changes nothing. Usage (from backend/): python
+migrations/migrate_employer_jobs.py
 """
 import sys
 sys.path.append(".")

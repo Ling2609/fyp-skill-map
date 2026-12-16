@@ -1,7 +1,7 @@
 """
 Abbreviation dictionary for skill names (A8 add-on): "RAG" = "Retrieval-Augmented Generation", so one ad listing both
-counts one skill, and a student with one of them has the other. Method and sources: references.md, "Abbreviation
-dictionary". No pair is merged on one opinion; the steps follow how ADAM and Allie built theirs:
+counts one skill, and a student with one of them has the other.
+No pair is merged on one opinion; the steps follow how ADAM and Allie built theirs:
 
   1. find   "long form (SHORT)" in every job ad in the database: word initials first ("SQL Server Reporting
             Services (SSRS)"), else the Schwartz & Hearst (2003) letter walk (95-96% precision reported); plus ESCO

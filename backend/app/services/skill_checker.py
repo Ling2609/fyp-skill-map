@@ -1,16 +1,9 @@
 """
-Skill checker: a second model reviews the extractor's job skills (11 Oct, her idea after the E1b result).
+Skill checker: a second model reviews the extractor's job skills.
 
-The extractor (gpt-oss) already has one outside check: every skill's quote must be in the ad (evidence.check_quote).
-That stops invented skills but not real words that are not skills ("Mandarin", "Speed", "Travel"), nor names that
-join or blur skills ("PP/QM", "C# .NET"). The checker reads the ad and the extracted list against the labelling
-guide and answers, per skill: keep, drop (with a reason) or rename (split or name it as the ad does).
-
-Why another model with a code check after it: a model asked to correct itself without outside feedback often
-does not improve and can get worse (Huang et al., ICLR 2024); checking with outside feedback does help (CRITIC,
-Gou et al., ICLR 2024). So the checker is another model family, and its renames are checked by code again (every
-new name must share a word with the ad's quote; otherwise the original name stays). It is told to keep a skill
-when unsure: one wrongly dropped skill is a false gap removed from every student, so the bar for dropping is high.
+The quote check stops invented skills, but not real words that are not skills ("Travel") or blurred names
+("C# .NET"). The checker answers per skill: keep, drop (with a reason) or rename. It is a different model family,
+its renames are checked again by code (they must share a word with the quote), and it keeps a skill when unsure.
 """
 import json
 import os
@@ -19,11 +12,11 @@ import time
 
 from app.services.evidence import normalise_text
 
-# Which model checks (11 Oct). It must not be a labeller of the answer key (Claude / Qwen / Gemini), or the test
-# favours it, and should not be the extractor's family (gpt-oss), or they may share blind spots. Tried: Llama on Groq
-# (404, not open to her free account), Mistral Medium (free tier: 429 on the very first call). Chosen: Cohere's
-# Command A Plus (another company and model family; trial key: 20 chat calls a minute, 1,000 a month, we need ~60).
-# Options in backend/.env: CHECKER_PROVIDER=groq (gpt-oss-20b, same family as the extractor) or mistral; CHECKER_MODEL.
+# Which model checks. It must not be a labeller of the answer key (Claude / Qwen / Gemini), or the test favours it, and
+# should not be the extractor's family (gpt-oss), or they may share blind spots. Tried: Llama on Groq (404, not open to
+# her free account), Mistral Medium (free tier: 429 on the very first call). Chosen: Cohere's Command A Plus (another
+# company and model family; trial key: 20 chat calls a minute, 1,000 a month, we need ~60). Options in backend/.env:
+# CHECKER_PROVIDER=groq (gpt-oss-20b, same family as the extractor) or mistral; CHECKER_MODEL.
 CHECKER_PROVIDER = "cohere"
 CHECKER_MODELS = {"cohere": "command-a-plus-05-2026", "groq": "openai/gpt-oss-20b", "mistral": "mistral-medium-latest"}
 COHERE_URL = "https://api.cohere.com/v2/chat"
@@ -177,14 +170,14 @@ def check_skills(title: str, ad_text: str, skills: list[dict], ask=ask) -> tuple
     return names, log
 
 
-# ── Category check in the app (8 Dec) ─────────────────────────────────────────────────────────────────────────────
-# The keep / drop checker above failed its gate (11 Oct, scores_checked.txt): of its 77 drops, 17 were real skills, all
-# in categories that need judgement (business area, "generic", task, role: Banking, KYC, Typography, Kotlin). Its drops
-# for "spoken language" (2) and "quality of a system" (10) were wrong once (Data integrity), and its "soft skill" drops
-# were all soft skills. So the app asks a narrower question: which items fall in one of four plain categories, and acts
-# only on those. Everything else stays, whatever the model thinks of it. No word list: the model reads each name with
-# its quote, so a word that is a skill in one ad ("Security") and not in another is judged where it stands.
-# Input = title + names + quotes (not the whole ad): ~10x fewer tokens, so the free tier covers a daily fetch.
+# ── Category check in the app ─────────────────────────────────────────────────────────────────────────────────────
+# The keep / drop checker above failed its gate: of its 77 drops, 17 were real skills, all in categories that need
+# judgement (business area, "generic", task, role: Banking, KYC, Typography, Kotlin). Its drops for "spoken language"
+# (2) and "quality of a system" (10) were wrong once (Data integrity), and its "soft skill" drops were all soft skills.
+# So the app asks a narrower question: which items fall in one of four plain categories, and acts only on those.
+# Everything else stays, whatever the model thinks of it. No word list: the model reads each name with its quote, so a
+# word that is a skill in one ad ("Security") and not in another is judged where it stands. Input = title + names +
+# quotes (not the whole ad): ~10x fewer tokens, so the free tier covers a daily fetch.
 CATEGORY_PROMPT = """You check names that another model extracted from a job ad as skills. Each comes with the ad's own
 words. Find ONLY the names that are one of these four things:
 
@@ -211,10 +204,10 @@ Names (id. name -- the ad's words):
 {skills}"""
 
 CATEGORIES = ("spoken_language", "system_quality", "device", "soft_skill")
-# 8 Dec measurement (docs/evidence/job_skill_extraction/category_check.json + 40 saved jobs outside the 30): the
-# soft_skill calls were right every time; the device calls were mostly wrong (LiDAR, GNSS, RTU, HMI are real skills)
-# and the system_quality calls were mixed (QoS). So the app ACTS only on these two, and only by moving a "hard" name
-# to soft: nothing is ever dropped. Devices and system qualities stay with the fixed tidy rules (job_skill_tidy 1b/1c).
+# The soft_skill calls were right every time; the device calls were mostly wrong (LiDAR, GNSS, RTU, HMI are real
+# skills) and the system_quality calls were mixed (QoS). So the app ACTS only on these two, and only by moving a "hard"
+# name to soft: nothing is ever dropped. Devices and system qualities stay with the fixed tidy rules (job_skill_tidy
+# 1b/1c).
 SOFT_CATEGORIES = ("soft_skill", "spoken_language")
 
 

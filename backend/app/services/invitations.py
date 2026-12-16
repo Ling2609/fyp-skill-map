@@ -1,6 +1,5 @@
 """
-Invitations to apply: how each one ends (25 Oct, her plan "option D"; references.md "Invitations: declining and
-ending").
+Invitations to apply: how each one ends.
 
 An employer invites a visible graduate who fits a job; the student sees it on their Dashboard and My Applications.
   - applies          -> the employer sees the application (tagged "Invited"), straight away
@@ -34,7 +33,7 @@ def state(inv, now: datetime | None = None) -> dict | None:
     if inv is None:
         return None
     if inv.dismissed_at:
-        # 25 Oct (her review: consistent wording): "No reason given" rather than a bare "Declined"
+        # "No reason given" rather than a bare "Declined"
         reason = REASONS.get(inv.decline_reason) or inv.decline_note or "No reason given"
         return {"state": "declined", "label": f"Declined · {reason}", "reason": reason, "at": inv.dismissed_at,
                 "invited_at": inv.created_at}
@@ -60,9 +59,9 @@ def check_reason(reason: str | None, note: str | None) -> tuple[str | None, str 
 
 
 def answered_by(inv, application) -> bool:
-    """25 Oct (her point, backed by Gem's data that sourced candidates are hired far more often than applicants):
-    an application is tagged "Invited" only if it answers an invitation that was still open when she applied, i.e.
-    not declined before and within INVITE_DAYS. After "No thanks" or "No reply" she applies like everyone else."""
+    """An application is tagged "Invited" only if it answers an invitation that was still open when she applied,
+    i.e. not declined before and within INVITE_DAYS. After "No thanks" or "No reply" she applies like everyone
+    else."""
     if inv is None or application is None:
         return False
     applied = _aware(application.created_at)

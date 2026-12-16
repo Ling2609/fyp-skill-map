@@ -16,7 +16,7 @@ const NAV_ITEMS = [
   {
     to: '/dashboard',
     label: 'Dashboard',
-    short: 'Home',                   // 25 Nov (her phone mock): one word under each phone tab
+    short: 'Home',                   // One word under each phone tab
     icon: (
       <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
@@ -24,7 +24,7 @@ const NAV_ITEMS = [
     ),
   },
   {
-    // 8 Oct: one page for the showcase and editing; 9 Oct: second, because the student fills it in before the
+    // One page for the showcase and editing; second, because the student fills it in before the
     // results on Job Matches and the AI Assistant mean much (input first, then results)
     to: '/profile',
     label: 'My Profile',
@@ -46,11 +46,11 @@ const NAV_ITEMS = [
     ),
   },
   {
-    // 11 Oct (Employer flow batch 2): jobs applied for on SkillMap and their status
+    // Jobs applied for on SkillMap and their status
     to: '/applications',
     label: 'My Applications',
     short: 'Applied',
-    badge: 'invitations',            // 12 Oct: employers' invitations to apply, waiting for an answer
+    badge: 'invitations',            // Employers' invitations to apply, waiting for an answer
     badgeLabel: 'invitations',
     icon: (
       <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -68,7 +68,7 @@ const NAV_ITEMS = [
       </svg>
     ),
   },
-  { to: '/my-plans', label: 'My Plans', short: 'Plans', icon: PLANS_ICON },   // 26 Nov (her review): a phone tab too, not hidden in the account menu
+  { to: '/my-plans', label: 'My Plans', short: 'Plans', icon: PLANS_ICON },   // A phone tab too, not hidden in the account menu
 ]
 
 export const ADMIN_COUNTS_CHANGED = 'admin-counts-changed'
@@ -79,7 +79,7 @@ function useMedia(q) {
     () => matchMedia(q).matches, () => false)
 }
 
-// Admin = the career office (7 Oct, layout D): Users carries a badge for employers waiting for approval
+// Admin = the career office: Users carries a badge for employers waiting for approval
 const PROPOSALS_ICON = (
   <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
@@ -111,12 +111,12 @@ const ADMIN_ITEMS = [
       </svg>
     ),
   },
-  // 22 Nov (her review): one place for workshops; the planner opens from it, so the item stays lit there too
+  // One place for workshops; the planner opens from it, so the item stays lit there too
   { to: '/admin/workshop/proposals', label: 'Workshops', short: 'Workshops', icon: PROPOSALS_ICON, also: '/admin/workshop' },
 ]
 
-// Employer (11 Oct, batch 1; 12 Oct dashboard E): Dashboard is their home (/dashboard), My Jobs carries a badge for
-// new applications, Post a Job. Not approved yet: home only (it shows where they stand)
+// Employer: Dashboard is their home (/dashboard), My Jobs carries a badge for new applications, Post a Job. Not
+// approved yet: home only (it shows where they stand)
 const EMPLOYER_ITEMS = [
   NAV_ITEMS[0],
   { ...NAV_ITEMS[2], to: '/employer/jobs', label: 'My Jobs', short: 'My Jobs', badge: 'new_applicants', badgeLabel: 'new' },
@@ -132,8 +132,8 @@ const EMPLOYER_ITEMS = [
   },
 ]
 
-// 19 Nov (her pick B, glass headers): every page header shows its menu item's icon. Pages not in the menu borrow
-// the nearest one (a job -> Job Matches, an applicant -> Users); Account settings gets a gear
+// Every page header shows its menu item's icon. Pages not in the menu borrow the nearest one (a job -> Job
+// Matches, an applicant -> Users); Account settings gets a gear
 const GEAR = (
   <svg className="w-4.5 h-4.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M10.3 4.3c.4-1.7 3-1.7 3.4 0a1.7 1.7 0 0 0 2.6 1.1c1.5-.9 3.3.8 2.4 2.4a1.7 1.7 0 0 0 1 2.5c1.8.4 1.8 3 0 3.4a1.7 1.7 0 0 0-1 2.6c.9 1.5-.9 3.3-2.4 2.4a1.7 1.7 0 0 0-2.6 1c-.4 1.8-3 1.8-3.4 0a1.7 1.7 0 0 0-2.5-1c-1.6.9-3.3-.9-2.4-2.4a1.7 1.7 0 0 0-1.1-2.6c-1.7-.4-1.7-3 0-3.4a1.7 1.7 0 0 0 1.1-2.5c-.9-1.6.8-3.3 2.4-2.4a1.7 1.7 0 0 0 2.5-1.1Z" />
@@ -190,8 +190,8 @@ function useNavCounts() {
 const BELL = <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg>
 
-// 20 Nov (her review): on laptops and tablets the bell sits at the page's top right (the greeting line, or the page
-// header); phones keep it in their top bar
+// On laptops and tablets the bell sits at the page's top right (the greeting line, or the page header); phones keep
+// it in their top bar
 export function Bell({ className = '' }) {
   const { waiting, bellTo } = useNavCounts()
   const label = waiting ? `${waiting} waiting for you` : 'Nothing new'
@@ -208,8 +208,8 @@ export default function Sidebar() {
   const { user } = useAuth()
   const { items, counts, waiting, bellTo } = useNavCounts()
   const { pathname } = useLocation()
-  // 20 Nov (her review): the sidebar folds to an icon rail (remembered); under 1280px it is always the rail
-  // the same fold state as her sidebar before the redesign (SidebarContext: open by default)
+  // The sidebar folds to an icon rail (remembered); under 1280px it is always the rail the same fold state
+  // as her sidebar before the redesign (SidebarContext: open by default)
   const { collapsed: folded, setCollapsed } = useSidebar()
   const narrow = useMedia('(min-width: 640px) and (max-width: 1359px)')
   const rail = folded || narrow
@@ -217,8 +217,8 @@ export default function Sidebar() {
 
   const logout = () => navigate('/logout', { replace: true, state: { logout: true } })
 
-  // User menu (4 Oct): the name opens a small menu with Account settings and Logout (LinkedIn "Me" menu pattern,
-  // references.md "Personal details page"). Closes on a click outside, Esc, or choosing an item.
+  // User menu: the name opens a small menu with Account settings and Logout (LinkedIn "Me" menu pattern). Closes
+  // on a click outside, Esc, or choosing an item.
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
   useEffect(() => {
@@ -232,22 +232,22 @@ export default function Sidebar() {
   const fullName = [user?.first_name, user?.last_name].filter(Boolean).join(' ') || user?.username || 'Account'
   const initials = ((user?.first_name?.[0] || '') + (user?.last_name?.[0] || '')).toUpperCase() || '?'
 
-  // 20 Nov (her pick, after a review of her ~1440x735 screen): a SIDEBAR, not a top bar. A wide, short laptop has spare
-  // width and too little height, so the menu moves to the side and gives every page ~60px of height back.
+  // A SIDEBAR, not a top bar. A wide, short laptop has spare width and too little height, so the menu moves to the side
+  // and gives every page ~60px of height back.
   //   >= 1280px: a floating card on the left, icons + labels, bell and account at its foot
   //   640-1279px: the same card as an icon rail (labels stay for screen readers and as tooltips)
   //   < 640px (phones): a slim top bar (logo, bell, account) and the menu as a bottom tab bar (thumb reach)
   // Styles: .sb-* in index.css. The page column's offsets follow in App.jsx (#main) and --bar-h.
   return (
     <header className={`sb${rail ? ' rail' : ''}`}>
-      {/* 20 Nov (her review): the fold button sits at the sidebar's top right */}
+      {/* The fold button sits at the sidebar's top right */}
       <div className="sb-top">
-        {/* 26 Nov (her phone: the logo went to the sign-in page): signed in, home is the Dashboard */}
+        {/* Signed in, home is the Dashboard */}
         <Link to="/dashboard" aria-label="SkillMap home" className="sb-brand">
           <Logo />
           <span className="sb-name">SkillMap</span>
         </Link>
-        {/* her 21 Oct rule kept: open, « sits beside the logo; folded, a small round » on the sidebar's edge */}
+        {/* Open, « sits beside the logo; folded, a small round » on the sidebar's edge */}
         {!narrow && (
           <button type="button" onClick={fold} className={`sb-fold${folded ? ' edge' : ''}`} aria-label={folded ? 'Expand the sidebar' : 'Collapse the sidebar'}
             title={folded ? 'Expand the sidebar' : 'Collapse the sidebar'}>

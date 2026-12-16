@@ -1,8 +1,8 @@
-// How well a student fits a job, in ONE set of bands used everywhere (17 Nov, her call: "clear and consistent"):
-// the Dashboard chart, the Job Matches chart and the Job Matches filter all cut at the same points, with the same
-// names and colours. A job's share = skills she has / skills it lists (both integers from the API).
-// None is grey (nothing yet); the rest go from light to deep teal: deeper = more of the job's skills.
-// short: the Dashboard key, kept on one line (26 Nov, her review); the full label everywhere else and for screen readers
+// How well a student fits a job, in ONE set of bands used everywhere: the Dashboard chart, the Job Matches chart and the
+// Job Matches filter all cut at the same points, with the same names and colours. A job's share = skills she has /
+// skills it lists (both integers from the API). None is grey (nothing yet); the rest go from light to deep teal: deeper
+// = more of the job's skills. short: the Dashboard key, kept on one line; the full label everywhere else and for screen
+// readers
 export const FIT_BANDS = [
   { key: 'none', label: 'None', short: 'None', tone: 'bg-neutral', test: (s) => s === 0 },
   { key: 'under', label: 'Under 25%', short: '<25%', tone: 'bg-fit1', test: (s) => s > 0 && s < 0.25 },

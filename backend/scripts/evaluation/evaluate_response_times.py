@@ -1,8 +1,8 @@
 """
-E5 response times (18 Oct, evaluation step 5): how long does a student wait for the server on Job Matches, Job Detail
-and the Dashboard, the first time after a start (cold) and afterwards (warm)?
+E5 response times: how long does a student wait for the server on Job Matches, Job Detail and the Dashboard, the first
+time after a start (cold) and afterwards (warm)?
 
-Plan, fixed on 18 Oct BEFORE any number was seen (references.md "Response times"):
+Plan, fixed before any number was seen:
   - the calls each page waits for (found in the frontend):
       Job Matches  POST /recommend/ (all jobs), GET /profile/skills, GET /jobs/subcategories
       Job Detail   POST /skillgap/ (one job), GET /jobs/{id}/description

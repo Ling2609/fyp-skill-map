@@ -6,7 +6,7 @@ import api from '../../api'
 import { AuthContext } from '../../context/useAuth'
 import VerifyEmail from './VerifyEmail'
 
-// 23 Nov: Check your email (registration email verification). The network is replaced by api.post.
+// Check your email (registration email verification). The network is replaced by api.post.
 vi.mock('../../api', async (importOriginal) => ({
   ...(await importOriginal()),
   default: { get: vi.fn(), post: vi.fn() },
@@ -102,7 +102,7 @@ describe('Check your email', () => {
     expect(await screen.findByText('This page has expired')).toBeInTheDocument()
   })
 
-  // 7 Dec (exploratory testing X13): sending failed and no earlier code works: no "We sent" and no "cannot be used any more"
+  // Sending failed and no earlier code works: no "We sent" and no "cannot be used any more"
   it('when the first email could not be sent, does not say a code was sent', () => {
     open({ ticket: 't', verification: { ...SENT, result: 'send_failed', sent_at: null, expires_at: null }, from: 'register' })
     expect(screen.getByText(/We could not send a code to/)).toBeInTheDocument()

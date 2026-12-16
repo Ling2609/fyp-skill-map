@@ -1,5 +1,5 @@
 """
-Drop the user_skills_cache table (29 Sep 2026). Run once.
+Drop the user_skills_cache table. Run once.
 
 Why: since the shared Graduate Skill Profile (app/services/skill_profile.py,
 commit c347a02) nothing reads or writes this table, and its model (UserSkillCache)

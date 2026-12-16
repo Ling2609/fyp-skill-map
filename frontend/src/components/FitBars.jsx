@@ -29,8 +29,8 @@ export default function FitBars({ shares, active = 'all', onPick, fill = false, 
   )
 }
 
-// 20 Nov (her review: the bar chart took the card's height from the job list): the Dashboard's compact form, one
-// segmented bar (each band as wide as its share of the jobs) and a key with the counts. Each part picks its band.
+// The Dashboard's compact form, one segmented bar (each band as wide as its share of the jobs) and a key with the
+// counts. Each part picks its band.
 export function FitStrip({ shares, onPick, className = '' }) {
   const counts = countBands(shares)
   const total = Math.max(1, shares.length)

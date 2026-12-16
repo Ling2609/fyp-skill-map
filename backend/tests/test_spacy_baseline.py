@@ -1,4 +1,4 @@
-"""E1 spaCy baseline (15 Oct): dictionary matching scored exactly like the LLM extractor (same answer key and
+"""E1 spaCy baseline: dictionary matching scored exactly like the LLM extractor (same answer key and
 grouping), with the ad's own words, the longest match, and one skill per dictionary entry."""
 import os
 import sys

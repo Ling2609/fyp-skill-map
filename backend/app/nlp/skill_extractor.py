@@ -53,12 +53,11 @@ List between 3 and 10 skills this module teaches. Fewer is better than guessing.
 
 Return ONLY a JSON array, example: ["SQL querying", "entity-relationship modelling", "database normalisation"]"""
 
-# v2 (15 Oct, evaluation step 3's error analysis, docs/evidence/module_skill_extraction/error_analysis.txt): v1 left
-# out the module's main subject ("Penetration testing", "3D modelling": the words employers search for), dropped
-# tools written as alternatives ("R or Python", "AWS or Azure") and added words to plain skill names ("Nmap
-# scanning", "Copyright law"). Tested on 30 NEW modules (scripts/evaluation/evaluate_module_prompt_v2.py, 15 Oct, run at
-# a18a731): F1 0.581 -> 0.746, paired 95% CI of the gain +0.048 to +0.283 -> PASS by the rule fixed beforehand, so the
-# app uses v2 from 15 Oct (v1 kept only to repeat the evaluations).
+# v2 (evaluation step 3's error analysis, docs/evidence/module_skill_extraction/error_analysis.txt): v1 left out the
+# module's main subject ("Penetration testing", "3D modelling": the words employers search for), dropped tools written
+# as alternatives ("R or Python", "AWS or Azure") and added words to plain skill names ("Nmap scanning", "Copyright
+# law"). Tested on 30 NEW modules: F1 0.581 -> 0.746, paired 95% CI of the gain +0.048 to +0.283 -> PASS by the rule
+# fixed beforehand, so the app uses v2 (v1 kept only to repeat the evaluations).
 MODULE_EXTRACTED_BY_V2 = "gpt-oss-120b:descriptor-v2"
 MODULE_EXTRACTED_BY = MODULE_EXTRACTED_BY_V2          # stored in module_skills.extracted_by
 
@@ -90,36 +89,28 @@ Extract between 5 and 15 skills. Each skill should be:
 
 Return ONLY a JSON array, example: ["Python", "REST API", "SQL", "Docker", "Agile"]"""
 
-# ── Job skills with evidence (fix plan, Stage 1) ─────────────────────────────────────────────────
+# ── Job skills with evidence ─────────────────────────────────────────────────────────────────────────────
 # Every skill must quote the ad; app/services/evidence.py checks the quote is really there, so skills
 # with no supporting words are rejected. Level and type are tagged from the quote's context.
 JOB_EVIDENCE_VERSION = "gpt-oss-120b:evidence-v9"   # stored in job_skills.extracted_by
-# v2 (1 Oct dry run on 10 live ads): v1 returned ~2x the old count, with duties ("Escalation", "Research"),
-# work conditions ("Willingness to travel"), generic parents ("Programming language" next to Python) and
-# quotes joined with "...". v2 adds rules for each. v3 (Nokia ad): team / track names listed as skills
-# ("Customer Engineering", "Service Delivery"), personality traits ("Curiosity", "Self-driven"), one idea
-# listed twice ("Automation" + "Network automation"), programme curriculum not marked "trained". v4 (20 ads, seeds 42 + 7): "C#, Python, or equivalent", "OSCP or
-# CREST CRT" listed as separate skills, so a student with one of them got a false gap for the other ->
-# alternative_group: alternatives share one label; Stage 3 counts the group once, met by any member.
-# v5 (same 10 ads): recall fell (NEXTDC 22 -> 5 skills; Nokia's programme content dropped) because v2 had
-# removed v1's "list every skill the advert asks for or will teach", leaving only "do not list" rules.
-# Restored, with named tools / products / certifications / standards called out.
-# v6 (NEXTDC x3 on v5: 14, 8, 31 hard skills, Jaccard 0.43): same prompt + a second "what did you miss" pass.
-# v7 (NEXTDC x3 on v6: 39, 24, 12, Jaccard 0.44 - no better): the first pass stops part-way through the ad at
-# random, and asking "what did you miss" repeats the same randomness. Now the ad goes in as numbered sentences
-# (each with its section heading) and the model must return an entry for EVERY sentence; code checks the
-# numbers and re-asks only for sentences it skipped. Completeness becomes checkable instead of hoped for.
-# v8 (NEXTDC x3 on v7: 2 / 34 / 3 hard skills; the two bad runs were exactly the ones with "Failed to validate
-# JSON" errors and answered 8 and 9 of 34 sentences, the good run 34 of 34). Cause: gpt-oss is a reasoning
-# model and its hidden reasoning shares the output budget (Groq: the default "may be too low for complex
-# reasoning"), so long reasoning cuts the JSON short. Fix: max_completion_tokens 16384, reasoning_effort low,
-# and every call reports finish_reason / tokens so a cut-off answer is visible.
-# v9 (9 Dec, three random spot checks of 19 live ads on the server, 500 of 598 skills right): the errors the tidy
-# rules cannot fix need the reader. Headings saved as skills (Stampede "Teamwork"), single words cut from a
-# purpose sentence (Maybank "Monitoring", "Hunting", "Response"), one skill under two names in two sentences
-# ("Iceberg" / "Apache Iceberg", "UAT" / "UAT Testing"), examples in brackets or slashes not grouped ("CI/CD
-# (Jenkins/GitHub Actions/Azure DevOps)", "Azure/AWS basics"), and options quoted by their bare name ("Adobe
-# AJO"), which hid the "or" from the group rule. One rule each, below.
+# v2 (dry run on 10 live ads): v1 returned ~2x the old count, with duties ("Escalation", "Research"), work conditions ("Willingness to travel"), generic parents
+# ("Programming language" next to Python) and quotes joined with "...". v2 adds rules for each. v3 (Nokia ad): team / track names listed as skills ("Customer
+# Engineering", "Service Delivery"), personality traits ("Curiosity", "Self-driven"), one idea listed twice ("Automation" + "Network automation"), programme
+# curriculum not marked "trained". v4 (20 ads, seeds 42 + 7): "C#, Python, or equivalent", "OSCP or CREST CRT" listed as separate skills, so a student with one
+# of them got a false gap for the other -> alternative_group: alternatives share one label; Stage 3 counts the group once, met by any member. v5 (same 10 ads):
+# recall fell (NEXTDC 22 -> 5 skills; Nokia's programme content dropped) because v2 had removed v1's "list every skill the advert asks for or will teach",
+# leaving only "do not list" rules. Restored, with named tools / products / certifications / standards called out. v6 (NEXTDC x3 on v5: 14, 8, 31 hard skills,
+# Jaccard 0.43): same prompt + a second "what did you miss" pass. v7 (NEXTDC x3 on v6: 39, 24, 12, Jaccard 0.44 - no better): the first pass stops part-way
+# through the ad at random, and asking "what did you miss" repeats the same randomness. Now the ad goes in as numbered sentences (each with its section heading)
+# and the model must return an entry for EVERY sentence; code checks the numbers and re-asks only for sentences it skipped. Completeness becomes checkable
+# instead of hoped for. v8 (NEXTDC x3 on v7: 2 / 34 / 3 hard skills; the two bad runs were exactly the ones with "Failed to validate JSON" errors and answered 8
+# and 9 of 34 sentences, the good run 34 of 34). Cause: gpt-oss is a reasoning model and its hidden reasoning shares the output budget (Groq: the default "may be
+# too low for complex reasoning"), so long reasoning cuts the JSON short. Fix: max_completion_tokens 16384, reasoning_effort low, and every call reports
+# finish_reason / tokens so a cut-off answer is visible. v9 (three random spot checks of 19 live ads on the server, 500 of 598 skills right): the errors the tidy
+# rules cannot fix need the reader. Headings saved as skills (Stampede "Teamwork"), single words cut from a purpose sentence (Maybank "Monitoring", "Hunting",
+# "Response"), one skill under two names in two sentences ("Iceberg" / "Apache Iceberg", "UAT" / "UAT Testing"), examples in brackets or slashes not grouped
+# ("CI/CD (Jenkins/GitHub Actions/Azure DevOps)", "Azure/AWS basics"), and options quoted by their bare name ("Adobe AJO"), which hid the "or" from the group
+# rule. One rule each, below.
 EVIDENCE_MAX_TOKENS = 16384
 EVIDENCE_REASONING = "low"
 
@@ -332,8 +323,8 @@ def extract_json_array(text: str) -> list:
 
 
 class ReaderUnavailable(RuntimeError):
-    """24 Oct (TC-64): no call to the model got through (network, key or service down). Raised so callers can say
-    so, instead of treating the ad as having no skills."""
+    """No call to the model got through (network, key or service down). Raised so callers can say so, instead of
+    treating the ad as having no skills."""
 
 
 class SkillExtractor:
@@ -423,7 +414,7 @@ class SkillExtractor:
         items, answered = [], set()
         self.last_calls = []          # (finish_reason, completion tokens) per call, for the dry-run report
         ids = list(lines)
-        reached = False               # 24 Oct (TC-64): did ANY call get an answer?
+        reached = False               # Did ANY call get an answer?
         for start in range(0, len(ids), SENTENCES_PER_CALL):
             batch = ids[start:start + SENTENCES_PER_CALL]
             got = self._ask_sentences(title, [lines[i] for i in batch], retries)
@@ -492,9 +483,9 @@ class SkillExtractor:
                     print("  reasoning_effort refused, using the default")
                     self._reasoning_ok = False
                     continue
-                # 27 Nov (her run): a long advert plus the instructions can go over the organisation's
-                # tokens-per-minute limit (HTTP 413 "Request too large"), and retrying the same batch never
-                # gets under it. Ask for half the batch instead, and half again if needed.
+                # A long advert plus the instructions can go over the organisation's tokens-per-minute
+                # limit (HTTP 413 "Request too large"), and retrying the same batch never gets under it.
+                # Ask for half the batch instead, and half again if needed.
                 if len(numbered) > 1 and ("413" in text or "request too large" in text or "tokens per minute" in text):
                     half = len(numbered) // 2
                     print(f"  request too large for {len(numbered)} sentences, asking in two halves")
@@ -506,7 +497,7 @@ class SkillExtractor:
                     return {**(first or {}), **(second or {})}
                 self.last_calls.append(("error", None))
                 print(f"  attempt {attempt + 1} failed: {str(e)[:120]}")
-                if attempt < retries - 1:          # 24 Oct (TC-64): no wait after the last try
+                if attempt < retries - 1:          # No wait after the last try
                     time.sleep(5)
         return None                                # every try failed (None, not {}: "no skills" is a real answer)
 

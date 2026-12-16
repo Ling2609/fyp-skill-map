@@ -1,8 +1,8 @@
 """
-E2 ranking (15 Oct, evaluation step 4; IR Objective 2): does SkillMap's Job Matches order put suitable jobs nearer
-the top than plain keyword matching?
+E2 ranking (IR Objective 2): does SkillMap's Job Matches order put suitable jobs nearer the top than plain keyword
+matching?
 
-Plan, fixed on 15 Oct BEFORE any result was seen (research: references.md "Ranking evaluation method"):
+Plan, fixed before any result was seen:
   - 10 graduate profiles, one per programme (SE, CS, CS-DA, CS-AI, CS-CY, IT, IT-CE, IT-BIS, GD, IMIT): the
     programme's compulsory and specialised modules of years 1-3 as stored now, grades drawn from a fixed spread
     (seed 1). Ranked through the app's own code: a temporary student is created inside a database transaction that
@@ -16,12 +16,11 @@ Plan, fixed on 15 Oct BEFORE any result was seen (research: references.md "Ranki
     from the programme and module names (not SkillMap's skill list, so the judges don't share its view); final grade
     = median of the three (Thomas et al. 2024: LLM labels about as accurate as human labellers, prompt-sensitive ->
     one fixed prompt, three judges, the author's spot-check of one profile, seed 2)
-  - ad text (changed 16 Oct, BEFORE any score was computed): the judges see the title and the first AD_CHARS = 3,000
-    characters of the ad (whitespace collapsed). The first run cut ads at 900: many ads spend those on the company
-    introduction, so a grade could rest on the title alone (found by the author during the spot-check). TREC tells
-    assessors a document is relevant if ANY part of it is (trec.nist.gov/data/qrels_noneng), which needs the
-    requirements in view. The 900-character grades are kept in old_900/ and not used. Pairs, orders and the pass
-    rule are unchanged
+  - ad text: the judges see the title and the first AD_CHARS = 3,000 characters of the ad (whitespace collapsed). The
+    first run cut ads at 900: many ads spend those on the company introduction, so a grade could rest on the title alone
+    (found by the author during the spot-check). TREC tells assessors a document is relevant if ANY part of it is
+    (trec.nist.gov/data/qrels_noneng), which needs the requirements in view. The 900-character grades are kept in old_900/
+    and not used. Pairs, orders and the pass rule are unchanged
   - metrics: nDCG@10 (gain = grade; ideal = the profile's best judged jobs; Jarvelin & Kekalainen) and P@10 (share of
     grade 2 in the top 10); 95% paired bootstrap over profiles (10,000, seed 0)
   - pass rule: SkillMap beats keyword matching if its nDCG@10 is higher than B1's and the paired 95% interval of the
@@ -30,7 +29,7 @@ Plan, fixed on 15 Oct BEFORE any result was seen (research: references.md "Ranki
 Steps (from backend/, venv active; files go to ../docs/evidence/ranking/):
   python scripts/evaluation/evaluate_ranking.py rank      # 1. profiles, the four orders, judging.json (+ .md)
      -> upload judging.json to Claude, who grades blind -> save as grades_claude.json
-  python scripts/evaluation/evaluate_ranking.py refresh-ads   # 16 Oct, once: longer ad text in judging.json (same pairs);
+  python scripts/evaluation/evaluate_ranking.py refresh-ads # once: longer ad text in judging.json (same pairs);
                                                              # old grades -> old_900/, so every judge grades again
   python scripts/evaluation/evaluate_ranking.py qwen      # 2. Qwen grades (Groq; one call per profile chunk)
   python scripts/evaluation/evaluate_ranking.py gemini    # 3. Gemini grades
@@ -53,8 +52,8 @@ sys.path.append(".")
 OUT = "../docs/evidence/ranking"
 PROGRAMMES = ("SE", "CS", "CS-DA", "CS-AI", "CS-CY", "IT", "IT-CE", "IT-BIS", "GD", "IMIT")
 GRADES = ((4.0, 20), (3.7, 15), (3.3, 25), (3.0, 20), (2.7, 10), (2.3, 7), (2.0, 3))   # grade, weight (%)
-SEED, SPOT_SEED, K, CHUNK = 1, 2, 10, 4    # 4 pairs per judge call: longer ads (16 Oct; was 12 at 900 characters)
-AD_CHARS = 3000                              # characters of each ad the judges see (16 Oct; was 900)
+SEED, SPOT_SEED, K, CHUNK = 1, 2, 10, 4    # 4 pairs per judge call: longer ads (was 12 at 900 characters)
+AD_CHARS = 3000                              # characters of each ad the judges see (was 900)
 SYSTEMS = ("S", "B1", "B2", "R")
 JUDGES = ("claude", "qwen", "gemini")
 
@@ -205,8 +204,8 @@ OLD_RUN_FILES = ("grades_claude.json", "grades_qwen.json", "grades_gemini.json",
 
 
 def refresh_ads():
-    """16 Oct: give the judges AD_CHARS of each ad instead of 900 (same pairs, same order, same rankings). The grades
-    made on the short text move to old_900/ (kept, not used), so all three judges and the spot-check start again."""
+    """Give the judges AD_CHARS of each ad instead of 900 (same pairs, same order, same rankings). The grades made on
+    the short text move to old_900/ (kept, not used), so all three judges and the spot-check start again."""
     data = load("judging.json")
     if data.get("ad_chars") == AD_CHARS:
         sys.exit(f"judging.json already has {AD_CHARS}-character ads: nothing to do.")
@@ -254,7 +253,7 @@ def judge(who: str, pause: float):
             try:
                 got, reply = ask_grades(who, prompt)
                 got = by_pair(got, chunk)
-                # 16 Oct: a judge sometimes leaves a few pairs out of a group, again on every run -> ask for those one by one
+                # A judge sometimes leaves a few pairs out of a group, again on every run -> ask for those one by one
                 for x in [x for x in chunk if got.get(x["pair"]) not in (0, 1, 2)] if len(chunk) > 1 else []:
                     time.sleep(pause)
                     one = JUDGE_PROMPT.format(programme=prof["programme"], modules="; ".join(prof["modules"]),
@@ -280,7 +279,7 @@ def judge(who: str, pause: float):
 
 
 def by_pair(got: dict, chunk: list) -> dict:
-    """The grades keyed by pair id. 16 Oct: Gemini sometimes writes the job id without the profile ("live_x" for
+    """The grades keyed by pair id. Gemini sometimes writes the job id without the profile ("live_x" for
     "CS-AI|live_x"); one prompt holds one profile's jobs, so the job id names the pair without doubt."""
     out = dict(got)
     for x in chunk:

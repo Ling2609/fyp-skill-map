@@ -1,6 +1,6 @@
-"""The relation model is only used when its own labels say which column is SATISFIES (4 Dec audit). The three older
-model folders are labelled LABEL_0..2; set by mistake in RELATION_MODEL_DIR, they would be read at the wrong column
-without any warning, so they are refused and the cosine rule is used instead."""
+"""The relation model is only used when its own labels say which column is SATISFIES. The three older model folders
+are labelled LABEL_0..2; set by mistake in RELATION_MODEL_DIR, they would be read at the wrong column without any
+warning, so they are refused and the cosine rule is used instead."""
 from types import SimpleNamespace
 
 from app.services.skill_relation import SATISFIES, _satisfies_index

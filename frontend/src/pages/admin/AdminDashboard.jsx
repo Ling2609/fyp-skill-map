@@ -12,9 +12,9 @@ import { DECISIONS } from './decisions'
 import { Bar as SkBar, CardSkeleton, StatsSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { greeting } from '../../greeting'
 
-// Admin home, layout D (7 Oct, her pick; references.md "Admin layout"): what needs action first and most visible
-// (NN/g: "make important information visually salient"), then glanceable counts, then two panels the career office
-// can act on. Totals only, never one student's data.
+// Admin home, layout D: what needs action first and most visible (NN/g: "make important information visually
+// salient"), then glanceable counts, then two panels the career office can act on. Totals only, never one
+// student's data.
 
 const SHOW_WAITING = 2        // more than this: "and N more" opens the Users list, so the page never gets packed
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -26,8 +26,8 @@ const ago = (iso) => {
 }
 
 
-// 20 Nov (her approved mock): a bar's colour says what the number means. gap: light to deep coral as more students
-// lack the skill. progress: teal from 70% (on track), gold 40-70% (some behind), coral under 40% (most behind)
+// A bar's colour says what the number means. gap: light to deep coral as more students lack the skill. progress:
+// teal from 70% (on track), gold 40-70% (some behind), coral under 40% (most behind)
 const progressColour = (t) => t >= 0.7 ? 'linear-gradient(90deg,#b9ebe4,#13998c 45%,#064740)'
   : t >= 0.4 ? 'linear-gradient(90deg,#fde6a8,#e0a21a 45%,#7d5600)' : 'linear-gradient(90deg,#fbd5c7,#e9795a 45%,#86301a)'
 function Bar({ value, max, colour }) {
@@ -39,7 +39,7 @@ function Bar({ value, max, colour }) {
   )
 }
 
-// tile titles with an icon, as every other dashboard (20 Nov, her approved mock)
+// tile titles with an icon, as every other dashboard
 const ic = (d) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const TT = {
   alert: ic(<><circle cx="12" cy="12" r="9" /><path d="M12 7v6M12 16.5v.5" /></>),
@@ -50,7 +50,7 @@ const TT = {
 }
 const initials = (t = '') => (w => w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || '').slice(0, 2))(t.split(/\s+/).filter(Boolean).slice(0, 2)).toUpperCase()
 
-// a short laptop screen (her ~1440x735): one waiting employer shown instead of two
+// a short laptop screen (~1440x735): one waiting employer shown instead of two
 function useShort() {
   const q = '(max-height: 820px)'
   const [m, setM] = useState(() => matchMedia(q).matches)
@@ -72,7 +72,7 @@ export default function AdminDashboard() {
   const [askError, setAskError] = useState('')
   const [data, setData] = useState(null)
   const [gaps, setGaps] = useState(null)      // null = loading (it runs the matching for every student)
-  // 20 Nov: weekly copies of these numbers (MongoDB); the one before this week gives the change shown per skill
+  // Weekly copies of these numbers (MongoDB); the one before this week gives the change shown per skill
   const [history, setHistory] = useState([])
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(null)      // id of the employer being approved / rejected
@@ -106,7 +106,7 @@ export default function AdminDashboard() {
   const [weekNow] = useState(() => isoWeek(new Date()))
   const before = [...history].reverse().find(h => h.week !== weekNow) || null
   const togglePlan = (skill) => setPlan(p => p.includes(skill) ? p.filter(x => x !== skill) : p.length < 4 ? [...p, skill] : p)
-  // employers shown: 2, or 1 on a short screen; never a scroll inside this card (20 Nov, her review)
+  // employers shown: 2, or 1 on a short screen; never a scroll inside this card
   const short = useShort()
   const showEmp = short ? 1 : SHOW_WAITING
   const toReview = todo?.modules_to_review || 0
@@ -114,7 +114,7 @@ export default function AdminDashboard() {
   const p = data?.profiles
 
   return (
-    // 21 Oct (her report): the heading stays put and only the content under it scrolls, as on the other dashboards
+    // The heading stays put and only the content under it scrolls, as on the other dashboards
     <div className="adm-page h-[calc(100dvh-var(--bar-h))] flex flex-col">
       <PageHeader bell>
         <div className="pb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
@@ -127,7 +127,7 @@ export default function AdminDashboard() {
             {!data ? (error ? '' : <SkBar className="h-4 w-56 mt-1.5" />) : actions ? `${actions} thing${actions > 1 ? 's' : ''} need${actions > 1 ? '' : 's'} you today.` : 'Nothing needs you right now.'}
           </p>
           </div>
-          {/* 20 Nov (her review): beside the greeting, each detail on a small second line, so the header is one row */}
+          {/* Beside the greeting, each detail on a small second line, so the header is one row */}
           {data && <HeadStats items={[
             [data.counts.students, 'Students', 'blue', `${data.counts.students_new_30d} new in 30 days`],
             [data.counts.employers, 'Employers', '', data.counts.employers_pending ? `${data.counts.employers_pending} waiting` : 'none waiting'],
@@ -147,15 +147,15 @@ export default function AdminDashboard() {
           <StatsSkeleton />
           <div className="flex-1 grid lg:grid-cols-2 gap-4"><CardSkeleton rows={6} /><CardSkeleton rows={3} /></div>
         </>)}
-        {/* 20 Nov (v3, her review): two independent columns, so a card is as tall as its content and only the last card
-            of each column takes what is left (left: what needs you, then profiles; right: gaps, then recent activity) */}
+        {/* Two independent columns, so a card is as tall as its content and only the last card of each column takes what is left
+            (left: what needs you, then profiles; right: gaps, then recent activity) */}
         {data && (
           <div className="adm-col">
             {actions > 0 ? <section className="emp-tile emp-needs adm-needs bg-white rounded-2xl border overflow-hidden">
             <div className="adm-th"><h2 className="adm-tt"><i className="c">{TT.alert}</i>Needs your action</h2>
               <span className="text-xs text-muted">{[waiting && plural(waiting, 'employer'), toReview && plural(toReview, 'module')].filter(Boolean).join(' · ')}</span></div>
             <div className="px-5 pb-4">
-              {/* 20 Nov (her call): the link to the rest sits at the right of this line, not under the list */}
+              {/* The link to the rest sits at the right of this line, not under the list */}
               {waiting > 0 && <p className="adm-sub flex items-baseline justify-between gap-3">Employers waiting for approval · {waiting}
                 {showEmp < waiting && <span className="normal-case tracking-normal font-sans text-xs text-muted">
                   {showEmp} of {waiting} shown · <Link to="/admin/users?role=employer&status=pending" className="font-semibold text-accent hover:underline">See all {waiting} →</Link></span>}</p>}
@@ -191,7 +191,7 @@ export default function AdminDashboard() {
               </>)}
             </div>
           </section> : (
-              // 20 Nov (her review): nothing to do is a small "all clear" card, not an empty space
+              // Nothing to do is a small "all clear" card, not an empty space
               <section className="emp-tile adm-clear bg-white rounded-2xl border" aria-labelledby="clear-h">
                 <span className="adm-clear-ic" aria-hidden="true">✓</span>
                 <div className="min-w-0 flex-1">
@@ -235,7 +235,7 @@ export default function AdminDashboard() {
                         {e.kind === 'joined' ? `signed up as ${e.role === 'employer' ? 'an employer' : 'a student'}`
                           : e.kind === 'approve' ? 'was approved' : e.kind === 'reject' ? 'was not approved'
                           : e.kind === 'deactivate' ? 'was deactivated' : e.kind === 'reactivate' ? 'was reactivated'
-                          // 7 Dec (exploratory testing X07): a deleted employer showed the raw word "delete"
+                          // A deleted employer showed the raw word "delete"
                           : e.kind === 'delete' ? 'was deleted' : e.kind}</span>
                       <span className="shrink-0 text-xs text-muted">{ago(e.at)}</span>
                     </li>
@@ -251,7 +251,7 @@ export default function AdminDashboard() {
                 <h2 className="adm-tt"><i>{TT.chart}</i>Most common skill gaps</h2>
                 <p className="text-xs text-slate-500 mt-1">Skills students most often lack in their top job matches.{before
                   ? <> Change since <span className="whitespace-nowrap"><b className="font-semibold text-ink-soft">{shortDate(before.at)}</b>.{' '}
-                    {/* 26 Nov (her review): what the change marks mean, in the ⓘ (tap or click), not on the card */}
+                    {/* What the change marks mean, in the ⓘ (tap or click), not on the card */}
                     <InfoTip label="What the change marks mean"><GapKey since={shortDate(before.at)} /></InfoTip></span></> : ' Use it to plan workshops.'}</p>
               </div>
               <div className="flex-1 flex flex-col px-5 py-4">
@@ -267,7 +267,7 @@ export default function AdminDashboard() {
                   </div>
                 )}
                 {gaps?.length === 0 && <p className="text-sm text-slate-500">No student has a skill profile yet.</p>}
-                {/* 22 Nov (her call): a Recharts bar chart; click a bar to pick it for a workshop */}
+                {/* A Recharts bar chart; click a bar to pick it for a workshop */}
                 {gaps?.length > 0 && <GapsChart gaps={gaps} before={before} since={before ? shortDate(before.at) : ''} picked={plan} onToggle={togglePlan} />}
                 {gaps?.length > 0 && (
                   <div className="adm-plan">

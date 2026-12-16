@@ -27,10 +27,10 @@ def _record(job: Job, db: Session) -> dict | None:
 
 
 def _employer(job: Job, db: Session) -> dict | None:
-    """1 Dec (her review: students saw nothing about who posted a job). For a SkillMap post: whether its employer's
-    account is approved by the career office right now (a deleted or deactivated employer's old job says nothing), and
-    the company website they gave at sign-up, only while approved (it is optional, and the office looks at it when
-    approving). None for jobs from other sites: SkillMap knows nothing about those employers."""
+    """For a SkillMap post: whether its employer's account is approved by the career office right now (a deleted or
+    deactivated employer's old job says nothing), and the company website they gave at sign-up, only while approved
+    (it is optional, and the office looks at it when approving). None for jobs from other sites: SkillMap knows
+    nothing about those employers."""
     if job.source != "employer" or not job.posted_by_user_id:
         return None
     owner = db.get(User, job.posted_by_user_id)
@@ -52,7 +52,7 @@ def analyse_skill_gap(
 
 
 def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
-    """One student's skill gap for one job (11 Oct: also used for an employer's applicants, employer.py)."""
+    """One student's skill gap for one job (also used for an employer's applicants, employer.py)."""
     # One shared Graduate Skill Profile (modules + grades, projects, certifications).
     # Module evidence wins over project/cert evidence because it carries a grade.
     profile = build_skill_profile(student.id, db)
@@ -72,8 +72,8 @@ def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
     if not job_skills_db:
         raise HTTPException(status_code=404, detail="No skills found for this job")
 
-    # One entry per canonical skill, same as Job Matches (A8), so both pages show the same "X of N",
-    # with level / type / either-or group (Stage 3A; empty for skills extracted before Stage 1)
+    # One entry per canonical skill, same as Job Matches, so both pages show the same "X of N", with
+    # level / type / either-or group (empty for skills extracted before these fields existed)
     items = job_skill_items(job_skills_db)
     job_skills = [it.name for it in items]
 
@@ -131,7 +131,7 @@ def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
                 "gap_reason": "Not in your record yet",
             })
 
-    # Nice to have (preferred): shown apart, never in the %; empty until a job is re-extracted (Stage 1)
+    # Nice to have (preferred): shown apart, never in the %; empty until a job is re-extracted
     nice_to_have = [{"job_skill": unit_name(items, u), "has": ok, "ad_quote": unit_quote(items, u)}
                     for u, ok in zip(sc["bonus_units"], sc["bonus_met"])]
 
@@ -150,25 +150,25 @@ def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
             "publisher": job.publisher,
             "listing_date": job.listing_date.isoformat() if job.listing_date else None,
             "country": job.country,
-            # 11 Oct: a SkillMap post its employer closed (or Admin hid) can still be opened, e.g. from My applications
+            # A SkillMap post its employer closed (or Admin hid) can still be opened, e.g. from My applications
             "closed": bool(job.closed_at or job.hidden_by_admin_at),
-            # 20 Oct: a live ad the latest search no longer returns (fetch_live_jobs.py sync hides it, never deletes):
-            # it can still be opened from My Applications, but its apply link may be dead
+            # A live ad the latest search no longer returns (fetch_live_jobs.py sync hides it, never deletes): it can
+            # still be opened from My Applications, but its apply link may be dead
             "gone": bool(job.gone_at),
-            # 14 Oct: before applying, the student sees the employer's decision date; a stopped job can't be applied to
+            # Before applying, the student sees the employer's decision date; a stopped job can't be applied to
             "decide_by": job.decide_by.isoformat() if job.decide_by else None,
             "taking_applications": new_applications_open(job, db),
             "deadline_passed": not decision_window_open(job),
-            # 18 Oct (improvement #1): the employer's on-time record BEFORE applying (it was only in My applications);
-            # SkillMap posts only: for a job on another site SkillMap never sees the replies
+            # The employer's on-time record BEFORE applying (it was only in My applications); SkillMap posts only: for
+            # a job on another site SkillMap never sees the replies
             "employer_record": _record(job, db),
             "employer": _employer(job, db),
-            # 19 Oct (E6): what the ad asks besides skills, read by fixed rules, shown as pills under the title.
-            # Qualification, field, languages and a salary written in the text (when the salary field is empty);
-            # citizenship left out (found 0 of 2 in E6). Display only: not part of the % or the ranking.
-            # Only for jobs a student can apply to (her call, 19 Oct): live jobs read by the rules measured in E6;
-            # SkillMap posts from the employer's own fields in Post a Job (option F: stated, not guessed); none for
-            # the 2024 JobStreet past postings (market data).
+            # What the ad asks besides skills, read by fixed rules, shown as pills under the title. Qualification,
+            # field, languages and a salary written in the text (when the salary field is empty); citizenship left
+            # out (found 0 of 2 in E6). Display only: not part of the % or the ranking. Only for jobs a student can
+            # apply to: live jobs read by the rules measured in E6; SkillMap posts from the employer's own fields
+            # in Post a Job (option F: stated, not guessed); none for the 2024 JobStreet past postings (market
+            # data).
             "requirements": (ad_requirements.shown(job.description or "", job.salary) if job.source == "live"
                              else ad_requirements.from_post(job.min_qualification, job.study_field, job.languages)
                              if job.source == "employer" else None),
@@ -184,8 +184,8 @@ def skill_gap_for(student: User, job_ref: str, db: Session) -> dict:
         "matched_skills": matched,
         "missing_skills": missing,
         "nice_to_have": nice_to_have,           # [{job_skill, has, ad_quote}]
-        # gained in the role (19 Oct, her T1 + G1): never a gap, never in the %; "has" says whether the student
-        # already has it (same match as every other skill), so the page can tick it or offer "Learn"
+        # gained in the role: never a gap, never in the %; "has" says whether the student already has it (same
+        # match as every other skill), so the page can tick it or offer "Learn"
         "learn_on_job": [{"job_skill": it.name, "has": bool(has[i]), "ad_quote": unit_quote(items, [i])}
                          for i, it in enumerate(items) if it.tier == "learn"],
         "soft_skills": sc["soft"],              # listed apart, not in the %

@@ -1,6 +1,6 @@
-"""The AI Assistant's learning plan (13 Oct): only checked links reach the student, every plan ends with putting the
-work on My Profile, and "Download plan (PDF)" gives a printable page. The language model is replaced by a stand-in
-that returns a fixed reply, so these tests need no API key."""
+"""The AI Assistant's learning plan: only checked links reach the student, every plan ends with putting the work on
+My Profile, and "Download plan (PDF)" gives a printable page. The language model is replaced by a stand-in that
+returns a fixed reply, so these tests need no API key."""
 import pytest
 
 from app.routers import chatbot

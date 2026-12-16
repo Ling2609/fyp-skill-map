@@ -1,5 +1,5 @@
 """
-Run once for Connect GitHub (14 Oct 2026). Safe to rerun.
+Run once for Connect GitHub. Safe to rerun.
 
 github_accounts: the GitHub accounts a student proved are hers (signed in to GitHub); one GitHub account per SkillMap
 account. user_projects.repo_check / repo_check_as: whether a project's repo is owned or contributed to by one of her

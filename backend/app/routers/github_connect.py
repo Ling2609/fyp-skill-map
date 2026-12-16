@@ -1,23 +1,16 @@
 """
-Connect GitHub (14 Oct; her design after research, references.md "Verifying GitHub and LinkedIn accounts").
+Connect GitHub (OAuth web flow, no scope = public data only).
 
-Why: a student could paste anyone's public repo and its languages would count as her skills. Signing in to GitHub
-proves which accounts are hers; a repo then shows "Student's own GitHub" when one of them owns it or contributed to
-it, else the student alone sees "Not linked to your GitHub" (15 Oct: employers see only the positive badge). It never blocks saving (people have several accounts: she can connect
-them all). LinkedIn stays a typed link: LinkedIn's sign-in returns name, email and picture but not the profile URL,
-so it couldn't prove the link is hers.
-
-Flow (GitHub OAuth web flow, no scope = public data only):
-  GET  /profile/github/connect-url  -> GitHub's sign-in page, with a short-lived signed `state` naming this student
-  GitHub -> <frontend>/github/callback?code&state -> POST /profile/github/connect {code, state}
-  the backend swaps the code for a token, reads the login, drops the token, saves the account, re-checks her repos.
+Signing in to GitHub proves which accounts belong to the student, so a project repo can show "Student's own GitHub"
+when one of them owns or contributed to it. It never blocks saving. The access token is used once to read the login,
+then dropped.
 """
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, HTTPException
 import jwt
-from jwt import PyJWTError as JWTError   # PyJWT (22 Oct, security audit: replaced python-jose)
+from jwt import PyJWTError as JWTError   # PyJWT
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -57,8 +50,8 @@ def recheck_projects(user: User, db: Session) -> int:
         result, as_login = check_repo_owner(p.github_url, logins)
         if result is not None:
             p.repo_check, p.repo_check_as = result, as_login
-        # 15 Oct (outside audit): GitHub couldn't answer. Keep "yours" only while the account that proved it is still
-        # connected; anything else may be out of date now the accounts changed, so it shows no badge (unknown)
+        # GitHub couldn't answer. Keep "yours" only while the account that proved it is still connected; anything
+        # else may be out of date now the accounts changed, so it shows no badge (unknown)
         elif not (p.repo_check == "yours" and (p.repo_check_as or "").lower() in connected):
             p.repo_check = p.repo_check_as = None
     user.github_url = f"https://github.com/{logins[0]}" if logins else None
@@ -106,7 +99,7 @@ def connect(data: ConnectIn, current_user: User = Depends(get_current_user), db:
     try:
         gh = exchange_code(data.code, _redirect_uri())
     except ValueError as e:
-        # 28 Nov (audit): GitHub's own wording must not reach the browser; the log keeps it for us
+        # GitHub's own wording must not reach the browser; the log keeps it for us
         print(f"[github] code exchange failed: {type(e).__name__}: {e}")
         raise HTTPException(status_code=502, detail="GitHub could not confirm the sign-in. Please try again.")
     owner = db.query(GithubAccount).filter(GithubAccount.github_id == gh["id"]).first()

@@ -1,14 +1,10 @@
-"""Code checks on the assistant's reply (7 Dec 2026, exploratory testing round 3).
+"""
+Code checks on the assistant's reply, because a prompt alone does not stop the model adding things.
 
-X17: asked for CV points on a one-line project ("A project built with Python, SQL, REST API, Git."), the model wrote
-bullets with Flask, MySQL and Swagger UI, although the prompt forbids adding any tool the student did not give. A
-prompt alone does not hold, so the reply is checked by code: every named tool in a CV bullet must be somewhere in the
-student's own material (their projects, experience, certifications, skill profile, or what they wrote in this chat).
-Tools that are not are listed under the bullets, so the student checks them before copying anything to a real CV.
-
-X18: a learning plan said the job ad lists "experience with containerisation (Docker) preferred"; the ad says "deploy
-with Docker". Words shown in quotation marks as the ad's must be the ad's: a quote that is not in the ad loses its
-quotation marks (it then reads as the assistant's own summary, not as the employer's words).
+  - CV bullets: every named tool must appear in the student's own material (projects, experience, certifications,
+    skill profile or this chat); any that don't are listed under the bullets for the student to check.
+  - Quotes from a job ad: text shown in quotation marks as the ad's words must really be in the ad; otherwise the
+    quotation marks are removed.
 """
 import re
 import time
@@ -42,9 +38,9 @@ _NOT_CLAIM = re.compile(r"\b(not|don.?t|never)\b[^.]{0,20}\bclaim|\bmissing\b", 
 _TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9+#]*(?:[.\-][A-Za-z0-9+#]+)*")
 
 
-# 14 Dec (testing D5): the CV request is often in an EARLIER message ("Write 3 CV bullet points…", the assistant asks
-# for details, "Just write the bullets"), so every message of the student in this chat is read, not only the last; and
-# the model's gap marks vary ("[number?]", "[percentage?]"), so any short "[…?]" counts.
+# The CV request is often in an EARLIER message ("Write 3 CV bullet points…", the assistant asks for details, "Just
+# write the bullets"), so every message of the student in this chat is read, not only the last; and the model's gap
+# marks vary ("[number?]", "[percentage?]"), so any short "[…?]" counts.
 _GAP_MARK = re.compile(r"\[[^\]\n]{1,30}\?\]")
 
 

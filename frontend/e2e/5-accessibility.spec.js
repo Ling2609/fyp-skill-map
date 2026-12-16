@@ -1,6 +1,6 @@
-// Accessibility (TC-66): every page (and the main pop-ups and forms) is scanned with axe-core, the engine behind Chrome Lighthouse's accessibility
-// score, against WCAG 2.2 A and AA plus its best-practice rules (contrast, labels, names, landmarks, target size). Any problem fails the test and is listed.
-// A tool can't judge everything, so the keyboard is checked too: the main lists open with Tab and Enter, no mouse.
+// Accessibility: every page (and the main pop-ups and forms) is scanned with axe-core, the engine behind Chrome Lighthouse's accessibility score, against
+// WCAG 2.2 A and AA plus its best-practice rules (contrast, labels, names, landmarks, target size). Any problem fails the test and is listed. A tool can't
+// judge everything, so the keyboard is checked too: the main lists open with Tab and Enter, no mouse.
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import fs from 'fs'
@@ -23,7 +23,7 @@ test('TC-66 the pages and pop-ups of each role have no accessibility problems th
   await page.goto('/login'); pages.push(await scan(page, 'Sign in'))
   await page.goto('/register'); pages.push(await scan(page, 'Register'))
   await page.goto('/forgot-password'); pages.push(await scan(page, 'Forgot password'))
-  await page.goto('/verify-email'); pages.push(await scan(page, 'Check your email (opened without a ticket)'))   // 23 Nov
+  await page.goto('/verify-email'); pages.push(await scan(page, 'Check your email (opened without a ticket)'))
   await page.goto('/privacy'); pages.push(await scan(page, 'Privacy notice'))
 
   await signIn(page, STUDENT); pages.push(await scan(page, 'Student Dashboard'))
@@ -33,7 +33,7 @@ test('TC-66 the pages and pop-ups of each role have no accessibility problems th
     await page.goto(path); pages.push(await scan(page, name))
   }
   await page.goto('/recommend')
-  // 19 Nov redesign: no tabs; the ad and the skill gap are side by side, so one scan covers both
+  // No tabs; the ad and the skill gap are side by side, so one scan covers both
   await page.getByRole('link', { name: 'Graduate Software Engineer' }).click(); pages.push(await scan(page, 'Job Detail (ad + skill gap)'))
   // pop-ups and forms appear only after a click, so each is opened and scanned too (then closed, nothing saved)
   await page.goto('/profile?tab=projects')
@@ -75,10 +75,10 @@ test('TC-66 the pages and pop-ups of each role have no accessibility problems th
   expect(found, found.map(f => `${f.page}: ${f.help} (${f.where.length})`).join('\n')).toEqual([])
 })
 
-// 23 Oct (her WebKit runs): WebKit, Safari's engine, leaves links out of the Tab order by default (Safari users
-// switch on "Press Tab to highlight each item"), and Option+Tab didn't reach them in Playwright's WebKit on Windows
-// either. So in WebKit the test puts the keyboard focus on the link itself and checks that Enter opens it: the title
-// is a real, keyboard-usable link. Reaching it with Tab is checked in Chromium, Chrome, Edge and Firefox.
+// WebKit, Safari's engine, leaves links out of the Tab order by default (Safari users switch on "Press Tab to
+// highlight each item"), and Option+Tab didn't reach them in Playwright's WebKit on Windows either. So in WebKit the
+// test puts the keyboard focus on the link itself and checks that Enter opens it: the title is a real,
+// keyboard-usable link. Reaching it with Tab is checked in Chromium, Chrome, Edge and Firefox.
 async function reachByKeyboard(page, link, browserName) {
   if (browserName === 'webkit') {
     test.info().annotations.push({ type: 'WebKit', description: 'link focused directly (WebKit leaves links out of the Tab order by default); Enter checked' })

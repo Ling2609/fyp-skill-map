@@ -1,6 +1,5 @@
-"""Closing and reopening a job (exploratory testing round 3, 7 Dec 2026): the job row counts those hired through
-SkillMap (X21), and reopening puts back only the applicants the close turned down (X22). Findings:
-skillmap-design/report-updates/exploratory-testing/findings.md."""
+"""Closing and reopening a job: the job row counts those hired through SkillMap, and reopening puts back only
+the applicants the close turned down."""
 from conftest import sql
 
 

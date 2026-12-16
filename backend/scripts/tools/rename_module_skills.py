@@ -1,7 +1,7 @@
 """
-Rename a few module skills the AI worded oddly (10 Oct review of the investigations modules).
-A renamed skill is stored as added by an admin, the same as removing it in Admin > Academics and typing the new name,
-so a later "Find skills again" keeps it. Running it twice changes nothing.
+Rename a few module skills the AI worded oddly (review of the investigations modules). A renamed skill is stored as
+added by an admin, the same as removing it in Admin > Academics and typing the new name, so a later "Find skills
+again" keeps it. Running it twice changes nothing.
 
 Usage (from backend/, venv active):
   python scripts/tools/rename_module_skills.py --dry-run

@@ -9,11 +9,10 @@ import { useAuth } from '../context/useAuth'
 import { Busy } from '../components/Spinner'
 import { ErrorNotice } from '../components/ui'
 
-// Account settings (4 Oct): login and account details, separate from the Skill Profile (references.md
-// "Personal details page"). Two sections, Account information and Security; each row opens its own small form.
-// Changing the email or password needs the current password. A new email only counts once the 6-digit code sent to
-// it is entered (the old address is told afterwards). Changing the password signs out other devices; this one gets
-// a new token (4 Oct, references.md "Account security fixes").
+// Account settings: login and account details, separate from the Skill Profile. Two sections, Account information
+// and Security; each row opens its own small form. Changing the email or password needs the current password. A
+// new email only counts once the 6-digit code sent to it is entered (the old address is told afterwards). Changing
+// the password signs out other devices; this one gets a new token.
 
 const RESEND_SECONDS = 60
 
@@ -25,8 +24,8 @@ const errorText = (err) => {
 
 const inputClass = 'w-full border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100'
 
-// 4 Dec (her review): `note` is the box's own message, under it; noteId links it to the box (the box gets
-// noteProps(noteId, note), so a screen reader reads the reason, not only "invalid entry")
+// `note` is the box's own message, under it; noteId links it to the box (the box gets noteProps(noteId,
+// note), so a screen reader reads the reason, not only "invalid entry")
 function Field({ label, note, noteId, children }) {
   return (
     <label className="block">
@@ -44,8 +43,8 @@ const CONTACT = import.meta.env.VITE_PRIVACY_CONTACT || 'careers@university.exam
 function Row({ label, value, valueShort, action, short, onAction, note, open, children, danger, wide, wrap }) {
   return (
     <div className="acct-row py-4 border-t border-slate-200 first:border-t-0">
-      {/* 25 Nov (her phone review): the value never cut off. 29 Nov (her review: the action sat by the label, not the row):
-          on a phone the label and value stack on the left and the action sits at the right, centred on the row */}
+      {/* The value never cut off. On a phone the label and value stack on the left and the action sits at the right, centred
+          on the row */}
       <div className="flex items-center gap-4 max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:gap-x-3 max-sm:gap-y-0.5">
         <p className="w-32 shrink-0 text-sm text-slate-500 max-sm:w-auto max-sm:row-start-1">{label}</p>
         <p className={`flex-1 min-w-0 text-sm text-slate-800 ${wrap ? 'wrap-break-word' : 'truncate'} max-sm:col-start-1 max-sm:row-start-2 max-sm:whitespace-normal max-sm:wrap-break-word`}>{valueShort ? <><span className="max-sm:hidden">{value}</span><span className="sm:hidden">{valueShort}</span></> : value}</p>
@@ -111,7 +110,7 @@ export default function AccountSettings() {
   }, [resendAt])
   const wait = Math.max(0, Math.ceil((resendAt - now) / 1000))
 
-  const [pwNotes, setPwNotes] = useState({})     // 4 Dec: password messages under their boxes
+  const [pwNotes, setPwNotes] = useState({})     // Password messages under their boxes
   const start = (what) => {
     setOpen(what)
     setError('')
@@ -128,8 +127,8 @@ export default function AccountSettings() {
     setError('')
     try {
       const res = await request()
-      // a password change answers with a token (5 Dec: it has also set this device's new sign-in cookie, nothing to
-      // store here); the other changes answer with the account
+      // a password change answers with a token (it has also set this device's new sign-in cookie, nothing to store
+      // here); the other changes answer with the account
       if (res.data && !res.data.access_token) setUser(res.data)
       setOpen('')
       setEmailStep('form')
@@ -164,7 +163,7 @@ export default function AccountSettings() {
     'Email changed. We let your old address know.')
   const countdown = `${Math.floor(wait / 60)}:${String(wait % 60).padStart(2, '0')}`
   const savePassword = (e) => {
-    // 4 Dec (her ask: check every form): the same rules as Register, before anything is sent
+    // The same rules as Register, before anything is sent
     const notes = {
       current: !form.current_password && 'Enter your current password.',
       // too short: the strength line under the box already says "Enter at least 8 characters." in red, so no second note
@@ -178,8 +177,8 @@ export default function AccountSettings() {
     }), 'Password changed. Other devices were signed out.')
   }
 
-  // 13 Oct (audit; Malaysia's PDPA 2010): a student can delete their account and everything in it. The password is
-  // asked again, and the form says what goes; it can't be undone
+  // A student can delete their account and everything in it. The password is asked again, and the form says what
+  // goes; it can't be undone
   const deleteAccount = async (e) => {
     e.preventDefault()
     setSaving(true); setError('')
@@ -207,7 +206,7 @@ export default function AccountSettings() {
         </div>
       </PageHeader>
 
-      {/* 20 Nov (her approved mock): one card, the three sections stacked and sharing the screen's height */}
+      {/* One card, the three sections stacked and sharing the screen's height */}
       <div className="acct-card emp-tile mx-4 sm:mx-8 mt-3.5 mb-4 flex-1 min-h-0 overflow-y-auto bg-white border rounded-2xl px-6 py-2">
         {done && (
           <p role="status" className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-4 py-2.5">{done}</p>
@@ -290,29 +289,28 @@ export default function AccountSettings() {
 
         </section>
 
-        {/* 14 Oct: your data, the notice and deleting the account together, apart from sign-in security */}
+        {/* Your data, the notice and deleting the account together, apart from sign-in security */}
         <section className="acct-sec">
           <h2 className="acct-h text-sm font-semibold text-slate-800 pt-4 pb-1"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></svg></i>Privacy and data</h2>
-          {/* 14 Oct (PDPA access principle, 2024 data portability): everything SkillMap holds, as one JSON file */}
+          {/* Everything SkillMap holds, as one JSON file */}
           <Row label="Your data" value="Everything SkillMap holds about you, in one file" valueShort="All of it, in one file" action={downloading ? <Busy>Preparing…</Busy> : 'Download my data'} short={downloading ? null : 'Download'}
             onAction={downloadData} />
           <ErrorNotice className="mb-3">{downloadError}</ErrorNotice>
-          {/* 14 Oct: the privacy notice beside the data controls (NN/g: in Settings when there is no footer) */}
+          {/* The privacy notice beside the data controls (NN/g: in Settings when there is no footer) */}
           <Row label="Privacy notice" value="What SkillMap keeps, why, who sees it and your rights" valueShort="What we keep and why" action="Read"
             onAction={() => navigate('/privacy?from=account')} />
 
-          {/* 30 Nov (audit: the privacy notice offered every role a Delete button only students had): an employer asks
-              the career office by email, which removes their details (Admin > Users > Delete account); an admin
-              account is removed on the server (no screen does it). Their jobs and decisions are part of students' records, so they aren't deleted with one click */}
+          {/* An employer asks the career office by email, which removes their details (Admin > Users > Delete account); an admin account is removed on the server (no screen
+              does it). Their jobs and decisions are part of students' records, so they aren't deleted with one click */}
           {user?.role === 'employer' && (
-            // 1 Dec (her review): the address is shown too, for a computer with no mail app set up (the button then does nothing)
+            // The address is shown too, for a computer with no mail app set up (the button then does nothing)
             <Row label="Delete account" value={<>Email the career office at <span className="font-medium select-all">{CONTACT}</span>; they remove your details</>}
               valueShort={<>Email the career office at <span className="font-medium select-all">{CONTACT}</span></>} wrap
               action="Ask to delete…" short="Ask" onAction={() => { window.location.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Delete my SkillMap employer account')}&body=${encodeURIComponent(`Please delete the SkillMap account of ${user?.company_name || 'our company'} (username ${user?.username || ''}).`)}` }} />
           )}
           {user?.role === 'admin' && (
-            // 1 Dec (her review): SkillMap has no screen that removes an admin (Users won't deactivate or delete one);
-            // whoever runs the server does it with scripts/tools/remove_admin.py (refused for the last admin)
+            // SkillMap has no screen that removes an admin (Users won't deactivate or delete one); whoever runs the
+            // server does it with scripts/tools/remove_admin.py (refused for the last admin)
             <Row label="Delete account" value="Admin accounts are removed by the system administrator, not on this page"
               valueShort="Ask the system administrator" wrap />
           )}

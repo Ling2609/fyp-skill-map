@@ -1,14 +1,14 @@
 """
-Module skills with prompt v2 (15 Oct). Prompt v2 passed its test on 30 new modules (F1 0.581 -> 0.746, paired 95% CI
-of the gain +0.048 to +0.283; docs/evidence/module_prompt_v2/scores.txt), so the app now extracts with v2. This
-brings the modules that already have skills up to v2 WITHOUT undoing the career office's work:
+Module skills with prompt v2. Prompt v2 passed its test on 30 new modules (F1 0.581 -> 0.746, paired 95% CI of the
+gain +0.048 to +0.283; docs/evidence/module_prompt_v2/scores.txt), so the app now extracts with v2. This brings the
+modules that already have skills up to v2 WITHOUT undoing the career office's work:
 
   - modules NOT reviewed yet: the AI's skills are replaced by v2's; skills the career office added are kept. They
     stay "To review" in Admin > Academic structure
   - modules ALREADY reviewed: nothing is changed. The skills v2 finds that the module doesn't have yet are listed in
-    data/module_v2_suggestions.csv with the description sentence that names each one. The career office types yes
-    in the "add" column for the right ones, and --apply adds those (review decisions stay human; 15 Oct: 159 of her
-    198 modules are reviewed, too many to add one by one in Admin)
+    data/module_v2_suggestions.csv with the description sentence that names each one. The career office types yes in
+    the "add" column for the right ones, and --apply adds those (review decisions stay human; 159 of her 198 modules
+    are reviewed, too many to add one by one in Admin)
   - modules already on v2: skipped, so the script can be run again after a stop (Groq's daily limit)
 
 Usage (from backend/, venv active):
@@ -72,7 +72,7 @@ def apply():
     with open(SUGGESTIONS_CSV, encoding="utf-8-sig") as f:
         reader = csv.DictReader(f)
         if "add" not in (reader.fieldnames or []):
-            # 15 Oct: a file started by an older version of this script has a 4-column header over 7-column rows
+            # A file started by an older version of this script has a 4-column header over 7-column rows
             sys.exit(f"{SUGGESTIONS_CSV} has no 'add' column in its first line. Its header is: {reader.fieldnames}")
         rows = [r for r in reader if (r.get("add") or "").strip().lower() in ("yes", "y")]
     db = SessionLocal()

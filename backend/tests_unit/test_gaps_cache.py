@@ -1,5 +1,5 @@
-"""29 Nov 2026 (her report: "Loading the skill gaps…" took long): the career office's skill gaps are served from the last
-result at once and refreshed in the background, like the tidied job ads; only a server that never worked them out waits."""
+"""The career office's skill gaps are served from the last result at once and refreshed in the background, like the tidied
+job ads; only a server that never worked them out waits."""
 import threading
 import time
 

@@ -1,5 +1,5 @@
 """
-Live timing (5 Dec 2026, system testing): how fast does the deployed site answer one user over the internet?
+Live timing: how fast does the deployed site answer one user over the internet?
 
 The load test (scripts/evaluation/evaluate_load.py) measures capacity on one machine, with no network delay. It is
 not run against the live server: it would put test accounts in the real database, meet the per-address limits and

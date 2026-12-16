@@ -15,16 +15,16 @@ import Popconfirm from '../../components/Popconfirm'
 import { useLatest } from '../../components/useLatest'
 import { ErrorNotice } from '../../components/ui'
 
-// My Profile (9 Oct, her design): the page where a student puts things in. Four tabs, the four places her skills come
-// from: Modules, Projects, Certificates, Awards. What SkillMap works out from them (matches, skills to learn) is on the
-// Dashboard and Job Matches, not here. "Profile & privacy" (a page since 21 Oct) = About you, languages, CGPA,
-// contact, other profiles and who can see the profile. 21 Oct: a fifth tab, Experience (work and activities).
-// Research: references.md "Showcase profile" and "Profile layout with many categories" (NN/g tabs, Handshake).
+// My Profile: the page where a student puts things in. Four tabs, the four places her skills come from: Modules,
+// Projects, Certificates, Awards. What SkillMap works out from them (matches, skills to learn) is on the Dashboard and
+// Job Matches, not here. "Profile & privacy" = About you, languages, CGPA, contact, other profiles and who can see the
+// profile. A fifth tab, Experience (work and activities). Layout follows NN/g's guidance
+// on tabs and Handshake's profile.
 
 const TABS = [
   { key: 'modules', label: 'Modules' },
   { key: 'projects', label: 'Projects' },
-  { key: 'experience', label: 'Experience' },        // 21 Oct: work experience and activities
+  { key: 'experience', label: 'Experience' },        // Work experience and activities
   { key: 'certs', label: 'Certificates' },
   { key: 'awards', label: 'Awards' },
 ]
@@ -37,7 +37,7 @@ function VisibilityPill({ on }) {
 
 export default function MyProfile() {
   const { setUser } = useAuth()
-  // 20 Oct (her bug report): bumped after a programme/intake change so the module grid loads the new list
+  // Bumped after a programme/intake change so the module grid loads the new list
   const [studyVersion, setStudyVersion] = useState(0)
   const [searchParams, setSearchParams] = useSearchParams()
   const [data, setData] = useState(null)          // GET /profile/showcase: name, links, programme, counts
@@ -49,8 +49,8 @@ export default function MyProfile() {
   const [error, setError] = useState('')
   // ?tab=projects opens that tab (first sign-in and the old /modules address use ?tab=modules)
   const [tab, setTab] = useState(() => TABS.some(t => t.key === searchParams.get('tab')) ? searchParams.get('tab') : 'modules')
-  // ?open=import: back from GitHub's sign-in (14 Oct, Connect GitHub) to the pop-up it started from. ?open=links (the
-  // old "Links & visibility" pop-up) now goes to the Profile & privacy page (21 Oct)
+  // ?open=import: back from GitHub's sign-in to the pop-up it started from. ?open=links (the old "Links & visibility"
+  // pop-up) now goes to the Profile & privacy page
   const [open, setOpen] = useState(() => ({ import: 'github' })[searchParams.get('open')] || null)
   useEffect(() => {
     if (searchParams.get('open') === 'links') navigate(`/profile/settings${searchParams.get('github') ? `?github=${encodeURIComponent(searchParams.get('github'))}` : ''}`, { replace: true })
@@ -64,8 +64,8 @@ export default function MyProfile() {
   const [dirty, setDirty] = useState(false)
   const [importNote, setImportNote] = useState('')
 
-  // 23 Oct (bug sweep): removing two skills quickly reloads twice; if the first reload came back last, the removed
-  // skill showed again. Only the latest reload fills the page now.
+  // Removing two skills quickly reloads twice; if the first reload came back last, the removed skill showed again.
+  // Only the latest reload fills the page now.
   const start = useLatest()
   const load = useCallback(() => {
     const isLatest = start()
@@ -90,9 +90,9 @@ export default function MyProfile() {
 
   const close = () => { setOpen(null); setDirty(false) }
 
-  // Leaving the Modules tab, or the page, with grades not saved asks first (as the old Skill Profile did, 4 Oct)
-  // 20 Oct (her guide on pop-ups): asked in SkillMap's own small confirm beside the tabs, not the browser's grey box.
-  // (Closing or reloading the browser tab still uses the browser's own warning: browsers allow no other.)
+  // Leaving the Modules tab, or the page, with grades not saved asks first. Asked in SkillMap's own small confirm
+  // beside the tabs, not the browser's grey box. (Closing or reloading the browser tab still uses the browser's own
+  // warning: browsers allow no other.)
   const [leaveTo, setLeaveTo] = useState(null)
   const chooseTab = (key, sure = false) => {
     if (key === tab) return
@@ -115,20 +115,19 @@ export default function MyProfile() {
 
   const actions = (
     <>
-          {/* 21 Oct (her pick after research: LinkedIn shows its profile meter on the profile page) */}
             <ProfileTracker done={doneFrom({ ...data, projects, experiences, certifications: certs, awards })} onGo={chooseTab} />
-            {/* 21 Oct (her idea): what employers see, any time (pages/student/EmployerPreview.jsx) */}
+            {/* What employers see, any time (pages/student/EmployerPreview.jsx) */}
             <Link to="/profile/preview" aria-label="Preview as employer" title="Preview as employer" className="ph-icon flex items-center gap-2 h-9 text-[13px] font-semibold text-ink border border-line-strong bg-white rounded-control px-3 hover:bg-well">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
               <span className="ph-sr">Preview</span></Link>
-            {/* 21 Oct (her rename): Links & visibility became the Profile & privacy page (ProfilePrivacy.jsx) */}
+            {/* Links & visibility became the Profile & privacy page (ProfilePrivacy.jsx) */}
             <Link to="/profile/settings" aria-label="Profile and privacy" title="Profile & privacy" className="ph-icon flex items-center gap-2 h-9 text-[13px] font-semibold text-accent-strong border border-[#c8d7f4] bg-accent-soft rounded-control px-3 hover:bg-[#d6e2f8]">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                {/* 29 Nov (her question: "is Privacy accurate?"): the page holds the profile's details as well as who sees them,
-                    so the button says its full name and shows an ID card, not a lock */}
+                {/* The page holds the profile's details as well as who sees them, so the button says its full name and shows an
+                    ID card, not a lock */}
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm4.5 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-3 4c.5-1.6 1.7-2.5 3-2.5s2.5.9 3 2.5M14 9h4M14 12h4M14 15h2.5" />
               </svg>
               <span className="ph-sr">Profile &amp; privacy</span>
@@ -140,8 +139,7 @@ export default function MyProfile() {
     <div className="min-h-[calc(100dvh-var(--bar-h))] lg:h-[calc(100dvh-var(--bar-h))] flex flex-col">
       {leaveConfirmation}
       <PageHeader>
-        {/* 19 Nov (her approved mock review/student-pages.html; her review: "too large, things shrink below"): name,
-            visibility and links on one line, the programme on one line, the counts in the white strip. The two
+        {/* Name, visibility and links on one line, the programme on one line, the counts in the white strip. The two
             buttons moved to the tab row's right end, where there was empty space */}
         <div className="pt-1 pb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1 basis-96">
@@ -160,10 +158,9 @@ export default function MyProfile() {
           </div>
           {/* skills found across modules, projects, experience, certificates and awards */}
           <HeadStats items={[[data.total_skills, data.total_skills === 1 ? 'Skill found' : 'Skills found', 'blue'], [data.module_count, 'Modules'], [projects.length, projects.length === 1 ? 'Project' : 'Projects']]} />
-          {/* 29 Nov (her phone review: the checklist, Preview and Privacy sat between the tabs and the year row): on a
-              phone they belong to the profile itself, so they sit in its header card, under the counts */}
-          {/* 3 Dec (her phone review: the "3 of 5 · eye · card" pill felt squeezed): on a phone, Preview and Profile & privacy
-              are two round icon buttons at the card's top right, and the checklist is a full-width row under the card */}
+          {/* On a phone they belong to the profile itself, so they sit in its header card, under the counts */}
+          {/* On a phone, Preview and Profile & privacy are two round icon buttons at the card's top right, and the checklist is a
+              full-width row under the card */}
           {phone && (
             <div className="prof-head-icons">
               <Link to="/profile/preview" aria-label="Preview as employer" title="Preview as employer" className="prof-round">
@@ -187,11 +184,11 @@ export default function MyProfile() {
         </div>
       )}
 
-      {/* 20 Nov (her review): the tabs sit under the header card, left-aligned with its edge, and the profile's three
-          buttons on the same line at the right (outside the card, so the tracker's pop-up is no longer clipped) */}
+      {/* The tabs sit under the header card, left-aligned with its edge, and the profile's three buttons on the same line
+          at the right (outside the card, so the tracker's pop-up is no longer clipped) */}
       <div className="shrink-0 px-4 sm:px-8">
-        {/* Tabs wrap onto a second line on a narrow window: never a sideways scrollbar (her request 8 Oct).
-            19 Nov (her review: "not sure which tab was chosen"): the chosen tab is a solid blue pill */}
+        {/* Tabs wrap onto a second line on a narrow window: never a sideways scrollbar. The chosen tab is a
+            solid blue pill */}
         <div className="relative">
         {leaveTo && <Popconfirm title="Leave without saving?" text="Your grade changes are not saved yet." confirmLabel="Leave without saving"
           cancelLabel="Stay and save" danger onConfirm={() => chooseTab(leaveTo, true)} onCancel={() => setLeaveTo(null)} />}
@@ -249,7 +246,7 @@ export default function MyProfile() {
   )
 }
 
-// While My Profile loads: the real header shape (name, skill count, tabs) and a list panel, in grey bars (9 Oct)
+// While My Profile loads: the real header shape (name, skill count, tabs) and a list panel, in grey bars
 function ProfileSkeleton() {
   return (
     <div className="min-h-[calc(100dvh-var(--bar-h))] lg:h-[calc(100dvh-var(--bar-h))] flex flex-col" aria-busy="true">

@@ -27,7 +27,7 @@ SECTION_KEYWORDS = [
 _extractor = None
 
 def check_jobs_schema():
-    """Start-up check: jobs.gone_at (6 Oct) and jobs.closed_at (11 Oct) must exist."""
+    """Start-up check: jobs.gone_at and jobs.closed_at must exist."""
     from sqlalchemy import inspect
     from app.database import engine
     columns = {c["name"] for c in inspect(engine).get_columns("jobs")}
@@ -40,8 +40,8 @@ def check_jobs_schema():
                                "from the backend folder, then start the backend again.")
 
 
-# Jobs a student can apply to now (11 Oct): live JSearch jobs and SkillMap employers' posts, not gone, not closed by
-# their employer, not hidden by Admin. The 2024 dataset is market data only ("include past" on Job Matches).
+# Jobs a student can apply to now: live JSearch jobs and SkillMap employers' posts, not gone, not closed by their
+# employer, not hidden by Admin. The 2024 dataset is market data only ("include past" on Job Matches).
 CURRENT_SOURCES = ("live", "employer")
 
 
@@ -70,10 +70,10 @@ def is_section_header(text: str) -> bool:
     return False
 
 
-# 4 Dec (her review, FINEXUS ad): ads name their own sections ("Preferred / Good-to-Have", "Why This Role Matters",
-# "Technical Scope"), which the fixed list above can't know, so they showed as bullets. A line is also a heading when
-# it reads like one: short, every main word capitalised, no sentence punctuation, and followed by a longer line
-# (so a list of short items such as "Medical Insurance", "Annual Leave" stays a list).
+# Ads name their own sections ("Preferred / Good-to-Have", "Why This Role Matters", "Technical Scope"), which the
+# fixed list above can't know, so they showed as bullets. A line is also a heading when it reads like one: short,
+# every main word capitalised, no sentence punctuation, and followed by a longer line (so a list of short items such
+# as "Medical Insurance", "Annual Leave" stays a list).
 _SMALL_WORDS = {'a', 'an', 'and', 'or', 'of', 'to', 'the', 'for', 'in', 'on', 'at', 'with', 'by', 'you', 'we', '&', '/', '-'}
 
 
@@ -107,7 +107,7 @@ def _is_list_item(text: str) -> bool:
 
 def mark_headings(parts: list[str]) -> list[str]:
     """Turn the ad's own heading lines into "## " (section) / "### " (sub-section) lines; never changes a word.
-    Lines already marked are kept. Used on fresh text and on layouts saved before 4 Dec, so those get headings too."""
+    Lines already marked are kept. Used on fresh text and on layouts saved before this rule, so those get headings too."""
     result = []
     for i, part in enumerate(parts):
         nxt = parts[i + 1] if i + 1 < len(parts) else ''
@@ -128,16 +128,16 @@ _JOINED = re.compile(r"[a-z)][.!?;][A-Z][a-z]")     # "network.This": two senten
 
 
 def format_description_rules(text: str) -> list[str]:
-    """Format using deterministic rules — fast fallback. Splits on line breaks (an employer's own post, 18 Oct) and on
-    the double spaces scraped ads use between parts; never changes a word."""
+    """Format using deterministic rules — fast fallback. Splits on line breaks and on the double spaces scraped ads
+    use between parts; never changes a word."""
     if not text:
         return []
-    text = html.unescape(text)          # 5 Dec: "&#xa;" and "&amp;" in scraped ads are a line break and "&"
+    text = html.unescape(text)          # "&#xa;" and "&amp;" in scraped ads are a line break and "&"
     raw_parts = [p.strip().lstrip("•-*·").strip() for p in re.split(r"\n|  ", text)]
     raw_parts = [p for p in raw_parts if len(p) > 3]
-    # 5 Dec (her review: an ad with no line breaks showed as one block): a part that is the whole ad, or a long part
-    # where a job site joined sentences without a space ("network.This"), becomes one point per sentence. A normal
-    # paragraph (a space after each full stop) is left as it is. No word is changed or added.
+    # A part that is the whole ad, or a long part where a job site joined sentences without a space
+    # ("network.This"), becomes one point per sentence. A normal paragraph (a space after each full stop) is left as
+    # it is. No word is changed or added.
     split = []
     for part in raw_parts:
         if len(raw_parts) == 1 or (len(part) > 300 and _JOINED.search(part)):
@@ -176,7 +176,7 @@ def get_subcategories(include_past: bool = False, db: Session = Depends(get_db))
 def get_locations(db: Session = Depends(get_db)):
     """Location filter on Job Matches: every (country, location) of current openings. The page builds the
     country -> state list from these once, so the options stay the same whatever the search; options with no
-    jobs are greyed out, not removed (NN/g dropdown guidelines, references.md "Location filter layout")."""
+    jobs are greyed out, not removed (NN/g dropdown guidelines)."""
     rows = current_jobs_filter(db.query(Job.country, Job.location)).distinct().all()
     return [{"country": country, "location": location} for country, location in rows]
 
@@ -189,29 +189,28 @@ def cached_bullets(job: Job) -> list[str] | None:
         bullets = json.loads(job.formatted_description)
     except json.JSONDecodeError:
         return None
-    # 25 Nov: the ad's own text laid out by rules (saved when Gemini's version isn't safe) is final too; before, it
-    # had no headings, so every visit asked Gemini again (5-21 s each, counted in the student's AI allowance)
-    # 4 Dec: a layout saved before the wider heading rule gets its headings marked here, with no new AI call
-    # 5 Dec (her report: the bp ad stayed one block of text after signing out and in): an ad that arrives with no line
+    # The ad's own text laid out by rules (saved when Gemini's version isn't safe) is final too; before, it had no
+    # headings, so every visit asked Gemini again (5-21 s each, counted in the student's AI allowance). A layout saved
+    # before the wider heading rule gets its headings marked here, with no new AI call. An ad that arrives with no line
     # breaks gives one block from the rules. That block was saved once and then taken as the ad's finished layout by
     # the shortcut below, so the AI was never asked again. One block is never final: the AI is asked on the next visit.
     is_wall = len(bullets) <= 1 and any(len(b) > 300 for b in bullets)
-    if bullets and not is_wall:       # 4 Dec (audit): the ad's own layout worked out once, not three times
+    if bullets and not is_wall:       # The ad's own layout worked out once, not three times
         own = format_description_rules(job.description or "")
         if mark_headings(bullets) == own:
             return own
     has_headers = any(b.startswith('## ') for b in bullets)
-    # 5 Dec: a saved AI version that leaves out part of the ad (the role's own summary, or half the ad) is redone on
-    # this visit; checked here each time, with no AI call, so versions saved before the check are caught too
+    # A saved AI version that leaves out part of the ad (the role's own summary, or half the ad) is redone on this
+    # visit; checked here each time, with no AI call, so versions saved before the check are caught too
     if bullets and has_headers and left_out(bullets, job.description or "", job.job_title or "")[1]:
         return None
     return bullets if bullets and has_headers and not is_wall else None
 
 
 def description_of(job: Job, db: Session) -> dict:
-    """The job ad as Job Detail shows it. 25 Nov: one function for the page and for
+    """The job ad as Job Detail shows it. One function for the page and for
     scripts/tools/format_all_descriptions.py (tidies every live ad before testers come), so the two can't drift."""
-    # 18 Oct: an employer's own post is shown as the employer wrote it (line breaks and headings only), never
+    # An employer's own post is shown as the employer wrote it (line breaks and headings only), never
     # rewritten by an AI: Gemini turned a post that said only "test ttttt..." into a full invented advert
     if job.source == "employer":
         return {"bullets": format_description_rules(job.description or ""), "cached": True}
@@ -229,13 +228,13 @@ def description_of(job: Job, db: Session) -> dict:
         extractor = get_extractor()
         llm_bullets = extractor.format_job_description(job.job_title, job.description)   # Gemini
         answered = bool(llm_bullets)
-        # 18 Oct: every bullet must be found in the advert (app/services/description_check.py); one invented
-        # line and the whole answer is dropped for the advert's own text
+        # Every bullet must be found in the advert (app/services/description_check.py); one invented line
+        # and the whole answer is dropped for the advert's own text
         bad = ungrounded(llm_bullets or [], job.description)
         missing, incomplete = left_out(llm_bullets or [], job.description, job.job_title or "")
         if bad:
             print(f"Description for {job.job_id}: Gemini added text not in the ad ({len(bad)} bullets), using the ad's own text")
-        elif llm_bullets and incomplete:     # 5 Dec: nothing left out either
+        elif llm_bullets and incomplete:     # Nothing left out either
             print(f"Description for {job.job_id}: the tidy version left out {len(missing)} sentences, using the ad's own text")
         elif llm_bullets and len(llm_bullets) >= 3:
             bullets = llm_bullets
@@ -245,9 +244,9 @@ def description_of(job: Job, db: Session) -> dict:
     if len(bullets) < 3:
         bullets = format_description_rules(job.description)
 
-    # 26 Nov (her server run: Gemini "503 high demand"): the ad's own layout is saved as final only when Gemini
-    # answered and its version was refused. When Gemini gave nothing (busy, down, no key) it is shown but not saved,
-    # so the next visit or the next run of format_all_descriptions.py asks Gemini again
+    # The ad's own layout is saved as final only when Gemini answered and its version was refused. When Gemini gave
+    # nothing (busy, down, no key) it is shown but not saved, so the next visit or the next run of
+    # format_all_descriptions.py asks Gemini again
     if bullets and answered:
         job.formatted_description = json.dumps(bullets)
         db.commit()
@@ -269,8 +268,8 @@ def get_job_description(
 
 @router.get("/")
 def get_jobs(skip: int = 0, limit: int = Query(20, ge=1, le=100), db: Session = Depends(get_db)):
-    # 27 Nov (deployment audit): this route is public and reads a job's skills row by row, so `limit` was capped
-    # (a request for 100,000 jobs made the server run thousands of queries).
+    # This route is public and reads a job's skills row by row, so `limit` was capped (a request for 100,000
+    # jobs made the server run thousands of queries).
     jobs = db.query(Job).offset(skip).limit(limit).all()
     result = []
     for job in jobs:

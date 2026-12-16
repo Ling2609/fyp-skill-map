@@ -1,5 +1,5 @@
-// 30 Nov (audit): each version of the privacy notice is made from the one before by swapping sentences; a swap whose
-// old sentence was reworded would do nothing, silently. These check the newest version really says what changed.
+// Each version of the privacy notice is made from the one before by swapping sentences; a swap whose old sentence
+// was reworded would do nothing, silently. These check the newest version really says what changed.
 import { describe, expect, it } from 'vitest'
 import { VERSIONS } from './privacyText'
 

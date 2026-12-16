@@ -1,6 +1,6 @@
 """
-What the MongoDB extraction_records say about the AI's skill reading (14 Oct; app/services/extraction_records.py).
-Per kind (job ads, modules, student projects) and prompt version:
+What the MongoDB extraction_records say about the AI's skill reading (app/services/extraction_records.py). Per kind
+(job ads, modules, student projects) and prompt version:
   - records, and their outcomes (saved / suggested / too few skills / AI failed)
   - rejected rate: skills the checks rejected (quote not in the text, a plan not a use...) / skills proposed
   - the most common reasons for rejecting

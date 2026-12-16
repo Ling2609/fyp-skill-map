@@ -16,16 +16,16 @@ import { aboutBody, errText, inputCls } from './profileUtils'
 import { LANGUAGE_LEVELS } from './experienceKinds'
 import { ErrorNotice } from '../../components/ui'
 
-// Profile & privacy (21 Oct, her rename of "Links & visibility"; mock-up pp.png). It became a page, not a pop-up:
-// six groups are too much for a dialog ("If there is too much information for a user to consume in a dialog context,
-// consider using a full page instead", Carbon; references.md "Profile & privacy: a page, not a pop-up").
-// One Save for the whole page, in an amber bar fixed at the bottom while something is unsaved; Discard acts at once and
-// offers Undo in the app's toast (4 Dec, her review; it asked first before). The two columns end on the same line.
+// Profile & privacy (formerly "Links & visibility"). It became a page, not a pop-up: six groups
+// are too much for a dialog ("If there is too much information for a user to consume in a dialog context, consider
+// using a full page instead", Carbon). One Save for the whole page, in an amber bar fixed at the bottom while something
+// is unsaved; Discard acts at once and offers Undo in the app's toast (it asked first before). The two columns end on
+// the same line.
 
 const ABOUT_MAX = 300
 const BLANK_LANG = { language: '', level: 'professional_working', test: '' }
 const BLANK_LINK = { label: '', url: '' }
-// 30 Nov (her ask: fill the blank under the links): common profiles graduates add, one tap adds the row with its name
+// Common profiles graduates add, one tap adds the row with its name
 const COMMON_LINKS = [['Google Scholar', 'https://scholar.google.com/citations?user=...'], ['ORCID', 'https://orcid.org/0000-...'],
   ['Kaggle', 'https://www.kaggle.com/your-name'], ['Behance', 'https://www.behance.net/your-name'], ['Medium', 'https://medium.com/@your-name']]
 const linkHint = (label) => COMMON_LINKS.find(([n]) => n.toLowerCase() === (label || '').trim().toLowerCase())?.[1] || 'https://...'
@@ -42,11 +42,11 @@ function badLink(f) {
   }
   return null
 }
-const box = 'pp-sec'   // 20 Nov: sections of ONE card (index.css .pp-card)
+const box = 'pp-sec'   // Sections of ONE card (index.css .pp-card)
 const label = 'block text-xs font-medium text-slate-600 mb-1'
 const field = inputCls.replace('px-4 py-2.5', 'px-3 py-2')
 
-// 29 Nov (her review: "messy"): each section is its own card with an icon, like the dashboards' cards
+// Each section is its own card with an icon, like the dashboards' cards
 const ICON = {
   about: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0',
   links: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
@@ -73,9 +73,9 @@ export default function ProfilePrivacy() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
-  const [badField, setBadField] = useState('')    // id of the link box that failed the check (4 Dec)
+  const [badField, setBadField] = useState('')    // id of the link box that failed the check
   const [badMsg, setBadMsg] = useState('')        // its message, shown under that box
-  const toast = useToast()                         // 4 Dec: Discard offers Undo in the app's usual toast
+  const toast = useToast()                         // Discard offers Undo in the app's usual toast
   // back from GitHub's sign-in (Connect GitHub): "GitHub connected as …"; the address is tidied so a reload doesn't repeat it
   const [params, setParams] = useSearchParams()
   const [githubNote, setGithubNote] = useState(() => params.get('github') || '')
@@ -84,7 +84,7 @@ export default function ProfilePrivacy() {
 
   const load = useCallback(() => api.get('/profile/showcase').then(res => {
     const body = aboutBody(res.data)
-    // 20 Nov (her review): an empty row ready to type in, for languages and links (dropped on save when empty)
+    // An empty row ready to type in, for languages and links (dropped on save when empty)
     if (!body.languages.length) body.languages = [{ ...BLANK_LANG }]
     if (!body.other_links.length) body.other_links = [{ ...BLANK_LINK }]
     setInitial(body); setForm(body)
@@ -108,8 +108,7 @@ export default function ProfilePrivacy() {
                    other_links: form.other_links.filter(o => o.label.trim() || o.url.trim()),
                    cgpa: cgpa ? Number(cgpa) : null, clear_cgpa: !cgpa, show_cgpa: cgpa ? form.show_cgpa : false }
     if (cgpa && Number.isNaN(body.cgpa)) { setError('CGPA: a number from 0.00 to 4.00, as on your transcript'); setBusy(false); return }
-    // 4 Dec (her report: the message sat in the bar and the box wasn't marked): links are checked here first, with the
-    // server's rules; the wrong box is marked and gets the cursor
+    // Links are checked here first, with the server's rules; the wrong box is marked and gets the cursor
     const bad = badLink(form)
     if (bad) {
       setError('Correct the link marked in red, then save.'); setBadField(bad.id); setBadMsg(bad.msg); setBusy(false)
@@ -141,7 +140,7 @@ export default function ProfilePrivacy() {
       <div className="relative">
         <BackLink label="My Profile" onClick={back} />
       </div>
-      {/* 20 Nov (her review: "undone yet?"): the glass header of every other page */}
+      {/* The glass header of every other page */}
       {leaveConfirmation}
       <PageHeader>
       <div className="pb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -150,9 +149,9 @@ export default function ProfilePrivacy() {
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Profile &amp; privacy</h1>
           <p className="text-sm text-slate-500 mt-1">What employers read about you, and what they can see.</p>
         </div>
-        {/* 25 Nov (her phone review): on a phone the switch and the preview link each keep one line, left-aligned */}
+        {/* On a phone the switch and the preview link each keep one line, left-aligned */}
         <div className="pp-visible text-right max-sm:text-left max-sm:w-full">
-          {/* 4 Dec (her review: the link sat alone on its own line on phones): one row, switch left, a short link right */}
+          {/* One row, switch left, a short link right */}
           <div className="flex items-center justify-end gap-5 max-sm:justify-between max-sm:gap-3">
             <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer whitespace-nowrap">
               <Switch checked={form.visible_to_employers} onChange={v => set('visible_to_employers', v)} />
@@ -175,7 +174,7 @@ export default function ProfilePrivacy() {
             <button type="button" onClick={() => setGithubNote('')} aria-label="Close" className="text-emerald-700">×</button>
           </p>
         )}
-        {/* 20 Nov (her review: big blank under Languages): one card whose sections flow into two balanced columns */}
+        {/* One card whose sections flow into two balanced columns */}
         <div className="pp-card">
           <div className="pp-col">
             <Section icon="about" title="About you" sub="The first thing employers read, at the top of your profile.">
@@ -190,12 +189,12 @@ export default function ProfilePrivacy() {
                 <span className="tabular-nums">{form.about.length} / {ABOUT_MAX}</span></p>
             </Section>
             <Section icon="links" title="Other profiles" sub="Links employers can open.">
-              {/* 29 Nov (her review: messy): one list of links, every row the same shape: its name on the left, the
-                  address beside it; GitHub (connected by signing in) is a row of the list too */}
-              {/* 30 Nov (her review): GitHub first, then LinkedIn, Website and any other link, every row one line */}
+              {/* One list of links, every row the same shape: its name on the left, the address beside it; GitHub
+                  (connected by signing in) is a row of the list too */}
+              {/* GitHub first, then LinkedIn, Website and any other link, every row one line */}
               <div className="pp-links">
-                {/* 14 Oct: GitHub is connected by signing in, not typed (GithubAccounts); blocked while other changes
-                    aren't saved, because connecting leaves the page for GitHub */}
+                {/* GitHub is connected by signing in, not typed (GithubAccounts); blocked while other changes aren't
+                    saved, because connecting leaves the page for GitHub */}
                 <div className="pp-links-wide pp-gh"><GithubAccounts blocked={changed} compact /></div>
                 <label htmlFor="pp-linkedin" className="pp-ln">LinkedIn</label>
                 <input id="pp-linkedin" aria-invalid={badField === 'pp-linkedin' || undefined} aria-describedby={badField === 'pp-linkedin' ? `${badField}-note` : undefined} type="url" value={form.linkedin_url} maxLength={300} className={field}
@@ -207,7 +206,7 @@ export default function ProfilePrivacy() {
                   placeholder="https://your-site.com" onChange={e => set('portfolio_url', e.target.value)} />
                 <span aria-hidden="true" />
                 {badField === 'pp-portfolio' && <div className="pp-note-row" style={{ gridColumn: '2 / -1' }}><FieldNote id={`${badField}-note`} text={badMsg} /></div>}
-                {/* 20 Nov (her supervisor: Google Scholar): any other profile, name + address */}
+                {/* Any other profile, name + address */}
                 {form.other_links.map((o, i) => [
                   <input key={`n${i}`} id={`pp-link-name-${i}`} aria-invalid={badField === `pp-link-name-${i}` || undefined} aria-describedby={badField === `pp-link-name-${i}` ? `${badField}-note` : undefined} aria-label="Link name" value={o.label} maxLength={40} className={field} placeholder="Name"
                     onChange={e => setLink(i, 'label', e.target.value)} />,
@@ -254,7 +253,7 @@ export default function ProfilePrivacy() {
               </div>
             </Section>
             <Section icon="contact" title="Contact" sub="Employers see these only after they shortlist you.">
-              {/* 20 Nov (her question): the sign-up email is already shared on shortlist, so it shows here, not asked again */}
+              {/* The sign-up email is already shared on shortlist, so it shows here, not asked again */}
               <p className="m-0 mb-3 text-sm text-ink-soft">Email <b className="font-semibold text-ink">{user?.email}</b>
                 <Link to="/account" className="ml-2 font-medium text-blue-700 hover:underline">Change</Link></p>
               <div className="grid sm:grid-cols-3 gap-3">
@@ -292,16 +291,14 @@ export default function ProfilePrivacy() {
         </div>
       </div>
 
-      {/* 29 Nov (her review: a full-width "Saved" strip looked unfinished): one compact bar floating at the foot of the
-          form, the same as the grades bar on My Profile: amber with Discard / Save while there are changes, a short
-          green "Saved" after saving */}
-      {/* 4 Dec (her review: the "Discard your changes?" question was one step too many and crowded the bar): Discard
-          acts at once and offers Undo (NN/g: undo beats asking). Same dark toast as every other Undo in SkillMap */}
+      {/* One compact bar floating at the foot of the form, the same as the grades bar on My Profile: amber with Discard /
+          Save while there are changes, a short green "Saved" after saving */}
+      {/* Discard acts at once and offers Undo (NN/g: undo beats asking). Same dark toast as every other Undo in SkillMap */}
       {(changed || saved || error) && (
         <div className={`pp-save ${changed || error ? 'unsaved' : 'saved'}`}>
-          {/* 4 Dec (her review): the same pulsing dot and tick as the grades bar on My Profile */}
+          {/* The same pulsing dot and tick as the grades bar on My Profile */}
           <p role="status" className={`m-0 text-sm font-semibold inline-flex items-center gap-2.5 ${error ? 'text-rose-700' : ''}`}>
-            {/* 4 Dec (her review): the dot stays when saving fails, in red, so the bar keeps its usual shape */}
+            {/* The dot stays when saving fails, in red, so the bar keeps its usual shape */}
             {(changed || error) && <span className={`save-dot shrink-0 ${error ? 'error' : ''}`} aria-hidden="true" />}
             {!changed && !error && <svg aria-hidden="true" className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 5 5 9-10" /></svg>}
             {error || (changed ? 'Changes not saved yet' : 'Saved · employers see the new version')}</p>

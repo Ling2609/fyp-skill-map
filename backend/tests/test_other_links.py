@@ -1,4 +1,4 @@
-"""20 Nov: other profile links (e.g. Google Scholar): saved, cleaned, checked, and shown to employers."""
+"""Other profile links (e.g. Google Scholar): saved, cleaned, checked, and shown to employers."""
 
 
 def test_links_are_saved_and_cleaned(client, users):

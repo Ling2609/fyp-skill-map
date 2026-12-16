@@ -25,7 +25,7 @@ TO_FILL = escape("[to fill in]")
 
 
 def _p(text: str, style: str = "body") -> Paragraph:
-    # 20 Nov (her review): the parts left to fill in stand out on paper too
+    # The parts left to fill in stand out on paper too
     html = escape(plain_text(text or "")).replace(TO_FILL, f'<font backColor="#fff1c2">{TO_FILL}</font>')
     return Paragraph(html, S[style])
 

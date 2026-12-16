@@ -1,6 +1,6 @@
-// 1 Dec (her review: be transparent, no fixed sentences). What deleting THIS employer changes, built from the counts
-// the backend returns (admin.py _employer_effects, the same rules the deletion applies). A part that doesn't apply
-// is left out; nothing is claimed that the numbers don't show.
+// What deleting THIS employer changes, built from the counts the backend returns (admin.py _employer_effects, the
+// same rules the deletion applies). A part that doesn't apply is left out; nothing is claimed that the numbers don't
+// show.
 
 const n = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
 const list = (items) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`)

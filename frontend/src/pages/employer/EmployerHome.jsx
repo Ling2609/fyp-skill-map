@@ -11,16 +11,15 @@ import { CardSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { Busy } from '../../components/Spinner'
 import { ErrorNotice } from '../../components/ui'
 
-// Employer home (11 Oct; mock-up 9 Oct board 1). An employer the career office hasn't approved yet (or has rejected)
-// sees only where they stand. An approved one sees the Dashboard (12 Oct, EmployerDashboard.jsx); My Jobs moved to
-// /employer/jobs: their posts, open or closed, with applicant counts, View applicants and a ⋯ menu (Edit job, Close / Reopen; 13 Oct).
-// 14 Oct (transparency flow): each open job shows its decision date; the menu adds Stop new applications / Take
-// applications again and Move decision date (once); Close job asks why.
+// Employer home. An employer the career office hasn't approved yet (or has rejected) sees only where they stand. An approved one sees
+// the Dashboard; My Jobs moved to /employer/jobs: their posts, open or closed, with applicant counts, View applicants and a ⋯ menu
+// (Edit job, Close / Reopen). Each open job shows its decision date; the menu adds Stop new applications / Take applications again and
+// Move decision date (once); Close job asks why.
 const JOB_COLS = <colgroup><col /><col className="w-34" /><col className="w-44" /><col className="w-36" /><col className="w-66" /></colgroup>
 const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 
-// 22 Oct (her review, option A of the mock-up): centred both ways, an icon in the sidebar's line style (an emoji looks
-// different on each computer), and what happens next, as there is no approval email
+// Centred both ways, an icon in the sidebar's line style (an emoji looks different on each computer), and what happens
+// next, as there is no approval email
 function Waiting({ status, company }) {
   const rejected = status === 'rejected'
   return (
@@ -51,7 +50,7 @@ function Waiting({ status, company }) {
 
 const daysUntil = (iso) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000)
 
-// 20 Oct (T2): only the states the tab doesn't already say
+// Only the states the tab doesn't already say
 function SpecialBadge({ children }) {
   return <span className="job-status-notice"><span aria-hidden="true" className="job-status-dot" />{children}</span>
 }
@@ -84,8 +83,8 @@ function JobSkills({ job }) {
   )
 }
 
-// Closing a job (14 Oct, transparency flow; CareerPlug asks "Why are you closing this job?" with the same three
-// answers): a reason is required, and every applicant still waiting is told the outcome with it. No silent close.
+// Closing a job (CareerPlug asks "Why are you closing this job?" with the same three answers): a reason is
+// required, and every applicant still waiting is told the outcome with it. No silent close.
 const CLOSE_REASONS = [
   ['filled_skillmap', 'Filled through SkillMap', 'You marked the person you hired as Accepted'],
   ['filled_other', 'Filled another way', 'You hired someone who did not apply here'],
@@ -118,7 +117,7 @@ function CloseDialog({ job, busy, onCancel, onClose }) {
       onAction={() => onClose(reason)} disabled={!reason}>
       <div role="radiogroup" aria-label="Reason" className="mt-3 grid gap-2">
         {CLOSE_REASONS.map(([key, label, hint]) => {
-          // 7 Dec (exploratory testing X21): offered only once someone is Accepted (the server refuses it before)
+          // Offered only once someone is Accepted (the server refuses it before)
           const off = key === 'filled_skillmap' && job.accepted === 0
           return (
             <label key={key} className={`flex items-start gap-3 border rounded-xl px-3.5 py-2.5 ${off ? 'opacity-55 cursor-not-allowed border-slate-200'
@@ -138,9 +137,9 @@ function CloseDialog({ job, busy, onCancel, onClose }) {
   )
 }
 
-// 25 Oct (her review: "rules for stop and take applications again"): both ask first and say what happens. The
-// decision date never moves with them (it's the promise to people who already applied; restarting can't be used to
-// delay). Taking applications again is offered only before the date passes; with a week or less left it says so.
+// Both ask first and say what happens. The decision date never moves with them (it's the promise to people who
+// already applied; restarting can't be used to delay). Taking applications again is offered only before the date
+// passes; with a week or less left it says so.
 const daysLeft = (iso) => Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000)
 function StopDialog({ job, stopped, busy, onCancel, onConfirm }) {
   const left = daysLeft(job.decide_by)
@@ -163,9 +162,9 @@ function StopDialog({ job, stopped, busy, onCancel, onConfirm }) {
   )
 }
 
-// Moving the decision date (14 Oct): once, by 1 or 2 weeks, with a reason the applicants see.
-// 25 Oct (her review: "a rule for delay, a limit"): the limits are written out, each option shows the new date, and
-// the date can only be moved before it passes (the server refuses after; the menu hides the option)
+// Moving the decision date: once, by 1 or 2 weeks, with a reason the applicants see. The limits are written out,
+// each option shows the new date, and the date can only be moved before it passes (the server refuses after; the
+// menu hides the option)
 const REASON_MAX = 200
 const later = (iso, days) => new Date(new Date(iso).getTime() + days * 86400000).toISOString()
 function ExtendDialog({ job, busy, onCancel, onExtend }) {
@@ -207,15 +206,14 @@ export function MyJobs() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState(state?.posted ? `"${state.posted}" is live in students' Job Matches.`
     : state?.saved ? `Changes to "${state.saved}" are saved. Students see them in Job Matches now.` : '')
-  // 12 Oct (flow review): after publishing, how many visible graduates already fit, so the next step is clear
+  // After publishing, how many visible graduates already fit, so the next step is clear
   const [fitNote] = useState(state?.posted && state.fit > 0 ? state.fit : 0)
-  const [fitAll] = useState(state?.posted && state.fitAll > 0 ? state.fitAll : 0)   // 24 Oct: have every required skill
+  const [fitAll] = useState(state?.posted && state.fitAll > 0 ? state.fitAll : 0)   // Have every required skill
   const [askClose, setAskClose] = useState(null)       // the job being closed (a reason is asked)
   const [askExtend, setAskExtend] = useState(null)     // the job whose decision date is being moved
   const [askStop, setAskStop] = useState(null)         // { job, stopped }: stopping or restarting, asked first
-  // 25 Oct (her review: green banners stayed and pushed the list down): "done" messages after an action are a short
-  // toast at the bottom that closes itself. The banner is kept only for arriving after posting or saving (it has a
-  // link to act on), and it now has a close button.
+  // "done" messages after an action are a short toast at the bottom that closes itself. The banner is kept only for
+  // arriving after posting or saving (it has a link to act on), and it now has a close button.
   const toast = useToast()
 
   useEffect(() => {
@@ -223,7 +221,7 @@ export function MyJobs() {
     api.get('/employer/jobs').then(res => setJobs(res.data)).catch(err => setError(errText(err, "Could not load your jobs.")))
   }, [state?.posted, state?.saved])
 
-  // 14 Oct: one call for every change to a job's state, with the message that says what students now see
+  // One call for every change to a job's state, with the message that says what students now see
   const change = (job, body, done) => {
     setBusy(job.id); setError(''); setNotice('')
     return api.patch(`/employer/jobs/${job.id}`, body)
@@ -233,7 +231,7 @@ export function MyJobs() {
   }
   const close = (job, reason) => change(job, { closed: true, reason },
     `"${job.title}" is closed.${job.waiting ? ` ${job.waiting} waiting applicant${job.waiting === 1 ? ' sees' : 's see'} "Not selected" with your reason.` : ''}`)
-  // 7 Dec (exploratory testing X22): applicants the close marked "Not selected" are put back where they were
+  // Applicants the close marked "Not selected" are put back where they were
   const reopen = (job) => change(job, { closed: false }, (res) => `"${job.title}" is open again.${res?.restored
     ? ` ${res.restored} applicant${res.restored === 1 ? ' closed out by closing it is' : 's closed out by closing it are'} back to where they were.` : ''}`)
   const stop = (job, stopped) => change(job, { stopped }, stopped
@@ -264,7 +262,7 @@ export function MyJobs() {
     })
   const strip = useRef(null)
 
-  // 19 Nov: one copy of each cell, used by the laptop table and the phone cards, so the two never drift apart
+  // One copy of each cell, used by the laptop table and the phone cards, so the two never drift apart
   const applicantsOf = (j) => (
     <>
       {j.applicants
@@ -281,8 +279,7 @@ export function MyJobs() {
       {j.status === 'open' && j.stopped && <SpecialBadge>{j.deadline_passed ? 'Decision date passed · applications paused' : 'Not taking applications'}</SpecialBadge>}
     </>
   )
-  // 13 Oct (her pick after research, references.md "Editing a published job"): the row's main action, then a ⋯ menu
-  // beside it, like Indeed's menu beside each job
+  // The row's main action, then a ⋯ menu beside it, like Indeed's menu beside each job
   const actionsOf = (j, align = '') => (
     <div className={`job-acts flex items-center gap-2 ${align}`}>
       <Link to={`/employer/jobs/${j.id}`} className="head-cta h-8 px-3 text-sm whitespace-nowrap">View applicants</Link>
@@ -304,9 +301,8 @@ export function MyJobs() {
   return (
     <>
       <PageHeader>
-        {/* 12 Oct (her review): same header as the other pages (eyebrow, title, one line).
-            19 Nov (her approved mock review/page-headers.html): the counts that matter to an employer in one strip
-            (open jobs, applicants waiting for a status, all applicants) and Post a job as the page's one main action */}
+        {/* Same header as the other pages (eyebrow, title, one line). The counts that matter to an employer in one strip (open
+            jobs, applicants waiting for a status, all applicants) and Post a job as the page's one main action */}
         <div className="pb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1 max-sm:basis-0!">
             <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">My Jobs</p>
@@ -318,7 +314,7 @@ export function MyJobs() {
             [open.reduce((n, j) => n + (j.new_applicants || 0), 0), 'To review', open.some(j => j.new_applicants > 0) ? 'todo' : ''],
             [(jobs || []).reduce((n, j) => n + (j.applicants || 0), 0), 'Applicants'],
           ]} />}
-          <Link to="/employer/post" className="head-cta max-sm:order-2">{/* phones: at the title's right (her review) */}
+          <Link to="/employer/post" className="head-cta max-sm:order-2">{/* phones: at the title's right */}
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
             Post a job
           </Link>
@@ -376,14 +372,13 @@ export function MyJobs() {
               </label>
             </div>
             <p role="status" className="sr-only">{shown.length} {tab} jobs shown{search ? ` for ${query.trim()}` : ''}.</p>
-            {/* 21 Oct (her report: in a narrow window the Job column was squeezed to nothing; then "fixed header"): the
-                table keeps a minimum width; the column titles sit in their own strip and only the rows scroll under them,
-                up and down and, in a narrow window, sideways (the strip follows), as on the admin's Users page */}
+            {/* The table keeps a minimum width; the column titles sit in their own strip and only the rows scroll under them, up and
+                down and, in a narrow window, sideways (the strip follows), as on the admin's Users page */}
             <div className="min-h-0 flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden max-lg:hidden">
-              {/* 12 Oct (her review): the Job column takes the spare width; the others are fixed, so no wide gaps; every
-                  column left-aligned and the actions are buttons. 20 Oct (her pick T2): no Status column (the tab already
-                  says Open / Closed; a badge beside the title only for the special states); the decision date is its own
-                  column with the days left (closed tab: when and why it closed); applicants show "to review" in blue */}
+              {/* The Job column takes the spare width; the others are fixed, so no wide gaps; every column left-aligned and the actions
+                  are buttons. No Status column (the tab already says Open / Closed; a badge beside the title only for the special
+                  states); the decision date is its own column with the days left (closed tab: when and why it closed); applicants show
+                  "to review" in blue */}
               <div ref={strip} aria-hidden="true" className="tbl-head shrink-0 overflow-hidden scrollbar-gutter-stable bg-slate-50 border-b border-slate-200">
                 <table className="w-full min-w-200 text-sm table-fixed">
                   {JOB_COLS}
@@ -418,17 +413,16 @@ export function MyJobs() {
                         <p className="text-xs text-slate-500 mt-0.5">{[j.location, j.category].filter(Boolean).join(' · ')}<span className="block">Posted {fmtDate(j.posted_at)}</span></p>
                         <div className="mt-1 flex flex-col gap-1 empty:hidden">{badgesOf(j)}</div>
                       </td>
-                      {/* 12 Oct: the total, and how many still wait for a status */}
-                      {/* 19 Nov (her review: "1 · 1 to review" looked squeezed): two calm lines like "Decide by": the
-                          number, then what needs you (a coral dot) or "all reviewed" */}
+                      {/* The total, and how many still wait for a status */}
+                      {/* Two calm lines like "Decide by": the number, then what needs you (a coral dot) or "all
+                          reviewed" */}
                       <td className="px-5 py-3.5 text-slate-600">
                         {applicantsOf(j)}
                       </td>
                       <td className="px-5 py-3.5"><DecideCell j={j} /></td>
                       <td className="px-5 py-3.5 text-xs text-slate-600"><JobSkills job={j} /></td>
                       <td className="px-5 py-3.5 whitespace-nowrap">
-                        {/* 13 Oct (her pick after research, references.md "Editing a published job"): the row's main action,
-                            then a ⋯ menu beside it, like Indeed's menu beside each job */}
+                        {/* The row's main action, then a ⋯ menu beside it, like Indeed's menu beside each job */}
                         {actionsOf(j, 'justify-end')}
                       </td>
                     </tr>
@@ -442,8 +436,8 @@ export function MyJobs() {
               </table>
               </div>
             </div>
-            {/* 19 Nov (her pick): on a phone the five columns can't fit, so each job is a card with the same facts:
-                title and badges, where and when, applicants beside the decision date, the skills, then its actions */}
+            {/* On a phone the five columns can't fit, so each job is a card with the same facts: title and badges, where and when,
+                applicants beside the decision date, the skills, then its actions */}
             <ul className="lg:hidden m-0 p-0 list-none flex flex-col gap-3" aria-label={tab === 'open' ? 'Open jobs' : 'Closed jobs'}>
               {shown.map(j => (
                 <li key={j.id} className="bg-white border border-slate-200 rounded-2xl px-4 py-3.5">
@@ -451,7 +445,7 @@ export function MyJobs() {
                     : <Link to={`/employer/jobs/${j.id}/edit`} className="job-open font-semibold">{j.title}</Link>}
                   <p className="m-0 mt-1 text-xs text-slate-500">{[j.location, j.category].filter(Boolean).join(' · ')}<span className="block">Posted {fmtDate(j.posted_at)}</span></p>
                   <div className="flex flex-wrap gap-1.5 mt-1 empty:hidden">{badgesOf(j)}</div>
-                  {/* 30 Nov (her pick): three columns, Applicants · Decide by · Skills, so the skills don't take their own rows */}
+                  {/* Three columns, Applicants · Decide by · Skills, so the skills don't take their own rows */}
                   <dl className="m-0 mt-3 grid grid-cols-3 gap-3 text-sm">
                     <div className="min-w-0"><dt className="text-xs font-semibold text-slate-500">Applicants</dt><dd className="m-0 mt-0.5 text-slate-600">{applicantsOf(j)}</dd></div>
                     <div className="min-w-0"><dt className="text-xs font-semibold text-slate-500">{tab === 'open' ? 'Decide by' : 'Closed'}</dt><dd className="m-0 mt-0.5"><DecideCell j={j} /></dd></div>

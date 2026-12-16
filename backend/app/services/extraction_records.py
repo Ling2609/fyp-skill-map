@@ -1,22 +1,10 @@
 """
-MongoDB `extraction_records` (14 Oct; planned 13 Oct, docs/data_flow.md gap 1): every time the AI reads skills, what
-it proposed, what SkillMap's checks kept and rejected (with the reason), and later what a person changed. Until now
-only the accepted skills were kept, so the AI's mistakes and the human corrections were lost; these records let the
-evaluation measure them from real use (scripts/tools/extraction_report.py).
+MongoDB `extraction_records`: for each AI extraction, what the AI proposed, what the checks kept and rejected
+(with the reason), and what a person changed later. Used to measure AI mistakes and human corrections from real use
+(scripts/tools/extraction_report.py). The source text itself stays in PostgreSQL.
 
-One document per extraction:
-    {kind: "job_ad" | "module" | "project", source: "emp_12" / module code / project id or None, user_id (projects),
-     at, model, prompt_version, proposed: [...], kept: [...], rejected: [{skill, quote, reason}], tidy: {...},
-     outcome: "saved" | "too_few" | "ai_failed" | "suggested", reviews: [{at, by, added, removed, level_changed}]}
-
-Why MongoDB (as chats): a self-contained document whose shape differs by kind (job ads have levels and groups,
-modules don't), written once, appended to (reviews), read whole. The text the AI read is NOT copied here: it is in
-PostgreSQL already (jobs.description, modules.description, user_projects.description).
-
-Never in the way: if MongoDB can't be reached, extraction works exactly as before and the log says "not saved". After
-a failure, writes are skipped for DOWN_PAUSE seconds, so a bulk run with MongoDB off isn't slowed by 2 s per job.
-Privacy: project records hold a student's skills and short quotes; deleted with the account, included in Download my
-data, deleted by MongoDB 18 months after they were made (TTL index), said in the privacy notice.
+If MongoDB is unreachable, extraction works as normal and writes pause for DOWN_PAUSE seconds. Project records are
+deleted with the account and after 18 months (TTL index).
 """
 import time
 import uuid
@@ -34,8 +22,8 @@ def _col():
     if not _state["indexes"]:
         col.create_index([("kind", ASCENDING), ("source", ASCENDING), ("at", DESCENDING)])
         col.create_index("user_id", sparse=True)
-        # 14 Oct (her decision): a student's project records expire 18 months after they were made, like chats
-        # (app/mongo.py CHAT_KEEP_DAYS); job ad and module records have no personal data and are kept
+        # A student's project records expire 18 months after they were made, like chats (app/mongo.py
+        # CHAT_KEEP_DAYS); job ad and module records have no personal data and are kept
         from app.mongo import CHAT_KEEP_DAYS
         col.create_index("at", name="project_expiry", expireAfterSeconds=CHAT_KEEP_DAYS * 24 * 3600,
                          partialFilterExpression={"kind": "project"})

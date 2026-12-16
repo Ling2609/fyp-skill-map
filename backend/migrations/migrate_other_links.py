@@ -1,5 +1,5 @@
 """
-Run once for other profile links (20 Nov 2026). Safe to rerun.
+Run once for other profile links. Safe to rerun.
 
 users.other_links: a student's extra profile links (Google Scholar, ORCID, a blog...), as [{"label", "url"}].
 

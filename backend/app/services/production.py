@@ -1,13 +1,7 @@
 """
-Production start-up check (24 Nov 2026, deployment audit item 2).
-
-On a real server PRODUCTION=1 is set. Then the backend refuses to start, listing every problem at once, when:
-  - email isn't set up (SMTP_USER / SMTP_PASSWORD): verification and reset codes would never reach anyone;
-  - SECRET_KEY is shorter than 32 bytes (RFC 7518 3.2 for HS256; locally this is only a warning);
-  - the browser-test outbox (E2E_OUTBOX) is on;
-  - the database URL has no password, or the local Docker default ("skillmap_local");
-  - PRIVACY_CONTACT is missing or a placeholder (30 Nov audit): the privacy notice must give a real address.
-Without PRODUCTION the backend behaves as before (local development: emails are printed to the console).
+Production start-up check. With PRODUCTION=1 the backend refuses to start, listing every problem, when email is
+not set up, SECRET_KEY is shorter than 32 bytes, the test outbox is on, the database password is missing or the
+local default, or PRIVACY_CONTACT is missing.
 """
 import re
 from sqlalchemy.engine import make_url

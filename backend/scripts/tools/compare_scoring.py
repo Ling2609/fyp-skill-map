@@ -1,12 +1,11 @@
 """
 Step 2 research (reads the database, writes only the sample CSV below): how does the student's coverage change under different rules for
-"which matched skills count"? Nothing in the app changes. Result (30 Sep): the app uses A since step 2.
+"which matched skills count"? Nothing in the app changes. Result: the app uses A since step 2.
 
-  now      : every job skill with best similarity >= 0.6 counts fully (the app before step 2)
-  A        : only Direct counts. Direct = same skill (A8 canonical key) or SBERT >= MATCH_THRESHOLD
-             (0.8 when first run on 30 Sep; the app uses 0.7 since 1 Oct, see step2_scoring_summary.txt)
-  A-strict : only the same skill (A8 canonical key) counts
-  B        : Direct counts 1, Related (RELATED_THRESHOLD up to MATCH_THRESHOLD) counts 0.5
+  now: every job skill with best similarity >= 0.6 counts fully (the app before step 2) A: only Direct counts. Direct = same skill (A8
+  canonical key) or SBERT >= MATCH_THRESHOLD
+  A-strict: only the same skill (A8 canonical key) counts B: Direct counts 1, Related (RELATED_THRESHOLD up to MATCH_THRESHOLD) counts
+  0.5
 Sensitivity: Related credit 0 / 0.25 / 0.33 / 0.5 / 1, with openings at >= 30 / 40 / 50% coverage.
 Also writes ../docs/evidence/step2_related_sample.csv: 60 random Related pairs and 30 SBERT >= MATCH_THRESHOLD pairs
 (student skill -> job skill), to label "does the student really have the job's skill?".

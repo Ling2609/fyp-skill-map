@@ -1,5 +1,5 @@
-"""Module skills brought up to prompt v2 (15 Oct): unreviewed modules get v2's skills (career-office additions kept);
-reviewed modules are never changed, only suggestions written; resumable."""
+"""Module skills brought up to prompt v2: unreviewed modules get v2's skills (career-office additions kept); reviewed
+modules are never changed, only suggestions written; resumable."""
 import csv
 import os
 import sys

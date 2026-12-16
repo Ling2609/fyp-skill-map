@@ -1,14 +1,10 @@
 """
-Checked learning resources for the AI Assistant's learning plans (13 Oct 2026, her request: test the links before
-they reach a student). The list is data/learning_resources.json; scripts/tools/check_learning_links.py opens every
-link and marks it ok = true / false with the date.
+Checked learning resources for the AI Assistant's learning plans (data/learning_resources.json; links tested by
+scripts/tools/check_learning_links.py).
 
-- The assistant is given the resources for the skill being learnt (only links marked ok).
-- Any other link in a reply is removed and its words kept (an allowlist): language models make up links and
-  references (Walters & Wilder 2023: 18% of GPT-4's references were fabricated; references.md "Learning plan").
-- 13 Oct (her request: every skill, not only the listed ones): a skill with no checked resource may get a SEARCH link
-  (Coursera or YouTube results for the skill). SkillMap knows these addresses always open, whatever the words; the
-  plan says they are search results, not a checked course.
+The assistant is given only links marked ok for the skill. Any other link in a reply is removed and its words kept
+(an allowlist), because language models can make up links. A skill with no checked resource may get a Coursera or
+YouTube search link, labelled as search results.
 """
 import json
 import re

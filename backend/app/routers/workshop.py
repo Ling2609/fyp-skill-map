@@ -1,14 +1,9 @@
 """
-Workshop planner for the career office (20 Nov 2026, her pick of the mock review/workshop-planner.html).
+Workshop planner for the career office: pick up to 4 common skill gaps and get a draft activity proposal
+to edit and export as a PDF.
 
-The admin ticks up to 4 of the most common skill gaps, picks a length, format and audience, and gets a draft
-activity proposal to edit and export as a PDF. The usual sections of a university activity proposal: background,
-objectives, learning outcomes, participants, agenda, resources and budget, evaluation.
-
-The numbers are SkillMap's, never the model's: the background's first sentence ("6 of 9 students lack Reporting in
-their top job matches") is written here from common_skill_gaps(); the model writes the rest. If the model is not
-available (no key, daily limit, a bad answer) the same proposal comes from a plain template, so the page always works.
-Facilitator, venue, date, seats and budget are left for the career office ("[to fill in]"): the model can't know them.
+The figures come from common_skill_gaps(), never from the model; the model writes the text. If the model is
+unavailable, a plain template is used. Facilitator, venue, date, seats and budget are left "[to fill in]".
 """
 import json
 import re
@@ -71,9 +66,8 @@ def _numbers(skills: list[str], db: Session) -> dict:
 
 
 def _companies(skills: list[str], db: Session) -> dict:
-    """20 Nov (her idea: speakers and industry partners): who asks for these skills, from SkillMap's own data. Employers
-    on SkillMap with an open post that asks for one of them (they can be invited to speak), and the companies whose
-    live ads ask for them most."""
+    """Who asks for these skills, from SkillMap's own data. Employers on SkillMap with an open post that asks for one of
+    them (they can be invited to speak), and the companies whose live ads ask for them most."""
     match = or_(*[func.lower(JobSkill.skill_name) == s.lower() for s in skills])
     on_skillmap = [c for (c,) in (db.query(User.company_name).join(Job, Job.posted_by_user_id == User.id)
                                   .join(JobSkill, JobSkill.job_id == Job.id)
@@ -155,9 +149,8 @@ def _repeats(sentence: str, lead: str) -> bool:
 
 
 def _join_background(lead: str, rest: str) -> str:
-    """22 Nov (her report: the first sentence showed twice): the model sometimes repeats the sentence it was given.
-    23 Nov: it can also repeat it with other figures or small rewording, so any sentence of its part that is the lead
-    again is dropped, not only an exact copy."""
+    """The model sometimes repeats the sentence it was given. It can also repeat it with other figures or small
+    rewording, so any sentence of its part that is the lead again is dropped, not only an exact copy."""
     while lead in rest:
         rest = rest.replace(lead, "", 1)
     lead_parts = [p for p in re.split(r"(?<=[.!?])\s+", lead) if p.strip()]
@@ -208,7 +201,7 @@ def ai_draft(data: DraftIn, n: dict) -> dict:
 
 @router.post("/draft")
 def draft(data: DraftIn, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(admin)   # Per-user AI limit
     if data.length not in LENGTHS or data.format not in FORMATS or data.audience not in AUDIENCES:
         raise HTTPException(status_code=400, detail="Select a length, format and audience from the lists.")
     return ai_draft(data, _numbers(data.skills, db))
@@ -222,9 +215,9 @@ def pdf(p: Proposal, admin: User = Depends(require_admin)):
                     headers={"Content-Disposition": f'attachment; filename="workshop-proposal-{slug}.pdf"'})
 
 
-# ── Saved proposals (20 Nov, her pick): MongoDB, like the chats: a proposal is one document of free-form sections ──
+# ── Saved proposals: MongoDB, like the chats: a proposal is one document of free-form sections ──
 class Setup(BaseModel):
-    """22 Nov (her pick): the choices a proposal was drafted with, so it reopens with them."""
+    """The choices a proposal was drafted with, so it reopens with them."""
     length: str = "half"
     format: str = "in_person"
     audience: str = "all"

@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-// The "⋯" button at the end of a Users row (7 Oct, her pick B): one button per row, so the table keeps no room for
-// buttons a row doesn't have. Few actions shown directly, more behind a kebab menu (uxdesign.cc, "Let's design data
-// tables"); the actions column is narrow and last (EUI table layout guidelines). The menu is positioned on the
-// screen (not inside the list), so it isn't cut off by the list's scroll area; it opens upwards near the bottom.
-// 13 Oct (her review: the first item looked greyed out, as if disabled): the grey focus band shows only for keyboard
-// users (focus-visible), not when the menu is opened with the mouse.
-// items: [{ label, onSelect, danger?, success? }] (danger red, success green: 13 Oct, Close job red / Reopen job green). Esc, a click outside closes it; scrolling keeps it anchored; arrow keys move between items.
+// The "⋯" button at the end of a Users row: one button per row, so the table keeps no room for buttons a row doesn't have. Few actions shown directly, more behind a kebab menu (uxdesign.cc, "Let's design data
+// tables"); the actions column is narrow and last (EUI table layout guidelines). The menu is positioned on the screen (not inside the list), so it isn't cut off by the list's scroll area; it opens upwards near
+// the bottom. The grey focus band shows only for keyboard users (focus-visible), not when the menu is opened with the mouse. items: [{ label, onSelect, danger?, success? }]. Esc, a click outside closes it;
+// scrolling keeps it anchored; arrow keys move between items.
 export default function RowMenu({ label, items, disabled }) {
   const [pos, setPos] = useState(null)          // null = closed; else { top | bottom, right }
   const button = useRef(null)
@@ -15,7 +12,7 @@ export default function RowMenu({ label, items, disabled }) {
 
   const open = useCallback(() => {
     const r = button.current.getBoundingClientRect()
-    // 29 Nov (pop-up check): on a phone the bottom tab bar covers the foot of the screen, so the room below ends at it
+    // On a phone the bottom tab bar covers the foot of the screen, so the room below ends at it
     const bar = document.querySelector('.sb-nav')
     const floor = bar && getComputedStyle(bar).display !== 'none' && window.innerWidth < 640 ? bar.getBoundingClientRect().top : window.innerHeight
     const below = floor - r.bottom > 44 * items.length + 16
@@ -49,7 +46,7 @@ export default function RowMenu({ label, items, disabled }) {
 
   return (
     <>
-      {/* 25 Oct (her review: "make the ⋯ button a bit more obvious"): darker border and dots, larger dots, a tooltip */}
+      {/* Darker border and dots, larger dots, a tooltip */}
       <button ref={button} type="button" aria-label={label} title="More actions" aria-haspopup="menu" aria-expanded={!!pos} disabled={disabled}
         onClick={() => (pos ? close() : open())}
         className={`row-menu-trigger w-8 h-8 min-w-8 shrink-0 inline-flex items-center justify-center rounded-lg border border-slate-300 text-slate-700 shadow-sm hover:bg-slate-100 hover:border-slate-400 hover:text-slate-900 disabled:opacity-50 ${pos ? 'bg-slate-100 border-slate-400' : 'bg-white'}`}>
@@ -57,8 +54,8 @@ export default function RowMenu({ label, items, disabled }) {
           <circle cx="4" cy="10" r="2" /><circle cx="10" cy="10" r="2" /><circle cx="16" cy="10" r="2" />
         </svg>
       </button>
-      {/* 25 Nov (axe, rule "region"): drawn inside the page's <main> landmark, not at the end of <body>, so screen
-          readers moving by landmark don't miss it. Still position: fixed (main has no transform), so it stays in view */}
+      {/* Drawn inside the page's <main> landmark, not at the end of <body>, so screen readers moving by landmark don't miss it.
+          Still position: fixed (main has no transform), so it stays in view */}
       {pos && createPortal(
         <div ref={menu} role="menu" aria-label={label} onKeyDown={onKey} style={{ position: 'fixed', ...pos }}
           className="z-40 w-52 max-w-[calc(100vw-16px)] bg-white border border-slate-200 rounded-xl shadow-lg p-1.5 text-sm text-left whitespace-normal">

@@ -1,4 +1,4 @@
-"""24 Nov (deployment audit, item 3): usage limits.
+"""Usage limits.
 
 conftest.py raises every limit for the rest of the suite (all test requests come from one address); these tests put
 small real limits back with monkeypatch. Counts live in PostgreSQL (request_counts), so they also hold across
@@ -81,7 +81,7 @@ def test_production_refuses_a_raised_address_limit(monkeypatch):
     assert any("IP_LIMIT_MULTIPLIER" in p for p in production_problems())
 
 
-# ── 24 Nov, after the fix re-check: limits at the AI call itself ─────────────────────────────────────────────────
+# ── After the fix re-check: limits at the AI call itself ─────────────────────────────────────────────────────────
 
 class _FakeGroq:
     """Stands in for the Groq client: counts calls, optionally slow, answers with an empty skill list."""
@@ -136,7 +136,7 @@ def test_only_two_ai_calls_run_at_once_per_user(client, db, users, small_limits,
     assert sql(db, "select count(*) from request_counts where key like 'ai:inflight:%'").scalar() == 0   # released
 
 
-# ── 25 Nov, fix re-check: a call longer than the slot time keeps its slot ──────────────────────────────────────
+# ── Fix re-check: a call longer than the slot time keeps its slot ──────────────────────────────────────────────
 
 LONG = {"name": "Shop API", "description": "An online shop backend built with Python and FastAPI, storing orders in PostgreSQL."}
 

@@ -5,7 +5,7 @@ import path from 'node:path'
 import { test, expect } from '@playwright/test'
 import { signIn, shot, PASSWORD, ADMIN } from './helpers'
 
-// 23 Nov (email verification): the backend runs with E2E_OUTBOX=1 on skillmap_e2e, so emails are written to
+// The backend runs with E2E_OUTBOX=1 on skillmap_e2e, so emails are written to
 // backend/.e2e_outbox/ instead of being sent (docs/testing/e2e.md). Reads the newest code sent to `to` and deletes the
 // file, so no code is left behind; codes never appear in the evidence screenshots.
 const OUTBOX = path.resolve('../backend/.e2e_outbox')
@@ -44,7 +44,7 @@ test.describe.serial('Career office', () => {
     await expect(page.getByText('Username is available')).toBeVisible()   // the name check has answered
     await page.getByRole('button', { name: 'Create account' }).click()
 
-    // 23 Nov: the account starts unverified; the code from the email verifies it, then Sign in
+    // The account starts unverified; the code from the email verifies it, then Sign in
     await page.waitForURL('**/verify-email')
     await expect(page.getByText(/Step 2 of 3/)).toBeVisible()                   // employers: then the career office review
     await page.getByLabel('6-digit code').fill(await codeFor(NEW_EMPLOYER))
@@ -79,7 +79,7 @@ test.describe.serial('Career office', () => {
     await signIn(page, ADMIN)
     await page.goto('/admin/academic')
     await page.getByRole('tab', { name: /Intakes/ }).click()
-    // 20 Nov redesign: "+ Add intake" opens a dialog; the intakes are listed as buttons, not table rows
+    // "+ Add intake" opens a dialog; the intakes are listed as buttons, not table rows
     await page.getByRole('button', { name: '+ Add intake' }).click()
     const dialog = page.getByRole('dialog', { name: 'Add an intake' })
     await dialog.getByLabel('Intake code (Year 1)').fill('APU1F2701SE')

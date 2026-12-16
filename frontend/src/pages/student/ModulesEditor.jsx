@@ -6,12 +6,12 @@ import { PROGRAMME_TIP } from './profileUtils'
 import { skillName } from '../../skillName'
 import { ErrorNotice } from '../../components/ui'
 
-// Modules & grades: the year-by-year grid (4 Oct), shown straight in My Profile's Modules tab (9 Oct, her choice: no
-// separate read-only list and side panel, one click fewer). Leaving the tab with grades not saved asks first
-// (My Profile handles that through onUnsavedChange).
+// Modules & grades: the year-by-year grid, shown straight in My Profile's Modules tab (no separate read-only list
+// and side panel, one click fewer). Leaving the tab with grades not saved asks first (My Profile handles that
+// through onUnsavedChange).
 
 const GRADE_OPTIONS = [
-  { label: 'A+ (4.0)', value: 4.0 },   // APU letters (13 Dec, testing D3: was A / A- / B- / C+ / C)
+  { label: 'A+ (4.0)', value: 4.0 },   // APU letters (testing D3: was A / A- / B- / C+ / C)
   { label: 'A (3.7)', value: 3.7 },
   { label: 'B+ (3.3)', value: 3.3 },
   { label: 'B (3.0)', value: 3.0 },
@@ -20,9 +20,9 @@ const GRADE_OPTIONS = [
   { label: 'C- (2.0)', value: 2.0 },
 ]
 
-// Under each module: its code and "3 skills ▾" (9 Oct, her idea: shows where the skill count comes from, i.e. why a
-// grade matters). Closed by default, so rows keep their size. Open, the skills show as chips across the whole row
-// width, under the grade box too, so a long list takes fewer lines (her request 9 Oct).
+// Under each module: its code and "3 skills ▾" (shows where the skill count comes from, i.e. why a grade matters).
+// Closed by default, so rows keep their size. Open, the skills show as chips across the whole row width, under the
+// grade box too, so a long list takes fewer lines.
 function SkillsToggle({ mod, open, onToggle }) {
   const n = (mod.skills || []).length
   return (
@@ -66,7 +66,7 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
     Object.fromEntries(Object.entries(s).filter(([, v]) => v !== '' && v !== undefined))
 
   const hasUnsaved = JSON.stringify(gradedSelections(selections)) !== JSON.stringify(gradedSelections(savedSelections))
-  // 19 Oct (her pick S2): which modules differ from what is saved, for the save bar's count and the row highlight
+  // Which modules differ from what is saved, for the save bar's count and the row highlight
   const now = gradedSelections(selections), was = gradedSelections(savedSelections)
   const changed = new Set([...Object.keys(now), ...Object.keys(was)].filter(c => now[c] !== was[c]))
   const undo = () => { setSelections(savedSelections); setSaveStatus('') }
@@ -131,10 +131,10 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
     return { ...prev, [code]: '' }
   })
 
-  // "Not graded yet" ('') clears a grade picked by mistake; only graded modules are saved (IR §1.6.1: completed modules)
+  // "Not graded yet" ('') clears a grade picked by mistake; only graded modules are saved
   const setGrade = (code, grade) => setSelections(prev => ({ ...prev, [code]: grade === '' ? '' : parseFloat(grade) }))
 
-  // Loading: year buttons and module rows (name + grade box) in grey bars, the shape of the grid below (9 Oct)
+  // Loading: year buttons and module rows (name + grade box) in grey bars, the shape of the grid below
   if (loading) return (
     <div aria-busy="true">
       <LoadingLabel>Loading modules…</LoadingLabel>
@@ -164,16 +164,16 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
   )
 
   return (
-    // Her layout (4 Oct 23:31): on a wide screen the tab fills the window; the year row and each card's title stay put
-    // and only the module lists scroll, each in its own panel. The panels can take keyboard focus (tabIndex) so they
-    // can be scrolled without a mouse (the accessibility risk of separate scroll areas, references.md). Below the lg
-    // breakpoint the cards stack and the page scrolls as normal.
+    // Her layout: on a wide screen the tab fills the window; the year row and each card's title stay put and only the
+    // module lists scroll, each in its own panel. The panels can take keyboard focus (tabIndex) so they can be
+    // scrolled without a mouse (the accessibility risk of separate scroll areas). Below the lg breakpoint the cards
+    // stack and the page scrolls as normal.
     <div className="lg:h-full flex flex-col gap-5">
 
       {/* Year tabs + save status */}
       <div className="shrink-0 flex flex-wrap items-center justify-between gap-3">
         <div className="year-row flex flex-wrap items-center gap-2">
-          {/* 29 Nov (her review: consistency): the year switch is a tab track like the profile tabs above it */}
+          {/* The year switch is a tab track like the profile tabs above it */}
           <div role="tablist" aria-label="Year of study" className="tab-track year-track flex gap-1">
           {[1, 2, 3].map(year => (
             <button key={year} type="button" role="tab" aria-selected={selectedYear === year} onClick={() => setSelectedYear(year)}
@@ -186,16 +186,16 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
             </button>
           ))}
           </div>
-          {/* Where these skills come from (A6): the programme, not the student */}
-          {/* 29 Nov (her question): kept on a laptop as a quiet hint; a phone drops it (the module's skills list says the same) */}
-          {/* 30 Nov (her ask): blue with an icon, like the Academics notice, so it reads as information about the list */}
+          {/* Where these skills come from: the programme, not the student */}
+          {/* Kept on a laptop as a quiet hint; a phone drops it (the module's skills list says the same) */}
+          {/* Blue with an icon, like the Academics notice, so it reads as information about the list */}
           <span className="src-note ml-1 max-sm:hidden" title={PROGRAMME_TIP}>
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12v5c3 2 9 2 12 0v-5" /></svg>
             Skills set by your programme</span>
         </div>
 
-        {/* 20 Nov (her review): the save bar sits at the top, on the year row, under Preview / Privacy; amber while
-            grades aren't saved, green once they are */}
+        {/* The save bar sits at the top, on the year row, under Preview / Privacy; amber while grades aren't saved,
+            green once they are */}
         {hasUnsaved ? (
           <div role="region" aria-label="Unsaved grades" className="save-bar unsaved">
             <span className={`save-dot ${saveStatus === 'error' ? 'error' : ''}`} aria-hidden="true" />
@@ -219,10 +219,10 @@ export default function ModulesEditor({ onUnsavedChange, onSaved }) {
       {/* Split panels */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:flex-1 lg:min-h-0">
         <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 flex flex-col lg:min-h-0 overflow-hidden">
-          {/* Title left, hint right, on one line, so the list gets more room (her requests 9 Oct) */}
+          {/* Title left, hint right, on one line, so the list gets more room */}
           <div className="shrink-0 px-6 py-3 border-b border-slate-200 flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="text-sm font-semibold text-gray-800">Compulsory Modules</p>
-            {/* Users are final-year students and recent graduates (IR §3.2.2); only completed modules count (IR §1.6.1),
+            {/* Users are final-year students and recent graduates; only completed modules count,
                 so a final-year student leaves current modules blank. No honesty checkbox (Kristal et al. 2020) */}
             <p className="text-xs text-gray-500">{compulsory.length} modules · leave blank if not completed yet</p>
           </div>

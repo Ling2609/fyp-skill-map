@@ -1,5 +1,5 @@
-"""The goal picker's career comparison (13 Oct): GET /recommend/fit lists every career (job category) with how many of
-its most-asked skills the student has, best fit first, also when she already has a goal."""
+"""The goal picker's career comparison: GET /recommend/fit lists every career (job category) with how many of its
+most-asked skills the student has, best fit first, also when she already has a goal."""
 GOOD, POOR = "Fit Test Good Fits", "Fit Test Poor Fits"
 
 

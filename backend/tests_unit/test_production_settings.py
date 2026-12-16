@@ -1,6 +1,6 @@
 """
-24 Nov (deployment audit, item 2): with PRODUCTION=1 the backend refuses unsafe settings at start-up, and an email
-that can't be sent is never printed (with its code) to the log.
+With PRODUCTION=1 the backend refuses unsafe settings at start-up, and an email that can't be sent is never
+printed (with its code) to the log.
 """
 import unit_setup  # noqa: F401  (settings and the model stand-in, before the app is imported)
 import pytest
@@ -38,7 +38,7 @@ def test_ready_production_settings_start(prod):
     ("ip_limit_multiplier", 100, "IP_LIMIT_MULTIPLIER"),
     ("database_url", "postgresql+psycopg2://skillmap:skillmap_local@db:5432/skillmap", "database password"),
     ("database_url", "postgresql+psycopg2://skillmap@db:5432/skillmap", "database password"),
-    # 30 Nov (audit): the privacy notice must give a real contact, never the reserved example address
+    # The privacy notice must give a real contact, never the reserved example address
     ("privacy_contact", "", "PRIVACY_CONTACT"),
     ("privacy_contact", "careers@university.example", "PRIVACY_CONTACT"),
     ("privacy_contact", "not-an-email", "PRIVACY_CONTACT"),

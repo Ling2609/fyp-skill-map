@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { CompanyChecks } from './CompanyChecks'
 
-// 8 Dec: Look up copies the SSM number as it opens MyData SSM, so the career office only pastes it there
+// Look up copies the SSM number as it opens MyData SSM, so the career office only pastes it there
 describe('CompanyChecks: Look up', () => {
   it('copies the SSM number and still opens MyData SSM in a new tab', async () => {
     const writeText = vi.fn().mockResolvedValue()

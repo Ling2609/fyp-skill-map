@@ -1,4 +1,4 @@
-"""Limits on what one request may cost (27 Nov, deployment audit).
+"""Limits on what one request may cost.
 
 Two client-side numbers reached the server without a ceiling:
   - the AI Assistant accepted 40 messages of 4,000 characters and sent all of them to Groq (~160,000 characters a

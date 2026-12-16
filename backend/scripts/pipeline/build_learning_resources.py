@@ -1,5 +1,5 @@
 """Build data/learning_resources.json (the AI Assistant's checked learning links) from two inputs, so the list can be
-explained and rebuilt (13 Oct 2026, her question: "it comes out of nowhere"):
+explained and rebuilt ("it comes out of nowhere"):
 
 1. WHICH skills: the hard skills real ads ask for most. Counted from the job-skill evidence file
    docs/evidence/stage1_dryrun_evidence-v8.csv (213 live ads, every skill kept with a quote from its ad), or with
@@ -7,9 +7,9 @@ explained and rebuilt (13 Oct 2026, her question: "it comes out of nowhere"):
    docs/evidence/learning_resources_skill_counts.csv, with which skills have resources.
 2. WHICH resources: data/learning_resources_curated.csv, one row per resource (open it in Excel to add or change one;
    "checked_by_hand" = the date you opened a link the check script couldn't, because the site blocks robots).
-   Selection rule (references.md "Learning plan"): for each skill, the tool's own official documentation or tutorial,
-   plus at most one well-known free course or practice site; free first; no single videos or playlists (their
-   addresses change and can't be checked well).
+   Selection rule: for each skill, the tool's own official documentation or tutorial, plus at most one well-known
+   free course or practice site; free first; no single videos or playlists (their addresses change and can't be
+   checked well).
 
 The JSON keeps each link's last check result (ok, date, page title) when the address hasn't changed. After building,
 check the links:  python scripts/tools/check_learning_links.py
@@ -81,7 +81,7 @@ def main():
                 return e["skill"]
         return ""
 
-    # most ads first; ties by name, so the file is the same on every computer (13 Oct: ties came out in another order on hers)
+    # most ads first; ties by name, so the file is the same on every computer (ties came out in another order on hers)
     top = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP]
     COUNTS_OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(COUNTS_OUT, "w", newline="", encoding="utf-8") as f:

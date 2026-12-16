@@ -3,9 +3,9 @@ import { Modal } from '../pages/student/profileParts'
 import { Busy } from './Spinner'
 import { ErrorNotice } from './ui'
 
-// 25 Oct (her plan, option D; references.md "Invitations: declining and ending"): "No thanks" to an employer's
-// invitation, with an optional reason (one tap, or her own words). The employer sees "Declined" and the reason, or
-// "No reason given". She can still apply while the job is open. Used on the Dashboard and My Applications.
+// "No thanks" to an employer's invitation, with an optional reason (one tap, or her own words). The employer sees
+// "Declined" and the reason, or "No reason given". She can still apply while the job is open. Used on the
+// Dashboard and My Applications.
 const REASONS = [['not_looking', 'Not looking right now'], ['wrong_role', 'Not the right role for me'],
                  ['have_offer', 'Already have an offer'], ['other', 'Other']]
 const NOTE_MAX = 200

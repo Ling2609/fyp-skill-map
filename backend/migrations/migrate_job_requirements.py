@@ -1,5 +1,5 @@
 """
-Run once for the employer's requirement fields (19 Oct 2026). Safe to rerun.
+Run once for the employer's requirement fields. Safe to rerun.
 
 jobs.min_qualification, study_field, languages: what a SkillMap post asks for besides skills, chosen by the employer
 in Post a Job (minimum qualification on the Malaysian Qualifications Framework names or the employer's own words,

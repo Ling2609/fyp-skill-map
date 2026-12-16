@@ -1,15 +1,9 @@
 """
-Work experience and activities (21 Oct, references.md "What employers look for in graduates").
+Work experience ("work") and activities ("activity") on the profile.
 
-  - "work": internship, industrial placement, part-time job, freelance work
-  - "activity": club or society role, hackathon, competition, volunteering, organising an event
-
-Same flow as an award (8 Oct): the pop-up asks the AI for skills, the student keeps or removes the chips, then saves,
-so every saved skill was seen by her. Unlike an award, each suggested skill must come with the student's own words
-from the role or description, checked the way project skills are (verify_project_skills: the quote must be in her text
-and not a plan). A skill the AI can't point to in her words is dropped, so nothing is claimed for her.
-
-Routes sit under /profile like the other evidence: /profile/experiences, /profile/experiences/suggest.
+The AI suggests skills, the student keeps or removes them, then saves. Each suggested skill must quote the student's
+own words from the entry (verify_project_skills); a skill without such a quote is dropped.
+Routes: /profile/experiences, /profile/experiences/suggest.
 """
 from datetime import date
 
@@ -77,7 +71,7 @@ class ExperienceOut(BaseModel):
     mapped_skills: list[str]
     added_skills: list[str] | None = None
 
-    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
+    model_config = ConfigDict(from_attributes=True)   # Replaces class Config (Pydantic v3)
 
 
 def experience_prompt(kind: str, role: str, organisation: str, description: str) -> str:
@@ -119,7 +113,7 @@ def _check_full(data: ExperienceIn, user: User, db: Session, current: UserExperi
         raise HTTPException(status_code=400, detail="Select the month you finished, or tick 'I still do this'.")
     if data.end_month and data.end_month < data.start_month:
         raise HTTPException(status_code=400, detail="The end month cannot be before the start month.")
-    # 4 Dec (her form check): a month that hasn't come yet can't be in a record of what you did
+    # A month that hasn't come yet can't be in a record of what you did
     now = date.today().strftime("%Y-%m")
     if data.start_month > now:
         raise HTTPException(status_code=400, detail="From: select a month that has already started.")
@@ -155,7 +149,7 @@ def _apply(exp: UserExperience, data: ExperienceIn):
 def suggest_experience_skills(data: ExperienceSuggestIn, current_user: User = Depends(get_current_user)):
     """Skills for the pop-up (nothing is stored), each with the student's words that show it. Needs a sentence or so
     about what she did: a role alone is too thin."""
-    ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(current_user)   # Per-user AI limit
     _check(data)
     role, org, description = " ".join(data.role.split()), " ".join(data.organisation.split()), data.description.strip()
     if len(description) < MIN_DESCRIPTION:

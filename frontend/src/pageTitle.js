@@ -1,6 +1,6 @@
-// 4 Dec (audit, WCAG 2.4.2 Page Titled and 2.4.3 Focus Order): every page names itself in the browser tab, and after
-// moving to another page the keyboard and screen-reader focus starts at that page's heading, not on the link that
-// was just used. One watcher for the whole app, started in main.jsx with the router.
+// Every page names itself in the browser tab, and after moving to another page the keyboard and screen-reader focus
+// starts at that page's heading, not on the link that was just used. One watcher for the whole app, started in
+// main.jsx with the router.
 //  - Pages with a fixed name use the name the menu gives them (below). Pages about one thing (a job, an applicant)
 //    use their own heading, so the tab says which job it is; the title follows the heading once its data loads.
 //  - Focus moves only after a page change, never on the first load, and only when focus is not already inside the

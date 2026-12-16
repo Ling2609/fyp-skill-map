@@ -1,4 +1,4 @@
-"""Fixes from the two 14 Oct audits: the first decision date is kept when it moves, "where you stand" compares recent
+"""Fixes from the two code audits: the first decision date is kept when it moves, "where you stand" compares recent
 counts only, the on-time record needs 3 judged jobs, the accepted privacy notice version is stored, deleting an
 account can be retried after a partial failure, and chats expire after 18 months without use."""
 import re

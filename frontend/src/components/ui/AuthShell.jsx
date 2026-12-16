@@ -2,13 +2,11 @@ import Logo from './Logo'
 import { AuthIntro } from './AuthIntro'
 
 // ── AuthShell: the frame the three entry screens share ───────────────────────
-// 19 Nov (her approved mock review/auth-intro.html): left, the SkillMap story on one still map stage (AuthIntro);
-// right, the card. A soft divider between them; typing in the card leans the split toward it. Sits on the page's own
-// colour wash (index.css --grad-page), like every other screen.
-// intro: { story: 's' | 'e', headline, lede } — the employer story on Register when "Employer" is picked; lede = one line
-// shown under the headline on a phone, where the story is hidden.
-// formFirst: on a phone, the card comes before the story (Sign in: returning people never wait; Register shows the
-// story first, so new people see what SkillMap does).
+// Left, the SkillMap story on one still map stage (AuthIntro); right, the card. A soft divider between them; typing in
+// the card leans the split toward it. Sits on the page's own colour wash (index.css --grad-page), like every other
+// screen. intro: { story: 's' | 'e', headline, lede } — the employer story on Register when "Employer" is picked; lede =
+// one line shown under the headline on a phone, where the story is hidden. formFirst: on a phone, the card comes before
+// the story (Sign in: returning people never wait; Register shows the story first, so new people see what SkillMap does).
 export function AuthShell({ title, sub, steps, step = 0, wide = false, intro, formFirst = false, children }) {
   const brand = (
     <>

@@ -1,5 +1,5 @@
 """
-Run once for invitation replies (25 Oct 2026). Safe to rerun.
+Run once for invitation replies. Safe to rerun.
 
 job_invitations.decline_reason, job_invitations.decline_note: when a student says "No thanks" to an employer's
 invitation, the optional reason the employer sees (app/services/invitations.py). The API refuses to start until

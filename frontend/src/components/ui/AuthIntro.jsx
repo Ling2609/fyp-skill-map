@@ -3,13 +3,11 @@ import { STAGE_HTML } from './authStage'
 import './authStage.css'
 import Logo from './Logo'
 
-// ── The SkillMap intro on the entry screens (19 Nov, her approved mock review/auth-intro.html) ─────────────────────
-// Apple's product pages keep one object still while the words change around it, one idea per beat: here the map
-// stage stays and SkillMap's own story plays on it. Sign-up research: the intro never blocks the form. It pauses
-// while you hover it or when you press the chapter you are on (1 Dec: no longer while typing, her request) (WCAG 2.2.2: moving content can be
-// stopped; her request: no separate pause button). Each chapter lasts as long as its animation plus a short read, and
-// the story loops. Reduced motion: nothing plays; the chapters still step through it.
-// [chapter label, title, sentence, stage beat, seconds]
+// ── The SkillMap intro on the entry screens ────────────────────────────────────────────────────────────────────────
+// Apple's product pages keep one object still while the words change around it, one idea per beat: here the map stage stays and SkillMap's
+// own story plays on it. Sign-up research: the intro never blocks the form. It pauses while you hover it or when you press the chapter you
+// are on (WCAG 2.2.2: moving content can be stopped). Each chapter lasts as long as its animation plus a short read, and the story loops.
+// Reduced motion: nothing plays; the chapters still step through it. [chapter label, title, sentence, stage beat, seconds]
 const STORIES = {
   s: [
     ['Your modules', 'Your modules already count.', 'Add your grades and projects. SkillMap reads the skills they prove.', 1, 2.4],
@@ -41,8 +39,8 @@ export function AuthIntro({ story = 's', headline, lede }) {
   const [shownStory, setShownStory] = useState(story)
   if (shownStory !== story) { setShownStory(story); setBeat(1) }
 
-  // the stage: drawn at 560×400, scaled to its box. 25 Nov (devices check): before the first paint, else a phone shows
-  // the 560px stage for a moment and the page scrolls sideways
+  // the stage: drawn at 560×400, scaled to its box. Before the first paint, else a phone shows the 560px stage for a
+  // moment and the page scrolls sideways
   useLayoutEffect(() => {
     const el = box.current
     if (!el) return
@@ -64,9 +62,8 @@ export function AuthIntro({ story = 's', headline, lede }) {
     return () => cancelAnimationFrame(id)
   }, [beat, list, story])
 
-  // 1 Dec (her review: the story stopped as soon as she clicked into the form): it keeps playing while you type; it
-  // still pauses on hover, on keyboard focus on the chapters, or on the current chapter (WCAG 2.2.2), and never
-  // moves with reduced motion
+  // It keeps playing while you type; it still pauses on hover, on keyboard focus on the chapters, or on the current
+  // chapter (WCAG 2.2.2), and never moves with reduced motion
 
   const next = () => setBeat(b => (b < list.length ? b + 1 : 1))
   const pick = (i) => {
@@ -77,12 +74,12 @@ export function AuthIntro({ story = 's', headline, lede }) {
   return (
     <div className="sm-lede">
       <h1 className="sm-h1">{headline}</h1>
-      {/* 30 Nov (her phone review: "only these words?"): on a phone Register hides the moving story, so one plain line
-          says what SkillMap does for this role (authStage.css shows it there only; the story says it elsewhere) */}
+      {/* On a phone Register hides the moving story, so one plain line says what SkillMap does for this role
+          (authStage.css shows it there only; the story says it elsewhere) */}
       {lede && <p className="sm-lede-p">{lede}</p>}
-      {/* 30 Nov (her idea): something small and alive in the gap. Graduate and employer meet on the map: dots walk from
-          the cap and from the briefcase toward SkillMap in the middle, as the Meet-on-the-map logo says. The same for
-          both roles; the side of the role picked is the solid one (you). Phone Register only; still when motion is reduced */}
+      {/* Something small and alive in the gap. Graduate and employer meet on the map: dots walk from the cap and from the briefcase
+          toward SkillMap in the middle, as the Meet-on-the-map logo says. The same for both roles; the side of the role picked is
+          the solid one (you). Phone Register only; still when motion is reduced */}
       {lede && (
         <div className="sm-route" aria-hidden="true">
           <span className={`sm-route-end grad ${story === 'e' ? '' : 'me'}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{CAP}</svg></span>
@@ -103,13 +100,13 @@ export function AuthIntro({ story = 's', headline, lede }) {
         onMouseEnter={() => setHeld(h => ({ ...h, hover: true }))} onMouseLeave={() => setHeld(h => ({ ...h, hover: false }))}>
         <div ref={stage} className="sm-stage" data-story={story} data-beat="0" dangerouslySetInnerHTML={{ __html: STAGE_HTML }} />
       </div>
-      {/* 1 Dec (W3C carousel pattern): keyboard focus on the chapters holds the story, like hovering it does */}
+      {/* Keyboard focus on the chapters holds the story, like hovering it does */}
       <ol className={`sm-chapters ${paused ? 'paused' : ''}`}
         onFocus={() => setHeld(h => ({ ...h, focus: true }))}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(h => ({ ...h, focus: false })) }}>
         {list.map((b, i) => {
           const n = i + 1, now = n === beat
-          // 25 Nov (Lighthouse, WCAG 2.5.3 Label in Name): the spoken name starts with the words on screen
+          // The spoken name starts with the words on screen
           const shown = b[0] + (now && paused && !still ? ' · paused' : '')
           return (
             <li key={b[0]} className={n < beat ? 'done' : now ? 'now' : ''} style={{ '--beat': `${b[4]}s` }}>

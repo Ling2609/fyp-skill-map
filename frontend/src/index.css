@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  /* 29 Nov: the employer/invitation violet as Tailwind colours too (bg-invite-soft was used but never generated, so the
-     "Viewed" pill on My Applications had no background) */
+  /* The employer/invitation violet as Tailwind colours too (bg-invite-soft was used but never generated, so the "Viewed"
+     pill on My Applications had no background) */
   --color-invite: #7444d1; --color-invite-soft: #f1ebfd; --color-invite-strong: #552b9e;
-  /* ── Ocean & Coral (17 Nov, DESIGN-SYSTEM.md §2): five roles, one meaning each ── */
+  /* ── Ocean & Coral: five roles, one meaning each ── */
   --color-canvas:      #f4f7fb;
   --color-card:        #ffffff;
   --color-band:        #f7faff;
@@ -91,8 +91,8 @@
 }
 
 @layer base {
-  /* 20 Nov (her review): no page-level gutter. It left an unpainted strip at both window edges, and every page now
-     fits and scrolls inside its own cards (those keep their own gutter below) */
+  /* No page-level gutter. It left an unpainted strip at both window edges, and every page now fits and scrolls
+     inside its own cards (those keep their own gutter below) */
   body {
     background-color: var(--color-canvas);
     background-image: var(--grad-page);
@@ -103,7 +103,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  /* every scroll area: 8px bar, thumb never shorter than 28px, space always reserved (her rules) */
+  /* every scroll area: 8px bar, thumb never shorter than 28px, space always reserved */
   .scroll-y { overflow-y: auto; scrollbar-gutter: stable; }
   .scroll-y::-webkit-scrollbar { width: 8px; }
   .scroll-y::-webkit-scrollbar-thumb { min-height: 28px; border-radius: 99px; background: #c3d3e6; border: 2px solid transparent; background-clip: padding-box; }
@@ -117,9 +117,9 @@
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
 }
-/* Drop-downs (8 Oct, her request): the browser's own arrow sat against the right border. Every <select> now draws
-   one arrow, 12px in from the right edge, with room before it so long text never runs under it. Written outside
-   Tailwind's layers on purpose: it wins over px-* classes, so all drop-downs in SkillMap look the same. */
+/* Drop-downs: the browser's own arrow sat against the right border. Every <select> now draws one arrow, 12px in
+   from the right edge, with room before it so long text never runs under it. Written outside Tailwind's layers on
+   purpose: it wins over px-* classes, so all drop-downs in SkillMap look the same. */
 select {
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2364748b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
@@ -130,10 +130,10 @@ select {
 }
 select:disabled { opacity: 0.6; cursor: not-allowed; }
 
-/* Scrollbars (19 Oct, her pick 1): one look everywhere, only the look changes (her rule stays: each card scrolls on
-   its own, the page doesn't). Thin, rounded, light grey, darker on hover, no arrow buttons. Chrome/Edge use the
-   ::-webkit-scrollbar rules; Firefox, which has none, uses the standard properties. Space is kept for the bar in every
-   scrolling card (scrollbar-gutter), so numbers on the right never sit under it (her 9 Oct rule). */
+/* Scrollbars: one look everywhere, only the look changes (stays: each card scrolls on its own, the page doesn't). Thin,
+   rounded, light grey, darker on hover, no arrow buttons. Chrome/Edge use the :-webkit-scrollbar rules; Firefox, which
+   has none, uses the standard properties. Space is kept for the bar in every scrolling card (scrollbar-gutter), so
+   numbers on the right never sit under it. */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; border: 2px solid transparent; background-clip: padding-box; }
@@ -226,11 +226,11 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
 }
 
-/* ── Dashboard tiles (17 Nov, DESIGN-SYSTEM.md §5-6) ──────────────────────────────────────────────────────────
+/* ── Dashboard tiles ──────────────────────────────────────────────────────────────────────────────────────────
    Laptop and tablet: exactly one screen; the two rows share the height and each chart takes what is left.
    Phones: one column, the page scrolls, the tab bar sits at the bottom. All motion is off under reduced motion. */
 @custom-variant dash-short (@media (min-width: 768px) and (max-height: 820px));
-/* 20 Nov (her window is ~1440x735): one more step for laptops this short */
+/* One more step for laptops this short */
 @custom-variant dash-tight (@media (min-width: 768px) and (max-height: 760px));
 @media (min-width: 768px) and (min-height: 680px) {
   .dash-fit { height: calc(100dvh - var(--bar-h)); }
@@ -310,7 +310,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .dash-tile .font-display.text-\[92px\] { font-size: 60px; }
 }
 
-/* Job Matches cards (17 Nov): tone + soft shadow, rise in one after another, lift with a light round the edge */
+/* Job Matches cards: tone + soft shadow, rise in one after another, lift with a light round the edge */
 .jm-card { box-shadow: 0 1px 2px rgb(20 30 60 / 4%), 0 10px 26px -20px rgb(20 30 60 / 26%);
   animation: dash-fan .4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--k, 0) * 45ms);
   transition: transform .15s ease-out, box-shadow .15s ease-out; }
@@ -328,7 +328,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 @keyframes dash-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { }
 
-/* ── Bento dashboard (18 Nov, review/dashboard-bento.html) ─────────────────────────────────────────────────────
+/* ── Bento dashboard ───────────────────────────────────────────────────────────────────────────────────────────
    Laptop (≥1024): six cards of different sizes in one screen. Tablet: two columns. Phone: one column, AI last;
    My Applications second when there is something in it, else just before the AI card. */
 .dash-bento { display: grid; gap: 14px; grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -338,8 +338,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
                                            "goal goal goal goal goal goal jobs jobs jobs side side side"; grid-template-rows: auto minmax(0, 1fr); }
 .a-goal { grid-area: goal; } .a-apps { grid-area: apps; } .a-grow { grid-area: grow; } .a-jobs { grid-area: jobs; }
 .dash-side { grid-area: side; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
-/* 20 Nov (her review on a ~1440x735 window): the application list never sets the top row's height (the goal card
-   does); it fills what is left and scrolls inside, so more applications can't push the lower cards off the screen */
+/* The application list never sets the top row's height (the goal card does); it fills what is left and scrolls
+   inside, so more applications can't push the lower cards off the screen */
 @media (min-width: 1024px) {   /* the skill chips fill what the AI card leaves and scroll inside, so the AI card is never pushed off the screen */
   .dash-side .a-want { flex: 0 1 auto; min-height: 0; } .dash-want-list { min-height: 0; overflow-y: auto; } }
 @media (max-width: 1023px) {
@@ -388,8 +388,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 /* very short laptops (720-760 tall) keep one ready question; narrow laptops drop the modes line */
 @media (min-width: 1024px) and (max-width: 1279px) { .a-ai > p { display: none; } }
 @media (min-width: 1024px) and (max-width: 1279px) and (max-height: 820px) { .a-want li { padding-block: 1px; } }
-/* 20 Nov (her review: blank in the AI card): the card takes the column's spare height and shows as many ready
-   questions as fit, whole (a column-wrap list: the ones that don't fit wrap into a hidden column), spread evenly */
+/* The card takes the column's spare height and shows as many ready questions as fit, whole (a column-wrap list: the
+   ones that don't fit wrap into a hidden column), spread evenly */
 @media (min-width: 1024px) {
   .dash-side .a-ai { flex: 1 1 0; min-height: 124px; }
   .dash-asks { flex: 1; min-height: 34px; display: flex; flex-direction: column; flex-wrap: wrap; justify-content: space-evenly;
@@ -397,7 +397,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .dash-asks > li { width: 100%; }
 }
 
-/* ── Page headers (19 Nov, her pick B: review/page-headers.html) ─────────────────────────────────────────────────
+/* ── Page headers ────────────────────────────────────────────────────────────────────────────────────────────────
    The Dashboard goal card's recipe on every page: glass, the map texture, soft blue/teal/coral glows, the page's
    menu icon in a blue tile. Unlayered, so it outranks the old utility classes the pages still pass to their heading */
 .page-glass { position: relative; isolation: isolate; overflow: visible; border-radius: 24px; border: 1px solid rgb(255 255 255 / 90%);
@@ -417,7 +417,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 /* the page's own heading, restyled in place: eyebrow in mono, a bolder display title, the one line in muted ink */
 .page-glass .uppercase.tracking-widest { font-family: var(--font-mono); font-weight: 500; letter-spacing: .09em; color: var(--color-accent); margin-bottom: 2px; }
 .page-glass h1 { font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.08; letter-spacing: -0.045em; color: var(--color-ink); }
-/* 20 Nov (her review on a ~1440x735 window: "feeling compressed"): on short screens the header gives height back */
+/* On short screens the header gives height back */
 @media (min-width: 640px) and (max-height: 820px) {
   .page-glass { margin-top: 12px; }
   .page-glass-ic { top: 18px; width: 44px; height: 44px; border-radius: 13px; }
@@ -428,9 +428,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .page-glass .head-stats > div { padding: 5px 13px; }
 }
 @media (max-width: 639px) {
-  /* 25 Nov (her phone mock review/phone-minimal.html): a phone header is the title and its one action. The icon tile,
-     the small heading above the title and the description line are hidden; facts written inline (an applicant
-     list's job and reply date) stay */
+  /* A phone header is the title and its one action. The icon tile, the small heading above the title and the
+     description line are hidden; facts written inline (an applicant list's job and reply date) stay */
   .page-glass-ic { display: none; }
   .page-glass-body { padding-left: 16px !important; }
   .page-glass p.uppercase.tracking-widest { display: none; }
@@ -439,7 +438,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .page-glass .phone-hide { display: none; }
 }
 
-/* ── Ocean palette for every screen (18 Nov preview shots/ocean-preview, built 19 Nov) ─────────────────────────────
+/* ── Ocean palette for every screen ────────────────────────────────────────────────────────────────────────────────
    Tailwind's own colour steps redefined as Ocean shades, so screens that still use blue-600 / slate-500 / emerald-700 …
    take the Dashboard palette. One meaning per hue: blue/sky/indigo/violet -> action blue · slate/gray -> ink and lines ·
    emerald/green/teal -> have teal · rose/red/orange/pink -> coral · amber/yellow -> partial gold. Unlayered :root, so
@@ -477,7 +476,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   --color-yellow-500:var(--color-amber-500); --color-yellow-600:var(--color-amber-600);
 }
 
-/* ── My Applications (19 Nov, mock review/page-headers.html) ───────────────────────────────────────────────────── */
+/* ── My Applications ───────────────────────────────────────────────────────────────────────────────────────────── */
 /* the header's counts: one white strip; the number on top, its label under it */
 .head-stats { display: flex; margin: 0; padding: 4px; border-radius: 16px; background: #fff; border: 1px solid rgb(20 30 60 / 8%);
   box-shadow: 0 1px 2px rgb(20 30 60 / 6%), 0 10px 24px -14px rgb(20 30 60 / 35%); }
@@ -486,7 +485,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .head-stats dd { margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 24px; letter-spacing: -0.04em; line-height: 1.1; color: var(--color-ink); }
 .head-stats dt { font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
 .head-stats .blue dd { color: var(--color-accent-strong); } .head-stats .good dd { color: var(--color-have-strong); } .head-stats .todo dd { color: var(--color-missing-strong); }
-/* 25 Nov: no nowrap any more. With the sidebar the line ran under the count strip at 1366 px; it wraps only when it must */
+/* No nowrap any more. With the sidebar the line ran under the count strip at 1366 px; it wraps only when it must */
 /* How it works: a filled pill by the title, a popover under it (centred where anchoring isn't supported) */
 .how-pill { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 10px; border-radius: 999px; border: 1px solid #c8d7f4;
   background: var(--color-accent-soft); color: var(--color-accent-strong); font-weight: 700; font-size: 13.5px; anchor-name: --how;
@@ -538,7 +537,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .confetti { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 60; }
 .confetti i { position: absolute; left: 0; top: 0; width: 7px; height: 10px; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .how-pill.fresh, .src-badge.live i { animation: none; } }
-/* employer My Jobs: what needs them, as a quiet second line under the applicant count (19 Nov) */
+/* employer My Jobs: what needs them, as a quiet second line under the applicant count */
 .to-review { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 12.5px; font-weight: 700; color: var(--color-missing-strong); white-space: nowrap; }
 .to-review i { width: 7px; height: 7px; border-radius: 50%; background: var(--color-missing); box-shadow: 0 0 0 3px var(--color-missing-soft); }
 /* a header's one main action (My Jobs: Post a job), solid with the 3px press */
@@ -546,29 +545,28 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .head-cta:hover { background: #2a5fd0; } .head-cta:active { transform: translateY(3px); box-shadow: 0 0 0 var(--color-accent-strong); }
 .head-cta svg { width: 16px; height: 16px; }
 
-/* one page width for every screen (19 Nov, her review: pages were 40-1400 while the Dashboard and Job Matches are
-   124-1316): a page with the glass header is centred at 1192px of content (1256 minus its 32px sides), the same
-   edges as the top bar */
+/* one page width for every screen (pages were 40-1400 while the Dashboard and Job Matches are 124-1316): a page
+   with the glass header is centred at 1192px of content (1256 minus its 32px sides), the same edges as the top bar */
 #main > :has(> .page-glass) { width: 100%; max-width: 1256px; margin-inline: auto; }
 
-/* ── Job Detail (19 Nov, approved mock review/job-detail.html) ───────────────────────────────────────────────── */
+/* ── Job Detail ──────────────────────────────────────────────────────────────────────────────────────────────── */
 .jd-ic { font-family: var(--font-display); font-weight: 800; font-size: 17px; letter-spacing: -0.02em; }
 .jd-head .jd-eb { margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; color: var(--color-accent); }
 .jd-head h1 { margin: 2px 0 4px; }
-/* 1 Dec: one part per line (company · location, then salary · posted); side by side they wrapped and left a "·" at a
-   line end */
+/* One part per line (company · location, then salary · posted); side by side they wrapped and left a "·" at a line
+   end */
 .jd-meta { display: flex; flex-direction: column; gap: 2px; margin: 0; color: var(--color-muted); font-size: 14px; }
-/* 1 Dec: parts of a line joined by "·" that never leave a dot at a line end or start: each part draws its dot before
-   itself and the row is shifted 15px left inside a clipping box, so the dot of a part that starts a line is cut off */
+/* Parts of a line joined by "·" that never leave a dot at a line end or start: each part draws its dot before itself
+   and the row is shifted 15px left inside a clipping box, so the dot of a part that starts a line is cut off */
 .jd-parts { display: block; overflow: clip; }   /* clip, not hidden: a box that hides can still be scrolled sideways (by focus), which would show the clipped dots */
 .jd-parts-in { display: flex; flex-wrap: wrap; margin-left: -15px; }
 .jd-parts-in > span { white-space: nowrap; }
 .jd-parts-in > span::before { content: "·"; display: inline-block; width: 15px; text-align: center; }
 .jd-reply b { color: var(--color-ink); font-weight: 600; }
-.jd-cal { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }   /* 1 Dec: "Reply by" as a part of the salary line */
+.jd-cal { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }   /* "Reply by" as a part of the salary line */
 .jd-reply .info-tip { vertical-align: -2px; }
-/* 1 Dec: who posted it: the "approved" seal after the company name (a button: hover, tap or focus explains it) and the
-   company website, when given */
+/* Who posted it: the "approved" seal after the company name (a button: hover, tap or focus explains it) and the company
+   website, when given */
 .jd-seal { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin: -3px 0 -3px 3px;
   vertical-align: -5px; border: 0; padding: 0; border-radius: 999px; background: none; color: var(--color-have); cursor: help; }
 .jd-seal:hover { color: var(--color-have-strong); }
@@ -587,7 +585,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-dots { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-width: 260px; }
 .jd-dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--color-have); }
 .jd-dots i.m { background: #fff; border: 2px dashed var(--color-missing); }
-/* 3 Dec (her review, phones): many skills -> one bar in place of rows of dots; company and location on one line */
+/* Many skills -> one bar in place of rows of dots; company and location on one line */
 .jd-bar { display: flex; gap: 3px; width: 200px; max-width: 100%; height: 12px; margin-top: 8px; }
 .jd-bar i { min-width: 6px; border-radius: 6px; background: var(--color-have); }
 .jd-bar i.m { background: #fff; border: 2px dashed var(--color-missing); }
@@ -610,14 +608,13 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-key u { width: 16px; height: 3px; border-radius: 2px; background: var(--color-have); } .jd-key u.m { background: var(--color-missing); }
 .jd-tbody { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 0 20px 16px; scrollbar-gutter: stable; }
 .jd-points { margin: 0; padding: 0; list-style: none; font-size: 14px; }
-/* 4 Dec (her review: the small grey section heading looked weaker than the bold sub-heading under it): a section is
-   bold ink 15px with a line above; a sub-section is one step down (14px semibold); points stay regular */
+/* A section is bold ink 15px with a line above; a sub-section is one step down (14px semibold); points stay regular */
 .jd-points .jd-h { margin: 16px 0 6px; padding-top: 14px; border-top: 1px solid var(--color-line); font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--color-ink); }
 .jd-points .jd-h:first-child { margin-top: 2px; padding-top: 0; border-top: 0; }
 .jd-points .jd-sub { margin: 10px 0 2px; font-size: 14px; font-weight: 600; color: var(--color-ink-soft); }
 .jd-points .jd-pt { position: relative; padding: 4px 0 4px 16px; color: var(--color-ink-soft); line-height: 1.55; }
 .jd-points .jd-pt::before { content: ""; position: absolute; left: 2px; top: 13px; width: 5px; height: 5px; border-radius: 50%; background: #a3bcec; }
-/* 26 Nov review: a soft tint + a thin line under it, so a skill word no longer reads as a spell-check mark */
+/* A soft tint + a thin line under it, so a skill word no longer reads as a spell-check mark */
 .jd-mark { background: var(--color-have-soft); color: inherit; font-weight: 700; border-bottom: 2px solid var(--color-have); border-radius: 3px 3px 0 0; padding: 0 2px; }
 .jd-mark.m { background: var(--color-missing-soft); border-bottom-color: var(--color-missing); }
 .jd-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
@@ -633,15 +630,15 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 }
 
 
-/* ── AI Assistant (19 Nov, approved mock review/student-pages.html) ─────────────────────────────────────────── */
+/* ── AI Assistant ───────────────────────────────────────────────────────────────────────────────────────────── */
 .chat-ib { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--color-line-strong); background: #fff; display: grid; place-items: center; color: var(--color-ink-soft); transition: background .15s; }
 .chat-ib:hover { background: var(--color-well); }
-/* the "thinking" dots (28 Nov audit): a small rise and fade, no bounce */
+/* the "thinking" dots: a small rise and fade, no bounce */
 .chat-typing { width: 6px; height: 6px; border-radius: 50%; background: var(--color-muted); display: inline-block;
   animation: chat-typing .9s cubic-bezier(.22, 1, .36, 1) infinite; }
 @keyframes chat-typing { 0%, 70%, 100% { transform: none; opacity: .45; } 35% { transform: translateY(-3px); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .chat-typing { animation: none; opacity: .7; } }
-/* 27 Nov: the chat dims behind the floating "Your chats" panel on a phone, so the panel is the focus */
+/* The chat dims behind the floating "Your chats" panel on a phone, so the panel is the focus */
 .chat-scrim { position: absolute; inset: 0; z-index: 15; border: 0; padding: 0; background: rgb(22 20 43 / 38%);
   backdrop-filter: blur(1px); cursor: pointer; animation: scrim-in .18s ease-out; }
 @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
@@ -658,10 +655,10 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .chat-send:disabled { opacity: .4; cursor: not-allowed; }
 @media (max-width: 767px) { .chat-keys { display: none; } }
 
-/* Job Detail: the ad's requirements and the application's steps on one line (19 Nov) */
+/* Job Detail: the ad's requirements and the application's steps on one line */
 .jd-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgb(20 30 60 / 7%); }
 .jd-strip > div { margin: 0 !important; padding: 0 !important; border: 0 !important; }
-/* 1 Dec: what the ad asks for, at the top of the job description tile, above the ad's text */
+/* What the ad asks for, at the top of the job description tile, above the ad's text */
 .jd-req { margin: 2px 0 14px; padding: 10px 14px; border-radius: 12px; background: #f4f8ff; border: 1px solid #e3ecfb; }
 .jd-req-h { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--color-ink-soft); }
 .jd-req dl { margin: 0; display: grid; gap: 4px; }
@@ -669,10 +666,10 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-req dt { color: var(--color-muted); }
 .jd-req dd { margin: 0; color: var(--color-ink); overflow-wrap: anywhere; }
 @media (max-width: 420px) { .jd-req dl > div { grid-template-columns: 1fr; gap: 0; } .jd-req dl { gap: 8px; } }
-/* 1 Dec: a requirement pill is one line from 640px (the whole value is in its hover text); phones wrap it in full */
+/* A requirement pill is one line from 640px (the whole value is in its hover text); phones wrap it in full */
 .ad-pill { display: inline-block; max-width: 100%; }
 @media (min-width: 640px) { .ad-pill { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; } }
-/* 1 Dec: a live job has nothing for this row (no requirements read, no SkillMap steps): no divider over an empty row */
+/* A live job has nothing for this row (no requirements read, no SkillMap steps): no divider over an empty row */
 .jd-strip:not(:has(> :not(.jd-chips:empty))) { display: none; }
 .jd-progress { margin-left: auto; }
 .app-steps-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--color-muted); }
@@ -684,7 +681,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .app-steps-line .bar.on { background: var(--color-accent); }
 @media (max-width: 767px) { .jd-progress { margin-left: 0; } }
 
-/* ── Phones (19 Nov, her review) ───────────────────────────────────────────────────────────────────────────── */
+/* ── Phones ────────────────────────────────────────────────────────────────────────────────────────────────── */
 /* Job Detail: one tile at a time behind a two-way switch; laptops keep both side by side */
 .jd-switch { display: none; }
 @media (max-width: 1023px) {
@@ -702,20 +699,20 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .chat-modes { width: 100%; }
   .chat-modes > button { flex: 1; min-width: 0; justify-content: center; white-space: nowrap; font-size: 13px; height: 36px; padding: 0 6px; }
   .chat-modes > button svg { display: none; }
-  .chat-shell { flex-direction: column; margin-top: 10px; margin-bottom: 8px; }   /* 26 Nov: no guessed min-height; it fills the page, which now fits between the phone bars */
+  .chat-shell { flex-direction: column; margin-top: 10px; margin-bottom: 8px; }   /* No guessed min-height; it fills the page, which now fits between the phone bars */
   .chat-rail { width: auto; flex-direction: row; justify-content: flex-start; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--color-line); }
   .chat-starters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -12px; padding-inline: 12px; }
   .chat-starters::-webkit-scrollbar { display: none; }
   .chat-starters > button { flex: none; white-space: nowrap; }
 }
 
-/* ── Employer pages (20 Nov, approved mock review/employer-pages.html) ─────────────────────────────────────── */
+/* ── Employer pages ────────────────────────────────────────────────────────────────────────────────────────── */
 .emp-tile { border-radius: 20px !important; border-color: rgb(20 30 60 / 5%) !important; box-shadow: var(--shadow-card); }
 .emp-tile.emp-needs { border-color: #f6d3c6 !important; }
 .emp-tile h2 { font-family: var(--font-mono) !important; font-size: 11.5px !important; font-weight: 500 !important; letter-spacing: .09em; text-transform: uppercase; color: var(--color-ink-soft) !important; }
 .emp-tile.emp-needs h2 { color: var(--color-missing-strong) !important; }
 
-/* Post a Job (20 Nov, approved mock) */
+/* Post a Job */
 .post-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .post-steps li { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: var(--color-muted); }
 .post-steps li b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; border: 2px solid var(--color-line-strong); background: #fff; }
@@ -752,12 +749,12 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 [data-fade="top"] { -webkit-mask-image: linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 62%) calc(var(--fade) / 3), #000 var(--fade)); mask-image: linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 62%) calc(var(--fade) / 3), #000 var(--fade)); }
 [data-fade="both"] { -webkit-mask-image: linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 62%) calc(var(--fade) / 3), #000 var(--fade), #000 calc(100% - var(--fade)), rgb(0 0 0 / 62%) calc(100% - var(--fade) / 3), rgb(0 0 0 / 22%)); mask-image: linear-gradient(rgb(0 0 0 / 22%), rgb(0 0 0 / 62%) calc(var(--fade) / 3), #000 var(--fade), #000 calc(100% - var(--fade)), rgb(0 0 0 / 62%) calc(100% - var(--fade) / 3), rgb(0 0 0 / 22%)); }
 
-/* ── Admin dashboard (20 Nov, approved mock review/admin-account-pages.html) ───────────────────────────────── */
-/* 20 Nov (her review): the dashboard fills the screen; the cards stretch to the same bottom line and spread their rows */
+/* ── Admin dashboard ───────────────────────────────────────────────────────────────────────────────────────── */
+/* The dashboard fills the screen; the cards stretch to the same bottom line and spread their rows */
 .adm-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 14px; }
 .adm-grid > p, .adm-grid > [aria-busy] { grid-column: 1 / -1; }
-/* 20 Nov (her review on a ~1440x735 window: the profiles card was cut off under the needs card): needs on the left at
-   full height (its list scrolls inside when long); the gaps and the profiles share the right column */
+/* Needs on the left at full height (its list scrolls inside when long); the gaps and the profiles share the right
+   column */
 .adm-needs { grid-column: 1; grid-row: 1 / 3; display: flex; flex-direction: column; }
 .adm-needs > div:last-child { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .adm-needs > div:last-child > ul { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; }
@@ -780,7 +777,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-gaps ul { justify-content: space-evenly !important; }
 @media (max-width: 1023px) { .adm-grid { grid-template-columns: 1fr; } .adm-grid > * { grid-column: 1 !important; grid-row: auto !important; } .adm-prof-body { grid-template-columns: 1fr; } }
 
-/* Account settings: one card, sections share the height by their number of rows (20 Nov) */
+/* Account settings: one card, sections share the height by their number of rows */
 .acct-card { display: flex; flex-direction: column; }
 .acct-card > p[role="status"] { margin-top: 12px; }
 .acct-sec { display: flex; flex-direction: column; }
@@ -792,16 +789,16 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .acct-danger:active { transform: translateY(3px); box-shadow: none; }
 @media (min-width: 1024px) and (max-height: 820px) { .acct-row { padding-top: 7px !important; padding-bottom: 7px !important; } .acct-sec > h2 { padding-top: 10px !important; } }
 
-/* Users (20 Nov): initials avatar (square for companies) and a role chip */
+/* Users: initials avatar (square for companies) and a role chip */
 .usr-ava { width: 32px; height: 32px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--color-accent-soft); color: var(--color-accent-strong); font-weight: 800; font-size: 11.5px; }
 .usr-ava.co { border-radius: 9px; background: var(--color-well); color: var(--color-ink-soft); }
 .usr-role { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--color-line-strong); background: #fff; color: var(--color-ink-soft); white-space: nowrap; }
 .usr-role svg { width: 14px; height: 14px; }
 .usr-role.student { border-color: #c8d7f4; background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .usr-role.admin { border-color: #b5e3dd; background: var(--color-have-soft); color: var(--color-have-strong); }
-/* 26 Nov (her review: the white Employer chip looked unset): violet, the colour SkillMap already uses for employers' invitations */
+/* Violet, the colour SkillMap already uses for employers' invitations */
 .usr-role.employer { border-color: #d6c6f6; background: var(--color-invite-soft); color: var(--color-invite-strong); }
-/* admin dashboard parts, as the mock (20 Nov) */
+/* admin dashboard parts, as the mock */
 .adm-th { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 16px 20px 8px; }
 .adm-tt { display: flex; align-items: center; gap: 9px; margin: 0; font-family: var(--font-mono); font-size: 11.5px !important; font-weight: 500 !important; letter-spacing: .09em; text-transform: uppercase; color: var(--color-ink-soft) !important; }
 .adm-tt i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--color-accent-soft); color: var(--color-accent); }
@@ -825,8 +822,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-needs .adm-progress { margin-top: 6px; margin-bottom: 4px; }
 .adm-prof .adm-prof-body { align-content: space-evenly !important; }
 .adm-prof li { padding: 4px 0; }
-/* 20 Nov (her review: too spread out): rows are bigger and sit in an evenly balanced block; text, bars and the ring
-   grow with the screen height instead of the gaps between them */
+/* Rows are bigger and sit in an evenly balanced block; text, bars and the ring grow with the screen height instead
+   of the gaps between them */
 .adm-gaps ul { justify-content: space-around !important; gap: 0 !important; }
 .adm-gaps li { grid-template-columns: minmax(0, 9.5rem) 1fr 4.2rem !important; font-size: clamp(14px, 1.75vh, 16px) !important; }
 .adm-gaps li .h-2\.5, .adm-prof li .h-2\.5 { height: clamp(10px, 1.6vh, 16px); }
@@ -845,14 +842,14 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-prof li > span:last-child { grid-column: 2; grid-row: 1; }
 .adm-prof li > div { grid-column: 1 / -1; grid-row: 2; }
 
-/* Academics (20 Nov): coloured action buttons, the list scope as a blue notice */
+/* Academics: coloured action buttons, the list scope as a blue notice */
 .acad-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid; font-weight: 700; font-size: 13px; transition: background .15s; }
 .acad-btn.edit { background: var(--color-accent-soft); border-color: #a3bcec; color: var(--color-accent-strong); } .acad-btn.edit:hover { background: #d6e2f8; }
 .acad-btn.warn { background: #fff4d6; border-color: #f2c75c; color: #7d5600; } .acad-btn.warn:hover { background: #fde9b0; }
 .acad-btn.red { background: #c0362c; border-color: #c0362c; color: #fff; box-shadow: 0 3px 0 #8f2219; }
 .acad-scope { margin: 0 0 12px; padding: 8px 12px; border-radius: 10px; background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 13px; width: max-content; max-width: 100%; }
 
-/* Academics · Intakes panel (20 Nov) */
+/* Academics · Intakes panel */
 .intake-facts { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 10px 28px; margin: 0; }
 .intake-facts dt { font-size: 12px; font-weight: 600; color: var(--color-muted); }
 .intake-facts dd { margin: 2px 0 0; font-weight: 600; color: var(--color-ink); }
@@ -871,13 +868,13 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .intake-names li.specialised::before { background: #13998c; } .intake-names li.elective::before { background: #e0a21a; }
 @media (max-width: 900px) { .intake-names { grid-template-columns: 1fr; } }
 
-/* employer checks for the career office (20 Nov) */
+/* employer checks for the career office */
 .co-checks { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 5px; }
 .co-check { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600; background: var(--color-well); color: var(--color-ink-soft); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .co-check.link { background: var(--color-accent-soft); color: var(--color-accent-strong); text-decoration: none; } .co-check.link:hover { text-decoration: underline; }
 .co-check.ok { background: var(--color-have-soft); color: var(--color-have-strong); }
 .co-check.warn { background: var(--color-partial-soft); color: var(--color-partial-strong); }
-/* 26 Nov (her review): one line, two chips; the email check is a mark on the website chip, the SSM chip has icon buttons */
+/* One line, two chips; the email check is a mark on the website chip, the SSM chip has icon buttons */
 .co-check.link { gap: 5px; }
 .co-mark { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font-size: 10px; line-height: 1; }
 .co-mark.ok { background: var(--color-have); color: #fff; } .co-mark.warn { background: var(--color-partial-strong); color: #fff; }
@@ -887,7 +884,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .co-ico svg { width: 13px; height: 13px; } .co-ico:hover { background: #fff; } .co-ico.done { color: var(--color-have-strong); }
 .co-ico:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 
-/* 20 Nov (her review): an invitation to apply stands out from the lists under it */
+/* An invitation to apply stands out from the lists under it */
 .invite-note { background: linear-gradient(100deg, var(--color-accent-soft), #fff 70%); border: 2px solid var(--color-accent);
   box-shadow: 0 14px 30px -20px rgb(37 87 196 / 60%); }
 .invite-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none;
@@ -896,20 +893,20 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .sort-btn { display: inline-flex; align-items: center; gap: 4px; margin: -4px -8px; padding: 4px 8px; border-radius: 8px; font: inherit; color: inherit; cursor: pointer; }
 .sort-btn:hover { background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .job-open { color: var(--color-ink); text-decoration: none; } .job-open:hover { color: var(--color-accent-strong); text-decoration: underline; text-underline-offset: 3px; }
-/* 20 Nov (her review): the student's preview strip is gold, apart from the employer's page under it */
+/* The student's preview strip is gold, apart from the employer's page under it */
 .preview-note { background: #fff6dc; border: 1px solid #f2c75c; box-shadow: 0 10px 24px -18px rgb(125 86 0 / 45%); }
 .preview-ic { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; flex: none; background: #e0a21a; color: #fff; }
 .preview-ic svg { width: 16px; height: 16px; }
-/* 3 Dec: "Did you apply on …?" slides in once so it is noticed (still under reduced motion, like every animation) */
+/* "Did you apply on …?" slides in once so it is noticed (still under reduced motion, like every animation) */
 .outside-ask { animation: outside-ask-in .35s ease-out both; }
 @keyframes outside-ask-in { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .outside-ask { animation: none; } }
 /* My Jobs row buttons: compact, so the Skills column keeps its room */
 .job-acts .head-cta, .job-acts .acad-btn { height: 32px !important; padding: 0 11px !important; font-size: 13px !important; }
-/* the Dashboard's step track: number and label on one line (20 Nov, so the goal card can set the row's height) */
+/* the Dashboard's step track: number and label on one line (so the goal card can set the row's height) */
 .pp-visible { background: #fff; border: 1px solid rgb(20 30 60 / 8%); border-radius: 16px; padding: 10px 16px; box-shadow: 0 8px 20px -14px rgb(20 30 60 / 35%); }
 @media (max-width: 767px) { .pp-visible { text-align: left; width: 100%; } .pp-visible > div { justify-content: flex-start !important; } }
-/* Dashboard, My Applications (20 Nov): the three counts of the My Applications header, then the newest update */
+/* Dashboard, My Applications: the three counts of the My Applications header, then the newest update */
 .dash-appstats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-line); border-radius: 14px; }
 .dash-appstats > div { display: flex; flex-direction: column-reverse; padding: 4px 12px; }
 .dash-appstats > div + div { border-left: 1px solid var(--color-line); }
@@ -920,7 +917,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   border-radius: 12px; background: var(--color-well); text-decoration: none; }
 .dash-latest:hover { background: var(--color-accent-soft); }
 
-/* ── App menu: sidebar (20 Nov, her pick for a wide, short laptop) ───────────────────────────────────────────────
+/* ── App menu: sidebar (for a wide, short laptop) ────────────────────────────────────────────────────────────────
    >= 1280px: floating card, icons + labels. 640-1279px: icon rail. < 640px: slim top bar + bottom tab bar.
    --bar-h is the height a page loses to a bar above it (only phones have one). */
 :root { --bar-h: 0px; --top-h: 0px; --sb-w: 232px; }
@@ -965,7 +962,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .sb.rail .sb-item { justify-content: center; padding: 0; height: 44px; }
   .sb.rail .sb-badge { position: absolute; top: 3px; right: 4px; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; }
   .sb.rail .sb-me { justify-content: center; padding: 4px; }
-  /* the bell lives at the page's top right on laptops and tablets (20 Nov, her review) */
+  /* the bell lives at the page's top right on laptops and tablets */
   .sb-bell { display: none; }
 }
 .sb-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
@@ -975,7 +972,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .sb-fold.edge { position: absolute; right: -21px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 1px solid var(--color-line);
   box-shadow: 0 2px 6px rgb(20 30 60 / 12%); color: var(--color-muted); z-index: 2; }
 .sb-fold.edge:hover { background: var(--color-well); color: var(--color-ink); }
-/* folded: a count becomes a dot in the icon's corner (her 12 Oct rule; the count stays in the label and tooltip) */
+/* folded: a count becomes a dot in the icon's corner (the count stays in the label and tooltip) */
 .sb.rail .sb-nav .sb-badge { top: 7px; right: 9px; min-width: 0; width: 9px; height: 9px; padding: 0; font-size: 0; background: var(--color-missing); box-shadow: 0 0 0 2px #fff; }
 .sb.rail .sb-top .sb-brand { padding-bottom: 0; }
 @media (max-width: 639px) { .sb-fold { display: none; } }
@@ -990,9 +987,9 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (max-width: 639px) { .page-bell { display: none; } }
 /* phones: slim top bar + bottom tab bar */
 @media (max-width: 639px) {
-  /* 25 Nov (her phone review: AI Assistant's header slid under the top bar): --bar-h is BOTH bars on a phone, the
-     top bar (4rem) and the bottom tab bar (6rem, .app-main's padding-bottom), so a full-height page fits between
-     them. Before, pages were 6rem too tall: the page itself scrolled and a list's last rows hid under the tab bar */
+  /* --bar-h is BOTH bars on a phone, the top bar (4rem) and the bottom tab bar (6rem.app-main's padding-bottom), so a
+     full-height page fits between them. Before, pages were 6rem too tall: the page itself scrolled and a list's last
+     rows hid under the tab bar */
   :root { --top-h: 4rem; --bar-h: calc(var(--top-h) + 6rem); }
   .app-main { padding-left: 0; padding-top: 4rem; padding-bottom: 6rem; }
   .sb { left: 8px; right: 8px; top: 6px; bottom: auto; width: auto; height: 52px; flex-direction: row; align-items: center; padding: 0 6px 0 12px; gap: 8px;
@@ -1002,7 +999,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
     border-radius: 22px; border: 1px solid var(--color-line); background: var(--color-card); box-shadow: 0 -8px 30px -18px rgb(20 30 60 / 45%); overflow: visible; }
   .sb-nav .sb-item { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; height: auto; min-height: 54px; padding: 6px 2px; border-radius: 16px; font-size: 10px; line-height: 1.15; }
   .sb-nav .sb-label { white-space: normal; text-align: center; overflow: visible; }
-  /* 25 Nov (her phone mock): one word per tab; the full name stays for screen readers; My Plans moves to the account menu */
+  /* One word per tab; the full name stays for screen readers; My Plans moves to the account menu */
   .sb-nav .sb-item:has(.sb-short) .sb-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sb-nav .sb-short { display: block; font-size: 11px; font-weight: 600; white-space: nowrap; }
   .sb-nav .sb-phone-menu { display: none; }
@@ -1013,43 +1010,41 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .sb-me { padding: 4px; }
   .sb-menu { left: auto; right: 0; bottom: auto; top: calc(100% + 8px); }
 }
-/* Dashboard fit strip (20 Nov) */
+/* Dashboard fit strip */
 .fit-strip { display: flex; gap: 3px; height: 14px; }
 .fit-seg { flex-basis: 0; min-width: 10px; border-radius: 5px; transition: transform .15s, filter .15s; }
 .fit-seg:hover { transform: translateY(-2px); filter: brightness(.95); }
 .fit-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 8px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--color-muted); }
 .fit-key li { display: inline-flex; align-items: center; gap: 5px; } .fit-key li.hi { color: var(--color-have-strong); font-weight: 600; }
 .fit-key i { width: 9px; height: 9px; border-radius: 3px; } .fit-key b { color: var(--color-ink); font-weight: 800; }
-/* Profile & privacy: one card, sections in two balanced columns (20 Nov) */
+/* Profile & privacy: one card, sections in two balanced columns */
 .pp-card { background: #fff; border: 1px solid rgb(20 30 60 / 8%); border-radius: 20px; padding: 6px 26px 10px;
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); column-gap: 48px; box-shadow: 0 1px 2px rgb(20 30 60 / 5%); }
 .pp-col { min-width: 0; }
 @media (min-width: 900px) { .pp-col + .pp-col { border-left: 1px solid var(--color-line); padding-left: 48px; margin-left: -24px; } }
 .pp-sec { padding: 16px 0 14px; }
 .pp-sec + .pp-sec { border-top: 1px solid var(--color-line); }
-/* 3 Dec (her review: "Close behind" read as one more row and was easy to miss): a section break of its own, with room above,
-   a line across and the heading in the same size as "The N that fit best" */
+/* A section break of its own, with room above, a line across and the heading in the same size as "The N that fit best" */
 .dash-behind { margin-top: 14px; padding: 12px 0 4px; font-size: 13px; font-weight: 700; color: var(--color-ink-soft); border-top: 1.5px dashed var(--color-line-strong) !important; }
 .dash-behind + li { border-top: 0 !important; }
 .dash-gaps { justify-content: space-evenly; }
 .dash-joblist { padding-right: 12px !important; margin-right: -6px !important; }
-/* 5 Dec (her review: rows crowded at the top, blank under them): when the card has room, the rows share it (each up to
-   68px, text centred in its row); when it has none they keep their own height and the list scrolls as before */
+/* When the card has room, the rows share it (each up to 68px, text centred in its row); when it has none they keep
+   their own height and the list scrolls as before */
 .dash-joblist { display: flex !important; flex-direction: column; }
 .dash-joblist > li { flex: 1 0 auto; max-height: 68px; display: flex; flex-direction: column; justify-content: center; }
 .dash-joblist > li.dash-behind { flex: none; max-height: none; justify-content: flex-start; }
-/* 20 Nov (her review: one word per line at a mid width): a header's text keeps at least 20rem; the counts wrap
-   under it instead of squeezing it */
+/* A header's text keeps at least 20rem; the counts wrap under it instead of squeezing it */
 .page-glass .flex-wrap > .flex-1.min-w-0 { flex-basis: 20rem; }
-/* Job Detail (20 Nov): the promise in one line (items wrap, never a box); the invitation as the accent note */
+/* Job Detail: the promise in one line (items wrap, never a box); the invitation as the accent note */
 
-/* 20 Nov (her review): a tile with an open menu (the goal picker) sits above its neighbours */
+/* A tile with an open menu (the goal picker) sits above its neighbours */
 .dash-tile:has([aria-expanded="true"]) { z-index: 30; }
 /* AI card: the modes line stays one line */
 .a-ai > p:first-of-type { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .head-stats dt small { display: block; font-size: 11px; font-weight: 500; color: var(--color-muted); white-space: nowrap; }
-/* admin dashboard (20 Nov, her review: big gaps in Needs your action): needs at its own height, the profiles under it
-   take the rest; the skill gaps fill the right column */
+/* admin dashboard (big gaps in Needs your action): needs at its own height, the profiles under it take the rest; the
+   skill gaps fill the right column */
 .adm-grid { grid-template-rows: auto minmax(0, 1fr) !important; }
 .adm-needs { grid-row: 1 !important; }
 .adm-needs > div:last-child > ul { flex: none !important; justify-content: flex-start !important; }
@@ -1077,7 +1072,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .jd-chip b { color: var(--color-ink); }
 .jd-chip.invite { background: var(--color-accent-soft); border-color: #c8d7f4; color: var(--color-accent-strong); }
 .jd-chip.invite b { color: var(--color-accent-strong); }
-/* admin: needs + profiles on the left, gaps + recent on the right (20 Nov) */
+/* admin: needs + profiles on the left, gaps + recent on the right */
 .adm-grid { grid-template-rows: auto minmax(0, 1fr) !important; }
 .adm-gaps { grid-row: 1 !important; }
 .adm-recent { grid-column: 2; grid-row: 2; min-height: 0; overflow: hidden; }
@@ -1090,8 +1085,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-grid:not(:has(.adm-recent)) .adm-gaps { grid-row: 1 / 3 !important; }
 @media (max-width: 1023px) { .adm-recent { grid-column: 1 !important; grid-row: auto !important; } }
 .tab-track { padding: 4px; border-radius: 14px; background: #fff; border: 1px solid rgb(20 30 60 / 8%); box-shadow: 0 6px 18px -14px rgb(20 30 60 / 40%); }
-/* 20 Nov (her review: any number of rows): left = needs and profiles at their own height, then recent activity takes
-   whatever is left and scrolls; the skill gaps fill the right column. No card is stretched past its content. */
+/* Left = needs and profiles at their own height, then recent activity takes whatever is left and scrolls; the skill
+   gaps fill the right column. No card is stretched past its content. */
 /* needs grows to its content when there is room and scrolls inside when not; recent keeps at least ~2 rows */
 .adm-grid { grid-template-rows: minmax(150px, max-content) max-content minmax(110px, 1fr) !important; }
 .adm-needs { min-height: 0; }
@@ -1108,7 +1103,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-needs > div:last-child > :not(ul) { flex-shrink: 0; }
 .adm-prof-bars { height: auto !important; align-content: start !important; }
 .adm-prof ul.adm-prof-bars { gap: 12px !important; }
-/* whole rows only: rows that don't fit wrap into a second column that is clipped (20 Nov) */
+/* whole rows only: rows that don't fit wrap into a second column that is clipped */
 .fit-rows { display: flex !important; flex-direction: column; flex-wrap: wrap; align-content: flex-start; overflow: hidden !important; column-gap: 200px; min-height: 0; }
 .fit-rows > li { width: 100%; flex: none; }
 .adm-needs > div:last-child > ul.adm-emps { flex: none !important; min-height: 0; overflow: visible !important; }
@@ -1122,8 +1117,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .adm-prof-bars li > :nth-child(3) { grid-column: 2 !important; grid-row: 1 !important; }
   .adm-prof-bars li > :first-child { font-size: 12.5px; line-height: 1.25; }
 }
-/* 20 Nov (v3): left = needs (its own height) + profiles (the rest, bars centred); right = skill gaps (compact rows) +
-   recent activity (the rest, whole rows only) */
+/* Left = needs (its own height) + profiles (the rest, bars centred); right = skill gaps (compact rows) + recent
+   activity (the rest, whole rows only) */
 .adm-grid { grid-template-rows: max-content minmax(0, 1fr) !important; }
 .adm-needs { grid-column: 1 !important; grid-row: 1 !important; }
 .adm-prof { grid-column: 1 !important; grid-row: 2 !important; }
@@ -1141,7 +1136,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-col > :last-child { flex: 1 1 0; min-height: 0; }
 .adm-col > .adm-needs:last-child { flex: none; }
 @media (max-width: 1023px) { .adm-col > :last-child { flex: none; } }
-/* right column: the skill gaps take the space, recent activity is its 5 newest rows (her review: few rows are enough) */
+/* right column: the skill gaps take the space, recent activity is its 5 newest rows */
 .adm-col > .adm-gaps { flex: 1 1 0; min-height: 0; }
 .adm-col > .adm-recent:last-child { flex: none; }
 .adm-col > .adm-gaps > div:last-child { flex: 1 !important; display: flex; flex-direction: column; }
@@ -1161,11 +1156,11 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 @keyframes save-ping { 50% { box-shadow: 0 0 0 7px rgb(224 162 26 / 8%); } }
 .adm-clear { display: flex; align-items: center; gap: 14px; padding: 16px 20px; flex: none !important; }
 .adm-clear-ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--color-have-soft); color: var(--color-have-strong); font-weight: 800; font-size: 18px; }
-/* 20 Nov (her report: the Apply pop-up was cut off by the header): the header no longer clips; its map texture and
-   glows are rounded by themselves, so pop-ups opened from a header (Apply, How it works, tips) show whole */
+/* The header no longer clips; its map texture and glows are rounded by themselves, so pop-ups opened from a header
+   (Apply, How it works, tips) show whole */
 .page-glass::before, .page-glass::after { border-radius: inherit; }
 .page-glass:has([aria-expanded="true"], [role="dialog"]) { z-index: 30; }
-/* invitations: violet, the one colour nothing else uses (20 Nov, her review: "everything is already blue") */
+/* invitations: violet, the one colour nothing else uses */
 :root { --color-invite: #7444d1; --color-invite-soft: #f1ebfd; --color-invite-strong: #552b9e; }
 .invite-note { background: linear-gradient(100deg, var(--color-invite-soft), #fff 70%) !important; border-color: var(--color-invite) !important; box-shadow: 0 14px 30px -20px rgb(116 68 209 / 55%) !important; }
 .invite-ic { background: var(--color-invite) !important; }
@@ -1184,8 +1179,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .adm-col > .adm-prof:not(:last-child) ul.adm-prof-bars { flex: none; gap: 14px !important; }
 .inv-more { margin-top: -6px; font-size: 13px; font-weight: 600; color: var(--color-invite-strong); } .inv-more:hover { text-decoration: underline; }
 .sb-badge.inv { background: var(--color-invite); } .sb-item.on .sb-badge.inv { background: #fff; color: var(--color-invite-strong); }
-/* 20 Nov (v4): left = needs + profiles at their own height, recent activity takes the rest (whole rows only);
-   right = the skill gaps, full height, rows spread */
+/* Left = needs + profiles at their own height, recent activity takes the rest (whole rows only); right = the
+   skill gaps, full height, rows spread */
 .adm-col > .adm-prof { flex: none !important; }
 .adm-col > .adm-prof ul.adm-prof-bars { flex: none !important; gap: 14px !important; }
 .adm-col > .adm-prof .adm-prof-body { flex: none !important; }
@@ -1214,15 +1209,15 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .adm-col > .adm-prof .adm-prof-bars li > :nth-child(3) { grid-column: 2 !important; grid-row: 1 !important; }
   .adm-col > .adm-prof .adm-prof-bars li > :first-child { font-size: 12.5px; line-height: 1.25; }
 }
-/* AI card (20 Nov): questions together at the top, a question box at the foot */
+/* AI card: questions together at the top, a question box at the foot */
 
 /* the counts' labels stay on one line in a narrow card */
 .dash-appstats > div { padding: 4px 10px !important; min-width: 0; } .dash-appstats dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
 
 .fit-seg { min-width: 24px; }
 .dash-appstats > div { padding: 4px 8px !important; } .dash-appstats dt { font-size: 11px; }
-/* 20 Nov (her call): without a goal, three cards: choosing on the left over two rows, job matches and the skills
-   employers want on the right (My Applications and the AI Assistant only show once there is a goal) */
+/* Without a goal, three cards: choosing on the left over two rows, job matches and the skills employers want on
+   the right (My Applications and the AI Assistant only show once there is a goal) */
 @media (min-width: 1024px) {
   .dash-bento.no-goal { grid-template-areas: "goal goal goal goal goal goal goal jobs jobs jobs jobs jobs"
                                              "goal goal goal goal goal goal goal side side side side side" !important; grid-template-rows: minmax(0, 1fr) auto !important; }
@@ -1235,7 +1230,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .dash-invite .invite-ic { width: 32px; height: 32px; border-radius: 10px; }
 .dash-invite-go { height: 32px; padding: 0 14px; border-radius: 10px; display: inline-flex; align-items: center; font-weight: 700; font-size: 13px; color: #fff; background: var(--color-invite); white-space: nowrap; }
 .adm-plan { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-line); flex: none; }
-/* Workshop planner (20 Nov): set-up | proposal; the proposal scrolls inside its card */
+/* Workshop planner: set-up | proposal; the proposal scrolls inside its card */
 .ws-grid { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 14px; }
 .ws-set { display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; min-height: 0; overflow-y: auto; }
 .ws-f { border: 0; margin: 10px 0 0; padding: 0; min-width: 0; }
@@ -1270,20 +1265,20 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 @media (max-width: 899px) { .ws-grid { grid-template-columns: 1fr; overflow-y: auto; } .ws-set, .ws-doc { overflow: visible; } .ws-body { overflow: visible; } }
 .ws-chips button span { opacity: 1; font-weight: 500; }
 .ws-set > button { flex: none; margin-top: 14px; }
-/* 7 Dec (X12): the Draft button's strip sticks to the panel's foot while the choices scroll above it */
+/* The Draft button's strip sticks to the panel's foot while the choices scroll above it */
 .ws-act { position: sticky; bottom: -14px; z-index: 1; flex: none; margin: auto -18px -14px; padding: 10px 18px 14px;
   background: #fff; border-top: 1px solid var(--color-line); border-radius: 0 0 16px 16px; }
 .ws-set { gap: 0; padding: 14px 18px; } .ws-f { margin-top: 8px; } .ws-chips { gap: 5px; } .ws-chips button { padding: 4px 11px; }
 .ws-set .ws-text.border { min-height: 54px; }
 @media (max-width: 899px) { .ws-grid { grid-auto-rows: max-content; align-content: start; } .ws-doc { min-height: 320px; } }
-/* 20 Nov (her review): the AI card as before, the ready questions spread over the card, whole ones only */
+/* The AI card as before, the ready questions spread over the card, whole ones only */
 @media (min-width: 1024px) { .dash-asks { flex: 1 1 0 !important; min-height: 34px; justify-content: space-evenly !important; } }
-/* one line for every chip and label on the dashboards (her review: "keep things in one line") */
+/* one line for every chip and label on the dashboards ("keep things in one line") */
 .a-want li { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .dash-want-list li > b { flex: none; }
 .adm-gaps li.adm-gap-row { display: grid !important; grid-template-columns: 18px minmax(0, 9rem) minmax(0, 1fr) auto !important; grid-template-rows: auto !important; align-items: center; gap: 12px !important; }
 .adm-gaps li.adm-gap-row > * { grid-row: 1 !important; grid-column: auto !important; }
-/* planner: skills checklist and highlighted fill-ins (20 Nov) */
+/* planner: skills checklist and highlighted fill-ins */
 .ws-skills { margin: 0; padding: 0; list-none: none; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .ws-skills label { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 9px; cursor: pointer; font-size: 13.5px; color: var(--color-ink); }
 .ws-skills label:hover { background: var(--color-well); } .ws-skills label.on { background: var(--color-missing-soft); font-weight: 600; }
@@ -1320,8 +1315,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 /* Reading rhythm for learning plans and workshop proposals. */
 .learning-plan-reading { line-height: 1.5; }
 .learning-plan-reading > p { margin-block: 10px; line-height: 1.5; }
-/* 27 Nov (her review: on screen a plan read as one flat block, the title and the sections looking the same): the plan
-   title and its section labels now differ from each other and from the body. The printed PDF stays black and white. */
+/* The plan title and its section labels now differ from each other and from the body. The printed PDF stays black and
+   white. */
 .learning-plan-reading > .plan-title { margin: 2px 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--color-line);
   font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; color: var(--color-accent-strong); }
 .learning-plan-reading > .plan-title:first-child { margin-top: 0; }
@@ -1356,16 +1351,16 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .learning-plan-reading.is-plan .plan-table.step-table tbody tr:nth-child(even) { background: var(--color-canvas); }
 /* the finish row is a normal row (the label moves into the action cell — see normaliseFinishRow) */
 
-/* The plan's step table on a laptop (27 Nov, her review: it read like a spreadsheet): a small labelled head, the step
-   number on a rail, the action as the widest column, time right-aligned and quiet, and a tick outline before "done
-   when" so the column reads as the thing to check off. */
+/* The plan's step table on a laptop (it read like a spreadsheet): a small labelled head, the step number on a rail,
+   the action as the widest column, time right-aligned and quiet, and a tick outline before "done when" so the column
+   reads as the thing to check off. */
 .learning-plan-reading.is-plan .plan-table.step-table table { table-layout: auto; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th { font-size: 11px; font-weight: 600; letter-spacing: .01em;
   color: var(--color-ink-soft); padding-top: 8px; padding-bottom: 8px; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(1) { text-align: center; white-space: nowrap; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(3) { text-align: right; white-space: nowrap; }
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(4) { width: 34%; }
-/* 29 Nov (her review): the action is the widest column and the steps read at body size on a laptop */
+/* The action is the widest column and the steps read at body size on a laptop */
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(2) { width: 52%; }
 /* the time column shrinks to its text ("1 week (5 h)"), so the spare width goes to the action, not to a gap */
 .learning-plan-reading.is-plan .plan-table.step-table thead th:nth-child(3) { width: 1%; }
@@ -1381,7 +1376,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
 .learning-plan-reading.is-plan .plan-table.step-table tbody tr:last-child td:nth-child(4)::before { border-color: var(--color-have); }
 .learning-plan-reading.is-plan .plan-table.step-table tbody tr:last-child td { padding-top: 11px; padding-bottom: 11px; }
 
-/* 27 Nov (her review: on a phone the plan read like "elderly mode" — everything too big): one step down everywhere. */
+/* One step down everywhere. */
 @media (max-width: 639px) {
   .learning-plan-reading > .plan-title { font-size: 16px; }
   .learning-plan-reading > p { font-size: 13.5px; line-height: 1.55; }
@@ -1391,8 +1386,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .learning-plan-reading pre { font-size: 12.5px; }
 }
 
-/* 27 Nov (her phone screenshot: a bit of sideways scroll and white edges at the end of a table): inside a plan, no
-   table scrolls on a phone. Everything wraps inside its own cell, and the wrapper stops being a scroll container. */
+/* Inside a plan, no table scrolls on a phone. Everything wraps inside its own cell, and the wrapper stops being a
+   scroll container. */
 @media (max-width: 639px) {
   .learning-plan-reading .plan-table { overflow: visible !important; }
   .learning-plan-reading .plan-table table { width: 100%; table-layout: fixed; }
@@ -1400,7 +1395,7 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
     overflow-wrap: anywhere; }
 }
 
-/* Other tables in a plan (her resources table: name + address + what it covers) keep a normal table shape — they only
+/* Other tables in a plan (e.g. a resources table: name + address + what it covers) keep a normal table shape — they only
    need to stop long addresses pushing the row wide. */
 .learning-plan-reading .plan-table:not(.step-table) td,
 .learning-plan-reading .plan-table:not(.step-table) th { overflow-wrap: anywhere; }
@@ -1413,9 +1408,9 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .learning-plan-reading .plan-table:not(.step-table) td { padding: 6px 8px; }
 }
 
-/* The plan's step table on a phone (27 Nov, her review: it scrolled sideways and read like a spreadsheet; then the
-   cards were uneven). Each step is a card: the number in the margin, the action on its own line, then the time as a
-   small chip followed by what "done" looks like. */
+/* The plan's step table on a phone (it scrolled sideways and read like a spreadsheet; then the cards were uneven).
+   Each step is a card: the number in the margin, the action on its own line, then the time as a small chip followed
+   by what "done" looks like. */
 @media (max-width: 639px) {
   .learning-plan-reading.is-plan .step-table thead { display: none; }
   .learning-plan-reading.is-plan .step-table tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px;
@@ -1434,8 +1429,8 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
   .learning-plan-reading.is-plan .step-table tbody td:nth-child(4) { flex: 1 1 auto; font-size: 11.5px; color: var(--color-muted); }
   .learning-plan-reading.is-plan .step-table tbody td:nth-child(4)::before { content: "✓"; margin-right: 4px;
     color: var(--color-have); font-weight: 700; border: 0; width: auto; height: auto; display: inline; }
-  /* 28 Nov (her review): the finish row is styled exactly like the others — the words "Add it to SkillMap" move into
-     the action cell (normaliseFinishRow), so no tinted card and no second emphasis system remain. */
+  /* The finish row is styled exactly like the others — the words "Add it to SkillMap" move into the action cell
+     (normaliseFinishRow), so no tinted card and no second emphasis system remain. */
   .learning-plan-reading.is-plan .step-table tbody tr:last-child { padding: 10px 12px 11px 46px; }
   /* the laptop rule draws a hairline on every cell; here the card's own border does that job */
   .learning-plan-reading.is-plan .plan-table.step-table tbody td { border-top: 0; }
@@ -1448,15 +1443,15 @@ select:disabled { opacity: 0.6; cursor: not-allowed; }
     color: var(--color-accent-strong); }
 }
 
-/* The plan's gap as one slim bar (27 Nov, her second review: the footprints and flag read as childish): teal for the
-   skills already on the profile, a pale track for the rest, a coral tick where this plan's skill sits. */
+/* The plan's gap as one slim bar (the footprints and flag read as childish): teal for the skills
+   already on the profile, a pale track for the rest, a coral tick where this plan's skill sits. */
 .plan-trail { margin-bottom: 14px; padding: 12px 14px; border: 1px solid var(--color-line); border-radius: 12px;
   background: var(--color-canvas); }
 .plan-trail-copy { margin: 0 0 9px; font-size: 13px; line-height: 1.45; color: var(--color-ink-soft); }
 .plan-trail-copy b { color: var(--color-ink); }
 .plan-bar { position: relative; height: 8px; border-radius: 999px; }
 .plan-bar-track { position: absolute; inset: 0; border-radius: 999px; background: var(--color-line); }
-/* 28 Nov (her request): the filled part shades through the "have" family, matching the bar in the PDF */
+/* The filled part shades through the "have" family, matching the bar in the PDF */
 .plan-bar-fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px;
   background: linear-gradient(90deg, #43c9b8, #0b6f66); }
 .plan-bar-marker { position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 2px;
@@ -1648,7 +1643,7 @@ dialog, [role="dialog"], [role="alertdialog"], .app-modal-body { scrollbar-gutte
 .jd-coverage-track { display: flex; gap: 3px; height: 26px; border-radius: 8px; overflow: hidden; background: #f1f4f8; }
 .jd-coverage-track > span { flex-basis: 0; min-width: 0; }
 .jd-coverage-matched { background: #159681; }
-.jd-coverage-missing { background: #f5a17d; }   /* 26 Nov review: solid, stripes read as loading */
+.jd-coverage-missing { background: #f5a17d; }   /* Solid, stripes read as loading */
 .jd-coverage-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px; font-size: 12px; color: var(--color-muted); }
 .jd-coverage-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .jd-coverage-legend i { width: 9px; height: 9px; border-radius: 3px; }
@@ -1700,7 +1695,7 @@ dialog, [role="dialog"], [role="alertdialog"], .app-modal-body { scrollbar-gutte
  .skill-ledger-evidence { margin-left: 0; }
 }
 
-/* 29 Nov (her phone audit: every skill took two lines): one line on a narrow card too; Evidence shows as its chevron */
+/* One line on a narrow card too; Evidence shows as its chevron */
 @container (max-width: 359px) { .skill-ledger-actions { gap: 2px; } .skill-ledger-actions .ledger-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .skill-ledger-actions .skill-ledger-expand { min-width: 36px; } }
 
 @media (min-width: 1024px) { .skill-ledger-section h3 { position: sticky; top: 0; z-index: 1; } }
@@ -1708,7 +1703,7 @@ dialog, [role="dialog"], [role="alertdialog"], .app-modal-body { scrollbar-gutte
 /* List explains evidence; Chart summarises coverage and reveals only the selected skills. */
 .skillgap-section-intro, .skillgap-info-section > header { margin-bottom: 12px; }
 .skillgap-section-intro h3, .skillgap-info-section h3 { display: flex; align-items: center; gap: 7px; margin: 0; color: var(--color-ink); font-size: 14px; font-weight: 700; }
-.skillgap-section-intro h3 > span, .skillgap-info-section h3 > span { border-radius: 6px; padding: 1px 6px; background: #f0f3f9; color: var(--color-ink-soft);   /* 26 Nov: #63718b was 4.42:1 on #f0f3f9 (axe) */ font-size: 11px; font-weight: 600; }
+.skillgap-section-intro h3 > span, .skillgap-info-section h3 > span { border-radius: 6px; padding: 1px 6px; background: #f0f3f9; color: var(--color-ink-soft);   /* #63718b was 4.42:1 on #f0f3f9 (axe) */ font-size: 11px; font-weight: 600; }
 .skillgap-section-intro p, .skillgap-info-section header p { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--color-muted); }
 .skillgap-info-section { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--color-line); }
 .skillgap-token-list { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 7px; }
@@ -1839,8 +1834,8 @@ button.skillgap-token { cursor: pointer; }
  .emp-balanced-grid:has([aria-labelledby="tips-h"]) [aria-labelledby="fit-h"] { grid-row: 4; }
  .emp-balanced-grid:has([aria-labelledby="tips-h"]) [aria-labelledby="activity-h"] { grid-row: 5; }
 }
-/* Saved documents (22 Nov, her review: one look for Workshops and My Plans, as the employer dashboard's cards):
-   a card with a mono heading, rows of title / meta / chips, one Open button and the shared menu */
+/* Saved documents (one look for Workshops and My Plans, as the employer dashboard's cards): a card with a mono
+   heading, rows of title / meta / chips, one Open button and the shared menu */
 .doc-card { overflow: visible; }
 .doc-list { margin: 0; padding: 0; list-style: none; }
 .doc-list > li { border-top: 1px solid var(--color-line); }
@@ -1857,8 +1852,8 @@ button.skillgap-token { cursor: pointer; }
 /* phones: the toggle is two arrows, so each needs a thumb-sized hit area */
 @media (max-width: 639px) { .doc-sort button { height: 32px; padding: 0 8px; font-size: 12px; } }
 .doc-sort button[aria-pressed="true"] { background: #fff; color: var(--color-accent-strong); box-shadow: 0 1px 2px rgb(20 30 60 / 12%); }
-/* 27 Nov (phone pass, her review): the card head is one row — title, count and the sort button centred together —
-   instead of the button dropping to a line of its own. */
+/* The card head is one row — title, count and the sort button centred together — instead of the button dropping to
+   a line of its own. */
 @media (max-width: 639px) {
   .doc-card .adm-th { flex-wrap: nowrap; align-items: center; gap: 8px; padding: 14px 14px 10px; }
   .doc-card .adm-tt { min-width: 0; }
@@ -1866,14 +1861,14 @@ button.skillgap-token { cursor: pointer; }
   .doc-card .doc-sort-btn { flex: none; margin-left: auto; }
 }
 
-/* A thin bar under the card head while the next page of plans loads (27 Nov, instead of the list blinking away). */
+/* A thin bar under the card head while the next page of plans loads (instead of the list blinking away). */
 .doc-progress { position: relative; height: 2px; overflow: hidden; background: var(--color-accent-soft); flex: none; }
 .doc-progress::after { content: ""; position: absolute; top: 0; bottom: 0; width: 38%; border-radius: 2px;
   background: var(--color-accent); animation: doc-progress 1.1s ease-in-out infinite; }
 @keyframes doc-progress { 0% { left: -38%; } 100% { left: 100%; } }
 @media (prefers-reduced-motion: reduce) { .doc-progress::after { animation: none; left: 0; width: 100%; opacity: .5; } }
 
-/* One sort button (27 Nov, her review: two options side by side said too much): a double arrow and the current order. */
+/* One sort button (two options side by side said too much): a double arrow and the current order. */
 .doc-sort-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 11px; border-radius: 999px;
   background: var(--color-well); color: var(--color-ink-soft); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
 .doc-sort-btn:hover { background: var(--color-accent-soft); color: var(--color-accent-strong); }
@@ -1882,8 +1877,8 @@ button.skillgap-token { cursor: pointer; }
 .doc-sort-btn:disabled { opacity: .55; }
 @media (max-width: 639px) { .doc-sort-btn { height: 34px; font-size: 12px; } }
 
-/* 27 Nov (phone pass, her review): the row keeps "View plan" and the ⋯ menu on the right instead of dropping to a
-   second line; the title shrinks and wraps instead. */
+/* The row keeps "View plan" and the ⋯ menu on the right instead of dropping to a second line; the title shrinks
+   and wraps instead. */
 @media (max-width: 639px) {
   .doc-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 14px; align-items: start; }
   .doc-acts { gap: 4px; }
@@ -1891,9 +1886,9 @@ button.skillgap-token { cursor: pointer; }
 }
 /* employer status counts: zero in a darker grey (axe contrast) */
 
-/* 22 Nov (her review: "still much spacing in the cards"): two real columns, as the admin dashboard. Each card is as
-   tall as its content; only the last card of each column (Graduates who fit, Recent activity) takes what is left and
-   shows the whole rows that fit. No row is shared across columns, so no gap opens under a short card. */
+/* Two real columns, as the admin dashboard. Each card is as tall as its content; only the last card of each column
+   (Graduates who fit, Recent activity) takes what is left and shows the whole rows that fit. No row is shared across
+   columns, so no gap opens under a short card. */
 @media (min-width: 1024px) {
   .emp-balanced-grid { grid-template-rows: minmax(0, 1fr) !important; align-items: stretch; }
   .emp-balanced-column { display: flex !important; flex-direction: column; gap: 16px; min-height: 0; min-width: 0; }
@@ -1909,7 +1904,7 @@ button.skillgap-token { cursor: pointer; }
 @media (min-width: 1024px) {
   .emp-balanced-column > .emp-tile:last-child .emp-preview-list { flex: 1 1 0 !important; min-height: 0 !important; }
 }
-/* planner editor bar (22 Nov): status left, one main action, the rest in the menu */
+/* planner editor bar: status left, one main action, the rest in the menu */
 .ws-edbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-bottom: 1px solid var(--color-line); flex: none; }
 .ws-state { display: inline-flex; align-items: center; gap: 7px; margin: 0; font-size: 13px; font-weight: 600; color: var(--color-muted); }
 .ws-state-ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 800; flex: none; }
@@ -1920,15 +1915,15 @@ button.skillgap-token { cursor: pointer; }
 .ws-state.error { color: #b42318; } .ws-state.error .ws-state-ic { background: #fde8e6; }
 .ws-state.off .ws-state-ic { background: var(--color-well); }
 .ws-link { margin-left: 4px; font-size: 13px; font-weight: 700; color: var(--color-accent-strong); text-decoration: underline; text-underline-offset: 3px; }
-/* 22 Nov (her review): the useful cards show more; Recent activity is the 5 newest at its own height, so Your open
-   jobs takes the right column's spare height */
+/* The useful cards show more; Recent activity is the 5 newest at its own height, so Your open jobs takes the right
+   column's spare height */
 @media (min-width: 1024px) {
   .emp-balanced-column > [aria-labelledby="activity-h"]:last-child { flex: none !important; }
   .emp-balanced-column > [aria-labelledby="activity-h"]:last-child .emp-preview-list { flex: none !important; }
   .emp-balanced-column > [aria-labelledby="jobs-h"] { flex: 1 1 0 !important; min-height: 120px !important; }
   .emp-balanced-column > [aria-labelledby="jobs-h"] .emp-preview-list { flex: 1 1 0 !important; min-height: 0 !important; }
 }
-/* tips under a complete list (22 Nov): they take the card's spare height; tips that don't fit whole are hidden */
+/* tips under a complete list: they take the card's spare height; tips that don't fit whole are hidden */
 @media (min-width: 1024px) {
   .emp-preview-list:has(.emp-more) { display: flex; flex-direction: column; }
   .emp-preview-list:has(.emp-more) > ul.emp-preview-rows:not(.emp-preview-measure) { flex: none; }
@@ -1941,12 +1936,12 @@ button.skillgap-token { cursor: pointer; }
 .emp-more-dot { width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--color-accent); flex: none; }
 @media (max-width: 1023px) { .emp-more-list { flex-wrap: nowrap; overflow: visible; } }
 @media (min-width: 1024px) { .emp-balanced-column > [aria-labelledby="tips-h"] { display: none !important; } }
-/* 22 Nov (her review: "not obvious"): the tips block in a soft blue tint with a lightbulb heading */
+/* The tips block in a soft blue tint with a lightbulb heading */
 .emp-more { background: #eef3fd !important; border-top: 1px solid #d9e4f8 !important; }
 .emp-more-h { display: flex; align-items: center; gap: 7px; color: var(--color-accent-strong) !important; font-weight: 600 !important; }
 .emp-more-h svg { width: 15px; height: 15px; flex: none; }
 .emp-more-list > li { color: var(--color-ink) !important; }
-/* phones (22 Nov): a review / graduate row wraps: name and details on the first line, match and button on the next */
+/* phones: a review / graduate row wraps: name and details on the first line, match and button on the next */
 @media (max-width: 639px) {
   .emp-row { flex-wrap: wrap; row-gap: 8px; }
   .emp-row > .flex-1 { flex: 1 1 calc(100% - 56px) !important; }
@@ -1960,15 +1955,15 @@ button.skillgap-token { cursor: pointer; }
 .adm-gap-skel { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; gap: 6px; }
 .adm-gap-skel .adm-gap-row { display: grid; grid-template-columns: 18px minmax(0, 9rem) minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 .emp-more[data-empty="1"] { visibility: hidden; }
-/* status on one line: the icon is centred on the text (22 Nov) */
+/* status on one line: the icon is centred on the text */
 .ws-state { line-height: 18px; }
 .ws-state .ws-state-ic { box-sizing: border-box; }
 .ws-state.pending .ws-state-ic, .ws-state.saving .ws-state-ic { border: 2px solid #cfd5e2 !important; border-top-color: var(--color-accent) !important; width: 14px; height: 14px; font-size: 0; }
 @media (prefers-reduced-motion: no-preference) { .ws-state.pending .ws-state-ic { animation: ws-spin .8s linear infinite; } }
 .ws-state.pending { color: var(--color-muted); }
-/* tips scroll inside when longer than the space (22 Nov) */
+/* tips scroll inside when longer than the space */
 .emp-more-list { flex-wrap: nowrap !important; overflow-y: auto !important; column-gap: 0 !important; }
-/* Profile & privacy (22 Nov, her review: messy): clearer separators and a bit more air between sections */
+/* Profile & privacy: clearer separators and a bit more air between sections */
 .pp-sec { padding: 18px 0 18px; }
 .pp-sec + .pp-sec { border-top: 1px solid #d3dae6; }
 @media (min-width: 900px) { .pp-col + .pp-col { border-left-color: #d3dae6 !important; } }
@@ -1976,7 +1971,7 @@ button.skillgap-token { cursor: pointer; }
 .emp-more[data-tight="1"] .emp-more-h { display: none; } .emp-more[data-tight="1"] { padding-top: 8px; padding-bottom: 6px; }
 .ws-setup-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 16px 0; padding: 8px 12px; border-radius: 10px;
   background: #fff4d6; border: 1px solid #f2c75c; color: #6b4a00; font-size: 13px; }
-/* employer dashboard charts (22 Nov, Recharts) */
+/* employer dashboard charts */
 
 .emp-chart { flex: 1 1 0; min-height: 120px; margin: 0; }
 .emp-chart-sm { height: 92px; flex: none; min-height: 0; }
@@ -1984,7 +1979,7 @@ button.skillgap-token { cursor: pointer; }
 .emp-chart-empty { margin: 0; font-size: 13px; color: var(--color-muted); }
 @media (max-width: 1023px) { }
 .emp-chart-top { flex: none; padding: 0 16px 8px 12px; } .emp-chart-top .emp-chart { height: 100%; min-height: 0; }
-/* 22 Nov (charts): the open jobs card at its own height (chart + rows); recent activity takes what is left */
+/* The open jobs card at its own height (chart + rows); recent activity takes what is left */
 @media (min-width: 1024px) {
   .emp-balanced-column > [aria-labelledby="jobs-h"] { flex: 0 1 auto !important; min-height: 0 !important; }
   .emp-balanced-column > [aria-labelledby="jobs-h"] .emp-preview-list { flex: none !important; }
@@ -1992,12 +1987,12 @@ button.skillgap-token { cursor: pointer; }
   .emp-balanced-column > [aria-labelledby="activity-h"]:last-child { flex: 1 1 0 !important; min-height: 150px !important; }
   .emp-balanced-column > [aria-labelledby="activity-h"]:last-child .emp-preview-list { flex: 1 1 0 !important; min-height: 0 !important; }
 }
-/* admin skill gaps chart (22 Nov, Recharts) */
+/* admin skill gaps chart */
 .gap-chart { flex: 1 1 0; min-height: 200px; }
 .gap-tip { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--color-line);
   box-shadow: 0 12px 24px -14px rgb(20 30 60 / 40%); font-size: 12.5px; color: var(--color-ink-soft); }
 .gap-tip b { color: var(--color-ink); font-size: 13.5px; } .gap-tip-hint { margin-top: 2px; color: var(--color-accent-strong); font-weight: 600; }
-/* 22 Nov (her review): the set-up note = one line under the bar, never two; the long half drops out first */
+/* The set-up note = one line under the bar, never two; the long half drops out first */
 .ws-setup-note { display: flex !important; flex-wrap: nowrap !important; align-items: center !important; gap: 8px !important; min-width: 0;
   margin: 10px 16px 0 !important; padding: 4px 6px 4px 12px !important; border-radius: 10px !important; font-size: 13px !important; font-weight: 600; flex: none; }
 .ws-setup-note > svg { width: 16px; height: 16px; flex: none; color: #b07d00; }
@@ -2009,7 +2004,7 @@ button.skillgap-token { cursor: pointer; }
 .ws-note-x { width: 28px; height: 28px; flex: none; border-radius: 8px; font-size: 18px; line-height: 1; color: #8a6a1a; }
 .ws-note-x:hover { background: rgb(224 162 26 / 15%); }
 @media (max-width: 1100px) { .ws-setup-more { display: none; } }
-/* 22 Nov (her review: redraft "just lags, then a sudden change"): progress while the AI writes, then a soft fade-in */
+/* Progress while the AI writes, then a soft fade-in */
 .ws-doc { position: relative; }
 .ws-spin { display: block; width: 28px; height: 28px; border-radius: 50%; border: 3px solid #d9e1f2; border-top-color: var(--color-accent); flex: none; }
 .ws-spin-sm { display: inline-block; width: 14px; height: 14px; border-width: 2px; border-color: #ead9a6; border-top-color: #6b4a00; }
@@ -2024,7 +2019,7 @@ button.skillgap-token { cursor: pointer; }
   @keyframes ws-fresh { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
 @media (max-width: 1023px) { .ws-redrafting { place-items: start center; padding-top: 110px; } }
-/* 22 Nov (her phone check): admin dashboard on phones and tablets = one column; nothing wider than the screen */
+/* Admin dashboard on phones and tablets = one column; nothing wider than the screen */
 @media (max-width: 1023px) {
   .adm-grid { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: none !important; grid-auto-rows: auto; }
   .adm-needs, .adm-prof, .adm-recent, .adm-gaps { grid-column: 1 !important; grid-row: auto !important; min-width: 0; }
@@ -2034,7 +2029,7 @@ button.skillgap-token { cursor: pointer; }
   .adm-prof-bars li > :nth-child(2) { grid-column: 1 / -1 !important; grid-row: 2 !important; }
   .adm-prof-bars li > :nth-child(3) { grid-column: 2 !important; grid-row: 1 !important; }
 }
-/* four header counts on narrow phones: 25 Nov (her phone review: two by two took ~160px) one row of four, smaller,
+/* four header counts on narrow phones: one row of four (two by two took ~160px), smaller,
    without the small line under each number (the dashboard's tiles below say it) */
 @media (max-width: 559px) {
   .page-glass .head-stats:has(> div:nth-child(4)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
@@ -2043,8 +2038,8 @@ button.skillgap-token { cursor: pointer; }
   .page-glass .head-stats:has(> div:nth-child(4)) dt { font-size: 11px; }
   .page-glass .head-stats:has(> div:nth-child(4)) dt small { display: none; }
 }
-/* 25 Nov (her phone review): an employer waiting for approval has one menu item, so no tab bar (a single stretched
-   "Home" tab) and no space kept for it */
+/* An employer waiting for approval has one menu item, so no tab bar (a single stretched "Home" tab) and no space
+   kept for it */
 @media (max-width: 639px) {
   .sb-nav:not(:has(> .sb-item:nth-child(2))) { display: none; }
   :root:has(.sb-nav:not(:has(> .sb-item:nth-child(2)))) { --bar-h: var(--top-h); }
@@ -2068,15 +2063,14 @@ button.skillgap-token { cursor: pointer; }
 }
 .gap-chart { position: relative; }
 @media (max-width: 639px) { .pp-card { padding-inline: 18px; } }
-/* 22 Nov (her check: popups never off screen): How it works stays inside the window */
+/* How it works stays inside the window */
 .how-pop { position-try-fallbacks: flip-block; max-height: calc(100dvh - 32px); overflow-y: auto; }
 @media (max-width: 639px) { .how-pop { left: 16px; right: auto; width: calc(100vw - 32px); } }
-/* 22 Nov (her request: no popup off screen, in any case): never wider or taller than the window; keepInView.js
-   moves any that would stick out back inside */
+/* Never wider or taller than the window; keepInView.js moves any that would stick out back inside */
 [popover], [role="menu"], [role="listbox"], [role="tooltip"] { max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
 [popover], [role="menu"], [role="listbox"] { overflow-y: auto; }
 
-/* 25 Nov (her phone mock review/phone-minimal.html): phones show one fact once. Hidden here, still on tablet and laptop */
+/* Phones show one fact once. Hidden here, still on tablet and laptop */
 .phone-only { display: none; }
 @media (max-width: 639px) {
   .phone-only { display: block; }
@@ -2087,7 +2081,7 @@ button.skillgap-token { cursor: pointer; }
   /* the ? sits at the title's right, not on a line of its own */
   .page-glass:has(.how-pill) h1 { padding-right: 44px; }
   .page-glass .how-pill { position: absolute; right: 16px; top: 18px; }
-  /* 3 Dec (her review: the ? sat off-centre in an oval): an icon-only round button, the icon in the middle */
+  /* An icon-only round button, the icon in the middle */
   .how-pill { width: 40px; height: 40px; padding: 0; gap: 0; justify-content: center; }
 }
 @media (max-width: 639px) {
@@ -2095,11 +2089,10 @@ button.skillgap-token { cursor: pointer; }
   .jd-progress > :first-child { display: none; }          /* the step track lives in My Applications; nudges stay */
 }
 
-/* 25 Nov (her phone review: "the table is the thing"): on phones the Applicants, Graduates-who-fit and Users tables
-   become one card per row. The markup stays a real table (screen readers keep the column names); only the layout
-   changes. Applicants/Graduates: tick box at the left; the person and the fit; then the date or skills and the status.
-   Users: the name and the ... menu; then role, joined and status. The title strip keeps only what acts (select all,
-   the bulk buttons, the Joined sort) */
+/* On phones the Applicants, Graduates-who-fit and Users tables become one card per row. The markup stays a real table
+   (screen readers keep the column names); only the layout changes. Applicants/Graduates: tick box at the left; the
+   person and the fit; then the date or skills and the status. Users: the name and the ... menu; then role, joined and
+   status. The title strip keeps only what acts (select all, the bulk buttons, the Joined sort) */
 @media (max-width: 639px) {
   .ph-strip, .ph-cards { min-width: 0 !important; table-layout: auto; }
   .ph-strip colgroup, .ph-cards colgroup { display: none; }
@@ -2127,16 +2120,16 @@ button.skillgap-token { cursor: pointer; }
 }
 @media (max-width: 639px) { .page-glass .head-stats { order: 3; } }   /* phones: the title and its action first, the counts under them */
 
-/* 25 Nov (her phone review): My Profile's top on a phone. The five tabs get smaller so they take 2 lines, not 3 (her
-   8 Oct rule stays: they wrap, never scroll sideways); Preview and Privacy show as icons so they share one line with
-   the progress tracker (their names stay for screen readers: aria-label) */
+/* My Profile's top on a phone. The five tabs get smaller so they take 2 lines, not 3 (they wrap, never scroll
+   sideways); Preview and Privacy show as icons so they share one line with the progress tracker (their names stay for
+   screen readers: aria-label) */
 @media (max-width: 639px) {
   .profile-tabs [role="tablist"] { gap: 2px; }
   .profile-tabs [role="tablist"] > button { height: 32px; padding: 0 10px; gap: 6px; font-size: 13px; }
   .ph-icon { width: 36px; padding: 0 !important; justify-content: center; }
   .ph-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-/* 26 Nov (her review): the key to the skill-gap change marks (pages/admin/GapsChart.jsx GapKey) */
+/* The key to the skill-gap change marks (pages/admin/GapsChart.jsx GapKey) */
 .gap-key { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
 .gap-key-head { font-weight: 600; margin-bottom: 2px; }
 /* the key sits in the dark ⓘ tip: lighter shades of the same colours, so they read on it (axe colour contrast) */
@@ -2146,8 +2139,8 @@ button.skillgap-token { cursor: pointer; }
 /* the card's older list rules (.adm-gaps ul / li, with !important) must not spread the key out */
 .adm-col .adm-gaps.emp-tile ul.gap-key, .adm-gaps ul.gap-key { flex: none; justify-content: flex-start !important; gap: 4px 14px !important; overflow: visible !important; padding: 0; }
 .adm-gaps .gap-key li { display: block; font-size: 12px !important; }
-/* 26 Nov (her phone review, AI Assistant): on a phone the two modes are icon buttons at the title's right (names stay
-   for screen readers and as tooltips), and the suggestion buttons are hidden, so the chat gets the room */
+/* On a phone the two modes are icon buttons at the title's right (names stay for screen readers and as tooltips), and
+   the suggestion buttons are hidden, so the chat gets the room */
 @media (max-width: 639px) {
   .chat-head { flex-wrap: nowrap; align-items: center; }
   .chat-head .chat-modes { width: auto; flex: none; margin-top: 0; }
@@ -2156,9 +2149,9 @@ button.skillgap-token { cursor: pointer; }
   .chat-mode-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .chat-starters { display: none !important; }
 }
-/* 26 Nov (her phone): while the on-screen keyboard is open (src/keyboardWatch.js sets data-keyboard) the bottom tab
-   bar hides and its space goes to the page, so it doesn't ride up on the keyboard and squeeze the chat. A text box
-   that only has focus (keyboard closed) keeps the tab bar */
+/* While the on-screen keyboard is open (src/keyboardWatch.js sets data-keyboard) the bottom tab bar hides and its
+   space goes to the page, so it doesn't ride up on the keyboard and squeeze the chat. A text box that only has focus
+   (keyboard closed) keeps the tab bar */
 @media (max-width: 639px) {
   :root[data-keyboard] .sb-nav { display: none; }
   :root[data-keyboard] { --bar-h: var(--top-h); }
@@ -2166,7 +2159,7 @@ button.skillgap-token { cursor: pointer; }
 }
 .gap-key-rays { display: inline-block; vertical-align: -1px; margin-right: 3px; }
 
-/* ── 29 Nov phone pass (her audit: "compressed", tabs messy and floating, small text, small buttons) ───────────────
+/* ── Phones ──────────────────────────────────────────────────────────────────────────────────────────────────────
    Reference: Material 3 / iOS. Page tabs and filter chips stay ONE row and scroll sideways (with an edge fade when there is
    more), instead of wrapping into two ragged rows; text is never under 12px on a phone; tap targets at least 36px tall. */
 @media (max-width: 639px) {
@@ -2188,7 +2181,7 @@ button.skillgap-token { cursor: pointer; }
   #main :is(button, [role="tab"], select):not(.sr-only):not([aria-hidden="true"]):not([role="switch"]):not([type="checkbox"]) { min-height: 36px; }
   #main a:is(.flex, .inline-flex) { min-height: 36px; }
 }
-/* 29 Nov: the employer charts' pop-up (DashboardCharts.jsx ChartTip): compact, so it fits beside the bar on a phone */
+/* The employer charts' pop-up (DashboardCharts.jsx ChartTip): compact, so it fits beside the bar on a phone */
 .emp-chart-tip { max-width: 190px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--color-line); box-shadow: 0 8px 20px -10px rgb(20 30 60 / 35%); font-size: 12px; line-height: 1.35; }
 .emp-chart-tip p { margin: 0 0 4px; font-weight: 700; color: var(--color-ink); overflow-wrap: anywhere; }
 .emp-chart-tip ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
@@ -2196,7 +2189,7 @@ button.skillgap-token { cursor: pointer; }
 .emp-chart-tip li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 .emp-chart-tip li b { margin-left: auto; padding-left: 12px; color: var(--color-ink); font-variant-numeric: tabular-nums; }
 
-/* 29 Nov phone pass: the rules above that set text under 12px, raised to 12px on a phone (badges and icons keep theirs) */
+/* The rules above that set text under 12px, raised to 12px on a phone (badges and icons keep theirs) */
 @media (max-width: 639px) {
   #main .how-pop .how-title,
   #main .app-meta .via,
@@ -2226,25 +2219,23 @@ button.skillgap-token { cursor: pointer; }
   #main .skillgap-info-section h3 > span,
   #main .page-glass .head-stats:has(> div:nth-child(4)) dt { font-size: 12px !important; }
 }
-/* 29 Nov phone pass: small "×" remove buttons get a finger-sized hit area */
+/* Small "×" remove buttons get a finger-sized hit area */
 @media (max-width: 639px) { #main button[aria-label^="Remove"] { min-width: 32px; min-height: 32px; } }
-/* 29 Nov phone pass, Applicants: the title strip says what its tick box does, and the status picker moves to its own line,
+/* Phones, Applicants: the title strip says what its tick box does, and the status picker moves to its own line,
    so the student's name gets the card's width instead of wrapping word by word */
 .ph-sel-all { display: none; }
 @media (max-width: 639px) {
   .ph-strip .ph-sel-all { display: inline; margin-left: 10px; font-size: 13px; font-weight: 600; color: var(--color-ink-soft); vertical-align: middle; }
   .ph-cards:not(.users) td:nth-child(5) { grid-column: 2 / -1; grid-row: 3; justify-self: start; }
 }
-/* 29 Nov (her review: "What to do" wrapped beside a wide empty gap): the time column may wrap. A plan's closing row
-   ("Add it to SkillMap") can put a sentence in it, and with no wrapping that one sentence widened the column for every
-   step. Short times ("1 week (5 h)") still sit on one line. */
+/* The time column may wrap. A plan's closing row ("Add it to SkillMap") can put a sentence in it, and with no wrapping
+   that one sentence widened the column for every step. Short times ("1 week (5 h)") still sit on one line. */
 @media (min-width: 640px) {
   .learning-plan-reading.is-plan .plan-table.step-table tbody td:nth-child(3),
   .learning-plan-reading.is-plan .step-table tbody td:nth-child(3) { white-space: normal; min-width: 7.5rem; }
 }
-/* 29 Nov (her review: the checklist, Preview and Privacy "floating in between" on a phone): one toolbar the same
-   width and look as the tab bar above it: the checklist takes the room, Preview and Privacy are icon buttons, thin
-   dividers between them */
+/* One toolbar the same width and look as the tab bar above it: the checklist takes the room, Preview and Privacy
+   are icon buttons, thin dividers between them */
 @media (max-width: 639px) {
   .prof-tools { flex-wrap: nowrap !important; gap: 0 !important; padding: 3px; border-radius: 14px; background: #fff;
     border: 1px solid rgb(20 30 60 / 8%); box-shadow: 0 6px 18px -14px rgb(20 30 60 / 40%); }
@@ -2255,7 +2246,7 @@ button.skillgap-token { cursor: pointer; }
   .prof-tools > a:last-child { color: var(--color-accent-strong); }
 }
 
-/* ── 29 Nov second phone pass: the dashboards (her review: "one long column, everything compressed") ─────────────
+/* ── The dashboards ("one long column, everything compressed") ───────────────────────────────────────────────────
    Student: the goal and what to learn for it read as one story (goal, then still-to-learn), then the jobs, then
    applications; lists stop scrolling inside small boxes (the page scrolls anyway), and the AI card offers 3 prompts.
    Admin: the 4 newest activities. Employer: 3 (EmployerDashboard.jsx), See all keeps the rest. */
@@ -2280,9 +2271,9 @@ button.skillgap-token { cursor: pointer; }
   #main button.info-tip::after { content: ""; position: absolute; inset: -12px; }
 }
 
-/* ── 29 Nov (her review, all views: "search bar and filters floating on the background"): every filter bar is the same
-   white toolbar as the page tabs (.tab-track): search and chips inside one bar, unselected chips borderless, the
-   selected one solid blue, the search box a soft grey well. Users, My Jobs, Applicants, My Applications. */
+/* ── Every filter bar is the same white
+   toolbar as the page tabs (.tab-track): search and chips inside one bar, unselected chips borderless, the selected one
+   solid blue, the search box a soft grey well. Users, My Jobs, Applicants, My Applications. */
 .filter-bar { background: #fff; border: 1px solid rgb(20 30 60 / 8%); border-radius: 14px; padding: 4px; box-shadow: 0 6px 18px -14px rgb(20 30 60 / 40%); gap: 4px !important; }
 .filter-bar:is([role="tablist"], [role="group"]) { display: inline-flex; width: fit-content; max-width: 100%; }
 .filter-bar [role="group"], .filter-bar [role="tablist"] { gap: 4px !important; }
@@ -2297,11 +2288,10 @@ button.skillgap-token { cursor: pointer; }
   .filter-bar > [role="group"], .filter-bar > [role="tablist"] { width: 100%; }
 }
 
-/* ── 29 Nov (her review: "tab separation not clear, looks like one line"; "section titles floating") ─────────────────
-   1. Every tab and filter chip shows its count in a small pill, the same as the profile tabs, so each reads as its own
-      item ("In progress (1)" no longer runs into "Offer 1").
+/* 1. Every tab and filter chip shows its count in a small pill, the same as the profile tabs, so each reads as its own
+   item ("In progress (1)" no longer runs into "Offer 1").
    2. My Applications: each section is ONE card, its title bar on top and the applications as rows under a divider,
-      instead of a title floating above a separate card. "On other sites" stays the quieter card (who updates it). */
+   instead of a title floating above a separate card. "On other sites" stays the quieter card (who updates it). */
 .tab-n { display: inline-grid; place-items: center; min-width: 20px; height: 18px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
   background: rgb(20 30 60 / 7%); color: var(--color-ink-soft); font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
 :is([aria-selected="true"], [aria-pressed="true"]) > .tab-n { background: #fff; color: var(--color-accent-strong); }
@@ -2322,9 +2312,9 @@ button.skillgap-token { cursor: pointer; }
 .filter-bar > [role="group"] > * { flex: none; }
 @media (min-width: 640px) { .filter-bar:has(> [role="group"]) { flex-wrap: nowrap !important; } .filter-bar:has(> [role="group"]) > :first-child { flex: 0 1 20rem; min-width: 12rem; } }
 
-/* ── 29 Nov (her question: "should filters look the same as tabs?" No): TABS switch the view and are a white track with
-   a solid blue choice (.tab-track); FILTERS narrow a list and are separate outlined chips, the chosen one tinted blue
-   with a blue edge (.fchips). Search and sort sit with the filter chips in the white toolbar (.filter-bar). */
+/* ── TABS switch the view and are a white track with a solid blue
+   choice (.tab-track); FILTERS narrow a list and are separate outlined chips, the chosen one tinted blue with a blue
+   edge (.fchips). Search and sort sit with the filter chips in the white toolbar (.filter-bar). */
 .fchips { gap: 6px !important; }
 .fchips > :is([role="tab"], [aria-pressed]) { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px !important; border-radius: 999px !important;
   border: 1px solid var(--color-line-strong) !important; background: #fff !important; color: var(--color-ink-soft) !important; font-weight: 600; }
@@ -2340,19 +2330,18 @@ button.skillgap-token { cursor: pointer; }
 /* My Applications section title bars: tinted by who updates them (blue = live from employers, grey = you) */
 .apps-sec > .src-head { background: linear-gradient(180deg, #f2f6ff, #fff); }
 .apps-sec.self > .src-head { background: #f6f7f9; }
-/* Academics (her ask): Modules | Intakes | Programme | Intake on ONE line from tablet width up */
+/* Academics: Modules | Intakes | Programme | Intake on ONE line from tablet width up */
 @media (min-width: 640px) and (max-width: 1023px) { .acad-pickers > #intake { flex: 0 1 11rem; } }
 @media (min-width: 640px) and (max-width: 1023px) { .acad-pickers > #intake { flex: 0 1 16rem; } }
 /* Programme + Intake always one line: programme takes the room, intake (a short code) up to 16rem, labels kept for
    screen readers below laptop width */
 @media (max-width: 1023px) { .acad-pickers > #programme { flex: 1 1 0; width: auto; } .acad-pickers > #intake { flex: 0 1 16rem; } }
 @media (max-width: 639px) { .acad-pickers > #intake { flex: 0 1 9.5rem; } }
-/* 29 Nov (her ask): a dropdown whose choice is too long ends in "…" instead of being cut mid-letter (every select) */
+/* A dropdown whose choice is too long ends in "…" instead of being cut mid-letter (every select) */
 select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 @media (max-width: 1023px) { .acad-pickers > #intake { flex: 0 0 auto; max-width: 13rem; } }
 
-/* ── 29 Nov (her phone review of My Profile) ───────────────────────────────────────────────────────────────────
-   - the checklist / Preview / Privacy toolbar sits in the header card on a phone (MyProfile.jsx), as a quiet row
+/* - the checklist / Preview / Privacy toolbar sits in the header card on a phone (MyProfile.jsx), as a quiet row
    - the year switch is a tab track like every other set of tabs
    - "N grades not saved" is a compact bar pinned above the bottom tab bar, so Save is always under the thumb */
 .prof-tools-head { margin-top: 2px; padding: 3px; border-radius: 14px; background: rgb(255 255 255 / 75%); border: 1px solid rgb(20 30 60 / 8%); }
@@ -2372,7 +2361,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .acad-btn.red:active:not(:disabled), .acad-btn.solid:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .acad-btn:active { transform: none; } }
 
-/* ── 29 Nov (her review): profile panels, chip ×, and the sideways tab fade ─────────────────────────────────── */
+/* ── Profile panels, chip ×, and the sideways tab fade ──────────────────────────────────────────────────────── */
 .ph-short { display: none; }
 @media (max-width: 639px) {
   .panel-head { flex-wrap: nowrap !important; padding: 12px 16px !important; }
@@ -2393,35 +2382,33 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
    invisible wider hit area, instead of the 32-36px minimum that stretched the chip */
 @media (max-width: 639px) {
   #main span > button[aria-label^="Remove"] { min-height: 16px !important; min-width: 16px !important; position: relative; line-height: 1; }
-  /* 4 Dec (review): the hit area stays inside its own chip (see the touch24 block at the end), so a tap between two
-     chips, or on "+ Add skill", never removes a skill */
+  /* The hit area stays inside its own chip (see the touch24 block at the end), so a tap between two chips, or on "+
+     Add skill", never removes a skill */
 }
-/* 29 Nov (her review): on a phone the checklist / Preview / Privacy row sits at the bottom right of the profile header,
-   as wide as it needs, not stretched across the card */
+/* On a phone the checklist / Preview / Privacy row sits at the bottom right of the profile header, as wide as it needs,
+   not stretched across the card */
 @media (max-width: 639px) {
   .prof-tools-head { order: 9; width: fit-content !important; margin-left: auto; margin-top: -2px; }
   .prof-tools-head > .relative { flex: none; }
   .prof-tools-head > .relative > button { width: auto; padding-right: 10px; }
 }
-/* 29 Nov (her review: the same gap above the bottom tab bar on every page): 16px under the last content on a phone,
-   as on the admin and student pages (employer pages had 24px, the AI Assistant 8px) */
+/* 16px under the last content on a phone, as on the admin and student pages (employer pages had 24px, the AI
+   Assistant 8px) */
 @media (max-width: 639px) {
   .emp-refined-body { padding-bottom: 16px !important; }
   .emp-refined + *, #main > div > .flex-1.min-h-0.overflow-y-auto:has(> ul.lg\:hidden) { padding-bottom: 16px !important; }
   .chat-shell { margin-bottom: 16px !important; }
 }
-/* 29 Nov (her review: application rows "crowded" on a phone): more air between the row's lines, and the status pill and
-   Details on their own line with a little space above */
+/* More air between the row's lines, and the status pill and Details on their own line with a little space above */
 @media (max-width: 1023px) {
   .src-list > article { padding-top: 16px !important; padding-bottom: 16px !important; }
   .src-list > article > div:first-child { row-gap: 10px; }
 }
 
-/* 29 Nov (her phone review: the status shown twice and the controls on a line of their own): on a phone each row is
-   title · company, then ONE line with the progress dots on the left and the row's controls on the right.
-   SkillMap rows: the dots line already names the status ("Accepted 19 Nov"), so the coloured pill is dropped and
-   Details sits at its right. Other-site rows: the status picker IS the status, so the dots line drops its word and
-   keeps the date, with the picker and Remove beside it. Reply-by notes go on the line under. */
+/* On a phone each row is title · company, then ONE line with the progress dots on the left and the row's controls on
+   the right. SkillMap rows: the dots line already names the status, so the coloured pill is dropped and Details sits
+   at its right. Other-site rows: the status picker IS the status, so the dots line drops its word and keeps the
+   date, with the picker and Remove beside it. Reply-by notes go on the line under. */
 @media (max-width: 639px) {
   .app-row > div:first-child { grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
   .app-row > div:first-child > :first-child { grid-column: 1 / -1; }
@@ -2432,13 +2419,11 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .app-row.live [data-pill] { display: none; }
   .app-row.self .ms-label { display: none; }
 }
-/* 29 Nov (her desktop review: page AND list both scrolling): the screen-reader-only labels inside the rows are
-   position:absolute, and a scroll box that isn't positioned doesn't contain them, so they stretched the page below the
-   list. The lists contain them now. */
+/* The screen-reader-only labels inside the rows are position:absolute, and a scroll box that isn't positioned doesn't
+   contain them, so they stretched the page below the list. The lists contain them now. */
 .src-list, .doc-list { position: relative; }
 
-/* ── 29 Nov (her review of Profile & privacy: "messy", the Saved strip) ─────────────────────────────────────────────
-   each section its own white card with an icon tile (as the dashboards' cards); two columns of cards on a laptop;
+/* each section its own white card with an icon tile (as the dashboards' cards); two columns of cards on a laptop;
    the save status one compact floating bar at the foot of the form */
 .pp-card { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; display: grid; gap: 14px; }
 @media (min-width: 900px) { .pp-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
@@ -2457,24 +2442,23 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .pp-save.saved { padding: 8px 16px; background: var(--color-have-soft); border: 1px solid #9fd9d0; color: var(--color-have-strong); }
 @media (max-width: 639px) { .pp-sec { padding: 14px 16px 16px !important; } .pp-h + p { padding-left: 0; }
   .pp-save { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bar-h) - var(--top-h) + 14px); z-index: 35; margin: 0; max-width: none; }
-  /* 4 Dec (her review: a long error pushed Save out of the bar): the message takes its own line, buttons under it */
+  /* The message takes its own line, buttons under it */
   .pp-save { flex-wrap: wrap; gap: 8px 12px; padding: 10px 10px 10px 14px; }
   .pp-save > p { flex: 1 1 12rem; min-width: 0; line-height: 1.35; }
   .pp-save.unsaved > div { flex: 1 1 100%; } .pp-save.unsaved > div > button { flex: 1; justify-content: center; } }
-/* 7 Dec (her report: the save bar always covered the last card on a phone, hiding "+ Add language"): while the bar
-   shows, the cards keep room under them for it, so scrolling to the end shows the last card in full */
+/* While the bar shows, the cards keep room under them for it, so scrolling to the end shows the last card in full */
 @media (max-width: 639px) { div:has(> .pp-save) .pp-card { margin-bottom: 128px; } }
-/* 29 Nov (her ask): Account settings section headings carry an icon (person, shield, data), as the other cards do */
+/* Account settings section headings carry an icon (person, shield, data), as the other cards do */
 .acct-h { display: flex !important; align-items: center; gap: 10px; }
 .acct-h > i { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--color-accent-soft); color: var(--color-accent-strong); }
 .acct-h > i svg { width: 15px; height: 15px; }
-/* Profile & privacy, Other profiles: a list of links, name column | address | remove (29 Nov) */
+/* Profile & privacy, Other profiles: a list of links, name column | address | remove */
 .pp-links { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 28px; gap: 8px 10px; align-items: center; margin-top: 6px; }
 .pp-ln { font-size: 13px; font-weight: 600; color: var(--color-ink-soft); }
 .pp-links-wide { grid-column: 1 / -1; padding: 6px 0; border-block: 1px dashed var(--color-line); }
 .pp-x { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--color-muted); font-size: 18px; }
 .pp-x:hover { background: var(--color-well); color: var(--color-ink); }
-/* 30 Nov (her review): on a phone too, every link is one line: its name, the address, the × (no stacked labels) */
+/* On a phone too, every link is one line: its name, the address, the × (no stacked labels) */
 @media (max-width: 639px) { .pp-links { grid-template-columns: 5.25rem minmax(0, 1fr) 28px; gap: 8px; } }
 .pp-links-wide.pp-gh { padding-top: 0; border-top: 0; margin-bottom: 2px; }
 /* Languages: when the card is narrow (phone, or the two-column laptop card), two lines per language:
@@ -2488,15 +2472,14 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .pp-lang > [data-f="x"] { grid-column: 3; grid-row: 2; }
   .pp-lang + .pp-lang { padding-top: 8px; border-top: 1px dashed var(--color-line); }
 }
-/* Profile & privacy: the two columns of cards end on the same line (her review: no uneven bottoms, no sudden blank) */
+/* Profile & privacy: the two columns of cards end on the same line (no uneven bottoms, no sudden blank) */
 @media (min-width: 900px) { .pp-card { align-items: stretch !important; } .pp-col > .pp-sec:last-child { flex: 1; } }
 /* Account settings on a phone: the danger button no bigger than the row needs */
 @media (max-width: 639px) { .acct-row .acct-danger { padding: 6px 12px; font-size: 13px; } }
 
-/* ── 29 Nov (her review: table headers fused into the page) ─────────────────────────────────────────────────────
-   every table's column-title strip is a light blue band with slate-blue titles (Users, Applicants x2, My Jobs), and a
+/* every table's column-title strip is a light blue band with slate-blue titles (Users, Applicants x2, My Jobs), and a
    sortable title (Joined) is a small outlined button with its arrow, so it reads as clickable */
-/* 29 Nov (her review, second pass: "still fusing with the background"): a deeper blue band, darker titles, a firm edge */
+/* A deeper blue band, darker titles, a firm edge */
 .tbl-head:not(.bg-blue-50) { background: var(--tint-bar) !important; border-color: var(--tint-edge) !important; }
 .tbl-head :is(th, td) { color: #2b3f66; }
 .sort-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; margin-left: -9px; border-radius: 8px; border: 1px solid #c3d3f0;
@@ -2505,7 +2488,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .sort-btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 /* phones: every page's content lines up with its header card, 16px from the edge (employer and admin pages had 32px) */
 @media (max-width: 639px) { #main :is(.px-8, .sm\:px-8) { padding-left: 16px !important; padding-right: 16px !important; } }
-/* 29 Nov (her review): the dark toasts' close button is clearly visible: light ×, round hover, finger-sized */
+/* The dark toasts' close button is clearly visible: light ×, round hover, finger-sized */
 .toast-x { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin: -4px -6px -4px 4px; border-radius: 50%;
   color: #dfe6f5; font-size: 20px; line-height: 1; background: rgb(255 255 255 / 10%); }
 .toast-x:hover { background: rgb(255 255 255 / 22%); color: #fff; }
@@ -2513,8 +2496,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 /* phones: no scrollbar gutter (phone scrollbars overlay), so lists reach the same right edge as the header card */
 @media (max-width: 639px) { #main .scrollbar-gutter-stable, #main [class*="scrollbar-gutter"] { scrollbar-gutter: auto !important; } }
 
-/* ── 29 Nov (her review) ───────────────────────────────────────────────────────────────────────────────────────
-   Post a Job on a phone: the hint first, then Cancel and the main button side by side (Cancel had a line of its own) */
+/* Post a Job on a phone: the hint first, then Cancel and the main button side by side (Cancel had a line of its own) */
 @media (max-width: 639px) {
   .post-form-actions { display: grid !important; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px !important; }
   .post-form-actions > .post-read-action { display: contents; }
@@ -2533,10 +2515,10 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .pj-cancel { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--color-line-strong);
   background: #fff; color: var(--color-ink) !important; font-weight: 600; text-decoration: none !important; }
 .pj-cancel:hover { background: var(--color-well); }
-/* search and sort fields: white with a soft outline, not grey wells (her review: grey looked hollow) */
-/* 29 Nov, second pass (her pick): the fields share the table headers' light blue, so toolbars and column titles tally;
-   a field turns white while you type in it */
-:root { --tint-bar: #d9e4f8; --tint-edge: #afc3e8; --tint-field: #eef3fd; --tint-field-edge: #c4d3ef; }  /* fields lighter than the headers (her pick) */
+/* search and sort fields: white with a soft outline, not grey wells */
+/* Second pass: the fields share the table headers' light blue, so toolbars and column titles tally; a field turns white
+   while you type in it */
+:root { --tint-bar: #d9e4f8; --tint-edge: #afc3e8; --tint-field: #eef3fd; --tint-field-edge: #c4d3ef; }  /* fields lighter than the headers */
 .filter-bar input:is([type="search"], [type="text"], :not([type])), .filter-bar select, input.field-tint { background-color: var(--tint-field) !important; border: 1px solid var(--tint-field-edge) !important; color: var(--color-ink); }
 .filter-bar input::placeholder, input.field-tint::placeholder { color: #44557a; }
 .filter-bar input:focus, .filter-bar select:focus, input.field-tint:focus { background-color: #fff !important; border-color: var(--color-accent) !important; }
@@ -2546,8 +2528,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .filter-bar > label:has(select) > span { flex: none; font-size: 13px; } .filter-bar > label:has(select) > select { flex: 1; min-width: 0; } }
 @media (max-width: 639px) { .tbl-head .sort-btn { margin-left: 0; } }
 
-/* ── 29 Nov (her review: "the opened list can be slightly larger so each choice stays on one line") ──────────────────
-   the open list is as wide as its longest choice (never narrower than the field), up to the screen width; it only wraps
+/* the open list is as wide as its longest choice (never narrower than the field), up to the screen width; it only wraps
    when the screen is too narrow, and turns to the other side when it would run off the right edge */
 @supports (appearance: base-select) {
   select:not([multiple]):not([size])::picker(select) {
@@ -2562,8 +2543,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 /* Academics on a phone: Programme gets a full row so its name can be read; Intake the row below */
 @media (max-width: 639px) { .acad-pickers { flex-wrap: wrap !important; row-gap: 6px; } .acad-pickers > select { flex: 1 1 100%; width: 100% !important; max-width: none !important; } }
 
-/* ── 30 Nov (her review) ───────────────────────────────────────────────────────────────────────────────────────
-   skill gap tokens: a button token (to learn) wrapped its text centred while a plain token (you have) stayed left; both
+/* skill gap tokens: a button token (to learn) wrapped its text centred while a plain token (you have) stayed left; both
    read left, the ↗ sits at the right end */
 .skillgap-token { text-align: left; justify-content: flex-start; }
 .skillgap-token > span[aria-hidden="true"]:has(+ .sr-only):not(:first-child) { margin-left: auto; }
@@ -2584,10 +2564,10 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .ph-strip tr > td:first-child:not([aria-hidden]) { display: flex; align-items: center; }
   .tbl-head:has(> .ph-strip):not(:has(input, button)) { display: none; }
 }
-/* applicant cards on a phone: the status picker at the right, on the date's line (her pick 30 Nov) */
+/* applicant cards on a phone: the status picker at the right, on the date's line */
 @media (max-width: 639px) { .ph-cards:not(.users) td:nth-child(5) { grid-column: 3; grid-row: 2; justify-self: end; } }
-/* Academics module details on a phone (30 Nov): tighter sides, and the footer note on its own small line with the two
-   buttons side by side, so the description and skills get the room */
+/* Academics module details on a phone: tighter sides, and the footer note on its own small line with the two buttons
+   side by side, so the description and skills get the room */
 @media (max-width: 639px) {
   .mod-detail > div:first-child { padding: 14px 16px 12px; }
   .mod-detail > div.overflow-y-auto { padding: 14px 16px; gap: 18px; }
@@ -2595,22 +2575,22 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .mod-foot .mod-foot-note { grid-column: 1 / -1; margin: 0; }
   .mod-foot > button { width: 100%; justify-content: center; padding-inline: 8px; white-space: nowrap; font-size: 13px; }
 }
-/* Academics intake details on a phone (30 Nov, her review: fit the phone): tighter sides, smaller facts, the long
-   explanation hidden (it stays on larger screens) */
+/* Academics intake details on a phone: tighter sides, smaller facts, the long explanation hidden (it stays on
+   larger screens) */
 @media (max-width: 639px) {
   .intake-top { padding: 12px 16px 8px; } .intake-body { padding: 0 16px 14px; }
   .emp-tile h2.intake-code { font-size: 17px !important; }
   .intake-facts { gap: 8px 16px; } .intake-facts dd { font-size: 14px; }
   .intake-note { margin-top: 10px; }
 }
-/* My Applications on a phone (30 Nov, her pick): a live row's reply fact (Reply by / Reply date passed / Get ready)
-   sits at the top right beside the title, instead of a line of its own at the bottom; the title wraps beside it */
+/* My Applications on a phone: a live row's reply fact (Reply by / Reply date passed / Get ready) sits at the top
+   right beside the title, instead of a line of its own at the bottom; the title wraps beside it */
 @media (max-width: 639px) {
   .app-row.live > div:first-child > :first-child { grid-column: 1; grid-row: 1; }
   .app-row.live > div:first-child > :nth-child(3) { grid-column: 2; grid-row: 1; justify-self: end; align-self: start; text-align: right; font-size: 12px; margin-top: 2px; }
 }
-/* My Applications (30 Nov): the page scrolls; the filter bar sticks to the top on the page's wash, and a section's
-   title sticks under it while you're in that section (the section clips, not hides, so the title can stick) */
+/* My Applications: the page scrolls; the filter bar sticks to the top on the page's wash, and a section's title
+   sticks under it while you're in that section (the section clips, not hides, so the title can stick) */
 .apps-bar.is-sticky { position: sticky; top: 0; z-index: 20; margin-inline: -8px; padding: 8px; border-radius: 16px;
   background: rgb(238 242 248 / 88%); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .apps-bar.is-sticky ~ .apps-sec { overflow: clip; }
@@ -2620,14 +2600,14 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .apps-where select:focus { background-color: #fff !important; border-color: var(--color-accent) !important; }
 /* the sticky bar is solid page colour and covers the scroll area's top padding, so no list edge peeks above it */
 .apps-bar.is-sticky { background: #eef2f8; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 -10px 0 #eef2f8; border-radius: 0 0 14px 14px; }
-/* the intake notice carries an info icon (30 Nov, her ask) */
+/* the intake notice carries an info icon */
 .acad-scope { display: flex; align-items: flex-start; gap: 8px; }
 .acad-scope > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
-/* "Skills set by your programme" on the Modules tab: the Academics notice's blue, with a cap icon (30 Nov) */
+/* "Skills set by your programme" on the Modules tab: the Academics notice's blue, with a cap icon */
 .src-note { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; cursor: help;
   background: var(--color-accent-soft); color: var(--color-accent-strong); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .src-note > svg { width: 15px; height: 15px; flex: none; }
-/* Other profiles: quick-add chips for common links (30 Nov) */
+/* Other profiles: quick-add chips for common links */
 .pp-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .pp-add-lbl { font-size: 12px; font-weight: 600; color: var(--color-muted); margin-right: 2px; }
 .pp-add-chip { display: inline-flex; align-items: center; height: 30px; padding: 0 11px; border-radius: 999px; font-size: 13px; font-weight: 600;
@@ -2635,8 +2615,8 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .pp-add-chip:hover { background: #d6e2f8; transform: translateY(-2px); }
 .pp-add-chip.other { background: #fff; border-style: dashed; color: var(--color-ink-soft); }
 @media (prefers-reduced-motion: reduce) { .pp-add-chip:hover { transform: none; } }
-/* Workshop proposal on a phone (30 Nov, her review: the actions scrolled away): the Saved state, Export PDF and ⋯ are a
-   white bar pinned above the bottom tab bar, as the profile's save bar; the panel keeps room under its last part */
+/* Workshop proposal on a phone: the Saved state, Export PDF and ⋯ are a white bar pinned above the bottom tab bar, as
+   the profile's save bar; the panel keeps room under its last part */
 @media (max-width: 639px) {
   .ws-edbar { position: fixed; left: 12px; right: 12px; bottom: calc(var(--bar-h) - var(--top-h) + 14px); z-index: 35; flex-wrap: nowrap;
     padding: 6px 6px 6px 12px; border: 1px solid var(--color-line); border-radius: 16px; background: #fff; box-shadow: 0 14px 30px -14px rgb(20 30 60 / 40%); }
@@ -2647,8 +2627,8 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   :root[data-keyboard] .ws-edbar { bottom: 12px; }
   *:has(> .ws-edbar) { padding-bottom: 76px; }
 }
-/* 30 Nov (her review: "Open" shorter than the ⋯ beside it): on touch screens the ⋯ menu button and the action buttons in
-   its row share one height, 40 px (was ⋯ 44 beside 32-36 px buttons on My Jobs, My Plans and Workshops) */
+/* On touch screens the ⋯ menu button and the action buttons in its row share one height, 40 px (was ⋯ 44 beside 32-36 px
+   buttons on My Jobs, My Plans and Workshops) */
 @media (pointer: coarse) {
   .row-menu-trigger { width: 40px; min-width: 40px; height: 40px; }
   *:has(> .row-menu-trigger) > :is(a, button):not(.row-menu-trigger) { min-height: 40px; height: 40px; }
@@ -2660,9 +2640,9 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 }
 
 
-/* 1 Dec (her review: the tabs and the three tools wrapped onto two lines at 1366): when the row is narrower than
-   the tabs plus the labelled buttons (about 1,070px), Preview and Profile & privacy show as icons (their names stay
-   in the tooltip and for screen readers); narrower still, the tabs tighten as on phones */
+/* When the row is narrower than the tabs plus the labelled buttons (about 1,070px), Preview and Profile & privacy
+   show as icons (their names stay in the tooltip and for screen readers); narrower still, the tabs tighten as on
+   phones */
 .profile-tabs { container: proftabs / inline-size; }
 @container proftabs (max-width: 1079px) {
   .ph-icon { width: 36px; padding: 0 !important; justify-content: center; }
@@ -2673,10 +2653,10 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .profile-tabs [role="tablist"] > button { padding: 0 10px; gap: 6px; }
 }
 
-/* 2 Dec: the empty Dashboard's intro (StartScene.jsx): two mascots fuse into the SkillMap mark and pop back out.
-   Base styles are the finished picture; each animation runs from its start state into it, once (about 4.5 s).
-   Reduced motion: no animation, the still picture stays. */
-/* 2 Dec (her review): the welcome cards in the page header's glass (map contour lines, soft glows, blur) */
+/* The empty Dashboard's intro (StartScene.jsx): two mascots fuse into the SkillMap mark and pop back out. Base
+   styles are the finished picture; each animation runs from its start state into it, once (about 4.5 s). Reduced
+   motion: no animation, the still picture stays. */
+/* The welcome cards in the page header's glass (map contour lines, soft glows, blur) */
 .start-glass { position: relative; isolation: isolate; border-radius: 24px; border: 1px solid rgb(255 255 255 / 90%);
   background: rgb(255 255 255 / 55%); -webkit-backdrop-filter: blur(16px) saturate(130%); backdrop-filter: blur(16px) saturate(130%);
   box-shadow: 0 1px 2px rgb(20 30 60 / 5%), 0 22px 44px -26px rgb(20 30 60 / 35%); }
@@ -2687,12 +2667,12 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
               radial-gradient(260px 220px at 100% 0%, rgb(233 121 90 / 12%), transparent 70%); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .start-glass { background-color: rgb(244 248 255 / 92%); } }
 @media (prefers-reduced-transparency: reduce) { .start-glass { background-color: #f4f8ff; backdrop-filter: none; -webkit-backdrop-filter: none; } }
-/* 2 Dec (her review): the five "add" boxes lift 2px on hover and settle when pressed, as the job cards do */
+/* The five "add" boxes lift 2px on hover and settle when pressed, as the job cards do */
 .start-add { transition: transform .18s ease, box-shadow .18s ease, background-color .2s, border-color .2s; }
 .start-add:hover { transform: translateY(-2px); box-shadow: 0 1px 2px rgb(20 30 60 / 6%), 0 18px 34px -20px rgb(20 30 60 / 32%); }
 .start-add:active { transform: translateY(1px); box-shadow: none; transition-duration: .06s; }   /* the press, as other buttons */
 @media (prefers-reduced-motion: reduce) { .start-add, .start-add:hover, .start-add:active, .start-glass .head-cta:active { transform: none; } }
-/* 2 Dec (her review: "a bit quick"): every time below is multiplied by --ss-k; StartScene.jsx's loop uses the same number */
+/* Every time below is multiplied by --ss-k; StartScene.jsx's loop uses the same number */
 .start-scene { --ss-k: 1.4; }
 .start-scene svg { font-family: inherit; overflow: visible; }
 .ss-stage { background: none; border: 0; padding: 0; }
@@ -2730,7 +2710,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 }
 /* their things (book + stars, job ad + slots) fold away with them and come back with them */
 .ss-prop { animation: ss-prop calc(4.5s * var(--ss-k)) ease-in-out both; }
-/* 2 Dec: they don't come back; the speech bubbles take their place */
+/* They don't come back; the speech bubbles take their place */
 @keyframes ss-prop { 0%, 38% { opacity: 1; } 46%, 100% { opacity: 0; } }
 .ss-prop { opacity: 0; }
 .ss-bubble { fill: #fff; stroke: var(--color-line-strong); stroke-width: 1.5; stroke-linejoin: round; }
@@ -2775,7 +2755,7 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .ss-stage { cursor: default; }
 }
 
-/* ── 3 Dec (her phone review of My Profile: the "3 of 5 done · eye · card" pill felt squeezed and not phone-like) ──
+/* ── My Profile on phones ──
    Preview and Profile & privacy become two round icon buttons at the header card's top right; the checklist becomes a
    full-width "Complete your profile · 3 of 5 ›" row with step bars under the card (ProfileTracker row). The count strip
    in every phone header fills the card's width with equal columns (it stopped short, leaving a blank end). */
@@ -2801,8 +2781,8 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .page-glass .head-stats > div { min-width: 0; align-items: center; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .prof-row, .prof-round, .prof-row-chev { transition: none; } .prof-row:active, .prof-round:active { transform: none; } }
-/* 3 Dec (her phone review): on a phone the year switch is a full-width segmented control (three equal parts), and the
-   "Skills set by your programme" hint is hidden as intended on 29 Nov (.src-note's own display beat max-sm:hidden) */
+/* On a phone the year switch is a full-width segmented control (three equal parts), and the "Skills set by your
+   programme" hint is hidden (.src-note's own display beat max-sm:hidden) */
 @media (max-width: 639px) {
   .year-row { width: 100%; }
   .year-track { width: 100%; padding: 4px; border-radius: 14px; }
@@ -2810,14 +2790,14 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .year-row .src-note { display: none; }
 }
 
-/* 3 Dec (her phone review, mobile audit): on a phone the PAGE scrolls and lists grow to full length. The laptop rule
-   (every list screen fits one window, long lists scroll inside their card) left boxes of 230-500px on a phone, inside
-   a page that also scrolls. Pages keep at least the window's height; the AI Assistant (.keep-h) keeps its fixed height
-   so its message box stays at the bottom. Job Matches puts the window's scroll back when you return (Recommend.jsx). */
+/* On a phone the PAGE scrolls and lists grow to full length. The laptop rule (every list screen fits one window, long
+   lists scroll inside their card) left boxes of 230-500px on a phone, inside a page that also scrolls. Pages keep at
+   least the window's height; the AI Assistant (.keep-h) keeps its fixed height so its message box stays at the bottom.
+   Job Matches puts the window's scroll back when you return (Recommend.jsx). */
 @media (max-width: 639px) {
   #main .h-\[calc\(100dvh-var\(--bar-h\)\)\]:not(.keep-h) { height: auto; min-height: calc(100dvh - var(--bar-h)); }
 }
-/* 3 Dec (mobile audit: headers took up to a quarter of a phone screen): the count strip is slimmer on a phone */
+/* The count strip is slimmer on a phone */
 @media (max-width: 639px) {
   .page-glass .head-stats { padding: 3px; border-radius: 14px; }
   .page-glass .head-stats > div { padding: 4px 8px; }
@@ -2829,47 +2809,46 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
   .rec-upd svg { width: 20px; height: 20px; }
   .rec-upd-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-/* 3 Dec (mobile audit: tap targets of 13-16px): on a phone every tick box is 22px and small text links get a taller
-   tap area (.tap-pad) without moving anything */
+/* On a phone every tick box is 22px and small text links get a taller tap area (.tap-pad) without moving anything */
 @media (max-width: 639px) {
   input[type="checkbox"] { width: 22px; height: 22px; flex: none; }
   .tap-pad { display: inline-block; padding-block: 6px; margin-block: -6px; }
 }
-/* 3 Dec (her request): the page behind an open dropdown, menu or pop-over darkens a little (dimBehind.js) */
+/* The page behind an open dropdown, menu or pop-over darkens a little (dimBehind.js) */
 .dim-scrim { position: fixed; inset: 0; z-index: 50; background: rgb(16 20 43 / 28%); opacity: 0; pointer-events: none; transition: opacity .18s ease; }
 .dim-scrim.on { opacity: 1; pointer-events: auto; }
 @media (prefers-reduced-motion: reduce) { .dim-scrim { transition: none; } }
-/* 3 Dec (her rule): a button that sits on the right on a laptop stays on the right on a phone when its row wraps
-   (ml-auto on Preview's Edit my profile, See latest, Read the skills again, Preview as employer) */
-/* 4 Dec (her ask: check every form): a box that failed a check is red-edged until it is edited (aria-invalid) */
+/* A button that sits on the right on a laptop stays on the right on a phone when its row wraps (ml-auto on
+   Preview's Edit my profile, See latest, Read the skills again, Preview as employer) */
+/* A box that failed a check is red-edged until it is edited (aria-invalid) */
 input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="true"] { border-color: #dc2626 !important; box-shadow: 0 0 0 3px rgb(220 38 38 / 12%) !important; }
-/* 5 Dec (her review): a tick box is drawn by the browser, so the ring above sat as a pale square around its rounded box;
-   a tick box gets a red edge drawn inside its own box instead (outside, a scrolling form cut it off on two sides) */
+/* A tick box is drawn by the browser, so the ring above sat as a pale square around its rounded box; a tick box gets a
+   red edge drawn inside its own box instead (outside, a scrolling form cut it off on two sides) */
 input[type="checkbox"][aria-invalid="true"] { box-shadow: none !important; outline: 2px solid #dc2626; outline-offset: -2px; border-radius: 3px; }
-/* 4 Dec: a link's message sits on its own line in the Other profiles grid, under the box it is about */
+/* A link's message sits on its own line in the Other profiles grid, under the box it is about */
 .pp-note-row { margin-top: -4px; }
 .pp-note-row > p { margin-top: 0; }
 
-/* 4 Dec (her ask: mobile check of every page; review the same day): small controls keep their size on screen but get a
-   touch area of at least 24px on a touch screen or a phone (WCAG 2.5.8). The extra area is an invisible ::after.
-   .touch24 sizes itself: each side grows by what the control lacks of 24px, never more, so it doesn't reach a neighbour.
-   A chip's x grows only inside its own chip: away from the skill name, and less than the gap to the next row */
+/* Small controls keep their size on screen but get a touch area of at least 24px on a touch screen or a phone (WCAG
+   2.5.8). The extra area is an invisible :after. .touch24 sizes itself: each side grows by what the control lacks of
+   24px, never more, so it doesn't reach a neighbour. A chip's x grows only inside its own chip: away from the skill name,
+   and less than the gap to the next row */
 @media (pointer: coarse), (max-width: 639px) {
   .touch24, .sm-chapters button, #main span > button[aria-label^="Remove"], .chip-x { position: relative; }
   .touch24::after, .sm-chapters button::after { content: ''; position: absolute;
     inset: min(0px, calc((100% - 24px) / 2)); }
   #main span > button[aria-label^="Remove"]::after, .chip-x::after { content: ''; position: absolute; inset: -4px -6px -4px -2px; }
 }
-/* 4 Dec: the Post a job error box reads left-to-right like FormError, even where the hint beside the button is right-aligned */
+/* The Post a job error box reads left-to-right like FormError, even where the hint beside the button is right-aligned */
 .post-form-actions .post-read-help.pj-read-error { text-align: left; flex: 0 1 auto; width: auto; }   /* hugs its message: no wide blank box */
 
-/* 4 Dec: the page heading takes focus after a page change (pageTitle.js); it needs no ring, it is not a control */
+/* The page heading takes focus after a page change (pageTitle.js); it needs no ring, it is not a control */
 h1[tabindex="-1"]:focus { outline: none; }
 
-/* 5 Dec (her review: toasts wrapped onto 2+ lines; on phones all of them): one toast box for the whole app (ToastBox in
-   Toast.jsx). It sat at left 50% with no width, so it only ever had half the screen; now it is as wide as its text up to
-   760px, centred, and on phones the screen less 16px a side, above the bottom tabs. A teal tick (done), red ! (failed)
-   or blue i (a note) says what kind of message it is; it rises in once (none with reduced motion) */
+/* One toast box for the whole app (ToastBox in Toast.jsx). It sat at left 50% with no width, so it only ever had half the
+   screen; now it is as wide as its text up to 760px, centred, and on phones the screen less 16px a side, above the bottom
+   tabs. A teal tick (done), red! (failed) or blue i (a note) says what kind of message it is; it rises in once (none with
+   reduced motion) */
 .toast { position: fixed; z-index: 50; left: 50%; bottom: 24px; transform: translateX(-50%);
   display: flex; align-items: center; gap: 10px; width: max-content; max-width: min(760px, calc(100vw - 32px));
   padding: 10px 10px 10px 12px; border-radius: 14px; background: #172033; color: #fff; font-size: 14px; line-height: 1.45;
@@ -2897,8 +2876,8 @@ h1[tabindex="-1"]:focus { outline: none; }
   @media (prefers-reduced-motion: no-preference) { @keyframes toast-in-phone { from { opacity: 0; transform: translateY(8px); } } .toast { animation-name: toast-in-phone; } }
 }
 
-/* 13 Dec (testing D2): a long programme name could not shrink in Chrome's new drop-down, so the arrow was pushed out.
-   These drop-downs use the classic one instead: arrow drawn 12px in from the right, text stops before it. */
+/* A long programme name could not shrink in Chrome's new drop-down, so the arrow was pushed out. These drop-downs use
+   the classic one instead: arrow drawn 12px in from the right, text stops before it. */
 @supports (appearance: base-select) {
   select.sel-native:not([multiple]):not([size]),
   select.sel-native:not([multiple]):not([size])::picker(select) { appearance: none; }
@@ -2908,10 +2887,9 @@ h1[tabindex="-1"]:focus { outline: none; }
   }
 }
 
-/* 13 Dec (testing D4): on phones the page header hides its description line (p.text-sm.mt-1, 25 Nov), and that rule also
-   hid the Apply pop-up's sentence (what the employer sees, contact details only after shortlisting, cannot be taken
-   back). A pop-up inside the header keeps its text; its close button (36px tall here for touch) is raised to sit level
-   with the title. */
+/* On phones the page header hides its description line, and that rule also hid the Apply pop-up's sentence (what the
+   employer sees, contact details only after shortlisting, cannot be taken back). A pop-up inside the header keeps its
+   text; its close button (36px tall here for touch) is raised to sit level with the title. */
 @media (max-width: 639px) {
   .page-glass [role="dialog"] p.text-sm.mt-1:not(.inline):not(.inline-block) { display: block; }
   .page-glass [role="dialog"] button[aria-label="Close"] { margin-top: -10px; }

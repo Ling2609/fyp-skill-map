@@ -11,8 +11,8 @@ function group(digits) {
 // Returns the formatted text and where the cursor should be, so typing in the middle keeps the cursor
 // beside the same digit.
 export function formatSalary(text, caret = text.length) {
-  // 8 Dec (exploratory testing P3): a comma left in front of a number ("RM ,000" after the 9 of "RM 9,000" was
-  // deleted) is dropped; a comma between two digits, or after a number ("RM 4,000, bonus"), stays
+  // A comma left in front of a number ("RM ,000" after the 9 of "RM 9,000" was deleted) is dropped; a comma
+  // between two digits, or after a number ("RM 4,000, bonus"), stays
   let cleaned = ''
   for (let i = 0; i < text.length; i++) {
     if (text[i] === ',' && /\d/.test(text[i + 1] || '') && !/\d/.test(text[i - 1] || '')) {
@@ -50,9 +50,9 @@ export function formatSalary(text, caret = text.length) {
   return { text: out, caret: Math.max(0, Math.min(newCaret, out.length + 0)) }
 }
 
-// Backspace or Delete on a comma would do nothing (the comma comes straight back), so remove the digit
-// next to it instead, as banking apps do: Backspace the digit before the comma, Delete the digit after it.
-// inputType is the browser's InputEvent.inputType (8 Dec, P3: the three values alone can't tell Delete from
+// Backspace or Delete on a comma would do nothing (the comma comes straight back), so remove the digit next
+// to it instead, as banking apps do: Backspace the digit before the comma, Delete the digit after it.
+// inputType is the browser's InputEvent.inputType (P3: the three values alone can't tell Delete from
 // Backspace, so Delete removed the digit before the comma); without it, Backspace is assumed.
 export function salaryInput(prev, next, caret, inputType = '') {
   if (prev.length - next.length === 1 && prev.slice(0, caret) + prev.slice(caret + 1) === next && prev[caret] === ',') {
@@ -66,9 +66,9 @@ export function salaryInput(prev, next, caret, inputType = '') {
 }
 
 // A salary range written high to low ("RM 9,000 - 2,000"). Only two numbers joined by "-", "–", "—" or "to" count as
-// a range, both in thousands ("5k - 4k") or neither: "RM 5000 (approx USD 1100)" and "4k - 3500" are left as written
-// (8 Dec, P3). Plain numbers count as money only from 100 up, so working hours ("RM 3000, 9-6 Mon-Fri") are not a
-// range. Same rule as the server's _check_salary (backend/app/routers/employer.py).
+// a range, both in thousands ("5k - 4k") or neither: "RM 5000 (approx USD 1100)" and "4k - 3500" are left as
+// written. Plain numbers count as money only from 100 up, so working hours ("RM 3000, 9-6 Mon-Fri") are not a range.
+// Same rule as the server's _check_salary (backend/app/routers/employer.py).
 const RANGE = /(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:-|–|—|\bto\b)\s*(?:RM\s*)?(\d+(?:\.\d+)?)\s*(k\b)?/gi
 export function salaryReversed(text) {
   for (const m of (text || '').replace(/,/g, '').matchAll(RANGE)) {

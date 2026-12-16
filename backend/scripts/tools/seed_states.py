@@ -1,7 +1,7 @@
 """
-Seed data in EVERY state, for all three roles, with volume (1 Dec 2026, her request: "seed data with different
-variants, different volume, in different states for three roles"). It complements seed_demo.py (a small realistic set):
-this one exists to show and test each screen's states, empty, typical and long.
+Seed data in EVERY state, for all three roles, with volume ("seed data with different variants, different volume, in
+different states for three roles"). It complements seed_demo.py (a small realistic set): this one exists to show and
+test each screen's states, empty, typical and long.
 
   Career office  2 admins (so scripts/tools/remove_admin.py can be shown: it refuses the last one) and a decision
                  history: approve, reject (with a reason), deactivate, reactivate, delete an employer
@@ -49,7 +49,7 @@ os.environ.update(GROQ_API_KEY="", GEMINI_API_KEY="", COHERE_API_KEY="", MISTRAL
 DOMAIN = "skillmap-seed.example.com"
 PUBLISHED_PASSWORD = "Coral-Ferry-73"   # nosec B105: a published demo password for example.com accounts, not a secret
 
-# 7 Dec: the password above is published (this file is on GitHub), so it is for laptops only. On the live server
+# The password above is published (this file is on GitHub), so it is for laptops only. On the live server
 # (PRODUCTION=1) anyone who reads this file could sign in to these accounts, so the script refuses there unless you
 # give a password of your own in SEED_PASSWORD. With one given, the start-up check is skipped for this one process only
 # (it sends no email: SMTP is cleared above); the running backend keeps PRODUCTION=1.
@@ -286,8 +286,7 @@ def add(n_generated):
         for e in EMPLOYERS:
             website = None if e["state"] == "approved_old" else e["website"]
             ssm = None if e["state"] == "approved_old" else e["ssm"]
-            # an older sign-up had no website or SSM (both became required on 20 Nov): registered with them, then
-            # cleared, as older accounts are
+            # an older sign-up had no website or SSM: registered with them, then cleared, as older accounts are
             register(e["key"], "employer", e["first"], e["last"], company=e["company"],
                      website=website or "older-signup.example", ssm=ssm or "201501000001")
             if e["state"] == "approved_old":
@@ -458,10 +457,10 @@ def add(n_generated):
                              json={"job_id": jobs["network"]["id"], "student_id": stu_id["ryan"]}))
         sql("update job_invitations set created_at = now() - interval '15 days' where id=:i", i=inv["id"])
 
-        # ── Dates in order (7 Dec, round 3 note): jobs are posted "now" but the applications and invitations above are
-        # back-dated, so a job read "posted 7 Dec" with an applicant "applied 21 Nov". Each job is moved back to one
-        # day before its first application or invitation; its decision date moves back by the same days, kept at
-        # least 3 days ahead so a job meant to be open does not turn into "date passed".
+        # ── Dates in order: jobs are posted "now" but the applications and invitations above are back-dated, so a job
+        # read "posted 7 Dec" with an applicant "applied 21 Nov". Each job is moved back to one day before its first
+        # application or invitation; its decision date moves back by the same days, kept at least 3 days ahead so a job
+        # meant to be open does not turn into "date passed".
         for j in jobs.values():
             sql("""
                 with first as (

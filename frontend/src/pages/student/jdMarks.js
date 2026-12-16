@@ -1,17 +1,10 @@
-// Which words of a job ad to highlight for the skills the skill gap counts (29 Nov, her review: "some counted skills
-// aren't highlighted in the ad; either-or ones neither"). Measured on 40 live ads: 81 of 340 counted skills (24%) had no
-// highlight, because the ad words a skill differently from its name ("Beam" for Apache Beam, "MFA" for Multi-factor
-// authentication, "design, deployment and support of network solutions" for Network deployment).
-//
-// Every skill carries the ad's own words it was read from (ad_quote), so for each skill, in order:
-//   1. its name anywhere in the ad, and each part of an either-or name ("CCNA or CCNP", "React/Vue"), and a shortened
-//      name ("Apache Beam" -> "Beam", "Node.js" -> "Node"), whole words only
-//   2. else, inside its own quote only: the words that share a stem with the name's words ("deployment", "network"),
-//      or its initials ("MFA"); joined into one mark when they sit close together
-//   3. else the quote itself, when it is short, so the place the skill was counted from is still shown
-//   4. else (the ad was tidied and reworded, so the quote isn't in it): all of the name's key words, by stem, within a
-//      few words of each other in one sentence ("Database management" -> "...relational databases such as...")
-// Step 2 and 3 never mark text outside the skill's own quote, so a common word ("network") is not marked all over.
+// Which words of a job ad to highlight for each counted skill. Ads often word a skill differently from its name
+// ("MFA" for Multi-factor authentication), so for each skill, in order:
+//   1. its name (or each part of an either-or name, or a short form like "Node") as whole words anywhere in the ad
+//   2. else, inside its own quote: words sharing a stem with the name, or its initials
+//   3. else the quote itself, when short
+//   4. else the name's key words close together in one sentence (for ads that were tidied and reworded)
+// Steps 2 and 3 never mark text outside the skill's quote, so common words are not marked everywhere.
 
 const STOP = new Set(['and', 'or', 'of', 'the', 'to', 'in', 'for', 'with', 'on', 'a', 'an', 'skills', 'skill', 'basic', 'basics',
   'knowledge', 'experience', 'management', 'using', 'use'])

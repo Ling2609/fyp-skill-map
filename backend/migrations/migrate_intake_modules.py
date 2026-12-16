@@ -1,5 +1,5 @@
 """
-Run once for module lists per intake (10 Oct). Running it twice changes nothing.
+Run once for module lists per intake. Running it twice changes nothing.
   - new table intake_modules (each intake's own module list) and intakes.other_codes (the group's later yearly codes)
   - every programme without intakes gets demo intakes for March, July and September 2023, 2024 and 2025, coded the
     APU way for Year 1 (APU1F2409CS(DA) = Year 1, full-time, September 2024, CS with a Data Analytics specialism).

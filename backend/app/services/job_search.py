@@ -1,36 +1,25 @@
 """
-Typed job search: how well a job matches what the student typed (3 Oct).
+Typed job search: how well a job matches the student's query.
 
-Search ranks by relevance first, then by fit: LinkedIn retrieves jobs that match the query and only then re-ranks
-them (references.md, "Search vs recommendation"). Before, a typed query only nudged the best-fit score, so the
-job searched for could come 9th. Students search by job title, company ("Celestica") or place ("Penang"), so all
-three fields count. Whole words only ("it" must not match "with", "java" must not match "javascript"); a plural s
-and the endings -ing / -er / -ed are ignored ("test" finds Tester and Unit testing; see _base).
-
-  4  the whole query appears as a phrase in the title
-  3  ... in the company or the location, or the query is one of the job's skills ("python": the job requires Python;
-     compared by A8 canonical key, so "LLM" finds Large Language Models, or as whole words in a skill name)
-  2  every query word appears somewhere in title + company + location + skills ("python penang")
-  1  some query word (3+ letters) appears in them
+Results are ranked by relevance first, then by fit. Title, company, location and skills are searched as whole words
+(plural and -ing / -er / -ed endings ignored):
+  4  the whole query is a phrase in the title
+  3  ... in the company or location, or the query is one of the job's skills
+  2  every query word appears somewhere
+  1  some query word (3+ letters) appears
   0  none
-The title counts most (BM25F field weighting, Robertson et al. 2004); skills were added on 3 Oct because a
-"python" search put a job requiring Python below the line (Muthyala et al. 2017: skill search).
-
-A query that names a company or a place ("Celestica", "Penang") only SELECTS jobs; it should not change how they
-are ranked. A job-title query also SHAPES the ranking (its meaning is mixed into the profile vector, so related
-roles rise). LinkedIn's query understanding makes the same split: location is used for filtering, title as a
-ranking feature (references.md, "Search vs recommendation").
+A company or place query only filters; a job-title query also shapes the ranking.
 """
 import re
 
 TITLE, FIELD_OR_SKILL, ALL_WORDS, SOME_WORDS, NONE = 4, 3, 2, 1, 0
 
 
-# Word endings (3 Oct): "test" should find "Software Tester" and "Unit testing". A light rule, not a full stemmer:
-# Porter / Snowball merged wrong words in SkillMap's own 2,713 skill words ("intern" = "internal", "experience" =
+# Word endings: "test" should find "Software Tester" and "Unit testing". A light rule, not a full stemmer: Porter /
+# Snowball merged wrong words in SkillMap's own 2,713 skill words ("intern" = "internal", "experience" =
 # "experiment", "communication" = "community"); stripping only -ing / -er / -ed with 4+ letters left gave 91 groups,
-# checked by hand (references.md "Search: word endings"). Words below stay as they are (custom ≠ customer,
-# engine ≠ engineer, Looker is a BI tool); "engineering" stops at "engineer".
+# checked by hand. Words below stay as they are (custom ≠ customer, engine ≠ engineer, Looker is a BI tool);
+# "engineering" stops at "engineer".
 KEEP_WORDS = {"customer", "looker", "tender", "engineer"}
 
 
@@ -86,8 +75,7 @@ def names_company_or_place(query: str, company: str = "", location: str = "") ->
 
 def title_boost(query: str, title: str) -> float:
     """Small fit bonus for a typed search: +0.2 if the query is a phrase in the title, +0.08 if one of its words
-    (4+ letters) is. Same whole-word rule as search_match, so "java" gives nothing to "JavaScript Developer"
-    (before 3 Oct a plain substring check did; external audit)."""
+    (4+ letters) is. Same whole-word rule as search_match, so "java" gives nothing to "JavaScript Developer"."""
     q = _words(query)
     if not q:
         return 0.0

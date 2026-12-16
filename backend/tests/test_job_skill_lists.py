@@ -1,8 +1,8 @@
-"""How a job ad's lists and level words become requirements (8 Dec, Mintel "Software Engineer (Agentic AI)" on the
-live site showed 40 required skills). Rule 3 in app/services/job_skill_tidy.py: a "such as" list ending in "and"
-names the stack, so all of it is wanted (server dry run, RAPSYS / Coca-Cola); "such as A or B" and "e.g. A, B and C"
-are one choice; "A or B, together with ..." is one choice. Rule 2c: "is
-particularly valuable" in the quote, or "or a willingness to" in the sentence, makes a skill nice to have."""
+"""How a job ad's lists and level words become requirements (Mintel "Software Engineer (Agentic AI)" on the live
+site showed 40 required skills). Rule 3 in app/services/job_skill_tidy.py: a "such as" list ending in "and" names
+the stack, so all of it is wanted (server dry run, RAPSYS / Coca-Cola); "such as A or B" and "e.g. A, B and C" are
+one choice; "A or B, together with ..." is one choice. Rule 2c: "is particularly valuable" in the quote, or "or a
+willingness to" in the sentence, makes a skill nice to have."""
 from app.services.job_skill_tidy import choice_groups, optional_levels
 
 
@@ -85,7 +85,7 @@ def test_welcome_not_needed_becomes_preferred():
 
 
 def test_a_plus_for_another_item_does_not_move_this_skill():
-    """The 8 Dec dry run on 844 jobs: the cue belonged to the item in brackets, not to the skill."""
+    """A dry run on 844 jobs: the cue belonged to the item in brackets, not to the skill."""
     cases = [("JavaScript", "Experience with Javascript (Typescript is a plus)"),
              ("SQL", "Databases: Basic knowledge of SQL (Oracle exposure is an advantage)"),
              ("English", "Ability to communicate in English, Mandarin is a plus, given the need"),
@@ -98,8 +98,8 @@ def test_a_plus_for_another_item_does_not_move_this_skill():
 
 
 def test_required_under_a_nice_to_have_list_becomes_preferred():
-    """8 Dec spot check (Astreya): "Nice to have" (sentence case, no colon) was not seen as a heading, so ServiceNow
-    and CompTIA under it stayed required. The list above it ("Required") must not move."""
+    """"Nice to have" (sentence case, no colon) was not seen as a heading, so ServiceNow and CompTIA under it stayed
+    required. The list above it ("Required") must not move."""
     ad = ("Required\n• 3+ years of IT support experience.\n• Basic Linux.\n"
           "Nice to have\n• Experience with ITSM tools (e.g., ServiceNow).\n• Certifications such as CompTIA A+.")
     items = (_items(["Linux"], "Basic Linux") + _items(["ServiceNow"], "Experience with ITSM tools (e.g., ServiceNow)")
@@ -117,7 +117,7 @@ def test_a_short_line_before_a_list_is_a_heading_but_a_sentence_is_not():
 
 
 def test_a_group_saved_by_an_older_rule_is_read_again_but_the_llms_own_group_is_kept():
-    quote = "Malaysian requirements such as MFRS, SST and LHDN e-Invoicing"            # YGL, server 8 Dec
+    quote = "Malaysian requirements such as MFRS, SST and LHDN e-Invoicing"            # YGL
     items = _items(["MFRS", "SST"], quote)
     for it in items:
         it["alternative_group"] = "one of: MFRS / SST"
@@ -127,7 +127,7 @@ def test_a_group_saved_by_an_older_rule_is_read_again_but_the_llms_own_group_is_
     assert _groups(items) == [["ESP32", "STM32"], ["MFRS"], ["SST"]]
 
 
-# ── 9 Dec spot checks of 19 live ads: where the ad's layout hid its sections ─────────────────────────────────
+# ── Spot checks of 19 live ads: where the ad's layout hid its sections ─────────────────────────────────
 def test_an_ad_stored_as_one_line_gets_its_headings_back():
     from app.services.job_skill_tidy import cue_levels, duty_levels
     ad = ("The Role. As an Engineer, you will be responsible for integrating, validating, and debugging software. "
@@ -154,7 +154,7 @@ def test_a_heading_written_as_a_bullet_still_heads_its_list():
 
 def test_a_heading_stuck_to_the_last_duty_still_heads_its_list():
     from app.services.job_skill_tidy import cue_levels
-    ad = ("Job Responsibilities:\n• Write unit and integration tests.\n"                    # Cognizant, v9 9 Dec
+    ad = ("Job Responsibilities:\n• Write unit and integration tests.\n"                    # Cognizant
           "• Participate actively in sprint ceremonies, retrospectives, and team discussions.Job Requirements:\n"
           "• Experience integrating Large Language Model (LLM) APIs into enterprise-grade applications.")
     items = _items(["LLM APIs"], "integrating Large Language Model (LLM) APIs into enterprise-grade applications",
@@ -165,7 +165,7 @@ def test_a_heading_stuck_to_the_last_duty_still_heads_its_list():
 
 def test_a_long_heading_with_a_note_in_brackets_is_still_a_heading():
     from app.services.job_skill_tidy import cue_levels
-    ad = ("Essential Skills\n• T-SQL database programming\n"                                # Commerz, v9 9 Dec
+    ad = ("Essential Skills\n• T-SQL database programming\n"                                # Commerz
           "Additional preferred Skills (technical, methodology and business):\n"
           "• Experience in software methodology, processes and quality assurance")
     items = _items(["Quality assurance"], "quality assurance", level="unspecified")

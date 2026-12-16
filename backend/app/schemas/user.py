@@ -36,11 +36,11 @@ class UserRegister(BaseModel):
     password: str
     # Only these two can be chosen at sign-up. Admin accounts are created by the seed script.
     role: Literal["student", "employer"] = "student"
-    company_name: str | None = Field(default=None, max_length=120)   # employers (7 Oct)
-    # 20 Nov (her call: required, as real systems do): so the career office can check the company is real
+    company_name: str | None = Field(default=None, max_length=120)   # employers
+    # So the career office can check the company is real
     company_website: str | None = Field(default=None, max_length=200)
     company_ssm: str | None = Field(default=None, max_length=20)
-    accept_privacy: bool = False     # 14 Oct: the privacy notice must be accepted to sign up (PDPA notice and choice)
+    accept_privacy: bool = False     # The privacy notice must be accepted to sign up (PDPA notice and choice)
 
     @field_validator("password")
     @classmethod
@@ -64,17 +64,17 @@ class UserRegister(BaseModel):
         if not v:
             return None
         # SSM numbers: the 12-digit format every entity has had since 2019 (202301012345); the older company form
-        # (1234567-X) is still accepted quietly. The message asks for the 12-digit one (20 Nov, her call)
+        # (1234567-X) is still accepted quietly. The message asks for the 12-digit one
         if not re.match(r"^(\d{12}|\d{1,7}-?[A-Z])$", v):
             raise ValueError("Enter the 12-digit SSM registration number, for example 202301012345.")
         return v
 
     @model_validator(mode="after")
     def employer_needs_company(self):
-        """12 Oct: the Register page had no company field, so employers reached Admin with no company to check."""
+        """The Register page had no company field, so employers reached Admin with no company to check."""
         if self.role == "employer" and len((self.company_name or "").strip()) < 2:
             raise ValueError("Enter the company name.")
-        # 20 Nov (her review): a small company may have no website, so only the SSM number is required
+        # A small company may have no website, so only the SSM number is required
         if self.role == "employer" and not self.company_ssm:
             raise ValueError("Enter the company's SSM registration number.")
         return self
@@ -90,25 +90,25 @@ class UserOut(BaseModel):
     last_name: str
     email: str
     role: UserRole
-    # 7 Oct: the employer's approval state and the student's programme/intake (the setup step reads them)
+    # The employer's approval state and the student's programme/intake (the setup step reads them)
     company_name: str | None = None
     employer_status: str | None = None
     programme_id: int | None = None
     intake_id: int | None = None
-    target_category: str | None = None    # 9 Oct: career goal (empty = open to all ICT roles)
-    # 10 Oct: a student with no programme, or no intake while their programme has intakes, is sent to the setup step
+    target_category: str | None = None    # Career goal (empty = open to all ICT roles)
+    # A student with no programme, or no intake while their programme has intakes, is sent to the setup step
     needs_study: bool = False
-    # 21 Oct: which privacy notice they agreed to (the notice's date); older than the newest -> "We updated" pop-up
+    # Which privacy notice they agreed to (the notice's date); older than the newest -> "We updated" pop-up
     privacy_version: str | None = None
 
-    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
+    model_config = ConfigDict(from_attributes=True)   # Replaces class Config (Pydantic v3)
 
 class Token(BaseModel):
     access_token: str
     token_type: str
 
 
-# ── Account settings (4 Oct) ──────────────────────────────────────────────────
+# ── Account settings ──────────────────────────────────────────────────────────
 
 class NameUpdate(BaseModel):
     first_name: str
@@ -139,7 +139,7 @@ class PasswordChange(BaseModel):
         return check_password(v)
 
 
-# ── Forgot password (4 Oct) ───────────────────────────────────────────────────
+# ── Forgot password ───────────────────────────────────────────────────────────
 
 class ForgotPasswordIn(BaseModel):
     identifier: str            # username or email, as on the login page
@@ -160,7 +160,7 @@ class ResetPasswordIn(BaseModel):
         return check_password(v)
 
 
-# ── Registration email verification (23 Nov) ──────────────────────────────────
+# ── Registration email verification ───────────────────────────────────────────
 
 class VerifyEmailIn(BaseModel):
     ticket: str                # from /auth/register or a 403 email_not_verified sign-in: NOT a sign-in token

@@ -6,12 +6,12 @@ import { FieldNote } from '../../components/ui/FieldNote'
 import { focusFirst, noteProps } from '../../components/ui/fieldNotes'
 import { ErrorNotice, WarnNotice } from '../../components/ui'
 
-// Pop-up to add a new module to the list being looked at, or edit a module's name, year and type (7 Oct).
-// Adding (10 Oct, her flow, the same as a student's certificate): fill in the details, "Find skills" in the
-// description (IR Objective 1), check the chips (× removes, type to add), then "Add module". Nothing is saved until
-// then, so the module starts "Reviewed" with skills somebody has looked at (Amershi et al. 2019, references.md
-// "Reviewing AI-suggested skills"). The code can't change later because students' grades are stored under it.
-// Year and type are for the list being looked at (a module can be common in one programme and an elective in another).
+// Pop-up to add a new module to the list being looked at, or edit a module's name, year and type. Adding (the same flow
+// as a student's certificate): fill in the details, "Find skills" in the description, check
+// the chips (× removes, type to add), then "Add module". Nothing is saved until then, so the module starts "Reviewed"
+// with skills somebody has looked at (Amershi et al. 2019). The code can't change later because students' grades are
+// stored under it. Year and type are for the list being looked at (a module can be common in one programme and an
+// elective in another).
 const TYPES = [['common', 'Common'], ['specialised', 'Specialised'], ['elective', 'Elective']]
 
 export default function ModuleForm({ module, scopeLabel, busy, error, onSave, onCancel }) {
@@ -23,7 +23,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
   const [description, setDescription] = useState('')
   const [skills, setSkills] = useState([])          // [{ name, added_by_admin }]
   const [foundFor, setFoundFor] = useState(null)    // the description the skills were found in
-  const [recordId, setRecordId] = useState(null)   // 14 Oct: the AI's suggestion (MongoDB extraction_records)
+  const [recordId, setRecordId] = useState(null)   // The AI's suggestion (MongoDB extraction_records)
   const [draft, setDraft] = useState('')
   const [finding, setFinding] = useState(false)
   const [findError, setFindError] = useState('')
@@ -36,9 +36,8 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
   }, [working, onCancel])
 
   const detailsReady = name.trim().length >= 3 && (editing || (code.trim().length >= 3 && description.trim().length >= 20))
-  // What still stops "Find skills" (10 Oct: her test with a 1-letter name and a 2-letter description gave a greyed-out
-  // button and no reason)
-  // 4 Dec (her review): each one under its own box, shown once the main button is pressed
+  // What still stops "Find skills" (with a 1-letter name and a 2-letter description gave a greyed-out button and no
+  // reason). Each one under its own box, shown once the main button is pressed
   const [tried, setTried] = useState(false)
   const notes = {
     'mf-code': !editing && code.trim().length < 3 && 'Enter at least 3 characters.',
@@ -68,7 +67,7 @@ export default function ModuleForm({ module, scopeLabel, busy, error, onSave, on
           const have = new Set(mine.map(s => s.name.toLowerCase()))
           return [...res.data.skills.filter(n => !have.has(n.toLowerCase())).map(n => ({ name: n, added_by_admin: false })), ...mine]
         })
-        setRecordId(res.data.record_id || null)   // 14 Oct: sent back on save (what the admin changed vs the AI)
+        setRecordId(res.data.record_id || null)   // Sent back on save (what the admin changed vs the AI)
         setFoundFor(description.trim())
       })
       .catch(err => { setFindError(errText(err, "Could not find skills. Please try again, or enter them yourself.")); setFoundFor(description.trim()) })

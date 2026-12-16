@@ -1,5 +1,5 @@
-// Lighthouse accessibility on EVERY page of SkillMap (23 Oct; her question "should be all pages"). The same Lighthouse
-// version as Chrome's DevTools (13.4.1), desktop, Accessibility only, run by a script so all ~30 pages get a report.
+// Lighthouse accessibility on EVERY page of SkillMap. The same Lighthouse version as Chrome's DevTools (13.4.1),
+// desktop, Accessibility only, run by a script so all ~30 pages get a report.
 //
 // Run from frontend/, with the e2e backend and `npm run dev` running, AFTER `npx playwright test` (it uses the
 // applications and the new employer those tests made; docs/testing/e2e.md):
@@ -26,7 +26,7 @@ async function call(method, url, body, token) {
   return r.json()
 }
 const login = async (email) => (await call('POST', '/auth/login', { email, password: PASSWORD })).access_token
-// 25 Nov: since 23 Nov a new account verifies its email before it can sign in. The backend runs with E2E_OUTBOX=1
+// A new account verifies its email before it can sign in. The backend runs with E2E_OUTBOX=1
 // (docs/testing/e2e.md), so the code is read from backend/.e2e_outbox/, as TC-51 does (e2e/3-admin.spec.js)
 const OUTBOX = path.resolve('../backend/.e2e_outbox')
 async function codeFor(to) {
@@ -47,7 +47,7 @@ async function newAccount(role) {                    // a fresh account for the 
   const n = Date.now().toString(36)
   const body = { username: `lh_${role}_${n}`, first_name: 'Test', last_name: role === 'student' ? 'Student' : 'Employer',
                  email: `lh.${role}.${n}@example.com`, password: PASSWORD, role, accept_privacy: true }
-  if (role === 'employer') {                         // 20 Nov: employers give their SSM number (12 digits)
+  if (role === 'employer') {                         // Employers give their SSM number (12 digits)
     body.company_name = 'Waiting Test Sdn Bhd'
     body.company_ssm = '2026' + String(Date.now() % 1e8).padStart(8, '0')
   }

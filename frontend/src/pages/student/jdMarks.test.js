@@ -1,4 +1,4 @@
-// 29 Nov: the job ad highlights match the skills the skill gap counts (jdMarks.js)
+// The job ad highlights match the skills the skill gap counts (jdMarks.js)
 import { describe, expect, it } from 'vitest'
 import { markRanges } from './jdMarks'
 

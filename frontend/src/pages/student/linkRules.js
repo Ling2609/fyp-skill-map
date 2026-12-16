@@ -1,5 +1,5 @@
-// 4 Dec (audit): the server's link rules (backend/app/routers/profile.py _check_link, _other_links), checked before
-// saving so the bad box can be marked. shared/link-cases.json is read by the tests on both sides, so they stay equal.
+// The server's link rules (backend/app/routers/profile.py _check_link, _other_links), checked before saving so the
+// bad box can be marked. shared/link-cases.json is read by the tests on both sides, so they stay equal.
 export const FULL = /^https?:\/\/[^\s/]+\.\S+$/i
 const MUST_HAVE = { linkedin_url: 'linkedin.com/', portfolio_url: '', other: '' }
 

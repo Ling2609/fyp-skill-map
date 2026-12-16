@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ToastBox } from './ToastBox'
 
-// 20 Oct (her guide on pop-ups: "if it can be undone, don't ask first: do it and offer Undo"): a short message at the
-// bottom of the screen, same look as the employer's status-change toast. Closes itself after 6 s; Undo runs the
-// given function. Use: const toast = useToast(); toast.show('Recorded', undoFn); ... {toast.ui}
+// A short message at the bottom of the screen, same look as the employer's status-change toast. Closes itself after 6
+// s; Undo runs the given function. Use: const toast = useToast; toast.show('Recorded', undoFn)... {toast.ui}
 export function useToast() {
   const [t, setT] = useState(null)
   const timer = useRef(null)

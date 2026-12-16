@@ -1,5 +1,5 @@
-"""Module prompt v2 test round (15 Oct): new modules only, v1 and v2 extracted fresh, v2b adds O*NET tool names,
-paired comparison with the pass rule fixed before results; v2 passed on 15 Oct and is the app default."""
+"""Module prompt v2 test round: new modules only, v1 and v2 extracted fresh, v2b adds O*NET tool names, paired
+comparison with the pass rule fixed before results; v2 passed and is the app default."""
 import os
 import sys
 
@@ -18,12 +18,12 @@ def test_app_uses_v2_and_v1_is_kept_for_the_evaluations(monkeypatch):
     ex = se.SkillExtractor()
     mod = {"code": "X", "name": "Penetration Testing", "description": "Nmap or Metasploit."}
     ex.extract_from_module(mod, version="v1")
-    ex.extract_from_module(mod)                          # 15 Oct: v2 passed its test, so it is the default
+    ex.extract_from_module(mod)                          # V2 passed its test, so it is the default
     assert "Fewer is better" in sent[0] and "main subject" in sent[1] and "list both" in sent[1]
     assert se.MODULE_EXTRACTED_BY == se.MODULE_EXTRACTED_BY_V2
 
 
-# 2 Dec (CI runs this suite now): v2b reads the O*NET tool list in data/external/, a download that is not in git
+# V2b reads the O*NET tool list in data/external/, a download that is not in git
 @pytest.mark.skipif(not os.path.exists(os.path.join(os.path.dirname(__file__), "..", "data", "external",
                                                     "onet_software_skills.csv")),
                     reason="needs data/external/onet_software_skills.csv (downloaded, not in git)")

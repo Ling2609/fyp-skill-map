@@ -7,7 +7,7 @@ import { Busy } from '../../components/Spinner'
 import { AuthShell, AUTH_FIELD, AUTH_TONE, RevealButton, PressButton, Field, Input, Notice } from '../../components/ui'
 
 
-// 20 Nov: the same rules as the server (schemas/user.py), so mistakes show before Create account
+// The same rules as the server (schemas/user.py), so mistakes show before Create account
 const websiteOk = (v) => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v.trim())
 const ssmOk = (v) => /^(\d{12}|\d{1,7}-?[A-Z])$/i.test(v.replace(/\s+/g, ''))
 
@@ -26,9 +26,9 @@ export default function Register() {
     username: '', first_name: '', last_name: '',
     email: '', password: '', confirm_password: '', role: 'student', company_name: '', company_website: '', company_ssm: ''
   })
-  const [accepted, setAccepted] = useState(false)     // 14 Oct: privacy notice (PDPA)
+  const [accepted, setAccepted] = useState(false)     // Privacy notice (PDPA)
   const [errors, setErrors] = useState({})
-  // 7 Dec (exploratory testing X14): an email the server says is taken is marked on the Email box itself
+  // An email the server says is taken is marked on the Email box itself
   const [takenEmail, setTakenEmail] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -64,8 +64,8 @@ export default function Register() {
 
     setTimeout(() => { setUsernameStatus('checking'); setUsernameMessage('Checking availability...') }, 0)
 
-    // 23 Oct: an answer that arrives after the name has changed again is ignored, so a slow check of an older name
-    // can't overwrite the newer one (React's "ignore" pattern for effects that fetch, react.dev/learn/synchronizing-with-effects)
+    // An answer that arrives after the name has changed again is ignored, so a slow check of an older name can't overwrite the
+    // newer one (React's "ignore" pattern for effects that fetch, react.dev/learn/synchronizing-with-effects)
     let stale = false
     debounceRef.current = setTimeout(async () => {
       try {
@@ -155,7 +155,7 @@ export default function Register() {
         company_ssm: form.role === 'employer' ? form.company_ssm.trim() : null,
         accept_privacy: accepted,
       })
-      // 23 Nov: the account starts unverified; the code was emailed, so the next step is Check your email
+      // The account starts unverified; the code was emailed, so the next step is Check your email
       navigate('/verify-email', { state: { ticket: res.data.ticket, verification: res.data.verification, from: 'register' } })
     } catch (err) {
       // FastAPI sends a string for our own errors, but a list for validation (422) errors
@@ -199,10 +199,10 @@ export default function Register() {
   return (
     <AuthShell
       title="Create account"
-      // 30 Nov (her review): the line under the title follows the role too (it said "your career" to employers)
+      // The line under the title follows the role too (it said "your career" to employers)
       sub={form.role === 'employer' ? 'Find graduates whose skills fit your jobs' : 'Start mapping your skills to your career'}
       wide
-      // 19 Nov: the story follows the role picked: what SkillMap does for a student, or for an employer
+      // The story follows the role picked: what SkillMap does for a student, or for an employer
       intro={form.role === 'employer'
         ? { story: 'e', headline: <>Graduates, matched by <em>proven skills</em>.</>,
             lede: 'Post a job, see which graduates already have its skills, and invite them to apply.' }
@@ -215,7 +215,7 @@ export default function Register() {
         </Notice>
       )}
 
-      {/* 4 Dec (her form check): the form's own red messages, not the browser's grey bubble (which hid them) */}
+      {/* The form's own red messages, not the browser's grey bubble (which hid them) */}
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
         {/* Role first: it decides which fields exist, so it is the first decision */}
         <div>
@@ -260,8 +260,8 @@ export default function Register() {
           </Field>
         </div>
 
-        {/* 19 Nov (approved mock): Username | Email and Password | Confirm side by side, so the whole form fits one
-            laptop screen even with every message showing */}
+        {/* Username | Email and Password | Confirm side by side, so the whole form fits one laptop screen even with
+            every message showing */}
         <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
         {/* Username — its own block: the live availability answer needs a colour the shared Field can't carry */}
         <div className="flex min-w-0 flex-col gap-1.5">
@@ -302,11 +302,10 @@ export default function Register() {
         </Field>
         </div>
 
-        {/* 4 Dec (her review: the bar ran under both boxes, the rules sat under Confirm on mobile, and "Passwords match"
-            was green beside a password that was too short): each box carries its own line. Password: the rule, then
-            the strength bar under that box only. Confirm: whether they match, said only once the password itself is
-            long enough. Both lines start right under their boxes, so they line up on a laptop and stay with their box
-            on mobile. A box with a problem gets the same red edge as every other form (aria-invalid). */}
+        {/* Each box carries its own line. Password: the rule, then the strength bar under that box only. Confirm: whether they
+            match, said only once the password itself is long enough. Both lines start right under their boxes, so they line up
+            on a laptop and stay with their box on mobile. A box with a problem gets the same red edge as every other form
+            (aria-invalid). */}
         <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
         <div className="flex min-w-0 flex-col gap-1.5">
           <label htmlFor="reg-password" className="text-small font-medium text-ink-soft">Password</label>
@@ -351,7 +350,7 @@ export default function Register() {
         </div>
         </div>
 
-        {/* Company (12 Oct): employers only; the career office checks it before approving the account */}
+        {/* Company: employers only; the career office checks it before approving the account */}
         {form.role === 'employer' && (
           <Field
             label="Company name" id="reg-company"
@@ -366,11 +365,11 @@ export default function Register() {
             />
           </Field>
         )}
-        {/* 20 Nov (her call, as real systems do): website and SSM number, so the career office can check the
-            company is real before approving it; side by side so the form still fits one screen */}
+        {/* Website and SSM number, so the career office can check the company is real before approving it;
+            side by side so the form still fits one screen */}
         {form.role === 'employer' && (<>
           <div className="grid grid-cols-2 max-sm:grid-cols-1 items-start gap-3">
-            {/* 20 Nov (her review): optional, as a small company may have no website */}
+            {/* Optional, as a small company may have no website */}
             <Field label="Company website (optional)" id="reg-website"
               error={form.company_website.trim() && !websiteOk(form.company_website) && (attemptedSubmit || form.company_website.length > 4) ? 'Enter a full web address.' : ''}>
               <Input id="reg-website" value={form.company_website} maxLength={200} placeholder="e.g. kayu.com.my" autoComplete="url"

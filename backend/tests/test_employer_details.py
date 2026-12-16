@@ -1,5 +1,5 @@
-"""20 Nov: employers give a company website and SSM number at sign-up, so the career office can check the company is
-real before approving it. The SSM number is required, the website optional (a small company may have none); bad formats are refused; the admin's list shows them with two checks."""
+"""Employers give a company website and SSM number at sign-up, so the career office can check the company is real before approving it. The SSM number is required, the website
+optional (a small company may have none); bad formats are refused; the admin's list shows them with two checks."""
 from conftest import PASSWORD, sql
 
 
@@ -10,7 +10,7 @@ def _register(client, n, **extra):
 
 
 def _verified(db, email):
-    """23 Nov: the admin only sees an employer once its email is verified (the real flow is tested in
+    """The admin only sees an employer once its email is verified (the real flow is tested in
     test_email_verification.py); here the check is the company details, so the email is marked verified directly."""
     sql(db, "update users set email_verified_at = now() where email = :e", e=email)
 

@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react'
 import { Busy } from '../../components/Spinner'
 import { ErrorNotice } from '../../components/ui'
 
-// Pop-up for an admin decision that needs a "why" (7 Oct, her review: the in-row box was cramped). Research
-// (references.md "Admin decision pop-up"): Carbon uses a danger modal for destructive actions and allows form
-// inputs in it; Primer says to state the consequence and name the button after the action ("Deactivate account",
-// not "Yes"). Cancel on the left, the action on the right (Carbon). Every decision is kept in the account's history:
-// a reason is required to deactivate and to reactivate, optional to reject. Esc or a click outside cancels.
-// decision: one of DECISIONS (decisions.js); name: the account's name or company
-// details (1 Dec): for a decision with preview: true, the lines saying what it will change for THIS account;
+// Pop-up for an admin decision that needs a "why" (the in-row box was cramped). Research: Carbon uses a danger modal
+// for destructive actions and allows form inputs in it; Primer says to state the consequence and name the button
+// after the action ("Deactivate account", not "Yes"). Cancel on the left, the action on the right (Carbon). Every
+// decision is kept in the account's history: a reason is required to deactivate and to reactivate, optional to
+// reject. Esc or a click outside cancels. decision: one of DECISIONS (decisions.js); name: the account's name or
+// company details: for a decision with preview: true, the lines saying what it will change for THIS account;
 // undefined while they load, null if they couldn't be loaded (the action then stays off: we can't say what it does)
 export default function ReasonDialog({ decision, name, busy, error, onConfirm, onCancel, details }) {
   const { title, message, example, action, required, danger, preview } = decision

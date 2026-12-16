@@ -1,5 +1,5 @@
 """
-Find and remove duplicate live jobs (roadmap F9).
+Find and remove duplicate live jobs.
 
 The same posting can be saved twice when JSearch returns it with a new id on a later run
 (e.g. via another publisher). Two live jobs count as duplicates when title, company and

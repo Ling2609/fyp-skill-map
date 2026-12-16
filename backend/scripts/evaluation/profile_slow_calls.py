@@ -1,6 +1,6 @@
 """
-Where do the slow calls spend their time? (18 Oct, after E5 run 620b3ecd failed on POST /recommend/ and
-GET /recommend/goal.) Diagnosis only, not an evaluation: it times nothing for the report.
+Where do the slow calls spend their time? (after E5 run 620b3ecd failed on POST /recommend/ and GET
+/recommend/goal.) Diagnosis only, not an evaluation: it times nothing for the report.
 
 The app runs inside this script (FastAPI test client, same start-up as uvicorn), with the same SE test student as
 evaluate_response_times.py (saved as _perf_..., deleted at the end). Each slow call is made twice to warm up, then

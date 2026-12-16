@@ -1,5 +1,5 @@
 """
-Run once for the 4 Oct account-security batch. Safe to rerun (every step checks first).
+Run once for the account-security changes. Safe to rerun (every step checks first).
 
   1. users.password_changed_at        : sign-in tokens from before a password change or reset stop working
   2. password_reset_otps.purpose      : "reset" (Forgot password) or "email" (confirming a new email address)

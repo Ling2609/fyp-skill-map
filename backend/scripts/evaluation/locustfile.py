@@ -1,6 +1,5 @@
 """
-Load test, the student side (26 Oct, system testing step 2). Run by scripts/evaluation/evaluate_load.py; you do not
-start this file yourself.
+Load test, the student side. Run by scripts/evaluation/evaluate_load.py; you do not start this file yourself.
 
 One simulated student = one signed-in student (tokens made by the runner) who opens the pages the frontend opens, with
 the calls each page waits for (the same list as E5 response times, so the two tests are comparable):

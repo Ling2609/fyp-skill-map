@@ -5,11 +5,11 @@ import { errText } from '../student/profileUtils'
 import ConfirmDecision from './ConfirmDecision'
 import { ToastBox } from '../../components/ToastBox'
 
-// Changing an applicant's status with clear feedback (12 Oct, her review: the status changed with nothing said).
-// Research (references.md "Status change feedback"): ask first only when the change is serious, and for a change
-// that is easy to take back, do it at once and offer Undo. Accepted and Rejected are what the student is waiting
-// for, so they ask first and say what the student will see; Shortlisted and back to Applied happen at once with a
-// toast and Undo (Undo removes the change, so the student's progress doesn't show it).
+// Changing an applicant's status with clear feedback (the status changed with nothing said). Research: ask first
+// only when the change is serious, and for a change that is easy to take back, do it at once and offer Undo.
+// Accepted and Rejected are what the student is waiting for, so they ask first and say what the student will see;
+// Shortlisted and back to Applied happen at once with a toast and Undo (Undo removes the change, so the student's
+// progress doesn't show it).
 const DECISION = {
   rejected: { see: 'Not selected', action: 'Mark as Rejected', danger: true },
   accepted: { see: 'Accepted', action: 'Mark as Accepted', extra: ' Email them to arrange the next step.' },

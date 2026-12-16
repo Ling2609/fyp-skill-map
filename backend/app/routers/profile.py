@@ -1,22 +1,11 @@
 """
-Profile router — user's personal skill profile built from:
-  - Projects: name + description + optional GitHub → Groq lists the skills USED, each with the student's own words
-    as evidence; a skill whose words aren't in the description is dropped (same check as job skills, evidence.py).
-    A public GitHub link adds the repo's main languages (≥ 10% of the code, services/github_repo.py)
-  - Certifications: the skills listed on the certificate if the student types them ("listed"); otherwise Groq
-    estimates them from the name and issuer ("estimated"), or returns none if it doesn't know the certificate
-  - The student can remove any single skill (✕ on the chip); adding skills by hand is not offered (no evidence)
-4 Oct, references.md "Project and certificate skill extraction".
-  - Awards (8 Oct): title, issuer, date, what it was for; the AI suggests skills, the student checks them before saving
-  - About & links (8 Oct): headline, About, LinkedIn / portfolio / GitHub links, two switches for employers
-  - GET /profile/showcase: everything My Profile shows (app/services/showcase.py)
-  - Programme + intake (8 Oct): GET / PUT /profile/study, asked at first sign-in and editable on My Profile
-  - Import from GitHub (8 Oct): GET /profile/github/repos lists public repos; each one picked is added as a project
-  - Find skills before saving (10 Oct, her flow): POST /profile/projects/suggest finds a project's skills without
-    saving; the pop-up shows them as chips; add / edit send the checked skills. GET /profile/github/readme fills a
-    picked repo's missing description from its README, for the student to edit before adding
+Profile router: the evidence a student's skill profile is built from.
 
-GET /profile/skills returns the shared Graduate Skill Profile (app/services/skill_profile.py).
+  - Projects: the AI lists the skills used, each with the student's own words as evidence (quote-checked, as job
+    skills); a public GitHub repo adds its main languages (services/github_repo.py). Import from GitHub is here too.
+  - Certifications: skills typed from the certificate ("listed") or estimated by the AI from its name ("estimated").
+  - Awards, About & links, programme and intake, and the showcase summary (services/showcase.py).
+GET /profile/skills returns the shared Graduate Skill Profile (services/skill_profile.py).
 """
 from datetime import date
 import json
@@ -44,7 +33,7 @@ from app.services.skill_profile import build_skill_profile
 router = APIRouter(prefix="/profile", tags=["profile"])
 MODEL = "openai/gpt-oss-120b"
 # gpt-oss is a reasoning model: its hidden reasoning shares the output budget, so a small max_tokens (150/200 before)
-# can leave no room for the answer and the skills came back empty without any error (F20; same cause as Stage 1 v8)
+# can leave no room for the answer and the skills came back empty without any error
 EXTRACT_LIMITS = {"max_completion_tokens": 2048, "reasoning_effort": "low"}
 
 
@@ -59,11 +48,11 @@ class ProjectIn(BaseModel):
     description: str
     github_url: str | None = None
     allow_duplicate: bool = False   # the student saw "you already have one called ..." and chose to add it anyway
-    # 10 Oct (her flow, as certificates): the skills the student checked in the pop-up, {skill: evidence} in order;
-    # evidence = her own words, "GitHub: N% of the code" or "Added by you". None = found on save (older callers).
+    # The skills the student checked in the pop-up, {skill: evidence} in order; evidence = her own words, "GitHub:
+    # N% of the code" or "Added by you". None = found on save (older callers).
     skills: dict[str, str] | None = None
-    record_id: str | None = Field(default=None, max_length=40)   # 14 Oct: the AI's suggestion this list came from
-    # 21 Oct: the project's context, all optional (references.md "What employers look for in graduates")
+    record_id: str | None = Field(default=None, max_length=40)   # The AI's suggestion this list came from
+    # The project's context, all optional
     role: str = ""
     team_size: int | None = None
     outcome: str = ""
@@ -81,8 +70,8 @@ class CertIn(BaseModel):
     issuer: str
     listed_skills: str = ""      # optional: the skills printed on the certificate / badge, comma separated
     credly_url: str | None = None
-    # 4 Oct (her flow): the pop-up shows the skills before saving, so what is sent here has been seen and checked.
-    # skills = the final chips; suggested = some of them came from "Suggest skills" (saved as "confirmed", else "listed")
+    # The pop-up shows the skills before saving, so what is sent here has been seen and checked. skills = the final
+    # chips; suggested = some of them came from "Suggest skills" (saved as "confirmed", else "listed")
     skills: list[str] | None = None
     suggested: bool = False
     allow_duplicate: bool = False
@@ -108,7 +97,7 @@ class ProjectOut(BaseModel):
     github_url: str | None
     extracted_skills: list[str]
     skill_quotes: dict[str, str] | None = None
-    repo_check: str | None = None       # 14 Oct: "yours" / "not_linked" / None (no repo, or GitHub couldn't say)
+    repo_check: str | None = None       # "yours" / "not_linked" / None (no repo, or GitHub couldn't say)
     repo_check_as: str | None = None    # which of her connected GitHub accounts owns or contributed to it
     github_note: str | None = None      # only in the reply to "add": why the repo's languages couldn't be read
     skills_note: str | None = None      # only in the reply to "add"/"edit": the AI call failed (limit, network)
@@ -117,7 +106,7 @@ class ProjectOut(BaseModel):
     outcome: str | None = None
     demo_url: str | None = None
 
-    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
+    model_config = ConfigDict(from_attributes=True)   # Replaces class Config (Pydantic v3)
 
 
 class CertOut(BaseModel):
@@ -129,7 +118,7 @@ class CertOut(BaseModel):
     added_skills: list[str] | None = None
     credly_url: str | None = None
 
-    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
+    model_config = ConfigDict(from_attributes=True)   # Replaces class Config (Pydantic v3)
 
 
 class AwardIn(BaseModel):
@@ -156,7 +145,7 @@ class AwardOut(BaseModel):
     mapped_skills: list[str]
     added_skills: list[str] | None = None
 
-    model_config = ConfigDict(from_attributes=True)   # 2 Dec (re-audit): replaces class Config (Pydantic v3)
+    model_config = ConfigDict(from_attributes=True)   # Replaces class Config (Pydantic v3)
 
 
 class AboutIn(BaseModel):
@@ -167,13 +156,13 @@ class AboutIn(BaseModel):
     github_url: str = ""
     visible_to_employers: bool = False
     show_grades_to_employers: bool = False
-    # 14 Oct: contact details, shown to an employer only after they shortlist the student (all optional)
+    # Contact details, shown to an employer only after they shortlist the student (all optional)
     phone: str = ""
     city: str = ""
     available_from: str = ""      # "YYYY-MM"
-    # 21 Oct: languages and the CGPA (shown only if show_cgpa). None = leave as it is (older callers don't send them)
+    # Languages and the CGPA (shown only if show_cgpa). None = leave as it is (older callers don't send them)
     languages: list[dict] | None = None
-    other_links: list[dict] | None = None      # 20 Nov: None = leave as it is
+    other_links: list[dict] | None = None      # None = leave as it is
     cgpa: float | None = None
     show_cgpa: bool | None = None
     clear_cgpa: bool = False
@@ -240,7 +229,7 @@ def verify_project_skills(items, text: str) -> tuple[dict[str, str], list[dict]]
 
 
 def project_prompt(name: str, description: str) -> str:
-    # No real skill names as examples: models copy example answers (Zhao et al. 2021, references.md)
+    # No real skill names as examples: models copy example answers (Zhao et al. 2021)
     return f"""Read this student project and list the technical skills the student USED in it.
 
 Project name: {name}
@@ -271,7 +260,7 @@ def _extract_project(name: str, description: str, user_id: int | None = None) ->
     kept, rejected = verify_project_skills(answer, f"{name}\n{description}")
     for r in rejected:
         print(f"[project skills] dropped {r['skill']!r}: {r['reason']} ({r['quote']!r})")
-    # 14 Oct: what the AI proposed, what the check kept and dropped (docs/data_flow.md, extraction_records)
+    # What the AI proposed, what the check kept and dropped (docs/data_flow.md, extraction_records)
     rid = record("project", model=MODEL, prompt_version=PROJECT_PROMPT_VERSION, user_id=user_id,
                  proposed=answer if isinstance(answer, list) else [], kept=[{"skill": k, "quote": q} for k, q in kept.items()],
                  rejected=rejected, outcome="ai_failed" if answer is None else "suggested")
@@ -321,8 +310,7 @@ def _estimate_cert(cert_name: str, issuer: str) -> list[str] | None:
         return None
     if not isinstance(answer, list):
         return []
-    # The model's items are kept whole (never split at commas: "Routing Protocols (OSPF, EIGRP)" broke into pieces
-    # in the 4 Oct comparison run); a grouped item is still dropped rather than cut up
+    # The model's items are kept whole; a grouped item is still dropped rather than cut up
     out, seen = [], set()
     for item in answer:
         name = " ".join(str(item).split()).strip() if isinstance(item, (str, int, float)) else ""
@@ -334,7 +322,7 @@ def _estimate_cert(cert_name: str, issuer: str) -> list[str] | None:
 
 
 def check_profile_schema():
-    """Start-up check: the 4 Oct columns must exist (migrations/migrate_profile_skill_evidence.py)."""
+    """Start-up check: the skill-evidence columns must exist (migrations/migrate_profile_skill_evidence.py)."""
     from sqlalchemy import inspect
     from app.database import engine
     projects = {c["name"] for c in inspect(engine).get_columns("user_projects")}
@@ -369,8 +357,8 @@ def check_profile_schema():
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
-# Add and edit share one rule each (4 Oct): a project's skills come from its text (quotes) + public GitHub languages;
-# a certificate's from the skills typed from it, else an AI estimate. Skills the student added by hand are kept on
+# Add and edit share one rule each: a project's skills come from its text (quotes) + public GitHub languages; a
+# certificate's from the skills typed from it, else an AI estimate. Skills the student added by hand are kept on
 # edit; skills she removed may come back if the new text still supports them (the page says so).
 
 MAX_SKILL_CHARS = 60
@@ -393,11 +381,11 @@ def _own_cert(cert_id: int, user: User, db: Session) -> UserCertification:
     return cert
 
 
-# Same name twice (5 Oct, her choice B + C): an exact copy of a project (same name and description) is refused; a
-# same-name project or certificate is asked about. 409 = "you already have one called X, sure?"; the pop-up then sends
-# allow_duplicate. The skill profile counts each skill once, so a duplicate only adds clutter.
-# Field limits (5 Oct): a longer value used to reach the database and fail with a 500 (columns are String(200/300/500)).
-# Checked by hand, not with pydantic max_length, so the student gets one plain sentence instead of a 422 list.
+# Same name twice: an exact copy of a project (same name and description) is refused; a same-name project or certificate
+# is asked about. 409 = "you already have one called X, sure?"; the pop-up then sends allow_duplicate. The skill profile
+# counts each skill once, so a duplicate only adds clutter. Field limits: a longer value used to reach the database and
+# fail with a 500 (columns are String(200/300/500)). Checked by hand, not with pydantic max_length, so the student gets
+# one plain sentence instead of a 422 list.
 LIMITS = {"Project name": 100, "Description": 3000, "GitHub link": 500,
           "Certificate name": 150, "Issuer": 100, "Credly link": 500,
           "Award title": 150, "Given by": 100, "What it was for": 1000,
@@ -410,8 +398,8 @@ def _check_length(label: str, value: str | None):
 
 
 def _project_context(data: ProjectIn, project: UserProject | None):
-    """21 Oct: role, team size, outcome and demo link, all optional. project=None only checks them (before the AI
-    call, so a bad link doesn't cost one)."""
+    """Role, team size, outcome and demo link, all optional. project=None only checks them (before the AI call,
+    so a bad link doesn't cost one)."""
     for label, value in (("Your role", data.role), ("Outcome", data.outcome), ("Demo link", data.demo_url)):
         _check_length(label, value)
     if data.team_size is not None and not 1 <= data.team_size <= 50:
@@ -428,8 +416,8 @@ def _project_context(data: ProjectIn, project: UserProject | None):
 
 
 def _github_link(raw: str | None) -> str | None:
-    """6 Dec (review): the link as saved. "github.com/a/b" passes the repo check but, saved as typed, the GitHub link
-    on the profile opened a page of SkillMap itself; add https:// as company_website already does."""
+    """The link as saved. "github.com/a/b" passes the repo check but, saved as typed, the GitHub link on the profile
+    opened a page of SkillMap itself; add https:// as company_website already does."""
     link = (raw or "").strip()
     if link and not link.lower().startswith(("http://", "https://")):
         link = "https://" + link
@@ -446,13 +434,13 @@ def _check_project(data: ProjectIn, user: User, db: Session, current: UserProjec
     project_id = current.id if current else None
     for label, value in (("Project name", data.name), ("Description", data.description), ("GitHub link", data.github_url)):
         _check_length(label, value)
-    # 5 Dec (security review): the form already asks for a repo address; the API now refuses anything else too, so a
-    # link employers see as "GitHub ↗" is always a GitHub repo. Same words as the form's note.
+    # The form already asks for a repo address; the API now refuses anything else too, so a link employers see as
+    # "GitHub ↗" is always a GitHub repo. Same words as the form's note.
     if (data.github_url or "").strip() and not parse_repo(data.github_url):
         raise HTTPException(status_code=400, detail="GitHub link: enter the address of a single repository, "
                                                     "for example https://github.com/your-name/your-project.")
-    # Option C (her choice "b+c"): the same name AND the same description is an accidental second add, never asked
-    # about, always refused (even with allow_duplicate)
+    # Option C: the same name AND the same description is an accidental second add, never asked about, always
+    # refused (even with allow_duplicate)
     for other in db.query(UserProject).filter(UserProject.user_id == user.id, UserProject.id != (project_id or 0)):
         if _same(other.name, data.name) and _same(other.description, data.description):
             raise HTTPException(status_code=400, detail=f"You have already added “{other.name}” with this description.")
@@ -545,9 +533,8 @@ def _checked_project_skills(data: ProjectIn) -> dict[str, str]:
 
 
 def _set_repo_check(project: UserProject, user: User, db: Session, old_url: str | None = None):
-    """14 Oct (Connect GitHub): is the project's repo owned or contributed to by one of her connected accounts?
-    Never blocks saving. If GitHub can't be asked right now, the old result is kept only for the same repo
-    (15 Oct, outside audit: a new link used to inherit the old link's "yours"); a new link shows no badge (unknown)."""
+    """Is the project's repo owned or contributed to by one of her connected accounts? Never blocks saving. If GitHub
+    can't be asked right now, the old result is kept only for the same repo; a new link shows no badge (unknown)."""
     if not project.github_url:
         project.repo_check = project.repo_check_as = None
         return
@@ -561,8 +548,8 @@ def _set_repo_check(project: UserProject, user: User, db: Session, old_url: str 
 
 
 def _review_project(data: ProjectIn, quotes: dict[str, str], project: UserProject, user: User):
-    """14 Oct: what the student kept, removed or added compared with the AI's suggestion (her own record only).
-    Skills from GitHub's language list aren't the AI's, so they are left out of the comparison."""
+    """What the student kept, removed or added compared with the AI's suggestion (her own record only). Skills
+    from GitHub's language list aren't the AI's, so they are left out of the comparison."""
     if data.skills is None or not data.record_id:
         return
     from app.services.extraction_records import review_against
@@ -574,7 +561,7 @@ def _review_project(data: ProjectIn, quotes: dict[str, str], project: UserProjec
 def suggest_project_skills(data: ProjectSuggestIn, current_user: User = Depends(get_current_user)):
     """A project's skills for the pop-up, nothing saved: the AI reads the student's words (if there is at least a
     sentence) and GitHub gives the repo's main languages. The student removes or adds chips, then saves."""
-    ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(current_user)   # Per-user AI limit
     for label, value in (("Project name", data.name), ("Description", data.description), ("GitHub link", data.github_url)):
         _check_length(label, value)
     name, description = " ".join(data.name.split()), data.description.strip()
@@ -626,7 +613,7 @@ def edit_project(project_id: int, data: ProjectIn, current_user: User = Depends(
     """Edit: skills are worked out again if the name, description or GitHub link changed, or none were read before."""
     project = _own_project(project_id, current_user, db)
     _check_project(data, current_user, db, project)
-    _project_context(data, project)     # saved with either branch below (21 Oct)
+    _project_context(data, project)     # saved with either branch below
     github = _github_link(data.github_url)
     github_note = skills_note = None
     if data.skills is not None:     # checked in the pop-up (found again there if the text changed)
@@ -644,8 +631,7 @@ def edit_project(project_id: int, data: ProjectIn, current_user: User = Depends(
     changed = (data.name.strip(), data.description.strip(), github) != (project.name, project.description, project.github_url)
     # also when it has no skills from its text yet (e.g. the AI call failed last time): "edit later to try again"
     nothing_read = not any(v != ADDED_BY_YOU for v in (project.skill_quotes or {}).values())
-    # also when it has a GitHub link but no languages from it yet (GitHub unreachable or its hourly limit last time:
-    # the note says "edit and save the project later to try again", 6 Oct)
+    # also when it has a GitHub link but no languages from it yet
     no_languages = bool(github) and not any(str(v).startswith("GitHub:") for v in (project.skill_quotes or {}).values())
     if changed or nothing_read or no_languages:
         added = {k: v for k, v in (project.skill_quotes or {}).items() if v == ADDED_BY_YOU}
@@ -732,7 +718,7 @@ def _cert_skills(data: CertIn, added: list[str]) -> tuple[list[str], str]:
 @router.post("/certifications/suggest")
 def suggest_cert_skills(data: CertSuggestIn, current_user: User = Depends(get_current_user)):
     """Skills for the pop-up to show before saving (nothing is stored); [] if the AI doesn't know the certificate."""
-    ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(current_user)   # Per-user AI limit
     if not data.cert_name.strip() or not data.issuer.strip():
         raise HTTPException(status_code=400, detail="Enter the certificate name and the issuing organisation.")
     found = _estimate_cert(data.cert_name.strip(), data.issuer.strip())
@@ -843,9 +829,9 @@ def get_skill_profile(
         "from_experience": by_source("work") + by_source("activity"),
     }
 
-# ── Awards (8 Oct) ─────────────────────────────────────────────────────────────
-# Same flow as a certificate (4 Oct): the pop-up suggests skills, the student keeps or removes them, then saves. So
-# every saved skill was seen; there is no "estimated" state to confirm later. An award may have no skills (Dean's List).
+# ── Awards ─────────────────────────────────────────────────────────────────────
+# Same flow as a certificate: the pop-up suggests skills, the student keeps or removes them, then saves. So every saved
+# skill was seen; there is no "estimated" state to confirm later. An award may have no skills (Dean's List).
 
 MAX_AWARD_SKILLS = 8
 MONTH = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
@@ -898,7 +884,7 @@ def _check_award(data: AwardIn, user: User, db: Session, current: UserAward | No
         _check_length(label, value)
     if data.award_date and not MONTH.match(data.award_date):
         raise HTTPException(status_code=400, detail="Select the month and year from the date box, or leave it empty.")
-    if data.award_date and data.award_date > date.today().strftime("%Y-%m"):     # 4 Dec: not a month still to come
+    if data.award_date and data.award_date > date.today().strftime("%Y-%m"):     # Not a month still to come
         raise HTTPException(status_code=400, detail="Date: select a month that has already started, or leave it empty.")
     if data.allow_duplicate or (current and _same(current.title, data.title) and _same(current.issuer, data.issuer)):
         return
@@ -924,7 +910,7 @@ def _clean_skills(names: list[str]) -> list[str]:
 @router.post("/awards/suggest")
 def suggest_award_skills(data: AwardSuggestIn, current_user: User = Depends(get_current_user)):
     """Skills for the pop-up to show before saving (nothing is stored)."""
-    ai_limit(current_user)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(current_user)   # Per-user AI limit
     if not data.title.strip() or not data.issuer.strip():
         raise HTTPException(status_code=400, detail="Enter the award title and the awarding organisation.")
     found = _suggest_award(data.title.strip(), data.issuer.strip(), data.description.strip())
@@ -995,7 +981,7 @@ def add_award_skill(award_id: int, data: SkillAdd, current_user: User = Depends(
     return award
 
 
-# ── About & links, showcase (8 Oct) ───────────────────────────────────────────
+# ── About & links, showcase ───────────────────────────────────────────────────
 
 LINK_RULES = {   # field -> (label, the address must contain this, example for the message)
     "linkedin_url": ("LinkedIn link", "linkedin.com/", "https://www.linkedin.com/in/your-name"),
@@ -1027,8 +1013,8 @@ def _about_out(user: User) -> dict:
             "show_cgpa": user.show_cgpa}
 
 
-# 21 Oct (references.md "Languages and CGPA"): LinkedIn's five proficiency levels (its profile API values); the test is free text ("MUET Band
-# 5", "IELTS 7.0"), because Malaysian employers ask for MUET and others for IELTS or none
+# LinkedIn's five proficiency levels (its profile API values); the test is free text ("MUET Band 5", "IELTS 7.0"), because Malaysian
+# employers ask for MUET and others for IELTS or none
 LANGUAGE_LEVELS = ("native", "full_professional", "professional_working", "limited_working", "elementary")
 MAX_LANGUAGES = 8
 
@@ -1060,8 +1046,8 @@ MAX_OTHER_LINKS = 5
 
 
 def _other_links(items: list[dict]) -> list[dict]:
-    """20 Nov: other profile links (Google Scholar, ORCID, Behance, a blog...). Each needs a name and a full address;
-    empty rows are dropped; up to 5; the same address once."""
+    """Other profile links (Google Scholar, ORCID, Behance, a blog...). Each needs a name and a full address; empty
+    rows are dropped; up to 5; the same address once."""
     out, seen = [], set()
     for item in items[:MAX_OTHER_LINKS + 1]:
         label = " ".join(str(item.get("label") or "").split())
@@ -1073,7 +1059,7 @@ def _other_links(items: list[dict]) -> list[dict]:
         if len(label) > 40:
             raise HTTPException(status_code=400, detail="Link name: enter no more than 40 characters.")
         if len(url) > 300 or not re.match(r"^https?://[^\s/]+\.[^\s]+$", url, re.I):
-            raise HTTPException(status_code=400, detail=f"{label}: enter the full web address, for example https://your-page.com.")   # 4 Dec: was a Scholar example for every link
+            raise HTTPException(status_code=400, detail=f"{label}: enter the full web address, for example https://your-page.com.")   # Was a Scholar example for every link
         if url.lower() in seen:
             raise HTTPException(status_code=400, detail=f"{label}: this address is listed twice.")
         seen.add(url.lower())
@@ -1114,7 +1100,7 @@ def get_about(current_user: User = Depends(get_current_user)):
 def save_about(data: AboutIn, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     _check_length("Headline", data.headline)
     _check_length("About", data.about)
-    # 21 Oct: everything is checked before anything changes
+    # Everything is checked before anything changes
     languages = _languages(data.languages) if data.languages is not None else None
     other_links = _other_links(data.other_links) if data.other_links is not None else None
     cgpa = _cgpa(data.cgpa) if data.cgpa is not None else None
@@ -1124,7 +1110,7 @@ def save_about(data: AboutIn, current_user: User = Depends(get_current_user), db
     current_user.phone, current_user.city, current_user.available_from = _contact(data)
     current_user.headline = " ".join(data.headline.split()) or None
     current_user.about = data.about.strip() or None
-    # 14 Oct: the GitHub link comes from Connect GitHub (github_connect.py), no longer typed here
+    # The GitHub link comes from Connect GitHub (github_connect.py), no longer typed here
     current_user.linkedin_url, current_user.portfolio_url = links["linkedin_url"], links["portfolio_url"]
     current_user.is_visible_to_employers = data.visible_to_employers
     current_user.show_grades_to_employers = data.show_grades_to_employers
@@ -1146,8 +1132,8 @@ def save_about(data: AboutIn, current_user: User = Depends(get_current_user), db
 
 @router.get("/preview")
 def employer_preview(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """21 Oct (her idea): "Preview as employer" on My Profile: the student's part of the employer's applicant page,
-    from the same function (showcase for_employer, with the same programme line), without a job's match."""
+    """"Preview as employer" on My Profile: the student's part of the employer's applicant page, from the same
+    function (showcase for_employer, with the same programme line), without a job's match."""
     if current_user.role != "student":
         raise HTTPException(status_code=403, detail="Only students have an employer preview")
     from app.routers.employer import _programme
@@ -1179,8 +1165,8 @@ def save_module_grades(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    # 13 Oct (audit): only the pass grades the page offers (C and above). Any number from 0 to 4 used to be accepted,
-    # so a fail sent straight to the API would have counted the module's skills.
+    # Only the pass grades the page offers (C and above). Any number from 0 to 4 used to be accepted, so a fail sent
+    # straight to the API would have counted the module's skills.
     for item in payload.grades:
         if round(item.grade, 1) not in PASS_GRADES:
             raise HTTPException(
@@ -1239,15 +1225,15 @@ def get_module_grades(
     }
 
 
-# ── Programme + intake (8 Oct) ────────────────────────────────────────────────
-# Decided 7 Oct (references.md "Programme + intake"): asked in a one-step setup at first sign-in, like Handshake's
-# onboarding, and editable later. The Admin keeps the list (admin_academic.py); students only read it and pick.
+# ── Programme + intake ────────────────────────────────────────────────────────
+# Asked in a one-step setup at first sign-in, like Handshake's onboarding, and editable later. The Admin keeps the
+# list (admin_academic.py); students only read it and pick.
 
 class StudyIn(BaseModel):
     programme_id: int
     intake_id: int | None = None     # may stay empty only while the programme has no intakes yet
-    # 20 Oct (her bug report, her pick A): grades of modules that aren't in the new programme/intake are removed, but
-    # only once she has seen the list and agreed (the first save without this answers 409 with the list)
+    # Grades of modules that aren't in the new programme/intake are removed, but only once she has seen the list and
+    # agreed (the first save without this answers 409 with the list)
     remove_grades: bool = False
 
 
@@ -1281,9 +1267,9 @@ def save_study(data: StudyIn, current_user: User = Depends(get_current_user), db
         raise HTTPException(status_code=400, detail="Select your intake.")
     if intake is not None and intake.programme_id != programme.id:
         raise HTTPException(status_code=400, detail="That intake belongs to another programme.")
-    # 20 Oct (her bug report): a saved grade counts towards her skills whatever her programme, so after a change the
-    # old programme's modules kept shaping Job Matches. Grades of modules the new list doesn't have are removed
-    # after she confirms; a module in both lists keeps its grade.
+    # A saved grade counts towards her skills whatever her programme, so after a change the old programme's modules
+    # kept shaping Job Matches. Grades of modules the new list doesn't have are removed after she confirms; a module
+    # in both lists keeps its grade.
     from app.models.module import Module
     from app.routers.modules import module_codes_for
     keep = module_codes_for(db, programme.id, intake.id if intake else None) or set()
@@ -1302,15 +1288,15 @@ def save_study(data: StudyIn, current_user: User = Depends(get_current_user), db
     return _study_out(current_user, db)
 
 
-# ── Import from GitHub (8 Oct) ────────────────────────────────────────────────
-# Her choice: alongside "+ Add project", not instead of it (projects outside GitHub, repos without a description).
+# ── Import from GitHub ────────────────────────────────────────────────────────
+# Alongside "+ Add project", not instead of it (projects outside GitHub, repos without a description).
 # This only LISTS the repos; the page adds each repo she ticks through POST /profile/projects, so an imported repo is
-# an ordinary project (same skill extraction, same languages rule, editable). references.md "Showcase profile".
+# an ordinary project (same skill extraction, same languages rule, editable).
 
 @router.get("/github/repos")
 def list_github_repos(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    """14 Oct (Connect GitHub): the repos of HER connected accounts only, so another person's repos can't be imported
-    as hers. Each repo says which account it is from."""
+    """The repos of HER connected accounts only, so another person's repos can't be imported as hers. Each repo says
+    which account it is from."""
     from app.routers.github_connect import accounts_of
     accounts = accounts_of(current_user.id, db)
     if not accounts:
@@ -1329,17 +1315,17 @@ def list_github_repos(current_user: User = Depends(get_current_user), db: Sessio
 
 @router.get("/github/readme")
 def github_readme(url: str, current_user: User = Depends(get_current_user)):
-    """The first paragraph of a repo's README ('' if none), to start a picked repo's description (10 Oct)."""
+    """The first paragraph of a repo's README ('' if none), to start a picked repo's description."""
     text, note = repo_readme(url)
     if note:
         raise HTTPException(status_code=503 if note != NOT_GITHUB else 400, detail=note)
     return {"text": text}
 
 
-# ── Career goal (9 Oct) ───────────────────────────────────────────────────────
+# ── Career goal ───────────────────────────────────────────────────────────────
 # Asked (optionally) at first sign-in after programme + intake, changed any time from the Dashboard. Handshake asks
-# students the same at onboarding and lets them "update ... anytime" (references.md "Dashboard redesign and career
-# goal"). The choices are the categories that have live jobs (GET /recommend/goal lists them with counts).
+# students the same at onboarding and lets them "update ... anytime". The choices are the categories that have live
+# jobs (GET /recommend/goal lists them with counts).
 
 class GoalIn(BaseModel):
     category: str | None = None      # None or "" = open to all ICT roles

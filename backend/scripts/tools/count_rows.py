@@ -1,6 +1,6 @@
 """
-Count the rows in every table, to show an upgrade lost nothing (14 Oct audit: "verify an existing database
-upgrades safely"). Run it before and after the migrations on the same database and compare the two files.
+Count the rows in every table, to show an upgrade lost nothing. Run it before and after the migrations on
+the same database and compare the two files.
 
 Usage (from backend/):  python scripts/tools/count_rows.py > before.txt
 """

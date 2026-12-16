@@ -1,5 +1,5 @@
 """
-Prepare the database for the browser (end-to-end) tests (22 Oct; system testing step 2, frontend/e2e/).
+Prepare the database for the browser (end-to-end) tests (system testing step 2, frontend/e2e/).
 
 Empties a SEPARATE database and fills it with known accounts and jobs, so the Playwright tests click through the
 real app without touching your own data:
@@ -44,9 +44,9 @@ if "e2e" not in db_name.lower():
 # The app reads these at import: the e2e database, no AI keys (nothing here needs AI), no MongoDB writes
 os.environ.update(DATABASE_URL=URL, MONGODB_URL="mongodb://localhost:1", RELATION_MODEL_DIR="",
                   GROQ_API_KEY="", GEMINI_API_KEY="", COHERE_API_KEY="", JSEARCH_KEY="",
-                  # 23 Nov: setting up sends no email (the accounts below are marked verified here, on purpose)
+                  # Setting up sends no email (the accounts below are marked verified here, on purpose)
                   SMTP_USER="", SMTP_PASSWORD="", E2E_OUTBOX="0",   # "0", not "": the setting is a strict yes/no
-                  IP_LIMIT_MULTIPLIER="1000")   # 24 Nov: setting up signs up and in many times from one address
+                  IP_LIMIT_MULTIPLIER="1000")   # Setting up signs up and in many times from one address
 sys.path.insert(0, str(BACKEND))
 
 print(f"Emptying {db_name} ...")
@@ -91,7 +91,7 @@ from datetime import datetime, timezone  # noqa: E402
 import shutil  # noqa: E402
 from app.auth.utils import hash_password  # noqa: E402
 from app.services.mailer import OUTBOX  # noqa: E402
-shutil.rmtree(OUTBOX, ignore_errors=True)   # 23 Nov: each run starts with an empty e2e outbox
+shutil.rmtree(OUTBOX, ignore_errors=True)   # Each run starts with an empty e2e outbox
 from app.database import SessionLocal  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 
@@ -108,10 +108,10 @@ with TestClient(app) as client:
                 "password": E2E_PASSWORD, "role": role, "accept_privacy": True}
         if company:
             body["company_name"] = company
-            body.update(company_website="e2e-company.example", company_ssm="202301000001")   # 20 Nov: required
+            body.update(company_website="e2e-company.example", company_ssm="202301000001")   # Required
         ok(client.post("/auth/register", json=body))
-        # 23 Nov: the ready-made e2e accounts skip email verification, explicitly here (TC-51's new employer does not:
-        # it signs up and verifies through the pages, reading the code from backend/.e2e_outbox)
+        # The ready-made e2e accounts skip email verification, explicitly here (TC-51's new employer does not: it
+        # signs up and verifies through the pages, reading the code from backend/.e2e_outbox)
         db.execute(text("update users set email_verified_at = now() where email = :e"), {"e": body["email"]})
         db.commit()
         token = ok(client.post("/auth/login", json={"email": body["email"], "password": E2E_PASSWORD}))["access_token"]

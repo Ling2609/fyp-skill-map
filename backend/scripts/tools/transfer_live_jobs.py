@@ -1,7 +1,7 @@
 """
-Copy live job ads WITH their checked skills from one SkillMap database to another (2 Dec): the laptop has fetched and
-extracted ads the server doesn't have, and running fetch_live_jobs.py on the server would spend Groq tokens on them
-again. This moves the finished work instead: 0 JSearch credits, no AI call.
+Copy live job ads WITH their checked skills from one SkillMap database to another: the laptop has fetched and extracted ads the server doesn't have,
+and running fetch_live_jobs.py on the server would spend Groq tokens on them again. This moves the finished work instead: 0 JSearch credits, no AI
+call.
 
 What is copied: live JSearch ads (source "live") that are currently shown (not gone, not hidden), with their skill rows
 (quote, level, hard/soft, either-or group). Never copied: employer posts, the 2024 dataset, accounts, applications,

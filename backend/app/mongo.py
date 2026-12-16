@@ -1,20 +1,10 @@
 """
-MongoDB: the document side of the hybrid database (IR §2.3.5; 6 Oct). PostgreSQL keeps the structured data (users,
-modules, grades, jobs, skills); MongoDB keeps the chatbot conversations, which are documents of varying length and
-shape (a list of messages that grows) and are only ever read whole, per user.
+MongoDB: the document side of the hybrid database. PostgreSQL keeps the structured data; MongoDB keeps chat
+conversations (collection `chat_sessions`, one document per conversation with its list of messages).
 
-Collection `chat_sessions`, one document per conversation:
-    {_id: "<uuid>", user_id: 7, mode: "skill_development", title: "I want to learn ISTQB…",
-     context: {target_skill: "ISTQB", job_title: "Software QA Engineer"},
-     created_at, updated_at, messages: [{role: "user" | "assistant", content, at}]}
-
-Retention (14 Oct audit): a conversation not used for CHAT_KEEP_DAYS (18 months, the default Google uses for Gemini
-chats; references.md "Chat retention") is deleted by MongoDB itself, through a TTL index on updated_at. The privacy
-notice says so. Deleting the account deletes them all at once.
-
-MongoDB being off must never break the chatbot: the reply still comes back, only the history is not saved
-(history_ok() is False and the page says so).
-Settings: MONGODB_URL (default mongodb://localhost:27017) and MONGODB_DB (default skillmap) in backend/.env.
+Conversations unused for CHAT_KEEP_DAYS (18 months) are deleted by a TTL index on updated_at. If MongoDB is off the
+chatbot still replies; only the history is not saved (history_ok() is False).
+Settings: MONGODB_URL and MONGODB_DB in backend/.env.
 """
 import threading
 
@@ -53,8 +43,8 @@ def chat_sessions():
 
 
 def workshop_proposals():
-    """20 Nov: the career office's saved workshop proposals (routers/workshop.py), one document each:
-    {_id, admin_id, title, skills: [...], proposal: {title, facts, background, ...}, created_at, updated_at}."""
+    """The career office's saved workshop proposals (routers/workshop.py), one document each: {_id, admin_id,
+    title, skills: [...], proposal: {title, facts, background...}, created_at, updated_at}."""
     global _workshop_index_done
     col = get_db()["workshop_proposals"]
     if not _workshop_index_done:
@@ -66,8 +56,8 @@ def workshop_proposals():
 
 
 def gap_snapshots():
-    """20 Nov: one copy per week of the admin's "most common skill gaps" (routers/admin.py), so the change over time can
-    be shown: {_id: "2026-W47", at, of_students, gaps: [{skill, students}]}. The first count of a week is kept."""
+    """One copy per week of the admin's "most common skill gaps" (routers/admin.py), so the change over time can be
+    shown: {_id: "2026-W47", at, of_students, gaps: [{skill, students}]}. The first count of a week is kept."""
     return get_db()["gap_snapshots"]
 
 

@@ -1,6 +1,6 @@
-"""MongoDB extraction_records (14 Oct): every time the AI reads skills, what it proposed, what the checks kept and
-rejected (with the reason), and what a person then changed. The AI is replaced by fixed answers; MongoDB by the
-in-memory collection in conftest (`records`)."""
+"""MongoDB extraction_records: every time the AI reads skills, what it proposed, what the checks kept and rejected
+(with the reason), and what a person then changed. The AI is replaced by fixed answers; MongoDB by the in-memory
+collection in conftest (`records`)."""
 import json
 
 from conftest import PASSWORD
@@ -145,9 +145,8 @@ def test_mongodb_down_never_blocks_and_pauses_retries(client, users, monkeypatch
 
 
 def test_reader_down_says_so_quickly_instead_of_no_skills(client, users, monkeypatch):
-    """24 Oct (TC-64, found before her manual run): with Groq unreachable, Read skills waited 45 s and then answered
-    "no skills". Now the real extractor raises ReaderUnavailable after its tries and the page gets the 503 message
-    that offers to add the skills by hand."""
+    """With Groq unreachable, Read skills waited 45 s and then answered "no skills". Now the real extractor raises
+    ReaderUnavailable after its tries and the page gets the 503 message that offers to add the skills by hand."""
     import app.nlp.skill_extractor as se
     from app.routers import jobs
 

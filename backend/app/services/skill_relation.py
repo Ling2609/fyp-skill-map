@@ -1,27 +1,14 @@
 """
-Skill relationship model in the app (Stage 2, 6 Oct): does the student's skill cover the job's skill?
+Skill relationship model: does the student's skill cover the job's skill?
 
-The trained cross-encoder (scripts/skill_relations/train_relation_model.ipynb) reads "student skill -> job skill"
-and gives p_satisfies = P(SAME or NARROWER), i.e. the student's skill is the job's skill or a more specific one.
-On both blind test sets it gave far fewer false "has it" than the cosine >= 0.7 rule (references.md, "Relationship
-model vs the live rule").
-
-How matching uses it (app/services/skill_profile.py, match_matrix):
-  1. same skill (A8 canonical key)                    -> has it, no model needed
-  2. SBERT cosine >= CANDIDATE_FLOOR (0.55)           -> the model decides: p_satisfies >= SATISFIES_CUTOFF
-  3. cosine below the floor                           -> a gap
-SBERT picks the candidates and the model re-ranks them ("retrieve, then re-rank": Nogueira & Cho 2019). On both
-blind sets no real match had a cosine below 0.55 (lowest 0.551), so the floor loses no tested match.
-
-A model folder can hold one model or a seed ensemble (seed_*/ sub-folders, run 6 on): the members' probabilities
-are averaged (app/services/model_folder.py).
-
-Off unless RELATION_MODEL_DIR is set in backend/.env (e.g. data/relation_model_esco_onet_v1_skillmap_v2_nli_rw3x20).
-Off, or the folder missing, = the old rule (cosine >= 0.7), so the app never breaks because of the model.
-
-Every scored pair is kept in data/relation_cache.json (not in git, like embedding_cache.npz), shared by all
-students: module skills repeat across students and job skills across jobs, so after the first pages almost every
-pair is already known. The cache is tied to the model folder name: a new model starts a new cache.
+The fine-tuned cross-encoder reads "student skill -> job skill" and returns p_satisfies (same or narrower skill).
+Matching (skill_profile.match_matrix):
+  1. same skill (canonical key)            -> has it
+  2. SBERT cosine >= CANDIDATE_FLOOR (0.55) -> the model decides (p_satisfies >= SATISFIES_CUTOFF)
+  3. below the floor                       -> a gap
+A folder with seed_*/ sub-folders is an ensemble; their probabilities are averaged.
+Set RELATION_MODEL_DIR in backend/.env; without it the app falls back to cosine >= 0.7.
+Scores are cached in data/relation_cache.json, keyed to the model folder.
 """
 import json
 import os
@@ -40,9 +27,9 @@ SATISFIES = 0              # class order of the training notebook: SATISFIES, RE
 
 
 def _satisfies_index(model) -> int | None:
-    """4 Dec (audit): the column of SATISFIES, read from the model's own labels (config.id2label). The two older model
-    folders say LABEL_0..2, so a wrong RELATION_MODEL_DIR would otherwise be read at column 0 without any warning.
-    None = the labels do not name SATISFIES: the model is refused."""
+    """The column of SATISFIES, read from the model's own labels (config.id2label). The two older model folders say
+    LABEL_0..2, so a wrong RELATION_MODEL_DIR would otherwise be read at column 0 without any warning. None = the
+    labels do not name SATISFIES: the model is refused."""
     labels = {int(k): str(v).strip().upper() for k, v in (getattr(model.config, "id2label", None) or {}).items()}
     hits = [i for i, v in labels.items() if v == "SATISFIES"]
     return hits[0] if len(hits) == 1 else None
@@ -77,9 +64,9 @@ def _load():
         return _model
     try:
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
-        # 26 Oct (Bandit B615): our own trained model, read from local folders only. local_files_only=True means it can
-        # never download (or silently replace) a model from the Hugging Face Hub, so there is no revision to pin.
-        # Bandit B615: reviewed, local folder, no download
+        # Bandit B615: our own trained model, read from local folders only. local_files_only=True means it can never
+        # download (or silently replace) a model from the Hugging Face Hub, so there is no revision to pin. Bandit
+        # B615: reviewed, local folder, no download
         _model = [(AutoTokenizer.from_pretrained(f, local_files_only=True),  # local model folder only (local_files_only=True), nothing downloaded  # nosec B615
                    AutoModelForSequenceClassification.from_pretrained(f, local_files_only=True).eval())  # local model folder only (local_files_only=True), nothing downloaded  # nosec B615
                   for f in folders]
@@ -98,7 +85,7 @@ def _load():
 
 
 def warm_up():
-    """Load the model and its score cache now (8 Oct). Called once at start-up in a background thread
+    """Load the model and its score cache now. Called once at start-up in a background thread
     (app/main.py), so the first student after a restart doesn't wait while three DeBERTa models load."""
     with _lock:
         if _load():
@@ -130,8 +117,8 @@ def _load_cache():
 
 
 def _save_cache():
-    # 26 Nov (deployment test): a cache that can't be written (read-only or full disk) must not break Job Matches; the
-    # scores stay in memory and the next save tries again, as the embedding cache does (app/nlp/embedder.py)
+    # A cache that can't be written (read-only or full disk) must not break Job Matches; the scores stay in memory and
+    # the next save tries again, as the embedding cache does (app/nlp/embedder.py)
     tmp = CACHE_FILE + ".tmp"
     try:
         with open(tmp, "w", encoding="utf-8") as f:

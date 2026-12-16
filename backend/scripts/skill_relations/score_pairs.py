@@ -1,5 +1,5 @@
 """
-Score every pair of a blind test set with the final relationship model (3 Dec 2026, report objective 5: evidence)
+Score every pair of a blind test set with the final relationship model
 =================================================================================================================
 Same scoring as the app (app/services/skill_relation.py): softmax over SATISFIES / RELATED / NOT, averaged over the
 seeds of the ensemble. Read-only: it writes one CSV and never touches the app's relation cache.

@@ -25,15 +25,14 @@ export default function MyPlans() {
   const navigate = useNavigate()
   const [expanded, setExpanded] = useState(null)
   const listRef = useRef(null)
-  // 27 Nov (her review: "View plan" opened it where the button was, so the plan's first line was off-screen and she
-  // had to scroll back up): once it opens, the list scrolls so the plan starts at the top of the list.
+  // Once it opens, the list scrolls so the plan starts at the top of the list.
   const openPlan = (nextId, index) => {
     setExpanded(nextId)
     if (!nextId) return
     requestAnimationFrame(() => {
       const list = listRef.current
-      // 27 Nov (her review: the plan opened with its title scrolled out of view): scroll to the row, so the plan's
-      // name, its date and the buttons stay at the top and the content starts underneath them.
+      // Scroll to the row, so the plan's name, its date and the buttons stay at the top and the content starts
+      // underneath them.
       const row = document.getElementById(`plan-row-${index}`)
       if (!list || !row) return
       const delta = row.getBoundingClientRect().top - list.getBoundingClientRect().top
@@ -50,8 +49,8 @@ export default function MyPlans() {
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
-  // 27 Nov (her review: the list blinked away while the next page loaded): the old rows stay, dimmed, and a thin bar
-  // under the card head shows the fetch; the "Loading plans…" block is only for the very first visit.
+  // The old rows stay, dimmed, and a thin bar under the card head shows the fetch; the "Loading plans…" block is
+  // only for the very first visit.
   const [busy, setBusy] = useState(true)
 
   useEffect(() => {
@@ -123,8 +122,8 @@ export default function MyPlans() {
     <div className="flex h-[calc(100dvh-var(--bar-h))] flex-col">
       {confirmation}
       <PageHeader>
-        {/* 27 Nov (her screenshot: the button sat lower than the title): the title and the button are centred on the
-            same line, on a phone where only the title is left, and on a laptop against the whole heading block */}
+        {/* The title and the button are centred on the same line, on a phone where only the title is left, and on a laptop
+            against the whole heading block */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 pt-1">
           <div className="min-w-0">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-widest text-accent">My Plans</p>
@@ -136,7 +135,7 @@ export default function MyPlans() {
               <path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5l-5 5v-5Z" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <span className="hidden sm:inline">Open AI Assistant</span>
-            {/* 27 Nov (phone pass): a shorter label keeps the button on the title's row instead of dropping under it */}
+            {/* A shorter label keeps the button on the title's row instead of dropping under it */}
             <span className="sm:hidden">Ask AI</span>
           </Link>
         </div>
@@ -169,8 +168,8 @@ export default function MyPlans() {
             <div className="adm-th shrink-0">
               <h2 id="learning-plans-title" className="adm-tt"><i><PlanIcon /></i>Learning plans</h2>
               <span className="text-xs text-muted">{result.plans.length}{result.has_next || page > 1 ? ` on page ${page}` : ''}</span>
-              {/* 27 Nov (her review): one button, one state. A double arrow says "this list is sorted", the word says
-                  which way, and pressing it flips to the other order. */}
+              {/* One button, one state. A double arrow says "this list is sorted", the word says which way, and
+                  pressing it flips to the other order. */}
               <button type="button" className="doc-sort-btn ml-auto" disabled={!!removing}
                 title={order === 'newest' ? 'Newest first — press for oldest first' : 'Oldest first — press for newest first'}
                 aria-label={`Sorted ${order === 'newest' ? 'newest' : 'oldest'} first. Change to ${order === 'newest' ? 'oldest' : 'newest'} first.`}
@@ -183,7 +182,7 @@ export default function MyPlans() {
               </button>
             </div>
             {busy && result && <div className="doc-progress" role="status" aria-label="Updating the list" />}
-            {/* 26 Nov (her review): the card head stays put; only the rows scroll */}
+            {/* The card head stays put; only the rows scroll */}
             <ul ref={listRef} aria-busy={busy && !!result}
               className={`doc-list min-h-0 overflow-y-auto transition-opacity duration-200 ${busy && result ? 'opacity-45' : 'opacity-100'}`}>
               {result.plans.map((plan, index) => {

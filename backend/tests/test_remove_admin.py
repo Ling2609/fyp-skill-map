@@ -1,6 +1,6 @@
 """
-1 Dec 2026 (her review): no screen removes an admin, so scripts/tools/remove_admin.py does it on the server. The row
-stays with its details replaced, so the decisions it made still have an author; the last admin can't be removed.
+No screen removes an admin, so scripts/tools/remove_admin.py does it on the server. The row stays with its details
+replaced, so the decisions it made still have an author; the last admin can't be removed.
 """
 import importlib.util
 from pathlib import Path

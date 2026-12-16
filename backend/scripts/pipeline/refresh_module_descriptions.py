@@ -1,8 +1,8 @@
 """
 Refresh module descriptions from data/modules.json and find their skills again
 ==============================================================================
-For when descriptions in data/modules.json are improved after the modules are already in the database (10 Oct: the
-project, investigations and a few introductory modules gave padded skills such as "AI solution design / development /
+For when descriptions in data/modules.json are improved after the modules are already in the database (the project,
+investigations and a few introductory modules gave padded skills such as "AI solution design / development /
 evaluation" or "team role awareness", so their descriptions were rewritten to name concrete content).
 
 Only the modules listed in REFRESH are touched (or the codes given with --codes), so a description an admin edited on
@@ -31,7 +31,7 @@ from app.nlp.skill_extractor import MODULE_EXTRACTED_BY, SkillExtractor
 
 ADDED_BY_ADMIN = "admin"
 
-# Rewritten on 10 Oct: 15 Investigations modules, 15 project modules, 4 introductory modules
+# 15 Investigations modules, 15 project modules, 4 introductory modules
 REFRESH = {
     "IT-L3-005", "IT-L3-013", "IT-L3-018", "IT-L3-021", "IT-L3-024", "IT-L3-028", "IT-L3-033", "CS-L3-001",
     "QC-L3-003", "DA-L3-001", "AI-L3-001", "CY-L3-003", "CY-L3-010", "MM-L3-005", "GD-L3-001",

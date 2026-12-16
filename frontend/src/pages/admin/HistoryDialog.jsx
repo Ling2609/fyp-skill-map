@@ -3,9 +3,9 @@ import api from '../../api'
 import { RowSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { ErrorNotice } from '../../components/ui'
 
-// "View history" for one account (7 Oct): every admin decision kept in admin_actions, newest first, with who, when
-// and why (OWASP logging: "when, where, who and what"; references.md "Deactivating and reactivating accounts").
-// The list itself shows only the status, so rows stay one height; the reasons live here.
+// "View history" for one account: every admin decision kept in admin_actions, newest first, with who, when and why
+// (OWASP logging: "when, where, who and what"). The list itself shows only the status, so rows stay one height;
+// the reasons live here.
 const LABEL = { approve: 'Approved', reject: 'Rejected', deactivate: 'Deactivated', reactivate: 'Reactivated' }
 const DOT = { approve: 'bg-emerald-600', reactivate: 'bg-emerald-600', reject: 'bg-slate-400', deactivate: 'bg-rose-600' }
 const when = (iso) => new Date(iso).toLocaleString('en-GB', {

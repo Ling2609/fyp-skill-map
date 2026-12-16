@@ -1,7 +1,6 @@
-"""The AI Assistant's replies (exploratory testing round 3, 7 Dec 2026): CV points name only tools on the student's
-profile (X17), a quote not in the job ad loses its quote marks (X18), a bold last plan step is not added twice (X19),
-and a project with few details is marked for the assistant. Findings:
-skillmap-design/report-updates/exploratory-testing/findings.md."""
+"""The AI Assistant's replies: CV points name only tools on the student's profile, a quote not in the job ad loses
+its quote marks, a bold last plan step is not added twice, and a project with few details is marked for the
+assistant."""
 from app.routers.chatbot import cv_lines, ensure_profile_step
 from app.services.reply_check import cv_note, looks_like_cv, unlisted_tools, unquote_unverified
 
@@ -58,9 +57,9 @@ def test_a_project_with_few_details_is_marked(users, db):
 
 
 
-# 14 Dec (testing D5): the student asked for CV points, the assistant asked for details, the student said "Just write the
-# bullets"; the reply (her real one, shortened) named Flask, Django, MySQL, AWS and GCP and was not checked, because
-# only the last message was read for "CV" and the gap mark was "[percentage?]", not "[number?]"
+# The student asked for CV points, the assistant asked for details, the student said "Just write the bullets"; the reply
+# (a real one, shortened) named Flask, Django, MySQL, AWS and GCP and was not checked, because only the last message
+# was read for "CV" and the gap mark was "[percentage?]", not "[number?]"
 REAL = """* Developed a full-stack room-booking web application using Python (Flask/Django) for the back-end
 * Designed and optimized the database schema (e.g., PostgreSQL/MySQL), reducing query latency by [percentage?]
 * Deployed the app on a cloud platform (e.g., AWS/GCP) and managed version control with Git"""

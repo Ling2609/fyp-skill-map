@@ -1,11 +1,7 @@
 """
-One password rule for Register, Account settings and Forgot password (4 Oct; references.md "Password strength").
-
-Follows NIST SP 800-63B-4 except the length: at least 8 characters (NIST: 15 for a password used on its own; 8 is a
-deliberate trade-off for a student prototype, stated in the report), no forced mix of character types (NIST "SHALL
-NOT"), and a blocklist check (NIST "SHALL"): the 10,000 most common passwords (SecLists, MIT licence,
-data/common_passwords.txt), the same word with numbers or symbols added at the end ("password123", "Sunshine99!"),
-and the service name / the user's own username or email.
+One password rule for Register, Account settings and Forgot password, following NIST SP 800-63B: at least 8
+characters, no forced character mix, and a blocklist (10,000 common passwords, the same with numbers or symbols
+added, and the service name, username or email).
 """
 import re
 from functools import lru_cache

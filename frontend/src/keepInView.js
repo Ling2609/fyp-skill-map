@@ -1,8 +1,8 @@
-// 22 Nov (her request: "in any circumstances" no popup off screen): one small watcher for the whole app, like
-// scrollFade.js. Whenever a menu, popover, tooltip, list or dialog shows (or the window changes size), it is
-// measured and, if any edge is outside the window, nudged back inside with an 8px margin. A popup taller than the
-// window gets a max height and scrolls inside. Works with any positioning (anchor, absolute, fixed), so new popups
-// are covered without opting in. Recharts tooltips are left alone (Recharts keeps them inside the chart itself).
+// One small watcher for the whole app, like scrollFade.js. Whenever a menu, popover, tooltip, list or dialog shows
+// (or the window changes size), it is measured and, if any edge is outside the window, nudged back inside with an
+// 8px margin. A popup taller than the window gets a max height and scrolls inside. Works with any positioning
+// (anchor, absolute, fixed), so new popups are covered without opting in. Recharts tooltips are left alone
+// (Recharts keeps them inside the chart itself).
 const SELECTOR = '[popover], [role="menu"], [role="listbox"], [role="tooltip"], [role="dialog"], [role="alertdialog"], [data-keep-in-view]'
 const GAP = 8
 

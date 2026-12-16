@@ -1,5 +1,5 @@
-// 25 Oct (her plan, option D): what an employer sees about an invitation (backend app/services/invitations.py):
-// Invited (date) while it's open, Declined · reason (or "No reason given"), or No reply after 14 days.
+// What an employer sees about an invitation (backend app/services/invitations.py): Invited (date) while it's
+// open, Declined · reason (or "No reason given"), or No reply after 14 days.
 const fmt = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 const CLS = {
   invited: 'text-blue-700 bg-blue-50',

@@ -1,4 +1,4 @@
-"""4 Dec: a short-form skill gets its long name from the project's own labelled abbreviation pairs; nothing else does."""
+"""A short-form skill gets its long name from the project's own labelled abbreviation pairs; nothing else does."""
 from app.services.skill_names import long_name
 
 

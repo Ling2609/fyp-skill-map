@@ -8,18 +8,18 @@ each skill comes with a quote from the ad (checked), a type (hard / soft), a lev
 (required / preferred / trained / unspecified) and either-or groups, exactly as
 scripts/pipeline/extract_job_skills_v2.py saves them (app/services/job_skill_store.py).
 A job is saved only with at least 3 checked hard skills. The free Groq tier (200k tokens/day)
-covered about 45 ads a day in the 1 Oct dry runs; at Groq's daily limit the run stops cleanly
+covered about 45 ads a day in the dry runs; at Groq's daily limit the run stops cleanly
 and --use-cache carries on the next day.
 
-Quality rules (see references.md → Data Limitations):
+Quality rules (see → Data Limitations):
   1. Trusted publishers only (allowlist) → no spam/scam job sites
   2. Description ≥ 800 characters     → enough text for skill extraction
   3. Posted within the last month
   4. No duplicates (same job fetched twice is skipped)
-  5. ICT job title (e.g. "Electrical Engineer" is skipped before Groq sees it; app/services/job_titles.py).
-     5 Dec 2026: a title the rule rejects gets a second opinion from the AI (Gemini, batched, answers kept in
-     data/ict_title_decisions.json; app/services/ict_check.py), because the rule's word list missed real IT jobs
-     ("Senior DevSecOps Engineer", "Server Administrator"). No answer = dropped, as before.
+  5. ICT job title (e.g. "Electrical Engineer" is skipped before Groq sees it; app/services/job_titles.py). A title the rule
+     rejects gets a second opinion from the AI (Gemini, batched, answers kept in data/ict_title_decisions.json;
+     app/services/ict_check.py), because the rule's word list missed real IT jobs ("Senior DevSecOps Engineer", "Server
+     Administrator"). No answer = dropped, as before.
 
 Needs JSEARCH_KEY in backend/.env (never commit the key).
 
@@ -30,7 +30,7 @@ Usage (from the backend folder):
   python scripts/live_jobs/fetch_live_jobs.py --sync-only --dry-run   # what the sync below would change (0 credits, no Groq)
   python scripts/live_jobs/fetch_live_jobs.py --sync-only             # do it
 
-Sync (6 Oct, every run that is not a dry run, or --sync-only): the cache holds the latest search results, so
+Sync (every run that is not a dry run, or --sync-only): the cache holds the latest search results, so
   - a saved live job the latest results no longer return is hidden (jobs.gone_at set; kept for the report), and
     shown again if a later refresh returns it: Job Matches shows only the latest ads, like a fresh snapshot.
     Skipped when a query has no results in the cache (a failed search must not hide its jobs);
@@ -89,7 +89,7 @@ def load_queries() -> list[tuple[str, str, str]]:
     return [(q["query"], q["country"], q["subcategory"]) for q in data["queries"]]
 
 # Only apply links from these publishers / domains are kept (safety: students click these).
-# Decided from the 27 Sep cache: aggregators that only repost snippets (Trabajo.org, JobLeads,
+# Decided from a cached search: aggregators that only repost snippets (Trabajo.org, JobLeads,
 # Jooble, BeBee, Jobrapido, Jobsora, Recruit.net, Expertini) are left out on purpose.
 TRUSTED_PUBLISHERS = [
     # job boards
@@ -124,9 +124,9 @@ def is_trusted(publisher: str, url: str, employer: str = "") -> bool:
     return len(first_word) >= 3 and first_word in pub
 
 
-# The company's own posting (6 Oct): its careers site, or the hiring system it runs. It is the original ad, taken
-# down first when the job closes, while board copies (LinkedIn, Indeed...) can stay up for days (references.md,
-# "Closed jobs"). In the 5 Oct cache 81 of 918 jobs had one; JSearch's own "is_direct" flag was false for all.
+# The company's own posting: its careers site, or the hiring system it runs. It is the original ad, taken down
+# first when the job closes, while board copies (LinkedIn, Indeed...) can stay up for days. In one cached search 81
+# of 918 jobs had one; JSearch's own "is_direct" flag was false for all.
 ATS_DOMAINS = ["myworkdayjobs.com", "greenhouse.io", "lever.co", "smartrecruiters.com", "successfactors.",
                "oraclecloud.com", "taleo.net", "eightfold.ai"]
 JOB_BOARD_DOMAINS = ["linkedin.", "jobstreet.", "indeed.", "glassdoor.", "hiredly.", "maukerja.", "mycareersfuture.",
@@ -244,9 +244,9 @@ def sync_saved_jobs(db, cache: dict, queries: list[tuple[str, str, str]], dry_ru
     missing = [q for q, _, _ in queries if q not in cache]   # never fetched (failed calls are not cached)
     country_of = {q: c for q, c, _ in queries}
     seen, links = set(), {}
-    # Every search in the cache counts, also ones no longer in the query list (the 27 Sep set): a job is hidden
-    # because the latest results no longer return it, never because the query list changed. A full refresh
-    # drops searches that are not in the list any more (run), so their jobs are judged by the new searches.
+    # Every search in the cache counts, also ones no longer in the query list: a job is hidden because the
+    # latest results no longer return it, never because the query list changed. A full refresh drops searches
+    # that are not in the list any more (run), so their jobs are judged by the new searches.
     for query, results in cache.items():
         country = country_of.get(query) or ("sg" if "singapore" in query.lower() else "my")
         for j in results or []:
@@ -332,7 +332,7 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
     seen = set()           # job_ref already handled this run
     seen_titles = set()    # job_key (title, company, location): the same posting can come back with different ids
     # Live jobs already in the database, by job_key → job_ref. A posting fetched again on a
-    # later run (or via another publisher) gets a new id; this stops it being saved twice (F9)
+    # later run (or via another publisher) gets a new id; this stops it being saved twice
     saved_keys = {job_key(t, c, loc): ref for ref, t, c, loc in
                   db.query(Job.job_id, Job.job_title, Job.company, Job.location).filter(Job.source == "live")}
     credits = 0
@@ -408,7 +408,7 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
                 try:
                     mentions = extractor.extract_job_skills_with_evidence(title, desc)
                 except Exception as e:
-                    if type(e).__name__ == "ReaderUnavailable":      # 24 Oct: Groq unreachable, not "no skills"
+                    if type(e).__name__ == "ReaderUnavailable":      # Groq unreachable, not "no skills"
                         print("\nThe skill reader (Groq) can't be reached: stopping. Check the internet connection "
                               "and GROQ_API_KEY, then run the same command with --use-cache (0 credits).")
                         groq_limit = True
@@ -421,7 +421,7 @@ def run(dry_run: bool, use_cache: bool, new_only: bool, sync_only: bool = False)
                     raise
                 checked = check_job_skills(mentions, desc, title)
                 stats["rejected"] += len(checked.rejected)
-                # 14 Oct: what the AI proposed and what the checks kept / rejected, kept in MongoDB for the evaluation
+                # What the AI proposed and what the checks kept / rejected, kept in MongoDB for the evaluation
                 record("job_ad", source=job_ref, model=extractor.model, prompt_version=JOB_EVIDENCE_VERSION,
                        proposed=mentions, kept=checked.kept, rejected=checked.rejected, tidy=checked.tidy,
                        outcome="too_few" if checked.hard < MIN_HARD else "saved")

@@ -15,19 +15,14 @@ import { useToast } from '../../components/Toast'
 import BackLink from '../../components/BackLink'
 import { ErrorNotice } from '../../components/ui'
 
-// My Applications (11 Oct, Employer flow batch 2; mock-up board 6): every job the student applied for on SkillMap.
-// 12 Oct (her request; mock-up P2): one card per application with its progress, Applied -> Viewed -> Shortlisted ->
-// Decision, each with its date, so the student isn't left waiting in silence (LinkedIn shows "Application viewed";
-// Talent Board: nearly half of candidates never get a status update). After 14 quiet days the card says to keep
-// applying elsewhere, after 30 that this one is unlikely (MyCareersFuture: follow up after 1-2 weeks, move on after
-// about a month). Employers' invitations to apply sit on top. One column across the page width, newest update first (her review, 12 Oct). References: references.md "Application progress".
+// My Applications: every job the student applied for on SkillMap. One card per application with its progress, Applied -> Viewed -> Shortlisted -> Decision, each with its
+// date, so the student isn't left waiting in silence (LinkedIn shows "Application viewed"; Talent Board: nearly half of candidates never get a status update). After 14 quiet days the card
+// says to keep applying elsewhere, after 30 that this one is unlikely (MyCareersFuture: follow up after 1-2 weeks, move on after about a month). Employers' invitations to apply sit on
+// top. One column across the page width, newest update first.
 const fmtDay = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''
-// 20 Oct (her review; blue is kept for things to click): grey = waiting, gold = moving forward (25 Nov: violet became blue in the Ocean palette, and blue is for clicks), green = good news,
-// red = not selected. Statuses on other sites use the same colours (their select).
-// 27 Nov (her review: applied, shortlisted and the rest all read as the same grey): one colour per stage, using the
-// app's own meanings (blue = what happened, violet = the employer looked, gold = waiting on you, teal = good end,
-// coral = no, grey = ended another way). The dots, the joining lines, the labels, the pills and the "other sites"
-// dropdown all read this one table, so a stage is never two colours in the same row.
+// Grey = waiting, gold = moving forward (violet became blue in the Ocean palette, and blue is for clicks), green = good news, red = not selected. Statuses on other sites use the same
+// colours (their select). One colour per stage, using the app's own meanings (blue = what happened, violet = the employer looked, gold = waiting on you, teal = good end, coral = no, grey =
+// ended another way). The dots, the joining lines, the labels, the pills and the "other sites" dropdown all read this one table, so a stage is never two colours in the same row.
 const STAGE = {
   applied: { color: 'var(--color-accent)', soft: 'bg-accent-soft text-accent-strong', text: 'text-accent-strong' },
   viewed: { color: 'var(--color-invite)', soft: 'bg-invite-soft text-invite-strong', text: 'text-invite-strong' },
@@ -49,20 +44,19 @@ const PILL = {
   interviewing: STAGE.interviewing.soft, offer: STAGE.offer.soft, not_selected: STAGE.not_selected.soft,
   withdrew: STAGE.withdrew.soft,
 }
-// 14 Oct (transparency flow): every outcome says why. Reasons the employer picked, or why the job closed.
+// Every outcome says why. Reasons the employer picked, or why the job closed.
 const REASON_TEXT = {
   missing_skills: 'missing required skills', position_filled: 'position filled', experience: 'more experience needed',
 }
 
 // While waiting: what is happening on the job, where you stand among the applicants (skills only, from 5 applicants),
-// and the employer's record of deciding by their own date (research: references.md "Employer replies, ghosting")
-// 20 Oct (her pick S4): the three numbers are boxes exactly as tall as the steps beside them: the number on the
-// circles' line, the caption on the step names' line
+// and the employer's record of deciding by their own date. The three numbers are boxes exactly as tall as the steps
+// beside them: the number on the circles' line, the caption on the step names' line
 function Numbers({ r }) {
   const st = r.job_stats
   return (
     <div className="grid grid-cols-3 gap-2">
-      {/* 20 Oct (her review): "1 applied" read like her own count; now says it's everyone who applied */}
+      {/* "1 applied" read like her own count; now says it's everyone who applied */}
       {[[st?.applied, st?.applied === 1 ? 'person applied' : 'people applied'], [st?.shortlisted, 'shortlisted so far'],
         [r.decide_by ? fmtDay(r.decide_by) : '—', 'reply promised by']].map(([v, k]) => (
         <div key={k} className="rounded-lg bg-slate-50 min-h-13 px-3 py-1.5 flex flex-col justify-center">
@@ -75,13 +69,13 @@ function Numbers({ r }) {
 }
 
 // What is happening on the job, where you stand among the applicants (skills only, from 5 applicants), and the
-// employer's record of deciding by their own date (research: references.md "Employer replies, ghosting")
+// employer's record of deciding by their own date
 function Facts({ r }) {
   const me = r.stand
   return (
     <div className="mt-3 space-y-2.5">
-      {/* 21 Oct (references.md "Changing a job's requirements after people applied"): after she applied the employer may
-          only ask for less; she is told what the job no longer requires, so a changed match count isn't a mystery */}
+      {/* After she applied the employer may only ask for less; she is told what the job no longer requires, so a changed
+          match count isn't a mystery */}
       {r.job_changed && <p className="text-xs text-slate-600">{r.company} no longer requires {r.job_changed.no_longer_required.join(', ')} for this job (changed after you applied).
         {r.match && r.job_changed.was && <> Your match is now {r.match.replace(' required', '')} ({r.job_changed.was} when you applied).</>}</p>}
       {r.decide_extended_reason && <p className="text-xs text-slate-600">Reply date moved{r.decide_by_original ? ` from ${fmtDay(r.decide_by_original)}` : ''}: “{r.decide_extended_reason}”</p>}
@@ -95,14 +89,14 @@ function Facts({ r }) {
           </div>
         </div>
       )}
-      {/* shown from 3 judged jobs (audit, 14 Oct): below that one late job would define the employer */}
+      {/* shown from 3 judged jobs: below that one late job would define the employer */}
       <EmployerRecord company={r.company} record={r.employer_record} />
     </div>
   )
 }
 
-// 20 Oct (her pick F1): the steps in Details, a band as tall as the number boxes beside them: circles joined by a
-// line through their middle, each step's name under its circle with the date of a step that happened
+// The steps in Details, a band as tall as the number boxes beside them: circles joined by a line through their
+// middle, each step's name under its circle with the date of a step that happened
 function DetailSteps({ steps, decided }) {
   const last = steps.findLastIndex(x => x.at)
   return (
@@ -114,11 +108,11 @@ function DetailSteps({ steps, decided }) {
           <li key={s.key} className="flex-1 flex flex-col items-center relative">
             {i > 0 && <span aria-hidden="true" className={`absolute z-0 top-3.25 right-1/2 w-full h-0.5 ${done || skipped ? '' : 'bg-slate-200'}`}
               style={done || skipped ? { backgroundColor: stageOf(steps[i - 1]).color } : undefined} />}
-            {/* 20 Oct (her review): the circle is drawn above the line, not under it */}
+            {/* The circle is drawn above the line, not under it */}
             <span aria-hidden="true" className={`relative z-10 mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center text-[11px] leading-none text-white ${
               done ? '' : 'bg-white border-slate-300'}`}
               style={done ? { backgroundColor: stageOf(s).color, borderColor: stageOf(s).color } : undefined}>{done ? '✓' : ''}</span>
-            {/* 30 Nov (her review: "Applied · 19 Nov" ran into "Viewed · 22 Nov" on a phone): the date on a line of its own */}
+            {/* The date on a line of its own */}
             <span className={`text-xs leading-4 mt-1.5 text-center ${i === last ? 'font-semibold' : ''} ${done ? stageOf(s).text : 'text-slate-500'}`}>
               <span className="block whitespace-nowrap">{s.label}</span>
               {(done || skipped) && <span className="block whitespace-nowrap font-normal opacity-90">{done ? fmtDay(s.at) : '—'}</span>}
@@ -136,7 +130,7 @@ const similar = (r) => { try { sessionStorage.setItem('lastActiveCategory', r.ca
 function Outcome({ r }) {
   const why = r.reason === 'job_filled' ? <><b className="font-semibold">Position filled{r.close_reason === 'filled_other' ? ' another way' : ''}.</b> You were not selected.</>
     : r.reason === 'job_cancelled' ? <JobCancelled r={r} />
-    // 30 Nov: the employer's account was deleted (on their request) while you were waiting
+    // The employer's account was deleted (on their request) while you were waiting
     : r.reason === 'employer_left' ? <EmployerLeft r={r} />
     : r.reason === 'other' ? <><b className="font-semibold">Reason from {r.company}:</b> “{r.note}”</>
     : r.reason ? <><b className="font-semibold">Reason from {r.company}:</b> {REASON_TEXT[r.reason]}</>
@@ -154,17 +148,16 @@ function Outcome({ r }) {
       )}
       <p className="text-sm">
         <Link to={`/jobs/${encodeURIComponent(r.job_ref)}`} state={{ from: 'My Applications' }} className="text-blue-700 hover:underline">See your skill gap for this job</Link>
-        {/* 1 Dec (her review): it opens Job Matches on this job's category, so it says so, and is left out when the
-            job has no category (it would open on the career goal instead, which isn't "similar") */}
+        {/* It opens Job Matches on this job's category, so it says so, and is left out when the job has no category
+            (it would open on the career goal instead, which isn't "similar") */}
         {r.category && <>{' · '}<Link to="/recommend" onClick={() => similar(r)} className="text-blue-700 hover:underline">More {r.category} jobs</Link></>}
       </p>
     </div>
   )
 }
 
-// 20 Oct (her review; Indeed's My Jobs keeps jobs applied for elsewhere in the same lists, references.md "My
-// Applications: one list or two?"): the filters count both SkillMap applications and ones on other sites, so the
-// names fit both: In progress, Offer (accepted on SkillMap), Ended (not selected, withdrew, closed without a decision)
+// The filters count both SkillMap applications and ones on other sites, so the names fit both: In progress, Offer
+// (accepted on SkillMap), Ended (not selected, withdrew, closed without a decision)
 const TABS = [['all', 'All'], ['progress', 'In progress'], ['offer', 'Offer'], ['ended', 'Ended']]
 const groupOf = (r) => r.status === 'accepted' ? 'offer' : r.status === 'rejected' || r.progress.closed_without_decision ? 'ended' : 'progress'
 const outsideGroup = (o) => o.status === 'offer' ? 'offer' : ['not_selected', 'withdrew'].includes(o.status) ? 'ended' : 'progress'
@@ -173,7 +166,7 @@ const outsideInTab = (o, t) => t === 'all' || outsideGroup(o) === t
 
 function Note({ r }) {
   const p = r.progress
-  // 14 Oct: the employer's own date passed with no decision (B1 wording, her pick): not a rejection
+  // The employer's own date passed with no decision: not a rejection
   if (p.nudge === 'no_decision') return (
     <p className="mt-4 text-sm text-amber-900 bg-amber-50 rounded-lg px-3.5 py-2.5">
       <b>{r.company} missed its promised reply date ({fmtDay(r.decide_by)}).</b> Your application is still awaiting a decision. Focus on other jobs; any reply will still appear here.
@@ -191,8 +184,7 @@ function Note({ r }) {
     </p>
   )
   if (p.closed_without_decision) return <p className="mt-4 text-sm text-slate-600">The employer closed this job without a decision.</p>
-  // 21 Oct (her pick S1; research: references.md "Telling a shortlisted student"): what Shortlisted means and the one
-  // thing to do, with a way to prepare in the AI Assistant (objective 4)
+  // What Shortlisted means and the one thing to do, with a way to prepare in the AI Assistant (objective 4)
   if (r.status === 'shortlisted') {
     const ask = `I've been shortlisted for ${r.title} at ${r.company}. Help me prepare for this interview: what they are likely to ask about this job, and how to answer with my own projects.`
     return (
@@ -204,7 +196,7 @@ function Note({ r }) {
     )
   }
   if (r.status === 'rejected') return <Outcome r={r} />
-  // 30 Nov: an offer stays an offer after the employer leaves SkillMap; they had the email from when they accepted
+  // An offer stays an offer after the employer leaves SkillMap; they had the email from when they accepted
   if (r.status === 'accepted' && r.employer_left) return <p className="mt-4 text-sm text-slate-600"><AcceptedLeft r={r} /></p>
   if (r.status === 'accepted') return <p className="mt-4 text-sm text-slate-600">{r.company} has your contact details, so the next step comes from them.</p>
   if (r.employer_usually_days) return (
@@ -220,21 +212,19 @@ function pill(r) {
   return [r.progress.stage, r.progress.stage === 'viewed' ? 'Viewed' : 'Applied']
 }
 
-// 20 Oct (her review of 10 + 10 applications: four screens long; research: references.md "My Applications with many
-// applications"): progressive disclosure, one level. Each SkillMap card shows by default what is needed every visit
-// (stage, reply date, status); "Details" opens the steps with their dates and the numbers. Each section shows its
-// newest 3, then "See all N". 29 Nov: every application shows, and a long section scrolls inside its card instead.
-// 20 Oct (her review: the gaps between cards looked odd): each section is one card with a line between applications
+// Progressive disclosure, one level. Each SkillMap card shows by default what is needed every visit (stage, reply
+// date, status); "Details" opens the steps with their dates and the numbers. Each section shows its newest 3, then
+// "See all N". Every application shows, and a long section scrolls inside its card instead. Each section is one
+// card with a line between applications
 const LIST = 'bg-white border border-slate-200 rounded-2xl divide-y divide-slate-100'
-// 20 Oct (her review: big empty middle): one row = job | progress | reply date or site | status, as columns on laptops
-// One line per row from 1024 px (her review: consistency); the progress column never wraps and starts at the same place
-// 20 Oct (her review: big gap after the job name): the job column grows only to 22rem; any spare width is shared
-// equally between the four columns (space-between), so the gaps match
-// 19 Nov: the progress column grew for the ticked dots (14 px each instead of 8)
+// One row = job | progress | reply date or site | status, as columns on laptops One line per row from 1024 px; the
+// progress column never wraps and starts at the same place. The job column grows only to 22rem; any spare width is
+// shared equally between the four columns (space-between), so the gaps match. The progress column grew for the ticked
+// dots (14 px each instead of 8)
 const ROW = 'grid gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,22rem)_13.5rem_8.5rem_10.5rem] xl:grid-cols-[minmax(0,22rem)_27.5rem_8.5rem_10.5rem] 2xl:grid-cols-[minmax(0,22rem)_27.5rem_10.5rem_10.5rem] lg:justify-between lg:items-center lg:min-h-12'
 
-// 19 Nov (her pick, mock review/page-headers.html): a finished step is a filled dot with a tick, so "done" doesn't
-// rest on colour alone; good news (Accepted, Offer) is teal
+// A finished step is a filled dot with a tick, so "done" doesn't rest on colour alone; good news (Accepted, Offer)
+// is teal
 function StepDot({ s }) {
   const tone = stageOf(s)
   return <span aria-hidden="true" className={`step-dot ${s.at ? 'on' : ''}`}
@@ -242,8 +232,8 @@ function StepDot({ s }) {
 }
 
 function MiniSteps({ steps }) {
-  // 20 Oct (her review): always ONE line. Laptops: every step named, the date on the latest one (all dates are in
-  // Details). Narrower screens (phones, small laptops): dots joined by lines and only the latest step named.
+  // Always ONE line. Laptops: every step named, the date on the latest one (all dates are in Details). Narrower
+  // screens (phones, small laptops): dots joined by lines and only the latest step named.
   const last = steps.findLastIndex(x => x.at)
   const cur = steps[last]
   const date = (s) => (s?.at && s.at !== true ? fmtDay(s.at) : '')
@@ -251,8 +241,8 @@ function MiniSteps({ steps }) {
     <div aria-label="Progress">
       <ol className="hidden xl:flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
         {steps.map((s, i) => (
-          // 1 Dec: nowrap on each li, as the base rule "li { text-wrap: pretty }" (index.css) turned wrapping back on
-          // and "Not selected" broke onto two lines; lines 8px (not 12) so the longest chain fits its 440px column
+          // Nowrap on each li, as the base rule "li { text-wrap: pretty }" (index.css) turned wrapping back on and
+          // "Not selected" broke onto two lines; lines 8px (not 12) so the longest chain fits its 440px column
           <li key={s.key} className="flex items-center gap-1.5 whitespace-nowrap">
             {i > 0 && <span aria-hidden="true" className={`w-2 h-0.5 rounded-full ${s.at ? '' : 'bg-line-strong'}`}
               style={s.at ? { backgroundColor: stageOf(s).color } : undefined} />}
@@ -280,10 +270,10 @@ function MiniSteps({ steps }) {
   )
 }
 
-// 20 Oct (her review): "Show all" sits on the section title's line, so it is seen before the list, not after it
-// 19 Nov (her review: "just a different logo isn't clear enough"): the two sections differ in WHO updates them, so
-// that is what they say, with weight instead of a new colour (every colour already has one meaning): SkillMap's is
-// the main card with a live badge, the other sites' a quieter card with "You update these"
+// "Show all" sits on the section title's line, so it is seen before the list, not after it. The two sections
+// differ in WHO updates them, so that is what they say, with weight instead of a new colour (every colour already
+// has one meaning): SkillMap's is the main card with a live badge, the other sites' a quieter card with "You
+// update these"
 const PEN = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16Z" /><path d="M13 7l4 4" /></svg>
 function SectionHead({ id, title, n, kind, more }) {
   return (
@@ -298,7 +288,7 @@ function SectionHead({ id, title, n, kind, more }) {
   )
 }
 
-// a row's facts in exactly two lines (19 Nov, her review: never split a phrase): the words, then the chips
+// a row's facts in exactly two lines: the words, then the chips
 function Meta({ line, chip, match }) {
   const [, have, of] = (match || '').match(/(\d+)\D+(\d+)/) || []   // "2 of 16 required" -> 2, 16
   return (
@@ -310,22 +300,21 @@ function Meta({ line, chip, match }) {
 }
 
 function Labelled({ label, value }) {
-  // 20 Oct (her review: keep things on one line): "Reply by 9 Nov", the value darker and bold so it is noticed
+  // "Reply by 9 Nov", the value darker and bold so it is noticed
   if (!value) return <span className="hidden lg:block" />
   // a long site name ("Randstad Singapore") ends in "…" inside its column instead of running under the select
   return <p className="text-[13px] text-slate-500 whitespace-nowrap min-w-0 truncate" title={`${label} ${value}`}>{label} <b className="font-semibold text-slate-900">{value}</b></p>
 }
 
-// 20 Oct (her review: "Show all" growing one section while the other stays short looked odd; research:
-// references.md "See all"): "See all N" opens that section on its own, as a normal list the page scrolls
+// "See all N" opens that section on its own, as a normal list the page scrolls
 function Empty({ children }) {
   return <p data-row className="px-5 py-3.5 text-sm text-slate-500">{children}</p>
 }
 
 
 function AppCard({ r, open, onToggle }) {
-  // 20 Oct (her review): every row starts as one line (none opens by itself) and only one is open at a time; what
-  // needs her attention shows in the row instead: the pill's colour, and an amber note where "Reply by" sits
+  // Every row starts as one line (none opens by itself) and only one is open at a time; what needs her attention
+  // shows in the row instead: the pill's colour, and an amber note where "Reply by" sits
   const ref = useRef(null)
   useEffect(() => { if (open) ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }, [open])
   const [key, label] = pill(r)
@@ -346,9 +335,8 @@ function AppCard({ r, open, onToggle }) {
         {/* opened, the steps and the numbers below say these, so the row doesn't repeat them */}
         {open ? <span className="hidden lg:block" /> : <MiniSteps steps={steps} />}
         {open ? <span className="hidden lg:block" />
-          // 1 Dec (her review: advice and warnings were the same amber): colour only when something needs attention
-          // (the words say what is wrong, so colour is never the only signal); after a shortlist the advice is plain,
-          // like "Reply by", and short enough for this column's 136px
+          // Colour only when something needs attention (the words say what is wrong, so colour is never the only
+          // signal); after a shortlist the advice is plain, like "Reply by", and short enough for this column's 136px
           : warn ? <p className="text-[13px] text-amber-700 whitespace-nowrap">{warn[0]} <b className="font-semibold">{warn[1]}</b></p>
           : r.status === 'shortlisted' ? <Labelled label="Next:" value="check email" />
           : <Labelled label="Reply by" value={when} />}
@@ -373,7 +361,7 @@ function AppCard({ r, open, onToggle }) {
   )
 }
 
-// While it loads: two application cards in grey bars, with the four progress steps (13 Oct, same as other pages)
+// While it loads: two application cards in grey bars, with the four progress steps
 function AppsSkeleton() {
   return (
     <div className="flex flex-col gap-4" aria-busy="true">
@@ -388,17 +376,17 @@ function AppsSkeleton() {
   )
 }
 
-// 20 Oct (her idea; mock-up 9): jobs she applied for on other sites, recorded by her. SkillMap can't see those
-// employers' replies, so she sets the status; no reply date or employer record. Statuses as in the research (Indeed,
-// Huntr). Removing is undone with Undo (her guide on pop-ups: no "Are you sure?" for what can be taken back).
-// 20 Oct (her review): titles in blue, since they open the job again (Job Description and Skill Gap Analysis)
+// Jobs she applied for on other sites, recorded by her. SkillMap can't see those employers' replies, so she sets the
+// status; no reply date or employer record. Statuses as in the research (Indeed, Huntr). Removing is undone with
+// Undo (no "Are you sure?" for what can be taken back). Titles in blue, since they open the
+// job again (Job Description and Skill Gap Analysis)
 const TITLE = 'text-[15px] font-semibold text-blue-700 hover:underline underline-offset-2'
-// 20 Oct (her review: one line each): in rows, the title and the line under it don't wrap (full text on hover)
+// In rows, the title and the line under it don't wrap (full text on hover)
 const ONE = 'lg:block lg:truncate'
 // "3 of 5 required" -> "3/5 required", as on Job Matches, so the line under the title fits on one line
 const short = (m) => m.replace(' of ', '/')
 const OUTSIDE = [['applied', 'Applied'], ['interviewing', 'Interviewing'], ['offer', 'Offer'], ['not_selected', 'Not selected'], ['withdrew', 'Withdrew']]
-// 20 Oct (her review): the same columns as the SkillMap rows: job | progress | site | status
+// The same columns as the SkillMap rows: job | progress | site | status
 const OUT_STEPS = ['applied', 'interviewing', 'offer']
 function outsideSteps(o) {
   const at = OUT_STEPS.indexOf(o.status)
@@ -433,12 +421,11 @@ function OutsideCard({ o, onStatus, onRemove }) {
   )
 }
 
-// 19 Nov (her mock review: the "What happens next" card took room on every visit): help she pulls up when she needs
-// it, a pill by the title opening a popover (contextual help, Adobe Spectrum). It pings three times until opened once.
+// Help she pulls up when she needs it, a pill by the title opening a popover (contextual help, Adobe Spectrum). It
+// pings three times until opened once.
 const HOW_SEEN = 'sm-how-seen'
-// 25 Nov (her phone mock): phones only, under the lists, so a short page ends on the next thing to do instead of blank.
-// The same cached request Job Matches and the Dashboard send (pageCache), so a phone rarely asks again; jobs already
-// applied for are left out
+// Phones only, under the lists, so a short page ends on the next thing to do instead of blank. The same cached request
+// Job Matches and the Dashboard send (pageCache), so a phone rarely asks again; jobs already applied for are left out
 const PHONE = '(max-width: 639px)'
 function ApplyNext({ applied }) {
   const [jobs, setJobs] = useState(null)
@@ -506,7 +493,7 @@ function HowItWorks() {
   )
 }
 
-// 19 Nov (research: celebrate real milestones only, short, brand colours, never with reduced motion): one burst
+// One burst
 const CHEERED = 'sm-cheered-apps'
 const cheered = () => { try { return JSON.parse(localStorage.getItem(CHEERED) || '[]') } catch { return [] } }
 function cheer(from) {
@@ -532,15 +519,15 @@ export default function MyApplications() {
   const [invites, setInvites] = useState([])
   const [allInvites, setAllInvites] = useState(false)
   const [tab, setTab] = useState('all')
-  // 30 Nov (her ask): where the application was made: both, on SkillMap, or on other sites
+  // Where the application was made: both, on SkillMap, or on other sites
   const [where, setWhere] = useState('all')
   const [error, setError] = useState('')
   const [outside, setOutside] = useState([])
   // "See all": one section on its own (?see=skillmap / ?see=other), so the browser's Back returns to both
-  const [openId, setOpenId] = useState(null)       // 20 Oct (her pick F1): one SkillMap row open at a time
-  // 20 Oct (her review: 6 rows scrolled on her laptop): how many closed rows fit this screen, measured: the rows
-  // shown now, plus or minus the rows the spare (or missing) height holds. Not while a row is open (opening one
-  // shouldn't hide others) or in "See all". At least one row per section.
+  const [openId, setOpenId] = useState(null)       // One SkillMap row open at a time
+  // How many closed rows fit this screen, measured: the rows shown now, plus or minus the rows the spare (or
+  // missing) height holds. Not while a row is open (opening one shouldn't hide others) or in "See all". At least
+  // one row per section.
   const scrollBox = useRef(null)
   // the sticky section titles sit just under the sticky filter bar, whose height changes when its chips wrap
   useEffect(() => {
@@ -572,7 +559,7 @@ export default function MyApplications() {
     fetchSection('invitations', '/applications/invitations', setInvites)
     return () => request.abort()
   }, [supplementalAttempt])
-  // 25 Oct (option D): "No thanks" asks for an optional reason first; the employer sees the answer
+  // "No thanks" asks for an optional reason first; the employer sees the answer
   const [declining, setDeclining] = useState(null)
   const [declineBusy, setDeclineBusy] = useState(false)
   const [declineError, setDeclineError] = useState('')
@@ -591,7 +578,7 @@ export default function MyApplications() {
     const prev = o.status
     api.patch(`/applications/outside/${o.id}`, { status })
       .then(res => {
-        // 7 Dec (exploratory testing X10): merged, so the match chip from GET /outside (not sent by PATCH) stays
+        // Merged, so the match chip from GET /outside (not sent by PATCH) stays
         setOutside(list => list.map(x => x.id === o.id ? { ...x, ...res.data } : x))
         if (status === 'offer') cheer(document.getElementById(`os-${o.id}`))
         toast.show(`Status changed to ${res.data.status_label}.`, () => setStatus(res.data, prev))
@@ -609,7 +596,7 @@ export default function MyApplications() {
       })
       .catch(err => toast.show(errText(err, "Could not remove it. Please try again."), null, true))
   }
-  // 19 Nov: an acceptance on SkillMap is celebrated once, the first time she sees it (remembered per application)
+  // An acceptance on SkillMap is celebrated once, the first time she sees it (remembered per application)
   useEffect(() => {
     const fresh = (rows || []).filter(r => r.status === 'accepted' && !cheered().includes(r.id))
     if (!fresh.length) return
@@ -620,11 +607,11 @@ export default function MyApplications() {
     }, 600)
     return () => clearTimeout(t)
   }, [rows])
-  // 20 Oct (her review): in "See all" the filter counts are for that section only
+  // In "See all" the filter counts are for that section only
   const count = (t) => (see === 'other' || where === 'other' ? 0 : (rows || []).filter(r => inTab(r, t)).length)
     + (see === 'skillmap' || where === 'skillmap' ? 0 : outside.filter(o => outsideInTab(o, t)).length)
   const outsideShown = outside.filter(o => outsideInTab(o, tab))
-  // 12 Oct (her review): one column, the application with the newest update first
+  // One column, the application with the newest update first
   const shown = (rows || []).filter(r => inTab(r, tab))
     .sort((a, b) => new Date(b.progress.last_update) - new Date(a.progress.last_update))
   const hasAny = rows !== null && (rows.length > 0 || outside.length > 0)
@@ -642,7 +629,7 @@ export default function MyApplications() {
             </div>
             <p className="text-sm text-slate-500 mt-1 head-line">Newest update first. Jobs on SkillMap update as the employer acts; jobs on other sites you update yourself.</p>
           </div>
-          {/* phones: the filter chips below say the same numbers (her phone mock) */}
+          {/* phones: the filter chips below say the same numbers */}
           {hasAny && <div className="phone-hide"><HeadStats items={[
             [(rows?.length || 0) + outside.length, 'Applied', 'blue'],
             [(rows || []).filter(r => groupOf(r) === 'progress').length + outside.filter(o => outsideGroup(o) === 'progress').length, 'In progress'],
@@ -651,10 +638,9 @@ export default function MyApplications() {
         </div>
       </PageHeader>
       {see && <BackLink label="all applications" onClick={() => seeAll(null)} />}
-      {/* 20 Oct (her review): full screen width, no blank strip on the right */}
-      {/* 20 Oct (her review): in "See all" only the list of records scrolls; the filters and the section title stay */}
-      {/* 30 Nov (her question: list boxes on a 735 px screen showed two rows each, mixed with the page scrolling): every
-          application shows and the PAGE scrolls, at every size; the filter bar sticks to the top and each section's
+      {/* Full screen width, no blank strip on the right */}
+      {/* In "See all" only the list of records scrolls; the filters and the section title stay */}
+      {/* Every application shows and the PAGE scrolls, at every size; the filter bar sticks to the top and each section's
           title sticks under it, so what you're looking at is always named */}
       <div ref={scrollBox} className={`flex-1 min-h-0 px-4 sm:px-8 py-4 ${see ? 'flex flex-col' : 'apps-scroll overflow-y-auto scrollbar-gutter-stable pt-2'}`}><div className={`flex flex-col gap-3.5 ${see ? 'flex-1 min-h-0' : ''}`}>
         <ErrorNotice>{error}</ErrorNotice>
@@ -668,9 +654,9 @@ export default function MyApplications() {
           </div>
         )}
 
-        {/* 20 Nov (her question: several invitations): the newest shows; the others open with "Show N more" */}
+        {/* The newest shows; the others open with "Show N more" */}
         {!see && invites.slice(0, allInvites ? invites.length : 1).map(inv => (
-          // 20 Nov (her review: "use other colour to raise notice"): the invitation is the accent, as on the Dashboard
+          // The invitation is the accent, as on the Dashboard
           <section key={inv.id} className="invite-note shrink-0 rounded-2xl px-5 py-3.5 flex flex-wrap items-center gap-x-4 gap-y-2">
             <span className="invite-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
@@ -711,7 +697,7 @@ export default function MyApplications() {
               </select>
             </label>
           )}
-          {/* 19 Nov (her review: a strip at the bottom is missed in a long list): by the filters, always in view */}
+          {/* By the filters, always in view */}
           {!see && <Link to="/recommend" className="more-jobs"><span>Find <b>more jobs that fit you</b> in Job Matches</span><span aria-hidden="true">→</span></Link>}
           </div>
         )}
@@ -722,9 +708,8 @@ export default function MyApplications() {
             <Link to="/recommend" className="inline-block mt-4 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700">Go to Job Matches</Link>
           </div>
         )}
-        {/* 20 Oct (her review): both sections always show, so the page keeps its shape; an empty one says why in one line.
-            29 Nov (her review: with a filter on, an empty section was a card of noise): while a filter is on, only the
-            sections with matches show, and one line says so when nothing matches at all */}
+        {/* Both sections always show, so the page keeps its shape; an empty one says why in one line. While a filter is on, only
+            the sections with matches show, and one line says so when nothing matches at all */}
         {filtering && (where === 'other' || shown.length === 0) && (where === 'skillmap' || outsideShown.length === 0) && (
           <Empty>No applications {where === 'skillmap' ? 'on SkillMap ' : where === 'other' ? 'on other sites ' : ''}{tab !== 'all' ? <>with “{TABS.find(t => t[0] === tab)[1]}”</> : ''}. <button type="button" onClick={() => { setTab('all'); setWhere('all') }} className="font-medium text-blue-700 hover:underline">Show all</button></Empty>
         )}

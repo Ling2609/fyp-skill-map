@@ -1,10 +1,9 @@
 import { NOTE_MAX, REASONS } from './reasons'
 
 // Reason chips for "Not selected" (optional). Picking "Other" opens a box to write the reason (required then); for a
-// preset, a short note can't be added, to keep it one tap. value: { reason, note }
-// 7 Dec (exploratory testing X08): full = this one applicant has every required skill, so "Missing required skills"
-// is not offered (it would contradict their own Job Detail); many = several applicants at once, where those who have
-// every required skill get no reason.
+// preset, a short note can't be added, to keep it one tap. value: { reason, note }. Full = this one applicant has
+// every required skill, so "Missing required skills" is not offered (it would contradict their own Job Detail); many
+// = several applicants at once, where those who have every required skill get no reason.
 export default function ReasonPicker({ value, onChange, full = false, name = '', many = false }) {
   const pick = (r) => onChange({ reason: value.reason === r ? null : r, note: r === 'other' ? value.note : '' })
   return (

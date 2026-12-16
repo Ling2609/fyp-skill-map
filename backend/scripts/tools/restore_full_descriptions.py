@@ -1,11 +1,11 @@
 """
 Put the full ad text back into jobs.description (fix plan, Stage 1). No Groq, no JSearch credits.
 
-Descriptions were stored cut: 2024 ads at 2,000 characters (extract_job_skills.py), live ads at 6,000
-(fetch_live_jobs.py, before 1 Oct). The evidence check needs the whole ad, or a real quote from the cut-off
-part is wrongly rejected. Full text comes from data/jobstreet_clean.csv (2024) and data/live_jobs_cache.json
-(live). Only rows whose stored text is a cut-off start of the full text are changed; their cached display
-bullets (formatted_description) are cleared so Job Detail re-formats the full ad on next view.
+Descriptions were stored cut: 2024 ads at 2,000 characters (extract_job_skills.py), live ads at 6,000. The
+evidence check needs the whole ad, or a real quote from the cut-off part is wrongly rejected. Full text
+comes from data/jobstreet_clean.csv (2024) and data/live_jobs_cache.json (live). Only rows whose stored text
+is a cut-off start of the full text are changed; their cached display bullets (formatted_description) are
+cleared so Job Detail re-formats the full ad on next view.
 
 Usage (from backend/, venv active):
   python scripts/tools/restore_full_descriptions.py          # preview: counts only

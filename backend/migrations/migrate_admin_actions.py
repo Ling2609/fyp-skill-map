@@ -1,7 +1,6 @@
 """
-Run once to add the admin_actions table (7 Oct): the audit log of approve / reject / deactivate / reactivate, with
-who, when and why. Running it twice changes nothing.
-Usage (from backend/): python migrations/migrate_admin_actions.py
+Run once to add the admin_actions table: the audit log of approve / reject / deactivate / reactivate, with who,
+when and why. Running it twice changes nothing. Usage (from backend/): python migrations/migrate_admin_actions.py
 """
 import sys
 sys.path.append(".")

@@ -42,7 +42,6 @@ describe('salaryInput', () => {
   })
 })
 
-// 8 Dec (exploratory testing P3)
 describe('salary box: comma left in front, Delete, ranges', () => {
   it('drops a comma left in front of a number', () => {
     // "RM 9,000", caret before the comma, Backspace deletes the 9 -> "RM ,000" must not stay

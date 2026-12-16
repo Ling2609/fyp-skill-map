@@ -19,7 +19,7 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-// 5 Dec: the token is an httpOnly cookie the browser sends; the app never holds it
+// The token is an httpOnly cookie the browser sends; the app never holds it
 describe('every request is sent with the sign-in cookie, never a stored token', () => {
   it('asks the browser to send the cookie, with the header a change needs', async () => {
     localStorage.setItem('token', 'abc')               // left by the old app: never sent again
@@ -115,7 +115,7 @@ describe('a change to the profile drops the saved slow answers at once', () => {
   })
 })
 
-// 2 Dec (code audit item 4): every request gets a time limit, longer for matching and for saves / AI
+// Every request gets a time limit, longer for matching and for saves / AI
 describe('request time limits', () => {
   it('gives reads 20 s, the matching pages 60 s and saves / AI calls 120 s', async () => {
     api.defaults.adapter = answer()

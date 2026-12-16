@@ -1,8 +1,7 @@
-// 26 Nov (her phone: the tab bar vanished on the AI Assistant, whose message box takes focus by itself): the page is
-// marked data-keyboard only while the on-screen keyboard is really open, i.e. on a phone a text box has focus AND the
-// visible height has shrunk by more than a quarter. index.css then hides the bottom tab bar, so it doesn't ride up on
-// the keyboard; focus alone (keyboard closed) keeps the tab bar.
-// The full height is remembered per screen width: the keyboard never changes the width, turning the phone does.
+// The page is marked data-keyboard only while the on-screen keyboard is really open, i.e. on a phone a text box has
+// focus AND the visible height has shrunk by more than a quarter. index.css then hides the bottom tab bar, so it
+// doesn't ride up on the keyboard; focus alone (keyboard closed) keeps the tab bar. The full height is remembered per
+// screen width: the keyboard never changes the width, turning the phone does.
 const TYPING = 'textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="button"], [type="submit"]), [contenteditable="true"]'
 
 export function startKeyboardWatch() {

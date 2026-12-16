@@ -7,14 +7,14 @@ import { FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { CATEGORIES } from './experienceKinds'
 import { ErrorNotice, WarnNotice } from '../../components/ui'
 
-// 25 Nov: a form's error sits near the foot of a scrolling dialog, where it was easy to miss (and faded by the scroll
-// cue). It now scrolls itself into view whenever it changes, and is announced.
-// 4 Dec (her ask: check every form): the forms check their own boxes (noValidate) with the server's rules, so a
-// mistake shows as the same red line as every other message, never the browser's grey bubble
+// A form's error sits near the foot of a scrolling dialog, where it was easy to miss (and faded by the scroll cue).
+// It now scrolls itself into view whenever it changes, and is announced. The forms check their own boxes (noValidate)
+// with the server's rules, so a mistake shows as the same red line as every other message, never the browser's grey
+// bubble
 const FULL_URL = /^https?:\/\/[^\s/]+\.\S+$/i
 const MONTH_NOW = () => new Date().toISOString().slice(0, 7)
-// 4 Dec (her review): messages sit under their own box (Field `note`), shown once the main button is pressed;
-// the cursor goes to the first box that needs work
+// Messages sit under their own box (Field `note`), shown once the main button is pressed; the cursor goes to
+// the first box that needs work
 const focusNote = (notes, order) => { const id = order.find(k => notes[k]); if (id) document.getElementById(id)?.focus() }
 
 function FormError({ text }) {
@@ -25,28 +25,28 @@ function FormError({ text }) {
     ref.current?.scrollIntoView?.({ block: 'center', behavior: still ? 'auto' : 'smooth' })
   }, [text])
   if (!text) return null
-  return <div ref={ref}><ErrorNotice>{text}</ErrorNotice></div>    // 4 Dec: the shared error look
+  return <div ref={ref}><ErrorNotice>{text}</ErrorNotice></div>    // The shared error look
 }
 
-// Every pop-up form on My Profile (8-9 Oct). Each one is opened by a button on the page and closes itself through
-// onDone / onCancel; onDirty tells the pop-up there is something typed, so a stray click outside asks first.
-// Project, certificate and award forms moved here unchanged from the old Skill Profile tabs.
+// Every pop-up form on My Profile. Each one is opened by a button on the page and closes itself through onDone /
+// onCancel; onDirty tells the pop-up there is something typed, so a stray click outside asks first. Project,
+// certificate and award forms moved here unchanged from the old Skill Profile tabs.
 
 // ── Project (moved from Profile.jsx) ──────────────────────────────────────────
 
 const GITHUB_SHARE = /^GitHub: \d{1,3}% of the code$/   // a chip from the repo's languages (profile.py)
 
-// Project pop-up (10 Oct, her flow, the same as certificates and admin modules): fill in the details, "Find skills"
-// (POST /profile/projects/suggest: the AI reads her words, GitHub gives the repo's main languages; nothing saved),
-// check the chips, then add. Changing the name, description or link after finding asks to find them again (skills she
-// typed stay), so what is saved always matches the text; only clearing the link doesn't (setGithub, 6 Dec). The
-// button says why it can't run yet.
+// Project pop-up (the same flow as certificates and admin modules): fill in the details, "Find skills" (POST
+// /profile/projects/suggest: the AI reads her words, GitHub gives the repo's main languages; nothing saved), check
+// the chips, then add. Changing the name, description or link after finding asks to find them again (skills she typed
+// stay), so what is saved always matches the text; only clearing the link doesn't. The button says why it can't run
+// yet.
 export function ProjectForm({ project, onDone, onCancel, onDirty }) {
   const editing = !!project
   const [initial] = useState(() => ({
     name: project?.name || '', description: project?.description || '', github_url: project?.github_url || '',
   }))
-  // 21 Oct: the project's context, all optional; changing it never asks to find the skills again
+  // The project's context, all optional; changing it never asks to find the skills again
   const [initialCtx] = useState(() => ({ role: project?.role || '', team_size: project?.team_size ? String(project.team_size) : '',
     outcome: project?.outcome || '', demo_url: project?.demo_url || '' }))
   const [ctx, setCtx] = useState(initialCtx)
@@ -54,8 +54,8 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
   const [skills, setSkills] = useState(() => projectChips(project))
   const [foundFor, setFoundFor] = useState(() => (editing ? projectKey(initial) : null))
   const [notes, setNotes] = useState([])
-  const [recordId, setRecordId] = useState(null)  // 14 Oct: the AI's suggestion (MongoDB extraction_records)
-  const [repoCheck, setRepoCheck] = useState(null)   // 14 Oct: {url, status: 'yours' | 'not_linked' | null, as, connected}
+  const [recordId, setRecordId] = useState(null)  // The AI's suggestion (MongoDB extraction_records)
+  const [repoCheck, setRepoCheck] = useState(null)   // {url, status: 'yours' | 'not_linked' | null, as, connected}
   const checkRepo = () => {
     const url = form.github_url.trim()
     if (!url || repoCheck?.url === url) return
@@ -79,8 +79,8 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
   const found = foundFor !== null
   const stale = found && foundFor !== projectKey(form)
   const set = (k) => (e) => { setForm(p => ({ ...p, [k]: e.target.value })); setDupe('') }
-  // 6 Dec (her review): clearing the GitHub link only takes away what came from the repo (its language chips and
-  // GitHub notes); the skills found in her words stay, so "Find skills again" isn't needed for that
+  // Clearing the GitHub link only takes away what came from the repo (its language chips and GitHub notes); the
+  // skills found in her words stay, so "Find skills again" isn't needed for that
   const setGithub = (e) => {
     const next = { ...form, github_url: e.target.value }
     if (!next.github_url.trim() && form.github_url.trim() && foundFor === projectKey(form)) {
@@ -97,7 +97,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
       const res = await api.post('/profile/projects/suggest', { name: form.name.trim(), description: form.description.trim(),
         github_url: form.github_url.trim() || null })
       setSkills(prev => mergeFound(prev, res.data.skills))
-      setRecordId(res.data.record_id || null)    // 14 Oct: sent back on save (what you kept vs the AI's suggestion)
+      setRecordId(res.data.record_id || null)    // Sent back on save (what you kept vs the AI's suggestion)
       setNotes([res.data.skills_note, res.data.github_note].filter(Boolean))
       setFoundFor(projectKey(form))
     } catch (err) {
@@ -150,7 +150,6 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
             className={`${inputCls} resize-none`} maxLength={3000} required />
         </Field>
         <p className="flex justify-between text-xs mt-1.5">
-          {/* 14 Oct (her FYP project found no skills: its description said what it does, not what it's built with) */}
           <span className={boxNote('pf-description') ? 'invisible' : descLength < MIN_DESCRIPTION ? 'text-amber-700' : 'text-gray-500'}>{descLength < MIN_DESCRIPTION
             ? `Enter at least ${MIN_DESCRIPTION} characters so that skills can be found.`
             : 'Name the tools you used (the language, framework, database) so SkillMap can find them in your words.'}</span>
@@ -162,8 +161,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
           <input id="pf-github" type="url" value={form.github_url} onChange={setGithub} onBlur={checkRepo}
             placeholder="https://github.com/username/repo" className={inputCls} maxLength={500} />
         </Field>
-        {/* 14 Oct (her review: three lines were repetitive): ONE line under the link, by situation. The check never
-            blocks saving (people have several accounts) */}
+        {/* ONE line under the link, by situation. The check never blocks saving (people have several accounts) */}
         {repoState === 'yours' ? (
           <p className="text-xs mt-1.5"><span className="font-medium text-emerald-700">✓ Yours (as {repoCheck.as}).</span>
             <span className="text-gray-500"> Its main languages are added as skills.</span></p>
@@ -176,7 +174,7 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
           <p className="text-xs text-gray-500 mt-1.5">Only add repositories you built or contributed to. Their main languages are added as skills (public repos only).</p>
         )}
       </div>
-      {/* 21 Oct (references.md "What employers look for in graduates"): what you did and what came of it */}
+      {/* What you did and what came of it */}
       <div className="grid sm:grid-cols-[1fr_7rem] gap-3">
         <Field label="Your role" optional>
           <input value={ctx.role} onChange={e => setCtx(c => ({ ...c, role: e.target.value }))} maxLength={80}
@@ -226,10 +224,10 @@ export function ProjectForm({ project, onDone, onCancel, onDirty }) {
 
 // ── Certificate (moved from Profile.jsx) ──────────────────────────────────────
 
-// Certificate pop-up (4 Oct, her flow): the skills are shown as chips BEFORE saving, so everything saved has been seen
-// and checked (Amershi et al. 2019: support efficient correction; references.md "Reviewing AI-suggested skills").
-// Type or paste the skills listed on the certificate, or "Suggest skills" from the name; × removes a chip.
-// With no skills yet, the main button suggests first, so a certificate is never saved with skills nobody looked at.
+// Certificate pop-up: the skills are shown as chips BEFORE saving, so everything saved has been seen and checked
+// (Amershi et al. 2019: support efficient correction). Type or paste the skills listed on the certificate, or "Suggest
+// skills" from the name; × removes a chip. With no skills yet, the main button suggests first, so a certificate is
+// never saved with skills nobody looked at.
 
 export function CertForm({ cert, onDone, onCancel, onDirty }) {
   const editing = !!cert
@@ -351,7 +349,7 @@ export function CertForm({ cert, onDone, onCancel, onDirty }) {
 }
 
 // ── Award (moved from AwardsTab.jsx) ──────────────────────────────────────────
-// Fields follow LinkedIn's Honors & awards form (title, issuer, date, description; references.md "Showcase profile").
+// Fields follow LinkedIn's Honors & awards form (title, issuer, date, description).
 
 export function AwardForm({ award, onDone, onCancel, onDirty }) {
   const editing = !!award
@@ -482,7 +480,7 @@ export function AwardForm({ award, onDone, onCancel, onDirty }) {
   )
 }
 
-// ── Programme + intake (8 Oct) ────────────────────────────────────────────────
+// ── Programme + intake ────────────────────────────────────────────────────────
 // Two drop-downs, used by the first sign-in setup (StudySetup.jsx) and by "Edit intro". options = GET /profile/study.
 // The intake list follows the programme picked. A programme the career office hasn't given intakes yet can be saved
 // without one.
@@ -505,7 +503,7 @@ export function StudyFields({ options, value, onChange }) {
           <option value="" disabled>Select your programme</option>
           {options.programmes.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
-        {/* 27 Nov (her review): a closed box cuts a long name ("…with a specialism i"); the full name shows under it */}
+        {/* A closed box cuts a long name ("…with a specialism i"); the full name shows under it */}
         {programme && programme.name.length > 60 && <p className="text-xs text-gray-600 mt-1.5">{programme.name}</p>}
       </div>
       <div>
@@ -517,14 +515,14 @@ export function StudyFields({ options, value, onChange }) {
           {programme?.intakes.map(i => <option key={i.id} value={i.id}>{intakeLabel(i)}</option>)}
         </select>
         {programme && !programme.intakes.length && <p className="text-xs text-gray-500 mt-1.5">The career office has not added intakes yet. You can pick it later.</p>}
-        {/* 10 Oct: each intake has its own module list, so the intake decides which modules the student sees */}
+        {/* Each intake has its own module list, so the intake decides which modules the student sees */}
         {!!programme?.intakes.length && <p className="text-xs text-gray-500 mt-1.5">As on your timetable, e.g. APU3F2605CS(DA)</p>}
       </div>
     </div>
   )
 }
 
-// ── Programme and intake, changed from the Modules tab (9 Oct) ─────────────
+// ── Programme and intake, changed from the Modules tab ─────────────────────
 
 const GRADE_LETTER = { '4.0': 'A+', '3.7': 'A', '3.3': 'B+', '3.0': 'B', '2.7': 'C+', '2.3': 'C', '2.0': 'C-' }
 
@@ -543,12 +541,12 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
   const changed = !!options && (study.programme_id !== options.programme_id || study.intake_id !== options.intake_id)
   useEffect(() => { onDirty?.(changed) }, [changed, onDirty])
 
-  // 20 Oct (her bug report, her pick A): grades of modules that aren't in the new programme/intake are removed, after
-  // she has seen which ones. The first save answers 409 with the list; she confirms here, in the form (her pop-up
-  // guide: a confirm for what can't be undone, with buttons that say what they do).
+  // Grades of modules that aren't in the new programme/intake are removed, after she has seen which ones. The first
+  // save answers 409 with the list; she confirms here, in the form (a confirm only for what can't be
+  // undone, with buttons that say what they do).
   const [leaving, setLeaving] = useState(null)      // { message, modules: [{ code, name, grade }] }
   const keepBtn = useRef(null)
-  // the safe choice gets the focus, without the browser scrolling the pop-up down to it (21 Oct)
+  // the safe choice gets the focus, without the browser scrolling the pop-up down to it
   useEffect(() => { if (leaving) keepBtn.current?.focus({ preventScroll: true }) }, [leaving])
   const save = async (e, removeGrades = false) => {
     e?.preventDefault()
@@ -570,9 +568,8 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
       {leaving ? (
         <div role="alert" className="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
           <p className="text-sm font-medium text-amber-900">{leaving.message} Their grades will be removed from your profile:</p>
-          {/* 20 Oct (her review: crowded): a small table, module | code | grade, in the wider pop-up.
-              21 Oct (her review: with 15 modules the pop-up opened scrolled to the bottom, the programme out of sight):
-              the table scrolls inside its own box, its header stays, and the pop-up keeps its top in view */}
+          {/* A small table, module | code | grade, in the wider pop-up. the table scrolls inside its own box, its header stays, and
+              the pop-up keeps its top in view */}
           <div className="mt-2.5 max-h-56 overflow-y-auto bg-white rounded-lg border border-amber-100">
           <table className="w-full text-sm text-slate-700">
             <thead className="sticky top-0 bg-white"><tr className="text-xs text-slate-500 text-left">
@@ -601,13 +598,13 @@ export function StudyForm({ onDone, onCancel, onDirty }) {
   )
 }
 
-// ── Edit profile: other profiles + profile visibility (9 Oct) ─────────────
-// One PUT /profile/about, which takes every About field; headline and About are no longer shown (9 Oct design) but
-// are sent back unchanged so nothing saved before is lost. Group names follow Handshake ("Profile visibility").
+// ── Edit profile: other profiles + profile visibility ─────────────────────
+// One PUT /profile/about, which takes every About field; headline and About are no longer shown but are sent back
+// unchanged so nothing saved before is lost. Group names follow Handshake ("Profile visibility").
 
 
-// ── Work experience and activities (21 Oct) ───────────────────────────────────
-// references.md "What employers look for in graduates". The same flow as an award: fill in, "Suggest skills" (the AI
+// ── Work experience and activities ────────────────────────────────────────────
+// The same flow as an award: fill in, "Suggest skills" (the AI
 // reads what you did; each skill must be in your words, or it is dropped), check the chips, then add.
 
 export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty }) {
@@ -704,7 +701,7 @@ export function ExperienceForm({ item, kind: newKind, onDone, onCancel, onDirty 
             placeholder={work ? 'e.g. Software Engineering Intern' : 'e.g. Vice President, Participant, Volunteer'} />
         </Field>
       </div>
-      {/* 21 Oct (her point): taking part is experience; a prize is an award */}
+      {/* Taking part is experience; a prize is an award */}
       {['hackathon', 'competition'].includes(form.category) && (
         <p className="-mt-2 text-xs text-slate-500">Add it here for taking part, win or not. If you won a prize, add that under Awards too.</p>
       )}

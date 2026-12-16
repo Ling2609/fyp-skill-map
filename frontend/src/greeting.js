@@ -1,6 +1,6 @@
-// The dashboard greeting (19 Oct, her pick 8: "show different greetings, don't just fix one"). It still follows the
-// time of day, but the wording changes from day to day. It stays the same all day part long, so it never changes
-// while the page is open or on the next visit that morning.
+// The dashboard greeting (8: "show different greetings, don't just fix one"). It still follows the time of day, but
+// the wording changes from day to day. It stays the same all day part long, so it never changes while the page is
+// open or on the next visit that morning.
 const GREETINGS = {
   morning: ['Good morning, {n}', 'Morning, {n}', 'Welcome back, {n}', 'Hi {n}, good to see you'],
   afternoon: ['Good afternoon, {n}', 'Hello, {n}', 'Welcome back, {n}', 'Hi {n}, good to see you'],

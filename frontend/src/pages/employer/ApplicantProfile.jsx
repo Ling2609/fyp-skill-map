@@ -12,13 +12,11 @@ import { Busy } from '../../components/Spinner'
 import InviteLabel from '../../components/InviteLabel'
 import { ErrorNotice } from '../../components/ui'
 
-// Employer > one applicant (11 Oct, batch 2; mock-up board 4). Their match for this job, each required skill with
-// where it comes from (module, project, certificate), then the showcase: projects, strongest modules (grades only if
-// the student allows it), certificates and awards.
-// 12 Oct: also a graduate who fits one of the employer's jobs but hasn't applied (/employer/graduates/:studentId?job=):
-// the same page without the status menu.
-// 14 Oct (her rule; references.md "Contact details"): email, phone, city and start month only once the employer
-// shortlists the applicant, so contacting someone always shows on SkillMap as a shortlist.
+// Employer > one applicant. Their match for this job, each required skill with where it comes from
+// (module, project, certificate), then the showcase: projects, strongest modules (grades only if the student allows
+// it), certificates and awards. Also a graduate who fits one of the employer's jobs but hasn't applied
+// (/employer/graduates/:studentId?job=): the same page without the status menu. Email, phone, city and start month only
+// once the employer shortlists the applicant, so contacting someone always shows on SkillMap as a shortlist.
 
 export default function ApplicantProfile() {
   const { appId, studentId } = useParams()
@@ -29,19 +27,19 @@ export default function ApplicantProfile() {
   const [inviting, setInviting] = useState(false)
   const navigate = useNavigate()
 
-  const [view, setView] = useState('sent')      // 21 Oct: the copy sent when applying, or the latest profile
+  const [view, setView] = useState('sent')      // The copy sent when applying, or the latest profile
   const url = appId ? `/employer/applications/${appId}?view=${view}` : `/employer/graduates/${studentId}?job_id=${jobId}`
   useEffect(() => {
     api.get(url).then(res => setData(res.data)).catch(err => setError(errText(err, "Could not load this profile.")))
   }, [url])
 
-  // 12 Oct: Rejected / Accepted ask first; Shortlisted / Applied change at once with Undo (statusChange.jsx).
-  // 14 Oct: reloaded after a change, because shortlisting shows the contact details (and undoing hides them)
+  // Rejected / Accepted ask first; Shortlisted / Applied change at once with Undo (statusChange.jsx).
+  // Reloaded after a change, because shortlisting shows the contact details (and undoing hides them)
   const status = useStatusChange((id, res) => {
     setData(d => ({ ...d, application: { ...d.application, status: res.status } }))
     api.get(url).then(r => setData(r.data)).catch(() => {})
   })
-  // 12 Oct (her supervisor's point): a graduate who fits can be invited to apply; they decide, their email stays private
+  // A graduate who fits can be invited to apply; they decide, their email stays private
   const invite = () => {
     setInviting(true); setError('')
     api.post('/employer/invitations', { job_id: data.job.id, student_id: Number(studentId) })
@@ -54,11 +52,10 @@ export default function ApplicantProfile() {
 
   return (
     <div className="flex flex-col h-[calc(100dvh-var(--bar-h))]">
-      {/* 21 Oct (her review: every back link the same, near the left edge) */}
       {data && (data.application
         ? <BackLink label={`Applicants for ${data.job.title}`} onClick={() => navigate(`/employer/jobs/${data.job.id}`)} />
         : <BackLink label={`Dashboard · fits ${data.job.title}`} onClick={() => navigate('/dashboard')} />)}
-      {/* 21 Oct (her pick D): a thicker line, apart from the CV below */}
+      {/* A thicker line, apart from the CV below */}
       <PageHeader strong>
         <div className="pb-4 flex items-end justify-between gap-4 max-sm:flex-wrap max-sm:gap-3">
           <div className="min-w-0 flex-1 max-sm:basis-full">
@@ -79,9 +76,9 @@ export default function ApplicantProfile() {
                 {STATUSES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </label>
-            {/* 12 Oct: go on to the next application for this job still at Applied, without going back to the list */}
-            {/* 30 Nov (her pick): two lines like "Status for this job", the label small and the name under it; after the
-                status, as you decide on this applicant first and then move on */}
+            {/* Go on to the next application for this job still at Applied, without going back to the list */}
+            {/* Two lines like "Status for this job", the label small and the name under it; after the status, as you
+                decide on this applicant first and then move on */}
             {data.next_to_review && <Link to={`/employer/applications/${data.next_to_review.id}`} title={`Next to review: ${data.next_to_review.name}`}
               className="group min-w-0 max-w-56 max-sm:max-w-[55%] flex flex-col gap-1">
               <span className="text-xs text-blue-700">Next to review</span>
@@ -93,7 +90,7 @@ export default function ApplicantProfile() {
           {data && !data.application && (data.applied_application_id
             ? <Link to={`/employer/applications/${data.applied_application_id}`} className="shrink-0 text-sm font-medium text-blue-700 hover:underline">They applied: open the application</Link>
             : data.invite
-              ? <InviteLabel invite={data.invite} className="text-sm px-3.5 py-2" />    /* 25 Oct: Invited / Declined / No reply */
+              ? <InviteLabel invite={data.invite} className="text-sm px-3.5 py-2" />    /* Invited / Declined / No reply */
               : <button onClick={invite} disabled={inviting || data.job.taking_applications === false}
                   className="shrink-0 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40">
                   {inviting ? <Busy>Inviting…</Busy> : data.job.taking_applications === false ? 'New applications paused' : 'Invite to apply'}
@@ -101,7 +98,7 @@ export default function ApplicantProfile() {
         </div>
       </PageHeader>
 
-      {/* 21 Oct (her review): three columns that fill the screen and end on one line; each card shows whole rows only
+      {/* Three columns that fill the screen and end on one line; each card shows whole rows only
           (components/EmployerView). Narrow windows: one column and the page scrolls */}
       {data?.versions && <VersionBar versions={data.versions} onView={setView} name={s?.name} />}
       <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden flex flex-col">

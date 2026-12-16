@@ -5,12 +5,11 @@ import { Spinner } from './profileParts'
 import { errText } from './profileUtils'
 import { startGithubConnect } from './githubConnect'
 
-// GitHub sends the student back here after signing in (14 Oct, Connect GitHub). The code goes to the backend, which
-// checks it was this student who started it, reads the account and returns to where she was.
-// 14 Oct (her review): a proper waiting card. The steps are honest: "Signed in on GitHub" is already done when this
-// page opens; checking the account and her projects' GitHub links happen in ONE request, so they finish together
-// (no fake timer). The projects step shows only if she has projects with a GitHub link; the notice afterwards says
-// how many now show as hers, and nothing when none do.
+// GitHub sends the student back here after signing in. The code goes to the backend, which checks it was this
+// student who started it, reads the account and returns to where she was. A proper waiting card. The steps are
+// honest: "Signed in on GitHub" is already done when this page opens; checking the account and her projects' GitHub
+// links happen in ONE request, so they finish together (no fake timer). The projects step shows only if she has
+// projects with a GitHub link; the notice afterwards says how many now show as hers, and nothing when none do.
 
 function Step({ state, children }) {
   return (
@@ -69,7 +68,7 @@ export default function GithubCallback() {
           </>
         ) : (
           <>
-            {/* 5 Dec: the SkillMap mark (same file as the browser tab icon); was the old bar-chart icon */}
+            {/* The SkillMap mark (same file as the browser tab icon); was the old bar-chart icon */}
             <img src="/favicon.svg" alt="" className="mx-auto w-12 h-12" />
             <p className="mt-4 text-base font-semibold text-slate-900">{done ? 'GitHub connected' : 'Connecting your GitHub'}</p>
             <ul className="mt-4 space-y-2.5 text-left inline-block">

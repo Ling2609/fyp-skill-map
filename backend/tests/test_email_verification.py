@@ -1,4 +1,4 @@
-"""23 Nov: registration email verification (skillmap-design/email-verification-spec.md v3).
+"""Registration email verification.
 
 A new account can't sign in until its owner enters the 6-digit code emailed to it. These tests use the real API on
 the throwaway test database; the email itself is caught (not sent) so the code can be read.
@@ -403,7 +403,7 @@ def test_the_migration_backfills_once_and_never_on_a_rerun(client, db, users):
     sql(db, "delete from users where username='fresh1'")
 
 
-# ── 24 Nov: coming from Sign in, the right code also signs in (no second password) ────────────────────────────
+# ── Coming from Sign in, the right code also signs in (no second password) ────────────────────────────────────
 
 def _ticket_from_sign_in(client, email):
     r = sign_in(client, email)

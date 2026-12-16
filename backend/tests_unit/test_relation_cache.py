@@ -1,6 +1,5 @@
-"""26 Nov 2026 (deployment test): Job Matches failed with a 500 when the relationship score cache could not be written
-(a read-only data folder). Saving the cache is now best effort: the scores stay in memory and no error reaches the
-student."""
+"""Job Matches failed with a 500 when the relationship score cache could not be written (a read-only data folder).
+Saving the cache is now best effort: the scores stay in memory and no error reaches the student."""
 from app.services import skill_relation
 
 

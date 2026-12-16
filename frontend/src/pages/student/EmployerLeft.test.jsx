@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import EmployerLeft, { AcceptedLeft, JobCancelled } from './EmployerLeft'
 
-// 1 Dec: the "employer left" note must match what really happened on the job
+// The "employer left" note must match what really happened on the job
 const row = (accepted) => ({ company: 'Kenari Cloud', job_stats: accepted === undefined ? null : { applied: 4, shortlisted: 1, decided: 1, accepted } })
 const text = (r, Note = EmployerLeft) => { const { container } = render(<p><Note r={r} /></p>); return container.textContent }
 

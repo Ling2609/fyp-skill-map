@@ -4,7 +4,7 @@ from app.database import Base
 
 
 class PasswordResetOTP(Base):
-    """Emailed 6-digit codes. Despite the table name, two kinds since 4 Oct (purpose): "reset" = Forgot password,
+    """Emailed 6-digit codes. Despite the table name, two kinds (purpose): "reset" = Forgot password,
     "email" = confirming a new email address (new_email holds it until the code is entered). One table, so the
     code rules (hash, 15 min, single use, 5 tries, one a minute) are written once for both."""
     __tablename__ = "password_reset_otps"

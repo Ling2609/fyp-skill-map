@@ -1,28 +1,13 @@
 """
-How a job's skills count (fix plan Stage 3A, 1 Oct). Used by /recommend and /skillgap, so both pages agree.
+How a job's skills count. Used by /recommend and /skillgap, so both pages agree.
 
-Each job skill has a level (required / preferred / trained / unspecified), a type (hard / soft) and maybe an
-alternative_group (the ad accepts any one of the group, e.g. "C#, Python, or equivalent"). Stage 1 stores
-these; skills extracted before Stage 1 have none, and are treated exactly as before: every skill a
-requirement on its own. So nothing changes until a job is re-extracted.
-
-  core      = hard skills that are required                 -> the displayed coverage %
-  duty      = hard skills that are unspecified (mostly from the duties) -> used only if the ad requires nothing
-  bonus     = hard skills that are preferred               -> "nice to have" box + small ranking bonus
-  learn     = skills gained in the role (trained)           -> never a gap; shown as "Skills you'll gain in this role" (19 Oct)
-  soft      = soft skills                                   -> not in the %, not shown (they are in the description)
-An either-or group counts as one requirement, met if the student has any member.
-Fallback when an ad lists no required hard skill: score on its unspecified skills (basis "unspecified"),
-and if there are none either, on its preferred skills (basis "preferred"), so it never shows a fake 0% or 100%.
-
-Why unspecified is a fallback, not core (1 Oct, v8 dry run on 6 unseen ads): sentence-by-sentence extraction
-labels most duty phrases "unspecified" ("URL structure", "Escalation management"), up to ~40 per ad, which
-diluted the % for every student; and on NEXTDC x 4 the required skills were near-identical (18/18/18/22),
-while the items that changed between runs were all unspecified (config backup, bulk changes...).
-
-Why: required qualifications decide eligibility and preferred ones separate stronger candidates (UIC
-screening guidance); one clear meaning per number keeps the explanation honest. The ranking bonus weight
-is a design choice (references.md, "Scoring must-have vs nice-to-have").
+  core   = required hard skills            -> the displayed score
+  duty   = unspecified hard skills         -> used only if the ad requires nothing
+  bonus  = preferred hard skills           -> "nice to have" + a small ranking bonus
+  learn  = skills gained in the role       -> never a gap
+  soft   = soft skills                     -> not scored
+An either-or group counts as one requirement, met by any member. If an ad has no required hard skill, the score
+falls back to its unspecified skills, then its preferred ones, so it never shows a false 0% or 100%.
 """
 from dataclasses import dataclass
 
@@ -41,7 +26,7 @@ class JobSkillItem:
     level: str | None = None
     skill_type: str | None = None
     group: str | None = None
-    quote: str | None = None     # the ad's own words for this skill (Stage 1 evidence quote), shown as "why"
+    quote: str | None = None     # the ad's own words for this skill (evidence quote), shown as "why"
 
     @property
     def tier(self) -> str:
@@ -53,7 +38,7 @@ class JobSkillItem:
             return "bonus"
         if self.level == "unspecified":
             return "duty"
-        return "core"            # required, or no level (skills extracted before Stage 1: counted as before)
+        return "core"            # required, or no level (older skills: counted as before)
 
 
 def job_skill_items(rows) -> list[JobSkillItem]:
@@ -73,10 +58,10 @@ def job_skill_items(rows) -> list[JobSkillItem]:
 
 
 def units(items: list[JobSkillItem], tier: str) -> list[list[int]]:
-    """Requirements of one tier as lists of item indexes: an either-or group is one unit, others alone.
-    4 Dec (audit): an ad can mix levels inside one group ("C# (required) or Python (preferred)"). The group is one
-    requirement at its strongest level (required > unspecified > preferred), so a student with either skill has it;
-    before, the group was split in two and a Python-only student got 1 of 2 instead of 2 of 2."""
+    """Requirements of one tier as lists of item indexes: an either-or group is one unit, others alone. An ad can
+    mix levels inside one group ("C# (required) or Python (preferred)"). The group is one requirement at its
+    strongest level (required > unspecified > preferred), so a student with either skill has it; before, the group
+    was split in two and a Python-only student got 1 of 2 instead of 2 of 2."""
     rank = {"core": 3, "duty": 2, "bonus": 1}
     group_tier = {}
     for it in items:

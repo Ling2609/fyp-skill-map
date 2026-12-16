@@ -1,5 +1,5 @@
-// Phone / tablet / laptop check on EVERY page of SkillMap (25 Nov; her supervisor asked for phone simulation).
-// The same 33 pages as lighthouse_all.mjs, each at three sizes, like Chrome DevTools' device toolbar:
+// Phone / tablet / laptop check on EVERY page of SkillMap (the supervisor asked for phone simulation). The same 33 pages
+// as lighthouse_all.mjs, each at three sizes, like Chrome DevTools' device toolbar:
 //   phone  = iPhone 12, 390 x 844 (touch, mobile)   tablet = iPad, 768 x 1024 (touch)   laptop = 1366 x 768
 // For each page and size it saves a full-page screenshot and checks:
 //   1. no sideways scroll (the page is not wider than the screen)

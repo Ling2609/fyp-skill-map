@@ -1,19 +1,12 @@
 """
-When are two skill names obviously the same skill? (roadmap A8, layer 1: rules)
-
-The LLM names skills freely, so one skill appears under several spellings. skill_key() turns
-a name into a comparison key; names with the same key are the same skill:
+When are two skill names obviously the same skill? skill_key() turns a name into a comparison key:
 
   "Power BI" = "PowerBI" = "power-bi"               case, dash / underscore / space
   "Microservices" = "Microservice"                  plural
   "React JS" = "React.js" = "ReactJS" = "React"     ".js" / "JS" suffix
-  "Docker containers" ≠ "Docker"                    (not a rule: left to layer 2)
-  "Python programming" = "Python"                   filler words that say how, not what
-  "Microsoft Excel" = "Excel"                       vendor prefix, only for listed products
-
-Rules only merge what is clearly the same; anything doubtful keeps its own name. A generic
-remainder ("Software development" -> "software") is never produced: filler words are only
-dropped when a specific word is left.
+  "Python programming" = "Python"                   filler words
+  "Microsoft Excel" = "Excel"                       vendor prefix, listed products only
+Only clearly identical names are merged; a filler word is dropped only when a specific word remains.
 """
 import json
 import re
@@ -145,10 +138,10 @@ def dedupe_skills(names: list[str]) -> list[str]:
     return out
 
 
-# ── Long names for short forms (4 Dec, her review: "DNS" on the skill-gap card said nothing to the career office) ──
-# The pairs are the project's own labelled abbreviation pairs (data/skill_relations/pairs_skillmap_v2.csv, source
-# "skillmap_abbrev", each one labelled SAME), so no long name is made up here. Only a name that IS a short form
-# gets one ("DNS" -> "Domain Name System"); "DNS Management" or a name not in the file gets none.
+# ── Long names for short forms ("DNS" on the skill-gap card said nothing to the career office) ── The pairs are the
+# project's own labelled abbreviation pairs (data/skill_relations/pairs_skillmap_v2.csv, source "skillmap_abbrev",
+# each one labelled SAME), so no long name is made up here. Only a name that IS a short form gets one ("DNS" ->
+# "Domain Name System"); "DNS Management" or a name not in the file gets none.
 ABBREV_FILE = DATA_DIR / "skill_relations" / "pairs_skillmap_v2.csv"
 _long: dict[str, str] | None = None
 

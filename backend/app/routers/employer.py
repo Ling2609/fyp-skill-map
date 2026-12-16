@@ -1,21 +1,11 @@
 """
-Employer flow, batch 1 (11 Oct; mock-ups 9 Oct "SkillMap Employer Flow Mock-ups", boards 1 and 2).
+Employer endpoints (only for employers approved by an admin).
 
-An employer is one of the university's industry partners. They register with a company name, Admin approves them
-(admin.py), and only then can they use these endpoints:
-  - My jobs: their own posts, open or closed, with close / reopen
-  - Post a job in two steps: SkillMap reads the skills in the ad (the same extractor and quote check as live jobs,
-    so a posted job is matched exactly like any other), the employer checks them (Required / Nice to have / Taught on
-    the job; remove, add), then publishes. The employer's check is the human review of the extraction (Amershi et
-    al. 2019, references.md "Reviewing AI-suggested skills"), as Admin does for module skills.
-
-A published post is source "employer": Job Matches shows it like a live job (marked "Apply on SkillMap") until
-the employer closes it; it never expires by age.
-
-Batch 2 (11 Oct; mock-ups boards 3A and 4): the applicants of each post as a list, best match first, with a status
-per applicant (Applied / Shortlisted / Accepted / Rejected), and one applicant's profile for this job: their match
-with the evidence for each required skill, projects, strongest modules (grades only if the student allows it),
-certificates and awards. An employer sees only students who applied to one of their own posts.
+  - My jobs: their own posts, open or closed, with close / reopen.
+  - Post a job: SkillMap extracts the ad's skills (same extractor and quote check as live jobs), the employer checks
+    them, then publishes. A published post is matched like any live job and never expires by age.
+  - Applicants: best match first, a status per applicant, and one applicant's profile with the evidence per skill
+    (grades only if the student allows it). Employers see only students who applied to their own posts.
 """
 import re
 import uuid
@@ -32,7 +22,7 @@ from app.models.application import Application, ApplicationEvent, JobInvitation
 from app.models.job import Job, JobSkill
 from app.services.employer_availability import new_applications_open, decision_window_open
 from app.models.user import User, UserRole
-from app.auth.guards import require_employer   # 2 Dec (code audit): the one shared copy of the role check
+from app.auth.guards import require_employer   # The one shared copy of the role check
 from app.services.invitations import answered_by as invite_answered, state as invite_state
 from app.services.job_skill_store import check_job_skills, skill_key
 from app.services.transparency import (CLOSE_REASONS, DEFAULT_DECIDE_DAYS, EXTEND_DAYS, WAITING, clear_reason,
@@ -60,12 +50,12 @@ def _row(job: Job, skills: list[JobSkill], statuses: list[str] = ()) -> dict:
             "required": sum(1 for s in hard if s.level in ("required", "unspecified")),
             "preferred": sum(1 for s in hard if s.level == "preferred"),
             "applicants": len(statuses), "new_applicants": sum(1 for st in statuses if st == "applied"),
-            # 12 Oct: still waiting for a decision (closing the job asks what to tell them)
+            # Still waiting for a decision (closing the job asks what to tell them)
             "waiting": sum(1 for st in statuses if st in ("applied", "shortlisted")),
-            # 7 Dec (X21): "Filled through SkillMap" needs someone Accepted; the close dialog greys it out without
+            # "Filled through SkillMap" needs someone Accepted; the close dialog greys it out without
             "accepted": sum(1 for st in statuses if st == "accepted"),
-            # 14 Oct (transparency flow): the promised decision date, whether it was extended (once), whether new
-            # applications are stopped, why the job closed
+            # The promised decision date, whether it was extended (once), whether new applications are stopped,
+            # why the job closed
             "decide_by": job.decide_by, "decide_extended": job.decide_extended_reason is not None,
             "decide_extended_reason": job.decide_extended_reason, "decide_by_original": job.decide_by_original,
             "past_date": past_date(job),
@@ -100,23 +90,22 @@ def my_jobs(employer: User = Depends(require_employer), db: Session = Depends(ge
 
 class CloseIn(BaseModel):
     closed: bool | None = None
-    reason: str | None = None          # 14 Oct: closing needs one: filled_skillmap / filled_other / not_filling
-    stopped: bool | None = None        # 14 Oct: "Stop new applications" (True) / "Take applications again" (False)
+    reason: str | None = None          # Closing needs one: filled_skillmap / filled_other / not_filling
+    stopped: bool | None = None        # "Stop new applications" (True) / "Take applications again" (False)
 
 
 @router.patch("/jobs/{job_id}")
 def close_or_reopen(job_id: int, data: CloseIn, employer: User = Depends(require_employer),
                     db: Session = Depends(get_db)):
-    """Close (hiring finished), reopen, or stop / restart new applications.
-    14 Oct (her design; Homerun, Indeed, CareerPlug in references.md): two different actions. Stopping new
+    """Close (hiring finished), reopen, or stop / restart new applications. Two different actions. Stopping new
     applications takes the job off Job Matches while the employer keeps deciding by their date. Closing needs a
     reason, and every applicant still waiting is told the outcome with that reason (no silent close)."""
     job = _own_job(job_id, employer, db)
     now = datetime.now(timezone.utc)
     if data.stopped is not None and not job.closed_at:
-        # 25 Oct (her review: rules for stopping and restarting): taking applications again only before the decision
-        # date passes (a new applicant would at once see "No decision"). The date itself never moves with this: it is
-        # the promise to people who already applied, and only "Move decision date" (once, up to 2 weeks) changes it.
+        # Taking applications again only before the decision date passes (a new applicant would at once see "No
+        # decision"). The date itself never moves with this: it is the promise to people who already applied, and
+        # only "Move decision date" (once, up to 2 weeks) changes it.
         if data.stopped is False and not decision_window_open(job):
             raise HTTPException(status_code=400, detail="Your decision date has passed, so the job cannot take new applications. Decide on the applicants waiting, then close it.")
         job.applications_stopped_at = now if data.stopped else None
@@ -134,10 +123,10 @@ def close_or_reopen(job_id: int, data: CloseIn, employer: User = Depends(require
             db.add(ApplicationEvent(application_id=a.id, kind="status", status="rejected", created_at=now))
     restored = 0
     if data.closed is False and job.closed_at:
-        # 7 Dec (exploratory testing X22): closing turned everyone still waiting into "Not selected" with the close's
-        # reason; reopening left them there, so a student saw "Not selected: not filling now" on a job that was open
-        # again. Those applicants (rejected by the close itself: same moment, the close's reason) go back to where they
-        # were before it; anyone the employer rejected themselves stays rejected.
+        # Closing turned everyone still waiting into "Not selected" with the close's reason; reopening left them there,
+        # so a student saw "Not selected: not filling now" on a job that was open again. Those applicants (rejected by
+        # the close itself: same moment, the close's reason) go back to where they were before it; anyone the employer
+        # rejected themselves stays rejected.
         closed_at = job.closed_at
         for a in db.query(Application).filter(Application.job_id == job.id, Application.status == "rejected",
                                                Application.reason.in_(set(CLOSE_REASONS.values()))):
@@ -166,14 +155,14 @@ class ExtendIn(BaseModel):
 @router.post("/jobs/{job_id}/extend")
 def extend_decision_date(job_id: int, data: ExtendIn, employer: User = Depends(require_employer),
                          db: Session = Depends(get_db)):
-    """14 Oct: move the decision date once, by 1 or 2 weeks, with a reason the applicants see."""
+    """Move the decision date once, by 1 or 2 weeks, with a reason the applicants see."""
     job = _own_job(job_id, employer, db)
     if job.closed_at:
         raise HTTPException(status_code=400, detail="This job is closed.")
     if job.decide_extended_reason is not None:
         raise HTTPException(status_code=400, detail="The decision date can be moved once only.")
-    # 25 Oct (her review: "a rule for delay, a limit"): only before the date passes. Once it has passed, applicants
-    # still waiting already see "No decision"; pushing the date back then would hide a missed promise.
+    # Only before the date passes. Once it has passed, applicants still waiting already see "No decision"; pushing
+    # the date back then would hide a missed promise.
     if not decision_window_open(job):
         raise HTTPException(status_code=400, detail="Your decision date has passed, so it cannot be moved. Decide on the applicants still waiting.")
     if data.days not in EXTEND_DAYS:
@@ -182,7 +171,7 @@ def extend_decision_date(job_id: int, data: ExtendIn, employer: User = Depends(r
     if len(reason) < 5:
         raise HTTPException(status_code=400, detail="Enter a short reason for applicants.")
     from datetime import timedelta
-    job.decide_by_original = job.decide_by           # 14 Oct audit: the first promise stays on record
+    job.decide_by_original = job.decide_by           # The first promise stays on record
     job.decide_by = (job.decide_by or datetime.now(timezone.utc)) + timedelta(days=data.days)
     job.decide_extended_reason = reason
     db.commit()
@@ -202,11 +191,11 @@ def _check_ad(title: str, description: str):
         raise HTTPException(status_code=400, detail=f"Enter a job description of at least {MIN_DESCRIPTION} characters.")
 
 
-# 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was saved as typed. The salary stays free text; only a plain
-# two-number range written high to low is refused. Same rule as the Post a Job form (salary.js salaryReversed).
-# 8 Dec (exploratory testing P3): only two numbers joined by "-", "–", "—" or "to" are a range, both in thousands
-# ("5k - 4k") or neither, so "RM 5000 (approx USD 1100)" and "4k - 3500" are kept as written. Plain numbers count as
-# money only from 100 up, so working hours ("RM 3000, 9-6 Mon-Fri", "Working 10-7, RM 2800") are not a range.
+# "RM 9,000 - 2,000" was saved as typed. The salary stays free text; only a plain two-number range written high to
+# low is refused. Same rule as the Post a Job form (salary.js salaryReversed). Only two numbers joined by "-", "–",
+# "—" or "to" are a range, both in thousands ("5k - 4k") or neither, so "RM 5000 (approx USD 1100)" and "4k - 3500"
+# are kept as written. Plain numbers count as money only from 100 up, so working hours ("RM 3000, 9-6 Mon-Fri",
+# "Working 10-7, RM 2800") are not a range.
 _SALARY_RANGE = re.compile(r"(\d+(?:\.\d+)?)\s*(k\b)?\s*(?:-|–|—|\bto\b)\s*(?:RM\s*)?(\d+(?:\.\d+)?)\s*(k\b)?", re.I)
 
 
@@ -224,19 +213,19 @@ def _check_salary(salary: str):
 @router.post("/jobs/read")
 def read_skills(data: AdIn, employer: User = Depends(require_employer)):
     """The skills SkillMap reads in the ad, for the employer to check. Nothing is saved."""
-    ai_limit(employer)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(employer)   # Per-user AI limit
     _check_ad(data.title, data.description)
     from app.routers.jobs import get_extractor
     try:
-        # 24 Oct (TC-64): 2 tries, not 3: an employer is waiting on this page
+        # 2 tries, not 3: an employer is waiting on this page
         mentions = get_extractor().extract_job_skills_with_evidence(data.title.strip(), data.description, retries=2)
     except Exception as e:      # Groq down or its daily limit: the employer can type the skills themselves
         print(f"[employer] skill reading failed: {type(e).__name__}: {e}")
         raise HTTPException(status_code=503, detail="SkillMap could not read the skills just now. Please try again in a "
                                                     "few minutes, or add the skills yourself.")
     checked = check_job_skills(mentions, data.description)
-    # 14 Oct: what the AI proposed and what the checks kept / rejected (MongoDB extraction_records); what the employer
-    # then changes before publishing is added to the same record
+    # What the AI proposed and what the checks kept / rejected (MongoDB extraction_records); what the employer then
+    # changes before publishing is added to the same record
     from app.nlp.skill_extractor import JOB_EVIDENCE_VERSION
     from app.services.extraction_records import record
     record_id = record("job_ad", model=get_extractor().model, prompt_version=JOB_EVIDENCE_VERSION, user_id=employer.id,
@@ -270,8 +259,8 @@ class SoftIn(BaseModel):
 
 
 class RequirementsIn(BaseModel):
-    """19 Oct (option F): optional, chosen by the employer; students see them as pills on Job Detail. "Other" is
-    always possible: a qualification or languages in the employer's own words (her rule, 19 Oct)."""
+    """Optional, chosen by the employer; students see them as pills on Job Detail. "Other" is always possible: a
+    qualification or languages in the employer's own words."""
     min_qualification: str = Field(default="", max_length=80)    # a POST_LEVELS key, own words, or "" = not required
     study_field: str = Field(default="", max_length=200)
     languages: list[str] = Field(default=[], max_length=12)
@@ -306,8 +295,8 @@ class JobIn(AdIn, RequirementsIn):
     category: str = Field(max_length=80)
     skills: list[SkillIn]
     soft: list[SoftIn] = []
-    decide_days: int = DEFAULT_DECIDE_DAYS     # 14 Oct: "Decide by": 14, 28, 30 or 42 days from posting
-    record_id: str | None = Field(default=None, max_length=40)   # 14 Oct: the "Read skills" these came from
+    decide_days: int = DEFAULT_DECIDE_DAYS     # "Decide by": 14, 28, 30 or 42 days from posting
+    record_id: str | None = Field(default=None, max_length=40)   # The "Read skills" these came from
 
 
 def _checked_skills(data) -> tuple[list, set]:
@@ -371,15 +360,15 @@ def publish(data: JobIn, employer: User = Depends(require_employer), db: Session
     db.add_all(rows)
     db.commit()
     _review_job(data, job, employer)
-    # 12 Oct: say straight away how many visible graduates fit the new job, so the employer can invite them
+    # Say straight away how many visible graduates fit the new job, so the employer can invite them
     fits = _graduates_who_fit([job], db, limit=None)
-    # 24 Oct (her point: with 3-4 required skills "at least half" is easy, so the count sounds bigger than it is): the
-    # "is live" note names the graduates with ALL the required skills; it falls back to "at least half" when none do
+    # The "is live" note names the graduates with ALL the required skills; it falls back to "at least half" when none
+    # do
     return {**_row(job, rows), "graduates_fit": len(fits),
             "graduates_all_required": sum(1 for g in fits if g["have"] == g["total"])}
 
 
-# ── Edit a posted job (13 Oct; her design after research, references.md "Editing a published job") ──────────────
+# ── Edit a posted job ───────────────────────────────────────────────────────────────────────────────────────────
 # The Post a job page, filled in. Title, location and category are locked once published (AJobThing locks the title;
 # some boards lock title, location and industry; Indeed advises a new post for those): to change them, close the
 # job and post a new one. Description, salary and skills can change; fixing a skill SkillMap misread is the main
@@ -410,7 +399,7 @@ class EditIn(RequirementsIn):
 
 
 def _review_job(data, job: Job, employer: User):
-    """14 Oct: what the employer kept, removed, added or moved to another level, against SkillMap's reading."""
+    """What the employer kept, removed, added or moved to another level, against SkillMap's reading."""
     if not getattr(data, "record_id", None):
         return
     from app.services.extraction_records import review_against
@@ -423,9 +412,8 @@ QUAL_ORDER = ["certificate", "diploma", "advanced_diploma", "bachelor", "master"
 
 
 def _asks_for_more(job: Job, data: "EditIn", skills: list, db: Session) -> list[str]:
-    """21 Oct (her question: unfair to students who already applied? references.md "Changing a job's requirements
-    after people applied"): once anyone has applied, an edit may fix the ad or ask for LESS (remove a required skill,
-    make one nice-to-have, drop a language), but not ask for MORE: Indeed advises a new post for changed requirements;
+    """Once anyone has applied, an edit may fix the ad or ask for LESS (remove a required skill, make one
+    nice-to-have, drop a language), but not ask for MORE: Indeed advises a new post for changed requirements;
     UW-Madison HR needs a new posting to narrow qualifications; "not open to an employer to change the qualifications
     prescribed in the advertisement midstream" (India's Supreme Court). Returns what would be asked for more."""
     if not db.query(Application.id).filter(Application.job_id == job.id).first():
@@ -453,8 +441,8 @@ def save_edit(job_id: int, data: EditIn, employer: User = Depends(require_employ
     _check_ad(job.job_title, data.description)
     _check_salary(data.salary)
     skills, seen = _checked_skills(data)
-    # 21 Oct (outside audit): lock the job's row so an application made at the same moment is either counted here or
-    # waits for this edit (applications.apply locks the same row); held until the commit below
+    # Lock the job's row so an application made at the same moment is either counted here or waits for this edit
+    # (applications.apply locks the same row); held until the commit below
     db.query(Job).filter(Job.id == job.id).with_for_update().one()
     more = _asks_for_more(job, data, skills, db)
     if more:
@@ -475,7 +463,7 @@ def save_edit(job_id: int, data: EditIn, employer: User = Depends(require_employ
     return _row(job, rows, _statuses([job.id], db).get(job.id, []))
 
 
-# ── Applicants (batch 2) ─────────────────────────────────────────────────────────────────────────────────────────
+# ── Applicants ─────────────────────────────────────────────────────────────────────────────────────────────────────
 STATUSES = ("applied", "shortlisted", "accepted", "rejected")
 
 
@@ -500,14 +488,14 @@ def _applicant(a: Application, student: User, job: Job, db: Session) -> dict:
     have = len(gap["matched_skills"]) if gap else 0
     total = have + len(gap["missing_skills"]) if gap else 0
     if gap:
-        a.match_have, a.match_total = have, total      # 14 Oct: kept for the students' "where you stand"
+        a.match_have, a.match_total = have, total      # Kept for the students' "where you stand"
         a.match_at = datetime.now(timezone.utc)
     from app.services.application_progress import first_seen
     events = db.query(ApplicationEvent).filter(ApplicationEvent.application_id == a.id).all()
     return {"id": a.id, "name": f"{student.first_name} {student.last_name}", "programme": _programme(student, db),
-            # 12 Oct: shown bold with "Not viewed yet" (25 Oct wording) until the employer opens the profile (like an unread email)
+            # Shown bold with "Not viewed yet" until the employer opens the profile (like an unread email)
             "opened": first_seen(a, events) is not None,
-            # 25 Oct: only when the application answers an open invitation (not after "No thanks" / "No reply")
+            # Only when the application answers an open invitation (not after "No thanks" / "No reply")
             "invited": invite_answered(db.query(JobInvitation).filter(JobInvitation.job_id == job.id,
                                                                       JobInvitation.student_id == student.id).first(), a),
             "status": a.status, "applied_at": a.created_at, "status_changed_at": a.status_changed_at,
@@ -542,18 +530,18 @@ def _own_application(app_id: int, employer: User, db: Session) -> tuple[Applicat
 
 class StatusIn(BaseModel):
     status: str
-    undo: bool = False       # 12 Oct: the Undo in the "Shortlisted" toast puts the previous status back
-    # 14 Oct: why "Not selected" (optional; "other" needs the note), shown to the student
+    undo: bool = False       # The Undo in the "Shortlisted" toast puts the previous status back
+    # Why "Not selected" (optional; "other" needs the note), shown to the student
     reason: str | None = None
     note: str | None = Field(default=None, max_length=400)
 
 
 def _change_status(a: Application, job: Job, student: User, data: "StatusIn", db: Session, strict: bool = True):
     """One status change with its event; "rejected" keeps the reason, note and (for missing skills) the student's
-    missing required skills at that moment; any other status clears them.
-    7 Dec (exploratory testing X08): "Missing required skills" for a student who has every required skill told them a
-    reason that their own Job Detail contradicts (4 of 4, nothing to learn). One applicant: refused with a message
-    (the dialog doesn't offer it then). Several at once (strict=False): those students get no reason instead."""
+    missing required skills at that moment; any other status clears them. "Missing required skills" for a student who
+    has every required skill told them a reason that their own Job Detail contradicts (4 of 4, nothing to learn). One
+    applicant: refused with a message (the dialog doesn't offer it then). Several at once (strict=False): those
+    students get no reason instead."""
     if data.status == "rejected":
         missing = None
         reason = data.reason
@@ -577,10 +565,10 @@ def _change_status(a: Application, job: Job, student: User, data: "StatusIn", db
 @router.patch("/applications/{app_id}")
 def set_status(app_id: int, data: StatusIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
     """The employer moves an application on; the student sees it on My applications ("rejected" as "Not selected").
-    Status rule (12 Oct, after an audit asked for one): any status can follow any other, so a mistake can be put
-    right (ATS boards let recruiters move or un-reject candidates). The safeguards are in the UI: Accepted and
-    Rejected ask first and say what the student sees; Shortlisted and Applied have Undo, which removes the change.
-    Every change is an event, and the student's progress shows the current state with its dates."""
+    Status rule: any status can follow any other, so a mistake can be put right (ATS boards let recruiters move or
+    un-reject candidates). The safeguards are in the UI: Accepted and Rejected ask first and say what the student
+    sees; Shortlisted and Applied have Undo, which removes the change. Every change is an event, and the student's
+    progress shows the current state with its dates."""
     if data.status not in STATUSES:
         raise HTTPException(status_code=400, detail="Unknown status.")
     a, job, student = _own_application(app_id, employer, db)
@@ -594,8 +582,7 @@ def set_status(app_id: int, data: StatusIn, employer: User = Depends(require_emp
             db.flush()
             before = (db.query(ApplicationEvent).filter(ApplicationEvent.application_id == a.id, ApplicationEvent.kind == "status")
                       .order_by(ApplicationEvent.created_at.desc(), ApplicationEvent.id.desc()).first())
-            # the status before the undone change comes from the history, not from the request (12 Oct, found by the
-            # audit's edge-case tests: an undo could set any status)
+            # the status before the undone change comes from the history, not from the request
             a.status = before.status if before else "applied"
             a.status_changed_at = before.created_at if before else None
             if a.status != "rejected":
@@ -604,8 +591,8 @@ def set_status(app_id: int, data: StatusIn, employer: User = Depends(require_emp
     elif a.status != data.status or data.status == "rejected":
         _change_status(a, job, student, data, db)
         db.commit()
-    # 7 Dec (X09): a decision counts as a look (first_seen), so the row's "Not viewed yet" goes at once, as the
-    # student's Viewed step already shows
+    # A decision counts as a look (first_seen), so the row's "Not viewed yet" goes at once, as the student's
+    # Viewed step already shows
     from app.services.application_progress import first_seen
     events = db.query(ApplicationEvent).filter(ApplicationEvent.application_id == a.id).all()
     return {"id": a.id, "status": a.status, "status_changed_at": a.status_changed_at, "reason": a.reason, "note": a.note,
@@ -621,12 +608,11 @@ class BulkIn(BaseModel):
 
 @router.post("/applications/bulk")
 def set_status_many(data: BulkIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
-    """14 Oct: tick several applicants -> Not selected, with one optional reason (each student sees their own missing
-    skills for "missing skills"). All or nothing: every id must be one of this employer's applications.
-    21 Oct (her question; references.md "Actions on several applicants at once"): Shortlisted too, as Greenhouse,
-    Workable, Kula, Homerun and 100Hires move several candidates to a stage at once. Only applications still at Applied
-    are shortlisted (a ticked Accepted one isn't moved back). Accepted stays one at a time: none of those tools hires
-    in bulk, and an offer is a decision about one person."""
+    """Tick several applicants -> Not selected, with one optional reason (each student sees their own missing skills
+    for "missing skills"). All or nothing: every id must be one of this employer's applications. Shortlisted too, as
+    Greenhouse, Workable, Kula, Homerun and 100Hires move several candidates to a stage at once. Only applications
+    still at Applied are shortlisted (a ticked Accepted one isn't moved back). Accepted stays one at a time: none of
+    those tools hires in bulk, and an offer is a decision about one person."""
     if data.status not in ("rejected", "shortlisted"):
         raise HTTPException(status_code=400, detail="Only Shortlisted or Not selected can be given to several applicants at once.")
     rows = [_own_application(i, employer, db) for i in dict.fromkeys(data.ids)]
@@ -641,14 +627,14 @@ def set_status_many(data: BulkIn, employer: User = Depends(require_employer), db
     return {"updated": len(rows)}
 
 
-CONTACT_STATUSES = ("shortlisted", "accepted")    # contact details are shared from Shortlisted on (14 Oct)
+CONTACT_STATUSES = ("shortlisted", "accepted")    # contact details are shared from Shortlisted on
 
 
 def _profile_for(student: User, job: Job, db: Session, contact: bool) -> dict:
     """A student's match for one of the employer's jobs (each required skill with where it comes from) and their
     showcase profile. Grades only if the student allows employers to see them. Contact details (email, phone, city,
-    available from) only once the employer has shortlisted them (14 Oct, her rule; references.md "Contact details"):
-    contacting someone then always shows on SkillMap as a shortlist, which the other applicants can see."""
+    available from) only once the employer has shortlisted them: contacting someone then always shows on SkillMap as
+    a shortlist, which the other applicants can see."""
     from app.services.showcase import build_showcase, grade_letter
     show_grades = bool(student.show_grades_to_employers)
     gap = _fit(student, job, db)
@@ -661,12 +647,11 @@ def _profile_for(student: User, job: Job, db: Session, contact: bool) -> dict:
                             "grade": grade_letter(m["grade"]) if show_grades and m["evidence_source"] == "module" else ""}
                            for m in gap["matched_skills"]],
                "missing": [m["job_skill"] for m in gap["missing_skills"]],
-               # 21 Oct (her rule: show every strength, never a "no" that isn't required): the ad's nice-to-haves she
-               # HAS, and skills the ad says are learnt on the job that she already has; nice-to-haves she lacks are
-               # not sent to the employer at all
+               # The ad's nice-to-haves she HAS, and skills the ad says are learnt on the job that she already has;
+               # nice-to-haves she lacks are not sent to the employer at all
                "nice_have": [n["job_skill"] for n in gap["nice_to_have"] if n["has"]],
                "on_job_have": [x["job_skill"] for x in gap.get("learn_on_job", []) if x["has"]]}
-    # 21 Oct (her idea): the projects and experience that use this job's skills come first
+    # The projects and experience that use this job's skills come first
     job_skills = [] if not gap else (
         [m["job_skill"] for m in gap["matched_skills"]] + [m.get("matched_graduate_skill") or "" for m in gap["matched_skills"]]
         + [m["job_skill"] for m in gap["missing_skills"]] + [n["job_skill"] for n in gap["nice_to_have"]]
@@ -679,7 +664,7 @@ def _profile_for(student: User, job: Job, db: Session, contact: bool) -> dict:
 
 
 def sent_copy(student: User, job: Job, db: Session) -> dict:
-    """21 Oct: what the employer is shown, as plain JSON, kept on the application when the student applies."""
+    """What the employer is shown, as plain JSON, kept on the application when the student applies."""
     import json
     view = _profile_for(student, job, db, contact=False)
     return json.loads(json.dumps({"student": view["student"], "fit": view["fit"], "job_skills": _job_skill_key(job, db)},
@@ -692,8 +677,8 @@ def _job_skill_key(job: Job, db: Session) -> list:
 
 
 def with_versions(a: Application, live: dict, want: str, job: Job | None = None, db: Session | None = None) -> dict:
-    """21 Oct: the copy sent when applying (default) or the latest profile ("latest"), and whether her profile changed
-    since. Contact details always come from the live view (they depend on the status, not on what was sent)."""
+    """The copy sent when applying (default) or the latest profile ("latest"), and whether her profile changed since.
+    Contact details always come from the live view (they depend on the status, not on what was sent)."""
     if not a.sent_profile:
         return {**live, "versions": None}
     import json
@@ -719,9 +704,9 @@ def applicant_profile(app_id: int, view: str = "sent", employer: User = Depends(
     """One applicant for one of the employer's posts (applying shares the profile and email with this employer)."""
     a, job, student = _own_application(app_id, employer, db)
     from app.services.application_progress import record_view
-    record_view(a, db)        # the student's "Viewed" step (12 Oct)
-    # 12 Oct: the next application for this job still at Applied (oldest first), so the employer can go on without
-    # going back to the list
+    record_view(a, db)        # the student's "Viewed" step
+    # The next application for this job still at Applied (oldest first), so the employer can go on without going
+    # back to the list
     nxt = (db.query(Application, User).join(User, User.id == Application.student_id)
            .filter(Application.job_id == job.id, Application.status == "applied", Application.id != a.id)
            .order_by(Application.created_at).first())
@@ -730,7 +715,7 @@ def applicant_profile(app_id: int, view: str = "sent", employer: User = Depends(
             **with_versions(a, _profile_for(student, job, db, contact=a.status in CONTACT_STATUSES), view, job, db)}
 
 
-# ── Dashboard (12 Oct; her pick E after mock-ups A-E, references.md "Employer dashboard layout") ──────────────────
+# ── Dashboard ─────────────────────────────────────────────────────────────────────────────────────────────────────
 REVIEW_SHOWN = 20          # applications to review listed (newest first; the rest are in My jobs)
 FIT_SHOWN = 10             # graduates who fit
 from app.services.job_requirements import FIT_MIN  # noqa: E402  (half or more of the required skills; shared with the what-if)
@@ -761,25 +746,23 @@ def _graduates_who_fit(open_jobs: list[Job], db: Session, limit: int | None = FI
             have = len(gap["matched_skills"])
             total = have + len(gap["missing_skills"])
             ratio = have / total if total else 0
-            # 24 Oct (her point: a job with 3-4 required skills gives many ties): the nice-to-have skills a graduate
-            # also has break the tie. Who fits is unchanged (FIT_MIN, required skills only); only the order is.
+            # The nice-to-have skills a graduate also has break the tie. Who fits is unchanged (FIT_MIN, required
+            # skills only); only the order is.
             nice = sum(1 for n in gap.get("nice_to_have", []) if n.get("has"))
             if ratio >= FIT_MIN and (student.id not in best or (ratio, nice) > (best[student.id]["ratio"],
                                                                                best[student.id]["nice"])):
                 best[student.id] = {"student_id": student.id, "name": f"{student.first_name} {student.last_name}",
                                     "programme": _programme(student, db), "job_id": job.id, "job_title": job.job_title,
                                     "have": have, "total": total, "ratio": ratio, "nice": nice,
-                                    # 25 Oct (her pick: the graduates list has the applicants table's columns)
                                     "missing": [m["job_skill"] for m in gap["missing_skills"]],
-                                    # her 21 Oct rule (strengths only, never a "no" that isn't required): the
+                                    # Strengths only, never a "no" that isn't required: the
                                     # nice-to-haves they HAVE, by name; how many they lack is never sent
                                     "nice_have": [n["job_skill"] for n in gap.get("nice_to_have", []) if n.get("has")],
-                                    # 25 Oct: Invited / Declined (+ reason) / No reply (app/services/invitations.py)
+                                    # Invited / Declined (+ reason) / No reply (app/services/invitations.py)
                                     "invite": invite_state(invited.get((job.id, student.id))),
                                     "invited_at": getattr(invited.get((job.id, student.id)), "created_at", None)}
-    # 26 Oct (her review: invited rows at the top left gaps in the tick boxes; references.md "Graduates who fit: who
-    # still needs inviting first"): graduates not yet invited come first, then those already invited (Invited, Declined,
-    # No reply), each group best match first. Like moving done items to the bottom: nothing is hidden.
+    # Graduates not yet invited come first, then those already invited (Invited, Declined, No reply), each group best
+    # match first. Like moving done items to the bottom: nothing is hidden.
     return sorted(best.values(), key=lambda g: (g["invite"] is not None, -g["ratio"], -g["nice"], -g["have"], g["name"]))[:limit]
 
 
@@ -804,16 +787,16 @@ def dashboard(employer: User = Depends(require_employer), db: Session = Depends(
         "summary": {"jobs": len(jobs), "open_jobs": len(open_jobs), "applicants": len(all_statuses),
                     "new": sum(1 for st in all_statuses if st == "applied")},
         "to_review": to_review,
-        # 20 Oct (her review, layout N2): the decision date, and what the dashboard's "What you can do now" needs
-        # (a job with very few required skills; no qualification / languages set in Post a Job)
+        # The decision date, and what the dashboard's "What you can do now" needs (a job with very few required
+        # skills; no qualification / languages set in Post a Job)
         "open_jobs": [{"id": j.id, "title": j.job_title, "posted_at": j.listing_date, "decide_by": j.decide_by,
                        "counts": {st: statuses.get(j.id, []).count(st) for st in STATUSES},
                        "required": required.get(j.id, 0),
                        "has_requirements": bool(j.min_qualification or j.languages)} for j in open_jobs],
         # what students see about this employer (improvement #1), shown on the employer's own dashboard
         "record": employer_record(employer.id, db),
-        # 1 Dec (her review: "That's everyone who fits" was said under the first 10 even when more fit): the list is
-        # still the first FIT_SHOWN; graduates_total is how many fit in all, so the page says only what is true
+        # The list is still the first FIT_SHOWN; graduates_total is how many fit in all, so the page says only what
+        # is true
         "graduates": fits[:FIT_SHOWN], "graduates_total": len(fits),
         "activity": _activity(jobs, db),
         "attention": _attention(employer, open_jobs, db),
@@ -824,9 +807,9 @@ QUIET_JOB_DAYS = 7     # an open job with no applicants after a week: suggest in
 
 
 def _attention(employer: User, open_jobs: list[Job], db: Session) -> dict:
-    """12 Oct: what else needs the employer, beyond new applications.
+    """What else needs the employer, beyond new applications.
     - applicants waiting over NUDGE_DAYS (14) since anything happened: the same day the student is told to keep
-      applying elsewhere (references.md "Application progress"), so the employer sees it at the same time;
+      applying elsewhere, so the employer sees it at the same time;
     - open jobs a week old with no applicants, with how many visible graduates fit them;
     - how fast this employer usually views applications (what students are shown)."""
     from datetime import timedelta
@@ -847,7 +830,7 @@ def _attention(employer: User, open_jobs: list[Job], db: Session) -> dict:
     quiet = [{"job_id": j.id, "title": j.job_title, "fit": len(_graduates_who_fit([j], db, limit=None))}
              for j in open_jobs if j.id not in has_apps and j.listing_date
              and now - _aware(j.listing_date) >= timedelta(days=QUIET_JOB_DAYS)]
-    # 14 Oct: open jobs whose decision date has passed with applicants still waiting (students now see "no decision")
+    # Open jobs whose decision date has passed with applicants still waiting (students now see "no decision")
     waiting_by_job = {}
     for a, _, j in rows:
         waiting_by_job[j.id] = waiting_by_job.get(j.id, 0) + 1
@@ -892,7 +875,7 @@ def _activity(jobs: list[Job], db: Session) -> list[dict]:
         for i in db.query(JobInvitation).filter(JobInvitation.job_id.in_(by_id), JobInvitation.created_at >= since):
             out.append({"kind": "invited", "at": i.created_at, "job": by_id[i.job_id].job_title, "job_id": i.job_id,
                         "student": name(i.student_id), "student_id": i.student_id})
-        # 25 Oct (option D): a student's "No thanks", with the reason if given
+        # A student's "No thanks", with the reason if given
         for i in db.query(JobInvitation).filter(JobInvitation.job_id.in_(by_id), JobInvitation.dismissed_at >= since):
             out.append({"kind": "declined", "at": i.dismissed_at, "job": by_id[i.job_id].job_title, "job_id": i.job_id,
                         "student": name(i.student_id), "student_id": i.student_id,
@@ -951,10 +934,10 @@ def _invite(job: Job, student_id: int, db: Session) -> JobInvitation:
 
 @router.post("/invitations")
 def invite(data: InviteIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
-    """Invite a visible graduate to apply for one of the employer's open jobs (12 Oct; in-app only, one per job per
-    student). The student sees it at the top of My applications and decides; their email stays private.
-    Once only per job: after "No thanks" (shown to the employer as "Declined", 25 Oct) or 14 days without an answer
-    ("No reply"), the employer can't invite them again for that job; the student can still apply."""
+    """Invite a visible graduate to apply for one of the employer's open jobs (in-app only, one per job per
+    student). The student sees it at the top of My applications and decides; their email stays private. Once only
+    per job: after "No thanks" or 14 days without an answer ("No reply"), the employer can't invite them again for
+    that job; the student can still apply."""
     job = _own_job(data.job_id, employer, db)
     if _status(job) != "open":
         raise HTTPException(status_code=400, detail="This job is closed. Reopen it to invite graduates.")
@@ -972,8 +955,8 @@ def invite(data: InviteIn, employer: User = Depends(require_employer), db: Sessi
 
 @router.get("/jobs/{job_id}/graduates")
 def job_graduates(job_id: int, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
-    """25 Oct: visible graduates who fit THIS job and haven't applied, best first, with their invitation state, for
-    "Invite selected" on View applicants (Indeed and Handshake tie invitations to a job; references.md)."""
+    """Visible graduates who fit THIS job and haven't applied, best first, with their invitation state, for "Invite
+    selected" on View applicants (Indeed and Handshake tie invitations to a job)."""
     job = _own_job(job_id, employer, db)
     if _status(job) != "open":
         return []
@@ -987,9 +970,9 @@ class BulkInviteIn(BaseModel):
 
 @router.post("/invitations/bulk")
 def invite_selected(data: BulkInviteIn, employer: User = Depends(require_employer), db: Session = Depends(get_db)):
-    """25 Oct: "Invite N selected" on a job's View applicants page. Only graduates the employer ticked (no "invite
-    all": platforms allow bulk only for people picked by hand, references.md). Each gets the same single invitation
-    as one sent alone; any that can't be sent (applied meanwhile, already invited, profile hidden) are listed."""
+    """"Invite N selected" on a job's View applicants page. Only graduates the employer ticked (no "invite all":
+    platforms allow bulk only for people picked by hand). Each gets the same single invitation as one sent alone;
+    any that can't be sent (applied meanwhile, already invited, profile hidden) are listed."""
     job = _own_job(data.job_id, employer, db)
     if _status(job) != "open":
         raise HTTPException(status_code=400, detail="This job is closed. Reopen it to invite graduates.")

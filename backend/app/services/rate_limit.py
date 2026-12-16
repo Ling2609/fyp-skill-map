@@ -1,26 +1,11 @@
 """
-Usage limits (24 Nov 2026, deployment audit item 3).
+Usage limits, so one account cannot use up the shared AI quota and public entry points cannot be flooded.
 
-Why: SkillMap's AI features share one Groq account and its daily quota. Without a limit, one signed-in account sending
-requests (even in parallel) could use it all up for everyone. Public entry points (register, sign-in, password reset,
-code resends) also get a per-address limit on top of their per-account rules.
-
-How: fixed time windows counted in PostgreSQL (table request_counts) with one atomic statement per request:
-INSERT ... ON CONFLICT DO UPDATE SET count = count + 1 RETURNING count. Every request is counted before it runs, so
-100 parallel requests let exactly the first N through. Kept in the database, so limits hold across restarts and
-across several backend workers. Over a limit: HTTP 429 with how long to wait (and a Retry-After header).
-
-AI limits are applied where SkillMap calls Groq or Gemini (ai_create / ai_generate below), not only on chosen routes,
-so a save that reads skills when none were sent counts too (24 Nov re-check). At most AI_PARALLEL_PER_USER AI calls of
-one user run at the same moment.
-
-Limits are STARTING values, set well above what one person needs in normal use; adjust them after measuring real
-use (e.g. during the SUS sessions). The AI ones can be changed in backend/.env:
-  AI, per user, all AI features together: AI_REQUESTS_PER_HOUR (60) and AI_REQUESTS_PER_DAY (200).
-  Per IP address: register 20 an hour, sign-in 60 per 10 minutes, forgot password 20 an hour, verification resends
-    20 an hour. Generous on purpose: testers in one room (a SUS session) may share one Wi-Fi address.
-Behind a reverse proxy the backend must be told the proxy's address (uvicorn --proxy-headers --forwarded-allow-ips),
-otherwise every visitor looks like the proxy and shares one per-address count (README "Deployment").
+Requests are counted per fixed time window in PostgreSQL (table request_counts) with one atomic upsert, so limits
+hold under parallel requests, restarts and several workers. Over a limit: HTTP 429 with a Retry-After header.
+AI limits apply wherever SkillMap calls Groq or Gemini (ai_create / ai_generate), with at most AI_PARALLEL_PER_USER
+calls at once. Defaults: AI 60 an hour and 200 a day per user (backend/.env); per IP: register 20/h, sign-in
+60 per 10 min, forgot password 20/h, resends 20/h. Behind a proxy, uvicorn needs --proxy-headers.
 """
 import threading
 import uuid
@@ -73,7 +58,7 @@ def count_and_check(key: str, limit: int, seconds: int, what: str, error=HTTPExc
                     detail=f"You have reached the limit of {limit} {what}. Please try again in {when}.")
 
 
-# ── AI limits (24 Nov, after the fix re-check) ─────────────────────────────────────────────────────────────────────
+# ── AI limits ──────────────────────────────────────────────────────────────────────────────────────────────────────
 # Enforced where SkillMap actually calls Groq or Gemini (ai_create / ai_generate), so EVERY route that reaches the
 # AI is covered, including saves that read skills when none were sent, and any route added later. Who is asking comes
 # from the request's sign-in token (bound by a small middleware in app/main.py); calls with no signed-in user
@@ -83,7 +68,7 @@ def count_and_check(key: str, limit: int, seconds: int, what: str, error=HTTPExc
 # stopped mid-call): a burst of parallel requests can't run more than that many AI calls at once, however long they
 # take. request_counts therefore holds two kinds of row: request-window counters and temporary AI concurrency slots.
 LEASE_SECONDS = 120       # a slot not renewed for this long is ignored (only after a crash: running calls renew it)
-RENEW_SECONDS = 30        # 25 Nov (fix re-check): a running call renews its slot this often, however long it takes
+RENEW_SECONDS = 30        # A running call renews its slot this often, however long it takes
 _request_user: ContextVar = ContextVar("ai_request_user", default=None)
 _request_state: ContextVar = ContextVar("ai_request_state", default=None)
 
@@ -131,9 +116,9 @@ def ai_call():
         key = prefix + uuid.uuid4().hex[:12]
         db.add(RequestCount(key=key, window_start=now, count=1))
         db.commit()
-    # 25 Nov (fix re-check): a call that runs longer than LEASE_SECONDS must not lose its slot, or a third call could
-    # start. A small timer renews the slot's time every RENEW_SECONDS until the call ends; the expiry then only
-    # matters if the server stopped mid-call.
+    # A call that runs longer than LEASE_SECONDS must not lose its slot, or a third call could start. A small timer
+    # renews the slot's time every RENEW_SECONDS until the call ends; the expiry then only matters if the server
+    # stopped mid-call.
     stop = threading.Event()
 
     def keep_slot():

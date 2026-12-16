@@ -1,16 +1,8 @@
 """
-The account emails (4 Oct, her request: clearer and more helpful). Each says what happened, to which account and
-when, what to do if it was the student (usually nothing) and what to do if it wasn't.
+Account emails. Each one says what happened, to which account and when, and what to do if it wasn't the user.
 
-23 Nov (her request: "make the email nicer"): every email is written once as parts (heading, paragraphs, an optional
-code, an optional "if it wasn't you" box) and sent as BOTH plain text (the same words as before, for mail apps
-without HTML) and an HTML version: one white card on a light background, the SkillMap name, the code in large
-digits. No images or anything loaded from outside (nothing to block, nothing tracked). Every name and address put
-into the HTML is escaped. Each function returns (subject, text, html), so callers pass it on with *.
-
-"Reply to this email" is the help route: emails come from SMTP_USER, so a reply reaches whoever runs SkillMap.
-There is no admin page or support desk in this prototype (out of scope of the four objectives); a production
-version would give a support address here instead.
+Every email is sent as plain text and as simple HTML (no images or outside content; all names are escaped).
+Each function returns (subject, text, html).
 """
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -24,9 +16,9 @@ INK, SOFT, MUTED, LINE = "#16142b", "#3a3754", "#5c5976", "#e3e6ee"
 ACCENT, ACCENT_STRONG, ACCENT_SOFT = "#2557c4", "#1d469f", "#e3ebfa"
 WARN_BG, WARN_INK = "#fff4d6", "#6b4a00"
 FONT = "'Plus Jakarta Sans',Segoe UI,Helvetica,Arial,sans-serif"
-# 23 Nov (her review: "use the correct icon"): the app's own mark (components/ui/Logo.jsx, "meet on the map"), as a
-# PNG attached INSIDE the email (an inline image, Content-ID): Gmail shows no SVG, and nothing is loaded from outside.
-# app/services/mailer.py attaches app/assets/email-logo.png under this id.
+# The app's own mark (components/ui/Logo.jsx, "meet on the map"), as a PNG attached INSIDE the email (an inline image,
+# Content-ID): Gmail shows no SVG, and nothing is loaded from outside. app/services/mailer.py attaches
+# app/assets/email-logo.png under this id.
 LOGO_CID = "skillmap-logo"
 
 
@@ -39,7 +31,7 @@ def _when() -> str:
 def _email(subject: str, heading: str, first_name: str, paragraphs: list[str], *, code: str | None = None,
            code_note: str = "", warning: str = "", help_line: bool = False) -> tuple[str, str, str]:
     """paragraphs are plain sentences; in the HTML, **x** is shown bold (and x itself is escaped)."""
-    # plain text: the same layout as the 4 Oct emails
+    # plain text: the same layout as the other account emails
     parts = [f"Hi {first_name},"] + [p.replace("**", "") for p in paragraphs[:1]]
     if code:
         parts.append(f"    {code}")
@@ -101,7 +93,7 @@ def _email(subject: str, heading: str, first_name: str, paragraphs: list[str], *
 
 
 def verify_code(first_name: str, username: str, code: str, minutes: int) -> tuple[str, str, str]:
-    """23 Nov: the code that proves a new account's email address is the owner's."""
+    """The code that proves a new account's email address is the owner's."""
     return _email("Your SkillMap verification code", "Verify your email", first_name, [
         f"Here is your code to finish creating your SkillMap account (**{username}**):",
         "Enter it on the \"Check your email\" page.",
