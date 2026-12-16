@@ -50,7 +50,7 @@ export default function EmployerPreview() {
           {jobId ? `this is exactly what ${company} sees when you apply.` : 'this is what employers see. When you apply for a job, they also see your match for it.'}</span></p>
         {s && (
           // Full-width buttons there
-          <div className="ml-auto flex items-center gap-2.5 max-sm:w-full max-sm:[&>*]:flex-1 max-sm:[&>*]:justify-center max-sm:[&>*]:text-center">
+          <div className="ml-auto flex items-center gap-2.5 max-sm:w-full max-sm:*:flex-1 max-sm:*:justify-center max-sm:*:text-center">
             <Link to="/profile" className="acad-btn edit h-9">Edit my profile</Link>
             {jobId && (data.applied
               ? <span className="text-sm text-slate-500 border border-slate-300 bg-white px-3.5 py-1.5 rounded-lg">Already applied</span>

@@ -588,8 +588,8 @@ export default function Chatbot() {
                         <span className="text-slate-600">Delete this chat?</span>
                         {/* Cancel then Delete, the app's buttons, small */}
                         <span className="flex gap-1.5">
-                          <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className="acad-btn plain !h-7 !px-2.5 !text-xs">Cancel</button>
-                          <button type="button" onClick={() => deleteSession(s.id)} className="acad-btn red !h-7 !px-2.5 !text-xs">Delete</button>
+                          <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className="acad-btn plain h-7! px-2.5! text-xs!">Cancel</button>
+                          <button type="button" onClick={() => deleteSession(s.id)} className="acad-btn red h-7! px-2.5! text-xs!">Delete</button>
                         </span>
                       </div>
                     ) : (
