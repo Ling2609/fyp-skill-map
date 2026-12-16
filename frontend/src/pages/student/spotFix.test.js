@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { normaliseFinishRow, splitSpotFix } from './spotFix'
+import { endTableAtProse, normaliseFinishRow, splitSpotFix } from './spotFix'
+
+describe('endTableAtProse', () => {
+  it('ends the table before a note written straight under it', () => {
+    const md = '| Step | What |\n|---|---|\n| 1 | Learn it |\n*The ad does not ask for GraphQL.*\nNext'
+    expect(endTableAtProse(md)).toBe('| Step | What |\n|---|---|\n| 1 | Learn it |\n\n*The ad does not ask for GraphQL.*\nNext')
+  })
+  it('leaves a table that already ends with a blank line alone', () => {
+    const md = '| a | b |\n|---|---|\n| 1 | 2 |\n\nText'
+    expect(endTableAtProse(md)).toBe(md)
+  })
+})
 
 describe('splitSpotFix', () => {
   it('puts Spot and Fix on their own lines when they are in one paragraph', () => {

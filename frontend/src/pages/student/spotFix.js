@@ -1,5 +1,7 @@
-// Two small rewrites of a plan's Markdown before it is drawn, on screen and in the PDF.
+// Small rewrites of a plan's Markdown before it is drawn, on screen and in the PDF.
 //
+//  0. endTableAtProse — a note written straight under a table (no blank line) would become a one-cell table row and
+//     widen the first column; a blank line ends the table first.
 //  1. normaliseFinishRow — the row "| Add it to SkillMap | Add the project … |" becomes a normal row: the words move
 //     into the action cell and the number slot is left empty, so every row of the step table has the same shape.
 //  2. splitSpotFix — in "Common mistakes", "Spot" and "Fix" get their own lines. The assistant has written three
@@ -11,6 +13,18 @@ const ITEM = /^(\s*)(\d+\.|[-*+])\s+/
 const FINISH_ROW = /^\|\s*add it to skillmap\s*\|\s*(.*?)\s*\|(.*)$/i
 
 const tidy = (text) => text.replace(/^[\s.;,–-]+|[\s.;,–-]+$/g, '')
+
+export function endTableAtProse(markdown) {
+  const out = []
+  let inTable = false
+  for (const line of String(markdown ?? '').split('\n')) {
+    const text = line.trim()
+    if (inTable && text && !text.includes('|')) out.push('')
+    inTable = text.startsWith('|') || (inTable && text.includes('|'))
+    out.push(line)
+  }
+  return out.join('\n')
+}
 
 export function normaliseFinishRow(markdown) {
   return String(markdown ?? '').split('\n').map((line) => {
