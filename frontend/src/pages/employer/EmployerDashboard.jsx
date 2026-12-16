@@ -134,11 +134,34 @@ const SECTION_ICON = {
 function SectionIcon({ name }) {
  return <span className={`emp-section-icon emp-section-${name}`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={SECTION_ICON[name]} /></svg></span>
 }
-function FitList({ fill: desktop, items, renderItem, onShown, label, max: mobileMax = 3, className = '', after = null }) {
+function FitList({ fill: desktop, items, renderItem, onShown, label, max: mobileMax = 3, className = '', after = null, hideCut = false }) {
   const box = useRef(null)
   const measureList = useRef(null)
   const [count, setCount] = useState(0)
   const visible = items.slice(0, desktop ? count : mobileMax)
+  // hideCut: a row the card's bottom would cut is hidden (kept in the layout, so the card keeps its height) and is
+  // not counted as shown, so the card's "See all" link offers it
+  const [whole, setWhole] = useState(null)
+  useLayoutEffect(() => {
+    const element = box.current
+    const section = element?.closest('section')
+    if (!hideCut || !section) { setWhole(null); return }
+    const check = () => {
+      const bottom = section.getBoundingClientRect().bottom + 0.5
+      let n = 0
+      for (const row of element.querySelector('.emp-preview-rows').children) {
+        const cut = row.getBoundingClientRect().bottom > bottom
+        row.style.visibility = cut ? 'hidden' : ''
+        if (!cut) n++
+      }
+      setWhole(previous => previous === n ? previous : n)
+    }
+    check()
+    let frame = 0
+    const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(check) })
+    observer.observe(section)
+    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+  }, [hideCut, items, renderItem])
   useLayoutEffect(() => {
     if (!desktop || !box.current || !measureList.current) return
     const element = box.current
@@ -165,11 +188,12 @@ function FitList({ fill: desktop, items, renderItem, onShown, label, max: mobile
       if (section) section.style.maxHeight = ''
     }
   }, [desktop, items, renderItem])
-  useEffect(() => { onShown?.(visible.length) }, [visible.length, onShown])
+  const shown = whole ?? visible.length
+  useEffect(() => { onShown?.(shown) }, [shown, onShown])
   return <div ref={box} className={'emp-preview-list ' + className} style={desktop ? { contain: 'size', position: 'relative' } : undefined}>
     <ul className="emp-preview-rows" aria-label={label}>{visible.map(renderItem)}</ul>
     {/* Once every row shows, a quiet line says so, so the space under it reads as finished */}
-    {visible.length === items.length && after}
+    {shown === items.length && after}
     {desktop && <ul ref={measureList} className="emp-preview-rows emp-preview-measure" aria-hidden="true" inert>{items.map(renderItem)}</ul>}
   </div>
 }
@@ -536,7 +560,7 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
                 {data.open_jobs.length === 0
                   ? <p className="px-5 pb-4 text-sm text-slate-500">No open jobs. Reopen one in My Jobs, or post a new one.</p>
                   : (
-                    <FitList fill={false} max={4} onShown={setNJobs} className="border-t border-slate-200" items={data.open_jobs} renderItem={j => {
+                    <FitList fill={false} hideCut={lg} max={4} onShown={setNJobs} className="border-t border-slate-200" items={data.open_jobs} renderItem={j => {
 
                         const total = Object.values(j.counts).reduce((x, y) => x + y, 0)
                         const days = j.decide_by ? daysUntil(j.decide_by) : null
