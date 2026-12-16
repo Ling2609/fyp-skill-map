@@ -1,4 +1,4 @@
-# SkillMap API (28 Oct, TC-67). Built by docker-compose.yml; data/ is NOT in the image, it is mounted from your computer
+# SkillMap API. Built by docker-compose.yml; data/ is NOT in the image, it is mounted from your computer
 # (the relationship model folder alone is gigabytes).
 FROM python:3.13-slim
 

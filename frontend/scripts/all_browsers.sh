@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Browser tests in every browser, one after another, unattended (23 Oct; her "really has to be one by one?").
+# Browser tests in every browser, one after another, unattended.
 # They can't run side by side: all browsers would share the e2e database, and the tests change it (Aina applies, a new
 # employer signs up...). So for each browser this re-seeds the database, starts the backend on it, runs the tests and
 # stops the backend again: what you would do by hand between runs.
@@ -25,7 +25,7 @@ for b in "${BROWSERS[@]}"; do
   dir=../docs/evidence/e2e; [ "$b" != chromium ] && dir=../docs/evidence/e2e/$b
   mkdir -p "$dir"
   (cd ../backend && python scripts/tools/setup_e2e.py) | tail -2
-  # 25 Nov: the same two settings as a manual run (docs/testing/e2e.md): emails to backend/.e2e_outbox/ (TC-51 reads
+  # the same two settings as a manual run (docs/testing/e2e.md): emails to backend/.e2e_outbox/ (TC-51 reads
   # the code there) and per-address limits raised (every test signs in from this one address)
   (cd ../backend && E2E_OUTBOX=1 IP_LIMIT_MULTIPLIER=100 DATABASE_URL="$E2E_URL" exec uvicorn app.main:app --port 8000 > "../docs/evidence/e2e/.backend_$b.log" 2>&1) &
   backend=$!

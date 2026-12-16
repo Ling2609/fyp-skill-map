@@ -1,4 +1,4 @@
-# SkillMap web app (28 Oct, TC-67): build with Node, serve the files with nginx.
+# SkillMap web app: build with Node, serve the files with nginx.
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

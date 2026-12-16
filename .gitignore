@@ -45,19 +45,19 @@ docs/evidence/e2e/**/failures/
 frontend/test-results/
 frontend/playwright-report/
 
-# 26 Oct: coverage data and HTML reports (made by pytest --cov); the text report goes to docs/evidence/quality
+# coverage data and HTML reports (made by pytest --cov); the text report goes to docs/evidence/quality
 .coverage
 .coverage.*
 htmlcov/
 
-# 28 Oct: Docker. The database dump holds real accounts and their data: never commit it
+# Docker: the database dump holds real accounts and their data: never commit it
 docker/db/*.dump
-# 26 Nov: the server's MongoDB dump (chat history) and its settings file hold real data and passwords
+# the server's MongoDB dump (chat history) and its settings file hold real data and passwords
 docker/mongo/*.archive
 .env.prod
 # the optional settings file next to docker-compose.yml (passwords, VITE_API_URL)
 /.env
 
-# 23 Nov: emails written by the browser tests (E2E_OUTBOX=1); they hold verification codes
+# emails written by the browser tests (E2E_OUTBOX=1); they hold verification codes
 backend/.e2e_outbox/
 backend/data/ict_title_decisions.json
