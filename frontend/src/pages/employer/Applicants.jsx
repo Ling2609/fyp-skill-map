@@ -318,10 +318,13 @@ export default function Applicants() {
                           <p className="text-xs text-slate-500 mt-0.5">{p.programme}</p>
                         </td>
                         <td className="px-5 py-3.5">
-                          <span className={`text-xs font-semibold rounded-full px-2.5 py-0.5 ${full ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
-                            {p.have} of {p.total}
-                          </span>
-                          {p.missing.length > 0 && <span className="ml-2 text-xs text-slate-500">missing {p.missing.join(', ')}</span>}
+                          <div className="flex items-baseline gap-2 min-w-0">
+                            <span className={`shrink-0 text-xs font-semibold rounded-full px-2.5 py-0.5 ${full ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                              {p.have} of {p.total}
+                            </span>
+                            {/* One line; the full list shows on hover */}
+                            {p.missing.length > 0 && <span title={`missing ${p.missing.join(', ')}`} className="min-w-0 line-clamp-1 text-xs text-slate-500">missing {p.missing.join(', ')}</span>}
+                          </div>
                         </td>
                         <td className="px-5 py-3.5 text-slate-600">{fmtDay(p.applied_at)}</td>
                         <td className="px-5 py-3.5" onClick={e => e.stopPropagation()}>
@@ -398,10 +401,13 @@ export default function Applicants() {
                         <p className="text-xs text-slate-500 mt-0.5 truncate">{g.programme}</p>
                       </td>
                       <td className="px-5 py-3.5">
-                        <span className={`text-xs font-semibold rounded-full px-2.5 py-0.5 ${g.have === g.total ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
-                          {g.have} of {g.total}
-                        </span>
-                        {g.missing?.length > 0 && <span className="ml-2 text-xs text-slate-500">missing {g.missing.join(', ')}</span>}
+                        <div className="flex items-baseline gap-2 min-w-0">
+                          <span className={`shrink-0 text-xs font-semibold rounded-full px-2.5 py-0.5 ${g.have === g.total ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
+                            {g.have} of {g.total}
+                          </span>
+                          {/* One line; the full list shows on hover */}
+                          {g.missing?.length > 0 && <span title={`missing ${g.missing.join(', ')}`} className="min-w-0 line-clamp-1 text-xs text-slate-500">missing {g.missing.join(', ')}</span>}
+                        </div>
                       </td>
                       {/* Strengths only. The nice-to-haves they have, by name; never "0 of 2" */}
                       <td className="px-5 py-3.5 text-slate-600 truncate" title={g.nice_have?.join(', ') || undefined}>
