@@ -1,4 +1,4 @@
-# SkillMap in Docker (28 Oct, system test TC-67). One command from this folder:  docker compose up --build
+# SkillMap in Docker. One command from this folder:  docker compose up --build
 # Needs Docker Desktop and backend/.env (your API keys; see README "Run with Docker"). The database starts empty
 # unless docker/db/skillmap.dump exists (README: how to make it), so the demo has its jobs, modules and test accounts.
 name: skillmap

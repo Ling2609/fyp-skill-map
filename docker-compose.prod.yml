@@ -1,4 +1,4 @@
-# SkillMap on a server (26 Nov 2026, deployment: Google Cloud VM, docs/deploy/google-cloud.md). The same containers as
+# SkillMap on a server (Google Cloud VM, docs/deploy/google-cloud.md). The same containers as
 # docker-compose.yml, plus Caddy in front for HTTPS. Start on the server with:
 #   docker compose -f docker-compose.prod.yml up -d --build
 # Needs, next to this file, a .env with SITE and POSTGRES_PASSWORD (see .env.prod.example), backend/.env (your keys,
@@ -9,7 +9,7 @@
 # Only Caddy has ports on the server; the backend, database and MongoDB are reachable only inside this network.
 name: skillmap
 
-# 5 Dec (privacy notice, 5 Dec version): every container's log (requests with the visitor's internet (IP) address, from
+# As the privacy notice says: every container's log (requests with the visitor's internet (IP) address, from
 # nginx and the backend) is capped at 3 files of 10 MB; the oldest lines are overwritten, and the log goes on a rebuild.
 x-logging: &logs
   driver: json-file

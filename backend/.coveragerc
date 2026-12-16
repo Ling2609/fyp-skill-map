@@ -1,4 +1,4 @@
-# Coverage (26 Oct): which lines of the app the tests run. From backend/:
+# Coverage: which lines of the app the tests run. From backend/:
 #   python -m pytest -q --cov --cov-report=term
 [run]
 source = app

@@ -1,9 +1,6 @@
-# 30 Nov 2026 (audit item 10: no CI, so "0 findings" files went stale): the checks that need no database, no AI key
-# and no model files run on every push and pull request.
-# 2 Dec (code audit item 2): the integration suite (backend/tests, ~11 minutes) runs here too, on a throwaway
-# PostgreSQL 18 (the version the app uses). It needs no AI key, no MongoDB and no relationship model: tests/conftest.py
-# turns those off. The browser tests (e2e/) are still run locally before a release, as docs/testing describes.
-# 30 Nov: action versions that run on Node 24 (v4/v5 targeted Node 20, which GitHub retires)
+# Runs on every push and pull request: lint, unit tests, and the integration suite (backend/tests) on a throwaway
+# PostgreSQL 18. No AI key, MongoDB or relationship model is needed: tests/conftest.py turns those off.
+# The browser tests (e2e/) are run locally (docs/testing).
 name: checks
 
 on:
