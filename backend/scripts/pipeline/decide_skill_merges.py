@@ -37,7 +37,7 @@ from app.services.skill_profile import normalise_rows
 from scripts.tools.check_skill_mapping import database_skills
 
 MERGES_FILE = "data/skill_merges.json"
-MIN_SIMILARITY = 0.85      # below this, pairs were rarely the same skill in the 30 Sep analysis
+MIN_SIMILARITY = 0.85      # below this, pairs were rarely the same skill in the analysis
 BATCH = 20                 # pairs per LLM call
 
 SYSTEM = (
@@ -59,7 +59,7 @@ EXAMPLES = (
 )
 
 # Second, stricter check (--verify) of every pair the first pass called "same". A pair is merged only if
-# both passes say "same". Added 30 Sep after a blind test of the first pass: 41 of 50 "same" answers were
+# both passes say "same". Added after a blind test of the first pass: 41 of 50 "same" answers were
 # right (82%); the 9 wrong ones fell into the patterns listed here (Chain-of-Verification, Dhuliawala et al. 2024).
 VERIFY_SYSTEM = (
     "You double-check proposed merges of IT skill names. A merge is only correct if the two names are "

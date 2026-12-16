@@ -1,6 +1,6 @@
-"""The transparency flow (14 Oct): the employer's decision date, stopping new applications, closing with a reason,
-reasons for Not selected (one or many at once), what students see about a job and where they stand, and the
-employer's record of deciding on time."""
+"""The transparency flow: the employer's decision date, stopping new applications, closing with a reason, reasons
+for Not selected (one or many at once), what students see about a job and where they stand, and the employer's
+record of deciding on time."""
 from datetime import datetime, timedelta, timezone
 
 from conftest import sql
@@ -30,7 +30,7 @@ def _post(client, users, employer, days=None, required=("Python", "SQL")):
 def test_decision_date_is_set_when_posting_and_moved_once(client, users):
     employer = users.employer()
     assert _post(client, users, employer, days=10).status_code == 400            # only 14 / 21 / 30 / 45
-    assert _post(client, users, employer, days=28).status_code == 400            # 24 Oct: "4 weeks" is gone
+    assert _post(client, users, employer, days=28).status_code == 400            # "4 weeks" is gone
     job = _post(client, users, employer, days=14).json()
     due = datetime.fromisoformat(job["decide_by"].replace("Z", "+00:00"))
     assert timedelta(days=13) < due - datetime.now(timezone.utc) <= timedelta(days=14)
@@ -44,7 +44,7 @@ def test_decision_date_is_set_when_posting_and_moved_once(client, users):
 
 
 def test_applications_can_restart_only_before_the_decision_date(client, users, db):
-    """25 Oct (her review): stopping keeps the date; taking applications again is refused once the date has passed."""
+    """Stopping keeps the date; taking applications again is refused once the date has passed."""
     employer = users.employer()
     job = _post(client, users, employer, days=14).json()
     url, h = f"/employer/jobs/{job['id']}", users.h(employer)
@@ -59,7 +59,7 @@ def test_applications_can_restart_only_before_the_decision_date(client, users, d
 
 
 def test_decision_date_cannot_be_moved_once_it_has_passed(client, users, db):
-    """25 Oct (her review: a limit on delays): moving the date is allowed only before it passes."""
+    """Moving the date is allowed only before it passes."""
     employer = users.employer()
     job = _post(client, users, employer, days=14).json()
     sql(db, "update jobs set decide_by=:t where id=:i", t=datetime.now(timezone.utc) - timedelta(hours=1), i=job["id"])
@@ -117,7 +117,7 @@ def test_several_at_once_all_or_nothing(client, users):
 
 
 def test_shortlist_several_only_moves_those_at_applied(client, users):
-    """21 Oct (her question): several can be shortlisted at once; one already Accepted isn't moved back."""
+    """Several can be shortlisted at once; one already Accepted isn't moved back."""
     employer = users.employer()
     job = _post(client, users, employer).json()
     a1, a2, a3 = (_apply(client, users, users.student(), job) for _ in range(3))
@@ -172,7 +172,7 @@ def test_employer_record_of_deciding_on_time(client, users, db):
     m2 = _mine(client, users, s2, a2)
     assert m2["employer_record"] == {"on_time": 0, "of": 1, "shown": False}      # s2 was never decided by the date
     assert m2["progress"]["nudge"] == "no_decision"
-    # 18 Oct (improvement #1): the same record on Job Detail, before applying
+    # The same record on Job Detail, before applying
     s3 = users.student()
     gap = client.post("/skillgap/", headers=users.h(s3), json={"job_id": job["job_ref"]})
     assert gap.status_code == 200, gap.text
@@ -182,8 +182,8 @@ def test_employer_record_of_deciding_on_time(client, users, db):
 
 
 def test_job_detail_says_who_posted_it_only_while_true(client, users, post_job, db):
-    """1 Dec (her review: students saw nothing about who posted a SkillMap job): "Approved by the career office" and the
-    company website come from the employer's account as it is now; a deactivated employer's job claims neither."""
+    """"Approved by the career office" and the company website come from the employer's account as it is now; a
+    deactivated employer's job claims neither."""
     admin, employer, student = users.admin(), users.employer(), users.student()
     sql(db, "update users set company_website='https://kayu.com.my' where id=:i", i=users.ids[employer])
     db.commit()

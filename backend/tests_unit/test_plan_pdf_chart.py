@@ -1,6 +1,6 @@
 """
-Unit tests for the learning plan PDF's timeline chart (28 Nov). The chart is drawn from the plan's own Time column, so
-the rule under test is "real numbers only": a time that cannot be read as a number means no chart, never a guessed one.
+Unit tests for the learning plan PDF's timeline chart. The chart is drawn from the plan's own Time column, so the rule
+under test is "real numbers only": a time that cannot be read as a number means no chart, never a guessed one.
 
   Objective 4, AI assistant:   parse_hours, hours_per_week_in, the timeline appearing (or not) in the plan PDF
 """
@@ -56,8 +56,8 @@ def test_every_reading_style_is_at_least_12pt():
 
 
 def test_a_week_with_its_hours_in_brackets_is_read():
-    """29 Nov (her review): the assistant writes "1 week (5 h)"; that step is 5 hours, and the plan is 5 hours a week,
-    so a plan opened from My Plans (which never stored the hours a week) still gets a timeline in weeks."""
+    """The assistant writes "1 week (5 h)"; that step is 5 hours, and the plan is 5 hours a week, so a plan opened
+    from My Plans (which never stored the hours a week) still gets a timeline in weeks."""
     from app.services.plan_pdf import hours_per_week_in, parse_hours
     assert parse_hours("1 week (5 h)") == 5.0
     assert parse_hours("3 weeks (15 h)") == 15.0
@@ -67,7 +67,7 @@ def test_a_week_with_its_hours_in_brackets_is_read():
 
 
 def test_the_assistants_narrow_spaces_and_days_are_read():
-    """29 Nov, her real plan: "1\u202fweek (5\u202fh)" and "2\u202fdays (2\u202fh)" (narrow no-break spaces)."""
+    """Her real plan: "1\u202fweek (5\u202fh)" and "2\u202fdays (2\u202fh)" (narrow no-break spaces)."""
     from app.services.plan_pdf import hours_per_week_in, parse_hours
     assert parse_hours("1\u202fweek (5\u202fh)") == 5.0
     assert parse_hours("2\u202fdays (2\u202fh)") == 2.0

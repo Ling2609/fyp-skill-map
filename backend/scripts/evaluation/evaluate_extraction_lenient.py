@@ -1,5 +1,5 @@
 """
-Skill extraction: a second, lenient score and an error breakdown (29 Nov 2026, report Chapter 5)
+Skill extraction: a second, lenient score and an error breakdown
 ================================================================================================
 The strict scores (scores_checked.txt, module_prompt_v2/scores.txt) count a skill as found only when the extractor and
 the answer key name it the same way after the usual tidying (evaluate_job_skill_extraction.plain). So "MQTT protocol

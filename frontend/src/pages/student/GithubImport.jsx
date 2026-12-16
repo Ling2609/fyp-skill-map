@@ -8,22 +8,17 @@ import { Busy } from '../../components/Spinner'
 import { ChoiceRowsSkeleton } from '../../components/Skeleton'
 import { ErrorNotice, WarnNotice } from '../../components/ui'
 
-// Import from GitHub (8 Oct, her choice: alongside "+ Add", not instead of it).
-// 10 Oct (her review: repos were saved first and had to be edited afterwards): two steps, check before adding
-// (references.md "Projects tab and GitHub import": check answers; Microsoft wizard guidance, smart defaults).
-//  1. Pick: the public repos of her CONNECTED GitHub accounts (GET /profile/github/repos; 14 Oct, Connect GitHub);
-//     ones already added are greyed out. Not connected yet: a Connect GitHub button instead.
-//  2. Check: every picked repo gets a description (GitHub's, else the README's first paragraph, GET
-//     /profile/github/readme) and its skills (POST /profile/projects/suggest: her words + the repo's languages), all
-//     at once. Each card says Ready or what it needs; she glances at the ready ones and fixes only the rest. One button
-//     adds the ready ones as ordinary projects, with the skills she checked.
+// Import from GitHub, in two steps:
+//  1. Pick public repos from the student's connected GitHub accounts (already added ones are greyed out).
+//  2. Check: each repo gets a description (GitHub's or the README's) and suggested skills; the student fixes any
+//     card that isn't Ready, then adds the ready ones as ordinary projects.
 
 const keyOf = (it) => projectKey({ name: it.name, description: it.description, github_url: it.url })
 const isReady = (it) => it.description.trim().length >= MIN_DESCRIPTION && it.skills.length > 0
   && it.foundFor === keyOf(it) && !it.busy
 
 export default function GithubImport({ onClose, onDone }) {
-  // 14 Oct (Connect GitHub): the repos of HER connected GitHub accounts only, listed as soon as this opens
+  // The repos of HER connected GitHub accounts only, listed as soon as this opens
   const [repos, setRepos] = useState(null)        // null = not listed yet
   const [picked, setPicked] = useState([])        // repo urls ticked
   const [listing, setListing] = useState(true)
@@ -47,8 +42,8 @@ export default function GithubImport({ onClose, onDone }) {
   const connect = () => startGithubConnect('/profile?tab=projects&open=import')
     .catch(err => setError(errText(err, "Could not start connecting to GitHub. Please try again.")))
   const toggle = (url) => setPicked(prev => prev.includes(url) ? prev.filter(u => u !== url) : [...prev, url])
-  // 25 Oct (her review: tick boxes the same everywhere): a select-all box over the list, like the employer's tables;
-  // it ticks the repositories not added yet (each is still checked one by one on the next step)
+  // A select-all box over the list, like the employer's tables; it ticks the repositories not added yet (each is
+  // still checked one by one on the next step)
   const addable = (repos || []).filter(r => !r.added).map(r => r.url)
   const allPicked = addable.length > 0 && addable.every(u => picked.includes(u))
   const pickAll = () => setPicked(allPicked ? [] : addable)
@@ -146,7 +141,7 @@ export default function GithubImport({ onClose, onDone }) {
           </div>
         )}
 
-        {/* 15 Oct (her review): grey rows in the shape of the list, and what is happening, instead of a lone spinner */}
+        {/* Grey rows in the shape of the list, and what is happening, instead of a lone spinner */}
         {listing && (
           <div>
             <p role="status" className="text-xs text-gray-500 mb-2">Getting your repositories from GitHub…</p>
@@ -175,8 +170,8 @@ export default function GithubImport({ onClose, onDone }) {
                   <svg aria-hidden="true" className={`w-3.5 h-3.5 ${busy ? 'motion-safe:animate-spin' : ''}`} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" /></svg>Refresh</button>
               </div>
               {addable.length > 1 && (
-                // 25 Oct (her review): the same shape as the employer's tables: select-all on the left, the count and Clear
-                // on the right; the action itself is the "Next" button below
+                // The same shape as the employer's tables: select-all on the left, the count and Clear on the right; the
+                // action itself is the "Next" button below
                 <div className="flex items-center justify-between gap-3 px-3 pb-2 text-xs font-medium text-gray-600">
                   <label className="flex items-center gap-3 cursor-pointer">
                     <input type="checkbox" className="w-4 h-4 accent-blue-700 shrink-0" disabled={busy} checked={allPicked} onChange={pickAll}
@@ -225,8 +220,8 @@ function CheckCard({ it, update, find, onRemove }) {
   const found = it.foundFor !== null
   const stale = found && it.foundFor !== keyOf(it)
   const ready = isReady(it)
-  // The description changed (or was too short) since the skills were found: they must be found for this text.
-  // 10 Oct (her test): the status said "Find the skills again" but wasn't a button, so she couldn't tell what to do.
+  // The description changed (or was too short) since the skills were found: they must be found for this text. The
+  // status said "Find the skills again" but wasn't a button, so she couldn't tell what to do.
   const canFind = length >= MIN_DESCRIPTION && !it.busy && (!found || stale)
   const status = it.busy ? { text: 'Finding skills…', cls: 'text-blue-700' }
     : ready ? { text: 'Ready', cls: 'text-green-700' }

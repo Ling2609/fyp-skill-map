@@ -1,5 +1,5 @@
-"""E6 (19 Oct): the reading rules for qualification, field, languages, citizenship and salary, and the evaluation
-pipeline (sample -> labels -> score) on a throwaway database."""
+"""E6: the reading rules for qualification, field, languages, citizenship and salary, and the evaluation pipeline
+(sample -> labels -> score) on a throwaway database."""
 import csv
 import json
 import os
@@ -72,7 +72,7 @@ def test_sample_and_score(db, tmp_path, monkeypatch):
 
 
 def test_fixes_after_e6():
-    """Misses found in E6 and fixed afterwards (19 Oct). Not re-measured: E6's numbers are for the frozen rules."""
+    """Misses found in E6 and fixed afterwards. Not re-measured: E6's numbers are for the frozen rules."""
     assert read_ad("B.S in Engineering, Physics or related fields.")["qualification"]["level"] == "bachelor"   # A22
     assert "Physics" in read_ad("B.S in Engineering, Physics or related fields.")["field"]["field"]
     assert read_ad("University/University of Applied Sciences or equivalent experience")["qualification"]["level"] == "bachelor"
@@ -108,7 +108,7 @@ def test_live_job_requirements_read_by_the_rules_without_citizenship(client, use
 
 
 def test_skillmap_post_requirements_come_from_the_employers_fields(client, users):
-    """Option F (19 Oct): a SkillMap post shows only what the employer chose, never what the rules read."""
+    """Option F: a SkillMap post shows only what the employer chose, never what the rules read."""
     employer, student = users.employer(), users.student()
     cats = client.get("/jobs/subcategories", params={"include_past": True}, headers=users.h(employer)).json()
     body = {"title": "Graduate Engineer", "location": "Kuala Lumpur", "salary": "",
@@ -122,7 +122,7 @@ def test_skillmap_post_requirements_come_from_the_employers_fields(client, users
                        json={**body, "min_qualification": "x" * 41}).status_code == 400
     assert client.post("/employer/jobs", headers=users.h(employer),
                        json={**body, "languages": ["12345"]}).status_code == 400
-    # "Other" (her rule): a qualification and a language in the employer's own words
+    # "Other": a qualification and a language in the employer's own words
     other = client.post("/employer/jobs", headers=users.h(employer),
                         json={**body, "min_qualification": "SPM with credit in English", "languages": ["hokkien", "english"]})
     assert other.status_code == 200, other.text
@@ -145,7 +145,7 @@ def test_skillmap_post_requirements_come_from_the_employers_fields(client, users
 
 
 def test_no_requirements_on_past_postings(client, users, db):
-    """2024 JobStreet past postings are market data, not jobs to apply to: no pills (her call, 19 Oct)."""
+    """2024 JobStreet past postings are market data, not jobs to apply to: no pills."""
     student = users.student()
     sql(db, "insert into jobs (job_id, job_title, company, location, description, source, salary) "
             "values ('js_e6_past', 'Dev', 'Acme', 'KL', 'Degree in Computer Science. Fluent English.', 'jobstreet', '')")
@@ -157,8 +157,8 @@ def test_no_requirements_on_past_postings(client, users, db):
 
 
 def test_skills_gained_in_the_role_are_listed_not_counted(client, users):
-    """19 Oct (her T1, wording G1): a skill the employer puts under "Gained in the role" is sent to Job Detail for its
-    own card and never counts in the %."""
+    """A skill the employer puts under "Gained in the role" is sent to Job Detail for its own card and never counts in
+    the %."""
     employer, student = users.employer(), users.student(skills=("Python", "Jira"))
     cats = client.get("/jobs/subcategories", params={"include_past": True}, headers=users.h(employer)).json()
     body = {"title": "Graduate Engineer", "location": "Kuala Lumpur", "salary": "",
@@ -170,14 +170,14 @@ def test_skills_gained_in_the_role_are_listed_not_counted(client, users):
     job = client.post("/employer/jobs", headers=users.h(employer), json=body)
     assert job.status_code == 200, job.text
     gap = client.post("/skillgap/", headers=users.h(student), json={"job_id": job.json()["job_ref"]}).json()
-    # her review (19 Oct): checked like every other skill: Jira she has (ticked), SAP she doesn't (Learn)
+    # Checked like every other skill: Jira the student has (ticked), SAP they don't (Learn)
     assert {g["job_skill"]: g["has"] for g in gap["learn_on_job"]} == {"SAP": False, "Jira": True}
     assert gap["summary"]["job_skills_total"] == 1                                   # only Python counts
     assert not {"SAP", "Jira"} & {m["job_skill"] for m in gap["missing_skills"] + gap["matched_skills"]}
 
 
 def test_a_group_with_mixed_levels_is_one_requirement():
-    # 4 Dec (audit): "C# (required) or Python (preferred)" is one requirement, met by either skill
+    # "C# (required) or Python (preferred)" is one requirement, met by either skill
     from app.services.job_requirements import JobSkillItem, score_job, units
     items = [JobSkillItem("C#", "c#", "required", "hard", "g1"), JobSkillItem("Python", "python", "preferred", "hard", "g1"),
              JobSkillItem("SQL", "sql", "required", "hard")]

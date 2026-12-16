@@ -1,5 +1,5 @@
 """
-Run once for usage limits (24 Nov 2026, deployment audit item 3). Safe to rerun.
+Run once for usage limits. Safe to rerun.
 
 request_counts: how many requests one key (a limit and who it applies to, e.g. AI requests of user 12 this hour, or
 sign-ups from one address) made in one time window. Used by app/services/rate_limit.py; rows older than 2 days are

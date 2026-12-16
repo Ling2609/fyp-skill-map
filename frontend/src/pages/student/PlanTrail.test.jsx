@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import PlanTrail from './PlanTrail'
 
-// 8 Dec (her test, Mintel): the dots stop at 14, so the strip said "14 of 40 ... Nothing is missing"
+// The dots stop at 14, so the strip said "14 of 40 ... Nothing is missing"
 describe('PlanTrail', () => {
   it('counts from the gap, not from the capped dots', () => {
     const dots = Array.from({ length: 14 }, (_, i) => ({ name: `S${i}`, have: true }))

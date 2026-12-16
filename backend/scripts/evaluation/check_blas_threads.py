@@ -1,6 +1,6 @@
 """
-Does limiting numpy's maths library to one core change any answer? (18 Oct, E5 fix 2.) A different number of
-threads can, in principle, change the last digit of a sum, so this checks it on the real data instead of assuming.
+Does limiting numpy's maths library to one core change any answer? A different number of threads can, in
+principle, change the last digit of a sum, so this checks it on the real data instead of assuming.
 
 The app runs inside this script (same start-up as uvicorn, so the limit of one thread is on), with the SE test
 student of evaluate_response_times.py (saved as _perf_..., deleted at the end). Each call is made with one thread,

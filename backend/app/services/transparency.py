@@ -1,12 +1,7 @@
 """
-The transparency flow between employers and students (14 Oct 2026; her design after research, references.md
-"Employer replies, ghosting and transparency" and "Closing a job vs stopping applications").
-
-What it fixes: a student waiting weeks, then a job closing with no reason. SkillMap can't force an employer to reply,
-so it (1) gets a promise up front, the employer's own decision date; (2) closes the gap at that date for the student
-("no decision by the date", not a rejection in the employer's name: DfE's teacher-training service found automatic
-rejection the worst experience); (3) asks for a reason whenever an outcome is given, one tap; (4) shows students
-what is happening on the job and the employer's record of deciding on time, from data SkillMap already has.
+Transparency between employers and students: each job has a decision date promised by the employer; when it
+passes without a decision the student is told ("no decision by the date"); an outcome always asks for a reason;
+and students see the employer's record of deciding on time.
 """
 from datetime import datetime, timedelta, timezone
 
@@ -16,8 +11,8 @@ from sqlalchemy.orm import Session
 from app.models.application import Application, ApplicationEvent
 from app.models.job import Job
 
-# 24 Oct (her review: "4 weeks" next to "30 days" read oddly): one unit, days. 30 stays the default (DfE: decide within
-# 30 working days); 45 matches the 45-day cut-off for old jobs (F8). Jobs posted earlier keep their dates.
+# One unit, days. 30 stays the default (DfE: decide within 30 working days); 45 matches the 45-day cut-off for old
+# jobs. Jobs posted earlier keep their dates.
 DECIDE_DAYS = (14, 21, 30, 45)
 DEFAULT_DECIDE_DAYS = 30
 EXTEND_DAYS = (7, 14)                # one extension, with a reason students see
@@ -68,7 +63,7 @@ def clear_reason(a: Application):
 
 def job_stats(job_ids: list[int], db: Session) -> dict[int, dict]:
     """Per job: how many applied, how many were shortlisted (shortlisted or accepted now), how many have a decision,
-    how many were accepted (1 Dec: an employer who left may already have accepted someone; My Applications says so)."""
+    how many were accepted (an employer who left may already have accepted someone; My Applications says so)."""
     out = {j: {"applied": 0, "shortlisted": 0, "decided": 0, "accepted": 0} for j in job_ids}
     if job_ids:
         for job_id, status in db.query(Application.job_id, Application.status).filter(Application.job_id.in_(job_ids)):
@@ -95,17 +90,10 @@ def first_decisions(app_ids: list[int], db: Session) -> dict[int, datetime]:
 
 
 def employer_record(employer_id: int, db: Session, now: datetime | None = None) -> dict:
-    """The employer's record of deciding by their own date ("decided on time for X of Y jobs"). Definition (14 Oct
-    audits, also in docs/transparency.md):
-    - judged: a job with at least one applicant whose decision date has passed, or that is closed (closing early
-      judges it at once); jobs with no applicants, or still before their date and open, are not judged yet;
-    - on time: every applicant has an outcome now (Accepted or Not selected, including by closing the job), and got
-      their FIRST outcome at or before the decision date in force (the moved date if the employer used their one
-      extension). A correction after the date (e.g. Not selected -> Accepted) doesn't make it late: the student
-      had an answer in time;
-    - closing after the date counts as late, because the applicants still waited past the promise;
-    - shown only from RECORD_MIN_JOBS judged jobs (`shown`), so one late job can't define a new employer.
-    It measures whether students got an answer by the promised date, not how good the employer's decisions are."""
+    """The employer's record of deciding by their own date ("decided on time for X of Y jobs").
+    - judged: a job with applicants whose decision date has passed, or that is closed;
+    - on time: every applicant got their first outcome by the decision date in force (including one extension);
+    - shown only from RECORD_MIN_JOBS judged jobs, so one late job can't define a new employer."""
     now = now or datetime.now(timezone.utc)
     jobs = db.query(Job).filter(Job.posted_by_user_id == employer_id, Job.decide_by.isnot(None)).all()
     due = on_time = 0
@@ -122,7 +110,7 @@ def employer_record(employer_id: int, db: Session, now: datetime | None = None) 
 
 
 def _decided_at(a: Application, first: dict[int, datetime]) -> datetime | None:
-    """The first outcome's time; for applications decided before status history was kept (12 Oct), the last change."""
+    """The first outcome's time; for applications decided before status history was kept, the last change."""
     return first.get(a.id) or _aware(a.status_changed_at)
 
 

@@ -1,6 +1,6 @@
-"""Load test (26 Oct): the pass rule fixed beforehand is applied as written (0 failed calls and every call's p95 under
-1 s up to 20 students, 10 s at 40; the stress stage has no rule), Locust's table is read correctly, and the test
-students are saved and removed again. The load itself is run by scripts/evaluation/evaluate_load.py, not here."""
+"""Load test: the pass rule fixed beforehand is applied as written (0 failed calls and every call's p95 under 1 s up
+to 20 students, 10 s at 40; the stress stage has no rule), Locust's table is read correctly, and the test students are
+saved and removed again. The load itself is run by scripts/evaluation/evaluate_load.py, not here."""
 import os
 import sys
 

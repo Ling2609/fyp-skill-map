@@ -1,29 +1,11 @@
 """
-Registration email verification (23 Nov 2026; behaviour agreed in skillmap-design/email-verification-spec.md v3).
+Registration email verification.
 
-A new account is unverified (users.email_verified_at is NULL) until its owner types the 6-digit code emailed to it.
-Until then it can't sign in; signing in with the right password brings the owner back to the "Check your email"
-page instead (with a fresh code only if the limits below allow and no usable code exists).
-
-Sending a code (request_code):
-  1. one short transaction with the user row locked (SELECT ... FOR UPDATE) checks the limits and, if they allow,
-     inserts an attempt row in email_code_sends and commits. That reserves the send slot: a second request for the
-     same account waits on the lock and then sees the attempt, so two clicks / tabs / workers can't both send.
-       - cooldown: 60 s since the last attempt (accepted or not)
-       - rolling cap: 5 emails ACCEPTED by the mail server in any 24 h
-  2. the email is sent in the request (send_email_now). Not accepted -> nothing stored, the previous usable code
-     still works, the attempt stays accepted = false (the cooldown applies, the cap is not used).
-  3. the attempt is marked accepted (the mail server took it, so it counts towards the cap) and committed.
-  4. the new code is stored (replacing the previous one) and committed.
-  Sending and storing can't be one atomic step: if 4 fails after the mail server accepted the email, the emailed
-  code won't work. The caller is told ("store_failed"); the next send replaces everything.
-
-Automatic sends (register, sign-in) reuse a usable code instead of sending another; "Send again" always replaces it.
-A usable code is unused, unexpired and has fewer than 5 wrong tries.
-
-The verification ticket is NOT a sign-in token: a JWT with its own key, holding the user id, the email it was issued
-for and the purpose, valid 30 minutes. Every use rechecks that the account exists, is still unverified and still has
-that email.
+A new account cannot sign in until its owner enters the 6-digit code emailed to it.
+Sending a code (request_code) locks the user row, checks the limits (60 s cooldown; at most 5 accepted emails in
+24 h), reserves the send, emails the code, then stores it. If the mail server refuses, the previous code still works.
+A usable code is unused, unexpired and has fewer than 5 wrong tries. The verification ticket is a separate JWT
+(30 minutes), not a sign-in token.
 """
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -58,9 +40,9 @@ def _ticket_key() -> str:
 
 
 def make_ticket(user: User, via: str = "register", pwd: int | None = None) -> str:
-    """via: "register" (after Create account) or "login" (after the right password at Sign in; 24 Nov, her review:
-    then the right code signs the owner in, instead of asking for the password a second time). pwd: the password
-    stamp at that sign-in, so a password change in between stops the ticket from signing anyone in."""
+    """via: "register" (after Create account) or "login" (after the right password at Sign in; then the right code
+    signs the owner in, instead of asking for the password a second time). pwd: the password stamp at that
+    sign-in, so a password change in between stops the ticket from signing anyone in."""
     claims = {"sub": str(user.id), "email": (user.email or "").lower(), "purpose": "verify-email", "via": via,
               "exp": _now() + timedelta(minutes=TICKET_MINUTES)}
     if pwd is not None:

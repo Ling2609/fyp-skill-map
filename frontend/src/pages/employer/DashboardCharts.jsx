@@ -1,8 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-// 29 Nov (her phone audit: the chart's pop-up was cut off at the card edge, and the chart squeezed by its key): on a
-// phone the key goes under the bars, and the pop-up is a compact card that always fits beside the finger
+// On a phone the key goes under the bars, and the pop-up is a compact card that always fits beside the finger
 const PHONE = '(max-width: 639px)'
 const usePhone = () => useSyncExternalStore(
   cb => { const m = matchMedia(PHONE); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
@@ -18,8 +17,8 @@ function ChartTip({ active, payload, label }) {
   )
 }
 
-// 22 Nov (her call: "use a chart library for a better employer dashboard"): two small charts from data the dashboard
-// already has. Colours = the status dots used everywhere else on the employer pages.
+// Two small charts from data the dashboard already has. Colours = the status dots used everywhere else on the
+// employer pages.
 const STATUS = [
   ['applied', 'Applied', '#3d73da'], ['shortlisted', 'Shortlisted', '#8858ba'],
   ['accepted', 'Accepted', '#008575'], ['rejected', 'Rejected', '#b95336'],
@@ -42,7 +41,7 @@ export function StatusChart({ jobs }) {
           <XAxis type="number" allowDecimals={false} hide />
           <YAxis type="category" dataKey="job" width={phone ? 96 : 120} tick={AXIS} tickFormatter={short} axisLine={false} tickLine={false} />
           <Tooltip cursor={{ fill: '#f3f6fb' }} content={<ChartTip />} offset={8} />
-          {/* 26 Nov (her review): the key in a column at the right, not a line above the bars */}
+          {/* The key in a column at the right, not a line above the bars */}
           {phone
             ? <Legend iconType="circle" iconSize={8} layout="horizontal" align="left" verticalAlign="bottom" wrapperStyle={{ fontSize: 12, paddingTop: 6, lineHeight: '20px' }} />
             : <Legend iconType="circle" iconSize={8} layout="vertical" align="right" verticalAlign="middle" wrapperStyle={{ fontSize: 12, paddingLeft: 12, lineHeight: '20px' }} />}

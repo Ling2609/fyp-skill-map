@@ -1,5 +1,5 @@
-"""2 Dec: scripts/tools/transfer_live_jobs.py copies finished live ads (with their checked skills) between databases,
-so the server doesn't spend AI tokens extracting them again. Only live JSearch ads move; employer posts never do."""
+"""Scripts/tools/transfer_live_jobs.py copies finished live ads (with their checked skills) between databases, so the
+server doesn't spend AI tokens extracting them again. Only live JSearch ads move; employer posts never do."""
 import json
 import os
 import sys

@@ -26,7 +26,7 @@ def test_admin_cannot_deactivate_themselves(client, users):
 
 
 def test_dashboard_lists_recent_activity(client, users):
-    """20 Nov: the newest sign-ups and admin decisions, newest first."""
+    """The newest sign-ups and admin decisions, newest first."""
     admin = users.admin()
     users.employer(approved=False)
     recent = client.get("/admin/dashboard", headers=users.h(admin)).json()["recent"]
@@ -35,7 +35,7 @@ def test_dashboard_lists_recent_activity(client, users):
 
 
 def test_not_approved_employers_have_their_own_filter(client, users):
-    """20 Nov: a rejected employer is listed under Not approved, with the reason in its history."""
+    """A rejected employer is listed under Not approved, with the reason in its history."""
     admin = users.admin()
     email = users.employer(approved=False)
     emp_id = next(u["id"] for u in client.get("/admin/users", params={"role": "employer", "status": "pending"}, headers=users.h(admin)).json()

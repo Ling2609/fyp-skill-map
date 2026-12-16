@@ -1,6 +1,6 @@
-"""5 Dec (her review of a live ad, IT Executive (Software Tester)): C# and .NET were dropped because the job site glued
-the ad's lines together ("PythonC# / .NETDatabase"); the tidy version left out the role's opening summary; an ad with
-no line breaks showed as one block. These check the three fixes without the database or an AI call."""
+"""C# and .NET were dropped because the job site glued the ad's lines together ("PythonC# / .NETDatabase"); the tidy
+version left out the role's opening summary; an ad with no line breaks showed as one block. These check the three fixes
+without the database or an AI call."""
 import json
 from types import SimpleNamespace
 

@@ -43,7 +43,7 @@ from sqlalchemy import text as sql
 
 from app.database import SessionLocal
 from app.models.job import Job, JobSkill
-from app.services.extraction_records import record      # 14 Oct: kept in MongoDB for the evaluation
+from app.services.extraction_records import record      # Kept in MongoDB for the evaluation
 from app.services.job_skill_store import MIN_HARD, check_job_skills, replace_job_skills
 from app.services.skill_names import canonical_key
 
@@ -132,7 +132,7 @@ def main():
             done = {i for (i,) in db.query(JobSkill.job_id)        # incl. "+reread-5dec": already read, twice
                     .filter(JobSkill.extracted_by.startswith(JOB_EVIDENCE_VERSION)).distinct()}
             pool = db.query(Job).filter(Job.source == "live")
-            if args.open:              # 9 Dec: v9 re-read only the ads students can see (not gone, closed or hidden)
+            if args.open:              # V9 re-read only the ads students can see (not gone, closed or hidden)
                 pool = pool.filter(Job.gone_at.is_(None), Job.closed_at.is_(None), Job.hidden_by_admin_at.is_(None))
             pool = pool.order_by(Job.id).all()
             jobs += [j for j in pool if j.id not in done]
@@ -181,7 +181,7 @@ def main():
                 try:
                     items = extractor.extract_job_skills_with_evidence(job.job_title, text, glean=not args.no_glean)
                 except Exception as e:
-                    if type(e).__name__ == "ReaderUnavailable":      # 24 Oct: Groq unreachable, not "no skills"
+                    if type(e).__name__ == "ReaderUnavailable":      # Groq unreachable, not "no skills"
                         print(f"\nThe skill reader (Groq) can't be reached: stopping. Saved {totals['saved']} jobs this "
                               f"run. Check the internet connection and GROQ_API_KEY, then run the same command again.")
                         break
@@ -190,7 +190,7 @@ def main():
                               f"command again tomorrow, it carries on where it stopped.")
                         break
                     raise
-                checked = check_job_skills(items, text, job.job_title)      # one entry per skill, strongest level (F25)
+                checked = check_job_skills(items, text, job.job_title)      # one entry per skill, strongest level
                 totals["ads"] += 1                            # extractions done (the run may stop at the daily limit)
                 kept, rejected = checked.kept, checked.rejected
                 totals["mentions"] += checked.mentions
@@ -237,13 +237,13 @@ def main():
                     len({k["alternative_group"].lower() for k in kept if k["type"] == "hard" and k["alternative_group"]})
                 if groups:
                     print(f"  either-or groups: {', '.join(sorted(groups))}")
-                outcome = "dry_run"                           # 14 Oct: kept in MongoDB extraction_records
+                outcome = "dry_run"                           # Kept in MongoDB extraction_records
                 if args.save:
                     hard = checked.hard
                     # Few hard skills is only a failure sign when sentences were skipped. When every sentence was
                     # read, the ad itself names few skills (AFED "Petroleum Data Analyst Trainee": degree and CGPA
-                    # only), and keeping the old name-only skills (Python, SQL... not in the ad) was worse (5 Oct).
-                    # Such a job is saved; with nothing to score it is left out of Job Matches (recommend.py).
+                    # only), and keeping the old name-only skills (Python, SQL... not in the ad) was worse. Such a
+                    # job is saved; with nothing to score it is left out of Job Matches (recommend.py).
                     if hard < MIN_HARD and not (n_sent and done == n_sent):
                         totals["kept_old"] += 1
                         print(f"  NOT SAVED: only {hard} hard skills and {n_sent - done} sentences unread; old skills kept")

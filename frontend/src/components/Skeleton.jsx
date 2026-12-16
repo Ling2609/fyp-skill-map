@@ -1,6 +1,6 @@
-// Loading placeholders (9 Oct, her review: an empty box or a lone spinner "doesn't look nice"). Grey bars in the
-// shape of the real page, so nothing jumps when the content arrives (NN/g, "Skeleton Screens 101"). The pulse stops
-// for anyone who asks their system for reduced motion (motion-safe:).
+// Loading placeholders (an empty box or a lone spinner "doesn't look nice"). Grey bars in the shape of the real
+// page, so nothing jumps when the content arrives (NN/g, "Skeleton Screens 101"). The pulse stops for anyone who
+// asks their system for reduced motion (motion-safe:).
 
 // One grey bar. `className` sets its size, e.g. "h-4 w-40".
 export function Bar({ className = '' }) {
@@ -25,8 +25,7 @@ export function LoadingLabel({ children = 'Loading…' }) {
   return <span className="sr-only" role="status">{children}</span>
 }
 
-// 13 Oct (her review: admin and employer pages still said "Loading…"): the same grey bars on every role's pages.
-// A white card with a heading and list rows (lists, panels)
+// The same grey bars on every role's pages. A white card with a heading and list rows (lists, panels)
 export function CardSkeleton({ rows = 4, className = '' }) {
   return (
     <section aria-hidden="true" className={`bg-white rounded-2xl border border-slate-200 ${className}`}>
@@ -58,8 +57,8 @@ export function StatsSkeleton({ n = 4, className = 'grid grid-cols-2 lg:grid-col
   )
 }
 
-// 15 Oct (her review: a lone spinner in "Add projects from GitHub"): the same rule inside pop-ups and forms. Content
-// that is loading gets grey bars in its own shape; a spinner is only for an action, next to words saying what it does.
+// The same rule inside pop-ups and forms. Content that is loading gets grey bars in its own shape; a spinner is only
+// for an action, next to words saying what it does.
 
 // A form field: its label, then the box (drop-downs while their choices load)
 export function FieldSkeleton({ n = 1 }) {

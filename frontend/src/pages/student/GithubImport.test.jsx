@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../api'
 import GithubImport from './GithubImport'
 
-// 16 Nov: the Retry button when the GitHub repository list cannot be loaded (UC09 E1). The network is replaced by
+// The Retry button when the GitHub repository list cannot be loaded (UC09 E1). The network is replaced by
 // api.get; a failed list and "GitHub not connected yet" are different answers and must look different.
 vi.mock('../../api', async (importOriginal) => ({
   ...(await importOriginal()),

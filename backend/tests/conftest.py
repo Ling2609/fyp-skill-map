@@ -1,7 +1,6 @@
 """
-SkillMap regression tests (12 Oct 2026; from an outside audit: "the biggest project-wide risk is no repeatable
-regression suite"). They run the real API (FastAPI TestClient) on a THROWAWAY PostgreSQL database that is dropped
-and created again at the start of every run, so your real data is never touched.
+SkillMap regression tests. They run the real API (FastAPI TestClient) on a THROWAWAY PostgreSQL database that is
+dropped and created again at the start of every run, so your real data is never touched.
 
 Run from backend/ with the venv active:   python -m pytest
 By default it uses the server, user and password of DATABASE_URL in backend/.env with the database name
@@ -33,8 +32,8 @@ _ENV = dotenv_values(BACKEND / ".env")
 MAIN_URL = os.environ.get("DATABASE_URL") or _ENV.get("DATABASE_URL", "")   # read BEFORE it is replaced below
 TEST_URL = os.environ.get("TEST_DATABASE_URL", "")
 if not TEST_URL:
-    # 12 Oct (her first run): typing the password into a command is error-prone, so by default the tests use the
-    # same server, user and password as DATABASE_URL in backend/.env, with the database name "skillmap_test"
+    # Typing the password into a command is error-prone, so by default the tests use the same server, user and
+    # password as DATABASE_URL in backend/.env, with the database name "skillmap_test"
     if not MAIN_URL:
         pytest.exit("No DATABASE_URL in backend/.env and no TEST_DATABASE_URL set (see tests/conftest.py).", returncode=2)
     u = make_url(MAIN_URL)
@@ -50,10 +49,10 @@ def _target(url: str):
     return host, u.port or 5432, (u.database or "").lower()
 
 
-# 24 Nov (deployment audit, item 7): this suite DROPS the public schema of the database it is given, so the guard
-# is stricter than "the name contains test": the name must have "test" as a word (skillmap_test, skillmap_x_test;
-# not "latest" or "contest"), and it must not be the main database (DATABASE_URL) or the browser-test database
-# (E2E_DATABASE_URL), whatever its name. Even safer: run with test credentials that have no rights on the real one.
+# This suite DROPS the public schema of the database it is given, so the guard is stricter than "the name contains
+# test": the name must have "test" as a word (skillmap_test, skillmap_x_test; not "latest" or "contest"), and it
+# must not be the main database (DATABASE_URL) or the browser-test database (E2E_DATABASE_URL), whatever its name.
+# Even safer: run with test credentials that have no rights on the real one.
 import re as _re  # noqa: E402
 if not _re.search(r"(^|_)test(_|$)", (_url.database or "").lower()):
     pytest.exit(f'The test database name must contain "test" as a word, e.g. skillmap_test (got "{_url.database}").',
@@ -66,8 +65,8 @@ for _name, _other in (("DATABASE_URL", MAIN_URL), ("E2E_DATABASE_URL", os.enviro
 os.environ.update(DATABASE_URL=TEST_URL, SECRET_KEY="test-secret-key-for-the-regression-suite-only", MONGODB_URL="mongodb://localhost:1",
                   RELATION_MODEL_DIR="", GROQ_API_KEY="", GEMINI_API_KEY="", COHERE_API_KEY="", JSEARCH_KEY="",
                   SMTP_USER="", SMTP_PASSWORD="",
-                  # 24 Nov: every test request comes from one address and the suite signs up hundreds of accounts, so
-                  # the usage limits are raised here (test_rate_limits.py checks the real ones)
+                  # Every test request comes from one address and the suite signs up hundreds of accounts, so the
+                  # usage limits are raised here (test_rate_limits.py checks the real ones)
                   IP_LIMIT_MULTIPLIER="100000", AI_REQUESTS_PER_HOUR="100000", AI_REQUESTS_PER_DAY="100000",
                   AI_PARALLEL_PER_USER="100000")
 sys.path.insert(0, str(BACKEND))
@@ -96,7 +95,7 @@ sys.modules["app.nlp.embedder"] = _stub
 def _fresh_database():
     """Make the test database empty (a brand-new install every run). If it exists, its tables are wiped by
     recreating the "public" schema, which needs no special right; if it doesn't, it is created, which needs the
-    CREATEDB right (12 Oct: her app's database user doesn't have it, so the message says how to make it once)."""
+    CREATEDB right (the app's database user may not have it, so the message says how to make it once)."""
     from sqlalchemy.exc import OperationalError, ProgrammingError
     try:
         eng = create_engine(_url, isolation_level="AUTOCOMMIT")
@@ -127,10 +126,10 @@ def run_migration(name: str) -> str:
     return out.stdout
 
 
-# 5 Dec (audit; her run and another at the same time deadlocked on DROP SCHEMA): two runs on one test database wipe
-# each other's tables. Her database user may not create databases, so each run can't have its own; instead a run
-# holds a PostgreSQL advisory lock for as long as it lasts, and a second run waits for it before touching anything.
-# The lock belongs to this connection, so PostgreSQL releases it by itself when the run ends, crashes or is stopped.
+# Two runs on one test database wipe each other's tables. Her database user may not create databases, so each run
+# can't have its own; instead a run holds a PostgreSQL advisory lock for as long as it lasts, and a second run waits
+# for it before touching anything. The lock belongs to this connection, so PostgreSQL releases it by itself when the
+# run ends, crashes or is stopped.
 RUN_LOCK = 80089_0512        # any fixed number; the same in every run
 _lock_conn = None
 
@@ -195,8 +194,8 @@ class Users:
         r = self.client.post("/auth/login", json={"email": email, "password": PASSWORD})
         assert r.status_code == 200, r.text
         self.tokens[email] = {"Authorization": f"Bearer {r.json()['access_token']}"}
-        # 5 Dec: sign-in also sets the browser's httpOnly cookie, and the test client keeps cookies; dropped here so
-        # every test says who it is with the header, and a request without one is still nobody
+        # Sign-in also sets the browser's httpOnly cookie, and the test client keeps cookies; dropped here so every
+        # test says who it is with the header, and a request without one is still nobody
         self.client.cookies.clear()
         return self.tokens[email]
 
@@ -210,12 +209,12 @@ class Users:
                 "password": PASSWORD, "role": role, "accept_privacy": True}
         if company:
             body["company_name"] = company
-        if role == "employer":     # 20 Nov: required at sign-up
+        if role == "employer":     # Required at sign-up
             body.update(company_website="kayudigital.com.my", company_ssm=f"2023010{self.n:05d}")
         r = self.client.post("/auth/register", json=body)
         assert r.status_code in (200, 201), r.text
         self.ids[email] = sql(self.db, "select id from users where email=:e", e=email).scalar()
-        if verified:   # 23 Nov: most tests need a usable account, so they skip email verification here, on purpose
+        if verified:   # Most tests need a usable account, so they skip email verification here, on purpose
             sql(self.db, "update users set email_verified_at = now() where id=:i", i=self.ids[email])
         return email
 
@@ -272,7 +271,7 @@ def post_job(client, users):
 
 
 class FakeCollection:
-    """Just enough of a MongoDB collection for extraction_records (14 Oct): the tests need no MongoDB server."""
+    """Just enough of a MongoDB collection for extraction_records: the tests need no MongoDB server."""
     def __init__(self):
         self.docs = []
 

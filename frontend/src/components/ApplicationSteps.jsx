@@ -1,9 +1,8 @@
-// An application's progress, Applied -> Viewed -> Shortlisted -> Decision, each with its date (12 Oct). Used on
-// My Applications and Job Detail. A step passed over (not selected without a shortlist) is an empty circle with "—"
-// (12 Oct, her review: "Shortlisted: skipped" read oddly).
+// An application's progress, Applied -> Viewed -> Shortlisted -> Decision, each with its date. Used on My
+// Applications and Job Detail. A step passed over (not selected without a shortlist) is an empty circle with "—".
 const fmtDay = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''
 
-// compact (19 Nov, her review: Job Detail's header was too tall): one line of ticked dots, the date on the latest step
+// compact (Job Detail's header was too tall): one line of ticked dots, the date on the latest step
 export default function ApplicationSteps({ steps, decided, compact = false }) {
   if (compact) {
     const lastAt = steps.findLastIndex(x => x.at)

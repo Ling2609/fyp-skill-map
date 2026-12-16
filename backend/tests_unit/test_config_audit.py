@@ -1,6 +1,6 @@
 """
-2 Dec (code audit items 1 and 7): no API docs page on the real server, and a mistyped setting name is reported at
-start-up instead of being ignored without a word.
+No API docs page on the real server, and a mistyped setting name is reported at start-up instead of being ignored
+without a word.
 """
 import unit_setup  # noqa: F401  (settings and the model stand-in, before the app is imported)
 

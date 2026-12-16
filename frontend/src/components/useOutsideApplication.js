@@ -2,14 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import api from '../api'
 import { useToast } from './Toast'
 
-// 20 Oct (her idea; research in references.md "Recording applications to outside jobs"; mock-up 9): for a job on another
-// site, SkillMap can't know whether the student applied, so it asks once, when they come back to this tab after
-// "Apply on <site> ↗": an inline banner (not a pop-up that blocks the page; her guide on pop-ups), buttons named by
-// what they do, and Undo instead of "Are you sure?". A small "I applied" link stays for later. Only the student sees
-// the record; the outside employer doesn't see or update it.
-// 20 Oct (her pick): the "Already applied? Record it" line shows only on jobs she has clicked "Apply on …" for. The
-// clicks are remembered in this browser only (localStorage), never sent to the server; a cleared browser just hides
-// the line until the next click.
+// For a job on another site, SkillMap can't know whether the student applied, so it asks once, when they come back to
+// this tab after "Apply on <site> ↗": an inline banner (not a pop-up that blocks the page),
+// buttons named by what they do, and Undo instead of "Are you sure?". A small "I applied" link stays for later. Only the
+// student sees the record; the outside employer doesn't see or update it. The "Already applied? Record it" line shows
+// only on jobs she has clicked "Apply on …" for. The clicks are remembered in this browser only (localStorage), never
+// sent to the server; a cleared browser just hides the line until the next click.
 const CLICKED_KEY = 'applyClicked'
 const readClicked = () => { try { return JSON.parse(localStorage.getItem(CLICKED_KEY)) || [] } catch { return [] } }
 const ASK_KEY = 'askApplied'            // sessionStorage: the job she left to apply for (survives a reload of this tab)

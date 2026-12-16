@@ -1,9 +1,9 @@
 """
-A8 follow-up (9 Oct): find skill-name duplicates the merge step missed, and decide them with two judges.
+A8 follow-up: find skill-name duplicates the merge step missed, and decide them with two judges.
 
 Why: after the Stage 1 re-extraction of all live jobs, students saw the same skill twice ("Docker Containerisation" and
 "Docker Containers", "CI/CD" and "CI/CD Pipelines"). decide_skill_merges.py misses two kinds of pairs:
-  (a) disputed: its first check said "same" but its stricter second check did not (kept apart on purpose, 30 Sep:
+  (a) disputed: its first check said "same" but its stricter second check did not (kept apart on purpose:
       precision over recall; some of these are plainly the same skill)
   (b) near: names a little below its similarity cut-off (0.85)
   (c) plus one word: one name is the other plus one word ("CI/CD" / "CI/CD Pipelines"), whatever their similarity

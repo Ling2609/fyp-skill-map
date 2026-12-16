@@ -1,6 +1,6 @@
-"""18 Oct (her finding): an employer post that said only "test ttttt..." was shown on Job Detail as a full invented
-advert. Now: an employer's post is shown as written (no AI), and a Gemini answer for a live advert is used only when
-every bullet is found in the advert."""
+"""An employer post that said only "test ttttt..." was shown on Job Detail as a full invented advert. Now: an
+employer's post is shown as written (no AI), and a Gemini answer for a live advert is used only when every bullet is
+found in the advert."""
 import json
 
 import app.routers.jobs as jobs_router
@@ -58,7 +58,7 @@ def test_invented_answer_for_a_live_ad_is_dropped(client, users, db, monkeypatch
 
 
 def test_the_ads_own_layout_is_final(client, users, db, monkeypatch):
-    """25 Nov: once Gemini's version was rejected and the ad's own text saved, later visits don't ask Gemini again
+    """Once Gemini's version was rejected and the ad's own text saved, later visits don't ask Gemini again
     (before, a saved layout without headings was redone on every visit)"""
     from app.routers.jobs import format_description_rules
     ad = "Junior Developer.  Python and SQL.  Good English."          # no section headings, so no "## " lines
@@ -77,8 +77,8 @@ class Busy:
 
 
 def test_a_gemini_outage_is_not_saved(client, users, db, monkeypatch):
-    """26 Nov (her server run, Gemini "503 high demand"): the ad is shown as its own text but not saved, so the next
-    visit (or format_all_descriptions.py) asks Gemini again instead of keeping the plain layout for good"""
+    """The ad is shown as its own text but not saved, so the next visit (or format_all_descriptions.py) asks Gemini
+    again instead of keeping the plain layout for good"""
     monkeypatch.setattr(jobs_router, "get_extractor", lambda: Busy())
     ad = "Junior Developer.  Requirements:  Python and SQL.  Good English."
     sql(db, "insert into jobs (job_id, job_title, company, location, description, source) "
@@ -89,7 +89,7 @@ def test_a_gemini_outage_is_not_saved(client, users, db, monkeypatch):
 
 
 def test_the_ads_own_headings_are_found():
-    """4 Dec (FINEXUS ad): headings the fixed keyword list doesn't know become headings; skill lists stay lists"""
+    """Headings the fixed keyword list doesn't know become headings; skill lists stay lists"""
     from app.routers.jobs import format_description_rules
     ad = ("Why This Role Matters\nWe build the systems that keep payments running every day.\n"
           "Education & Experience:\nBachelor's degree in Computer Science.\n"
@@ -105,7 +105,7 @@ def test_the_ads_own_headings_are_found():
 
 
 def test_a_layout_saved_before_the_wider_rule_gets_headings(client, users, db, monkeypatch):
-    """4 Dec: an ad saved as its own text before the new rule gets its headings without another Gemini call"""
+    """An ad saved as its own text before the new rule gets its headings without another Gemini call"""
     from app.routers.jobs import format_description_rules
     ad = "Technical Scope\nBackend work in Java and SQL every day.\nPreferred / Good-to-Have\nExposure to testing."
     old = ["Technical Scope", "Backend work in Java and SQL every day.", "Preferred / Good-to-Have", "Exposure to testing."]
@@ -126,13 +126,13 @@ class Tidy:
 
 
 def test_one_block_saved_as_the_ads_layout_is_asked_again(client, users, db, monkeypatch):
-    """5 Dec (her report: the bp ad stayed one block of text after signing out and in): an ad with no line breaks was
-    saved as one block, and the 4 Dec shortcut took that block as final, so the AI was never asked again"""
+    """An ad with no line breaks was saved as one block, and an earlier shortcut took that block as final, so the AI
+    was never asked again"""
     from app.routers.jobs import format_description_rules
     ad = ("About the role we are seeking an analyst for our partner network.This is not a requirements-only role."
           "What you will do;Map current and future customer journeys.Write user stories and acceptance criteria."
           "Work with product managers and engineers.") * 2
-    assert len(format_description_rules(ad)) > 1     # 5 Dec: the rules now give one point per sentence for such an ad
+    assert len(format_description_rules(ad)) > 1     # The rules now give one point per sentence for such an ad
     sql(db, "insert into jobs (job_id, job_title, company, location, description, formatted_description, source) "
             "values ('live_one_block_t', 'Analyst', 'Acme', 'Kuala Lumpur', :d, :f, 'live')",
         d=ad, f=json.dumps([ad]))                    # a one-block layout saved before that

@@ -1,6 +1,6 @@
-// 27 Nov (her second review: the footprints and the flag looked childish): the gap is now one slim bar — teal for the
-// skills already on the profile, a pale track for the rest, and a small coral tick where this plan's skill sits. Calm,
-// readable in greyscale, and the same shape as the bar drawn in the PDF.
+// The gap is now one slim bar — teal for the skills already on the profile, a pale track for the rest, and a small
+// coral tick where this plan's skill sits. Calm, readable in greyscale, and the same shape as the bar drawn in the
+// PDF.
 export default function PlanTrail({ plan }) {
   // a plan started without a job has no ad to measure: it shows how many of the student's matches ask for the skill
   if (!plan?.dots?.length && plan?.demand?.jobs) {
@@ -21,8 +21,8 @@ export default function PlanTrail({ plan }) {
     )
   }
   if (!plan?.dots?.length) return null
-  // 8 Dec (her test, Mintel): the dots stop at 14, so counting them said "14 of 40 ... Nothing is missing" when the
-  // student had 19 and lacked 21. The counts come from the gap itself; the names only when the dots list them all.
+  // The dots stop at 14, so counting them said "14 of 40 ... Nothing is missing" when the student had 19 and lacked
+  // 21. The counts come from the gap itself; the names only when the dots list them all.
   const have = plan.have ?? plan.dots.filter(d => d.have).length
   const of = plan.of ?? plan.dots.length
   const listed = plan.dots.filter(d => !d.have).map(d => d.name)

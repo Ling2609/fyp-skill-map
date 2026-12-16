@@ -1,6 +1,6 @@
-"""4 Dec: experience and awards can't be dated in the future (the month picker stops at this month, and the server
-refuses it too, so a direct API call can't get round it). This month is allowed. Months are worked out from today's
-date, so the test never goes stale."""
+"""Experience and awards can't be dated in the future (the month picker stops at this month, and the server refuses
+it too, so a direct API call can't get round it). This month is allowed. Months are worked out from today's date,
+so the test never goes stale."""
 from datetime import date
 
 from tests.test_more_evidence import INTERN

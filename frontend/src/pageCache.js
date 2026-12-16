@@ -1,13 +1,13 @@
 import api, { PAGE_CACHE, memoryCache, signedInAs } from './api'
 
 // Slow read-only requests (scoring every job with SBERT for Job Matches, Dashboard and the chatbot; one job's skill
-// gap; a job's formatted ad) are kept for a while, so moving between pages does not reload them (6 Oct).
-// They are dropped straight away after any profile change (api.js), so numbers never go out of date because of
-// the student's own edits. The time limit covers changes on the server side (new jobs, a re-extraction).
+// gap; a job's formatted ad) are kept for a while, so moving between pages does not reload them. They are dropped
+// straight away after any profile change (api.js), so numbers never go out of date because of the student's own
+// edits. The time limit covers changes on the server side (new jobs, a re-extraction).
 const MINUTES = 15
 const MAX_ENTRIES = 15            // each job's skill gap is one entry; keep sessionStorage small
 const MEMORY_ENTRIES = 40         // in memory (no size limit to worry about at this scale)
-const token = signedInAs           // 5 Dec: whose answers these are (the signed-in account id; the token is a cookie now)
+const token = signedInAs           // Whose answers these are (the signed-in account id; the token is a cookie now)
 const inFlight = new Map()       // the same request asked for twice at once (two pages, React StrictMode) runs once
 
 const keyOf = (url, body) => `${url} ${body ? JSON.stringify(body) : ''}`

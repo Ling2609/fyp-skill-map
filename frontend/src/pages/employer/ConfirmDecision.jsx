@@ -4,9 +4,9 @@ import { reasonOk } from './reasons'
 import { Busy } from '../../components/Spinner'
 
 // The "are you sure" for Accepted / Rejected (statusChange.jsx): says what the student will see; Esc or a click
-// outside cancels; the action button names the action (as ReasonDialog.jsx, Primer).
-// 14 Oct (transparency flow): Rejected also offers a reason (ReasonPicker). title / see override the wording for
-// several applicants at once (Applicants.jsx). onConfirm({ reason, note })
+// outside cancels; the action button names the action (as ReasonDialog.jsx, Primer). Rejected also offers a
+// reason (ReasonPicker). title / see override the wording for several applicants at once (Applicants.jsx).
+// onConfirm({ reason, note })
 export default function ConfirmDecision({ app, d, busy, onConfirm, onCancel, title, text }) {
   const [why, setWhy] = useState({ reason: null, note: '' })
   useEffect(() => {

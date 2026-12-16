@@ -1,6 +1,6 @@
-"""2 Dec (code audit item 3): the career office's Academics routes (app/routers/admin_academic.py) had no tests. They
-change what every student is matched on (module list -> module skills -> profile -> matches and gaps), and three of
-them delete or overwrite. Each test works on its own new intake, so it touches no other test's data."""
+"""The career office's Academics routes (app/routers/admin_academic.py) had no tests. They change what every student
+is matched on (module list -> module skills -> profile -> matches and gaps), and three of them delete or overwrite.
+Each test works on its own new intake, so it touches no other test's data."""
 import uuid
 
 import pytest

@@ -14,20 +14,13 @@ import { DECISIONS } from './decisions'
 import { useLatest } from '../../components/useLatest'
 import { useToast } from '../../components/Toast'
 
-// Admin > Users (7 Oct, her pick B after mock-ups; references.md "Admin Users table"). Every account, with:
-//  - filter buttons with counts (All / Students / Employers / Waiting / Deactivated) instead of two dropdowns:
-//    one click, and the number says what is there (Hearst, query previews); kept in the URL, so the dashboard's
-//    cards still open a filtered list
-//  - one "⋯" menu per row (Approve / Reject / Deactivate / Reactivate / View history), so no column keeps room for
-//    buttons a row doesn't have; the reasons live in View history, so every row is one line high
-//  - full width, with the spare space shared between Name, Role, Joined and Status and only the ⋯ column narrow,
-//    so no single gap stands out (option B)
-// Employers are approved here or from the dashboard's "Needs your action" (one click there).
+// Admin > Users: every account, with filter buttons and counts (kept in the URL so dashboard cards open a filtered
+// list) and one "⋯" menu per row (Approve / Reject / Deactivate / Reactivate / View history), so each row is one line.
 
 const ROLE = { student: 'Student', employer: 'Employer', admin: 'Admin' }
 // The column titles sit in their own strip above the scrolling list, so the scroll bar starts at the first account;
-// both tables share these widths, and the strip keeps a scroll-bar gutter so the columns line up
-// role chips (20 Nov): a cap for students, a briefcase for employers, a shield for the career office
+// both tables share these widths, and the strip keeps a scroll-bar gutter so the columns line up role chips: a cap
+// for students, a briefcase for employers, a shield for the career office
 const ic = (d) => <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{d}</svg>
 const ROLE_ICON = {
   student: ic(<><path d="M2 9l10-5 10 5-10 5Z" /><path d="M6 11v5c3 2 9 2 12 0v-5" /></>),
@@ -64,14 +57,14 @@ export default function AdminUsers() {
   const status = params.get('status') || ''
   const [q, setQ] = useState(params.get('q') || '')
   const [users, setUsers] = useState(null)
-  // 20 Nov (her review): the Joined heading sorts, newest or oldest first (all loaded rows, up to LIMIT)
+  // The Joined heading sorts, newest or oldest first (all loaded rows, up to LIMIT)
   const [oldest, setOldest] = useState(false)
   const sorted = users && (oldest ? [...users].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)) : users)
   const [counts, setCounts] = useState(null)
-  // 7 Dec (exploratory testing X11): the header shows every account; only the filter chips follow the search
+  // The header shows every account; only the filter chips follow the search
   const [totals, setTotals] = useState(null)
   const [error, setError] = useState('')
-  // 25 Oct (her review: green banners stayed): "done" messages are a short toast at the bottom that closes itself
+  // "done" messages are a short toast at the bottom that closes itself
   const toast = useToast()
   const [reloadTick, setReloadTick] = useState(0)
   const [busy, setBusy] = useState(null)
@@ -80,8 +73,8 @@ export default function AdminUsers() {
   const [history, setHistory] = useState(null)   // the user whose history pop-up is open
   const strip = useRef(null)                     // the column titles follow the list when it scrolls sideways
 
-  // 30 Nov: each change starts from the address as it is now (the search writes ?q= after a pause, so a filter clicked
-  // in between must not be undone by an older copy of the address)
+  // Each change starts from the address as it is now (the search writes ?q= after a pause, so a filter clicked in
+  // between must not be undone by an older copy of the address)
   const setFilter = (key, value) => setParams(() => {
     const next = new URLSearchParams(window.location.search)   // the live address, not the last render's copy
     if (value) next.set(key, value); else next.delete(key)
@@ -101,7 +94,7 @@ export default function AdminUsers() {
 
   const query = params.toString()
   const search = params.get('q') || ''
-  // 23 Oct (bug sweep): the counts for "ali" mustn't replace those for "alice" if they arrive later
+  // The counts for "ali" mustn't replace those for "alice" if they arrive later
   const startCounts = useLatest()
   const loadCounts = useCallback(() => {
     const isLatest = startCounts()
@@ -123,18 +116,18 @@ export default function AdminUsers() {
     setBusy(id)
     api.post(`/admin/users/${id}/${action}`, reason === undefined ? undefined : { reason })
       .then(res => {
-        if (action === 'delete-employer') {      // 30 Nov: the account leaves the list (its details are gone)
+        if (action === 'delete-employer') {      // The account leaves the list (its details are gone)
           const gone = users.find(u => u.id === id)
           setUsers(list => list.filter(u => u.id !== id))
           setReloadTick(t => t + 1)
-          toast.show(happened(gone ? display(gone) : 'The employer', res.data))   // what really changed (1 Dec)
+          toast.show(happened(gone ? display(gone) : 'The employer', res.data))   // what really changed
           setAsking(null)
           loadCounts()
           window.dispatchEvent(new Event(ADMIN_COUNTS_CHANGED))
           return
         }
-        // 12 Oct (audit): reload the list with the current filter, so an employer approved under "Waiting" leaves
-        // that list, and say what happened (the row may no longer be on screen)
+        // Reload the list with the current filter, so an employer approved under "Waiting" leaves that list, and
+        // say what happened (the row may no longer be on screen)
         setUsers(list => list.map(u => (u.id === id ? res.data : u)))
         setReloadTick(t => t + 1)
         toast.show(`${display(res.data)} ${DONE_WORD[action]}.`)
@@ -149,8 +142,8 @@ export default function AdminUsers() {
       .finally(() => setBusy(null))
   }
 
-  // 1 Dec: a decision with preview: true first asks the backend what it would change for this account
-  // 1 Dec: a decision's message may depend on the account (role, approval), so it is worked out for this one
+  // A decision with preview: true first asks the backend what it would change for this account. A decision's
+  // message may depend on the account (role, approval), so it is worked out for this one
   const decisionFor = ({ user, action }) => {
     const d = DECISIONS[action]
     return typeof d.message === 'function' ? { ...d, message: d.message(user) } : d
@@ -176,7 +169,7 @@ export default function AdminUsers() {
     if (!self && !u.is_active) items.push({ label: 'Reactivate account…', success: true, onSelect: () => ask(u, 'reactivate') })
     items.push({ label: 'View history', onSelect: () => setHistory(u) })
     if (!self && u.role !== 'admin' && u.is_active) items.push({ label: 'Deactivate account…', danger: true, onSelect: () => ask(u, 'deactivate') })
-    // 30 Nov: employers ask the career office to delete their account (students delete their own in Account settings)
+    // Employers ask the career office to delete their account (students delete their own in Account settings)
     if (u.role === 'employer') items.push({ label: 'Delete account…', danger: true, onSelect: () => ask(u, 'delete-employer') })
     return items
   }
@@ -196,7 +189,7 @@ export default function AdminUsers() {
 
       <div className="flex-1 min-h-0 flex flex-col gap-3.5 px-8 pt-3.5 pb-4">
         <div className="filter-bar flex flex-wrap items-center gap-2.5">
-          {/* magnifying glass and ✕ to clear, the same as the Job Matches search (7 Oct, her review) */}
+          {/* magnifying glass and ✕ to clear, the same as the Job Matches search */}
           <div className="relative w-80 max-w-full mr-1 max-sm:w-full max-sm:mr-0">
             <svg aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"
               fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,7 +233,7 @@ export default function AdminUsers() {
             <table role="presentation" className="ph-strip users w-full min-w-190 table-fixed text-xs">
               {colgroup}
               <thead>
-                {/* 21 Oct (her review: admin blue, employer grey): every table's titles grey, as blue means clickable */}
+                {/* Every table's titles grey, as blue means clickable */}
                 <tr className="text-left text-slate-500">
                   {COLS.map(([n]) => <th key={n} className="font-semibold px-4 py-3">{n === 'Actions' ? <span className="sr-only">Actions</span> : n === 'Joined'
                     ? <button type="button" onClick={() => setOldest(v => !v)} className="sort-btn">Joined <span className="font-normal text-muted">· {oldest ? 'oldest' : 'newest'} first</span>
@@ -274,7 +267,7 @@ export default function AdminUsers() {
                         </div>
                       </div>
                     </td>
-                    {/* 20 Nov (her review): students and employers told apart by an icon chip, not only a word */}
+                    {/* Students and employers told apart by an icon chip, not only a word */}
                     <td className="px-4 py-3"><span className={`usr-role ${u.role}`}>{ROLE_ICON[u.role]}{ROLE[u.role] || u.role}</span></td>
                     <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{day(u.created_at)}</td>
                     <td className="px-4 py-3"><Status u={u} /></td>

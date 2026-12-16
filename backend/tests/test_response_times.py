@@ -1,5 +1,5 @@
-"""E5 response times (18 Oct): the test student is saved and removed again, and the pass rule fixed beforehand
-(warm p95 under 1 s, every cold call under 10 s; Gemini first views kept out) is applied as written."""
+"""E5 response times: the test student is saved and removed again, and the pass rule fixed beforehand (warm
+p95 under 1 s, every cold call under 10 s; Gemini first views kept out) is applied as written."""
 import os
 import sys
 

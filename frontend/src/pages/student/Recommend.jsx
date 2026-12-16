@@ -18,9 +18,9 @@ const LOADING_STEPS = [
   'Almost done...',
 ]
 
-// Location filter (3 Oct): country, then state (references.md "Location filter layout"). Locations are stored as
-// "City, State" or just the country, so a Malaysian job without a city belongs to "All Malaysia" only.
-// Filter values: 'all', a country ('MY'), or country:state ('MY:Selangor').
+// Location filter: country, then state. Locations are stored as "City, State" or just the country, so a
+// Malaysian job without a city belongs to "All Malaysia" only. Filter values: 'all', a country ('MY'), or
+// country:state ('MY:Selangor').
 const COUNTRY_NAMES = { MY: 'Malaysia', SG: 'Singapore' }
 const countryOf = (place) => (place.country || 'MY').toUpperCase()
 const stateOf = (place) => {
@@ -29,17 +29,17 @@ const stateOf = (place) => {
 }
 const inLocation = (job, loc) => loc === 'all'
   || (loc.includes(':') ? `${countryOf(job)}:${stateOf(job)}` === loc : countryOf(job) === loc)
-// "Hide senior roles" (3 Oct): only jobs whose TITLE says Senior / Lead / Manager (the amber tags). No "Entry level only"
-// filter: 130 of 214 titles state no level and about half of such postings are entry level (references.md), so it
-// would hide most suitable jobs. Off by default; the level penalty already ranks these lower.
+// "Hide senior roles": only jobs whose TITLE says Senior / Lead / Manager (the amber tags). No "Entry level only" filter:
+// 130 of 214 titles state no level and about half of such postings are entry level, so it would hide most suitable jobs.
+// Off by default; the level penalty already ranks these lower.
 const SENIOR_LEVELS = ['senior', 'lead', 'manager']
 
-const monogram = (name = '') => (w => w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || '').slice(0, 2))((name.match(/[A-Za-z]+/g) || []).slice(0, 2)).toUpperCase() || '·'   // 26 Nov: one word -> 2 letters (EX)
+const monogram = (name = '') => (w => w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || '').slice(0, 2))((name.match(/[A-Za-z]+/g) || []).slice(0, 2)).toUpperCase() || '·'   // One word -> 2 letters (EX)
 
 function NoSkillsState() {
   const navigate = useNavigate()
   return (
-    // 25 Nov (axe on a new student's page: no h1): the same header as the full page, the message under it
+    // The same header as the full page, the message under it
     <div className="flex h-[calc(100dvh-var(--bar-h))] flex-col">
       <PageHeader>
         <div className="pb-4">
@@ -78,7 +78,7 @@ const BASIS_TIP = {
   preferred: 'The ad only lists preferred skills: preferred skills you already have',
 }
 
-// "12 days ago" on each card (F8, 5 Oct): most postings close within about a month, so the age helps decide
+// "12 days ago" on each card: most postings close within about a month, so the age helps decide
 const daysAgo = (days) => {
   if (days == null || days < 0) return ''
   if (days === 0) return 'today'
@@ -87,8 +87,8 @@ const daysAgo = (days) => {
   return `${Math.floor(days / 7)} weeks ago`
 }
 
-// Where the student was (sort, how many shown, scroll) when opening a job, to put them back there (6 Oct).
-// The results themselves are kept by pageCache.js.
+// Where the student was (sort, how many shown, scroll) when opening a job, to put them back there. The
+// results themselves are kept by pageCache.js.
 const VIEW = 'jobMatchesView'
 const readView = () => {
   try { return JSON.parse(sessionStorage.getItem(VIEW)) || {} } catch { return {} }
@@ -100,7 +100,7 @@ const searchBody = (role, category) => ({
   category: category === 'all' ? '' : category,   // chip and typed search both apply
 })
 
-// 20 Oct (her pick P1+P2): the tag on a job already applied for. Green while it's going; grey once it has ended.
+// The tag on a job already applied for. Green while it's going; grey once it has ended.
 const ENDED = ['rejected', 'not_selected', 'withdrew']
 function AppliedPill({ m }) {
   const ended = ENDED.includes(m.status)
@@ -117,7 +117,7 @@ export default function Recommend() {
   const [results, setResults] = useState(null)
   const [shownQuery, setShownQuery] = useState('')   // the search the shown results are for
   const [sortBy, setSortBy] = useState('fit')   // 'fit' | 'skills'
-  const [filtersOpen, setFiltersOpen] = useState(false)   // 25 Nov: phones fold the four filters behind one button
+  const [filtersOpen, setFiltersOpen] = useState(false)   // Phones fold the four filters behind one button
   const [loading, setLoading] = useState(false)
   const [loadingStep, setLoadingStep] = useState(0)
   const [loadingProgress, setLoadingProgress] = useState(0)
@@ -127,7 +127,7 @@ export default function Recommend() {
   const [activeCategory, setActiveCategory] = useState('all')
   const [locations, setLocations] = useState([])     // every (country, location) of current openings
   const [params, setParams] = useSearchParams()
-  // "How well you fit" (17 Nov, her idea): the same bands as the Dashboard chart (fitBands.js); ?fit= picks one
+  // "How well you fit": the same bands as the Dashboard chart (fitBands.js); ?fit= picks one
   const fromLink = !!filterOf(params.get('fit'))
   const [fit, setFit] = useState(fromLink ? params.get('fit') : 'all')
   // Arriving from a Dashboard bar (?fit=): the same jobs the bar counted, so no location or "hide senior" from before
@@ -194,14 +194,13 @@ export default function Recommend() {
       cached('/jobs/subcategories').then(setSubcategories).catch(() => {})
       cached('/jobs/locations').then(setLocations).catch(() => {})
 
-      // Keep the last search. Its results come from pageCache (dropped after any profile change, so they never
-      // show different numbers from Job Detail: the 30 Sep problem)
+      // Keep the last search. Its results come from pageCache
       sessionStorage.removeItem('lastRecommendResults')   // left by older versions
       sessionStorage.removeItem('jobMatchesCache')        // left by 19a84cb
-      // The category picked earlier in this visit; else the career goal (9 Oct: Job Matches opens on it, and the
+      // The category picked earlier in this visit; else the career goal (Job Matches opens on it, and the
       // category filter can still be cleared or changed); else all jobs
       const savedCategory = sessionStorage.getItem('lastActiveCategory') || user?.target_category || 'all'
-      // Before 3 Oct a chip also wrote its name into the search box; don't restore that as typed text
+      // A chip used to write its name into the search box; don't restore that as typed text
       const savedRole = (sessionStorage.getItem('lastRoleFilter') || '') === savedCategory ? ''
         : sessionStorage.getItem('lastRoleFilter') || ''
       setRoleFilter(savedRole)
@@ -222,8 +221,8 @@ export default function Recommend() {
     })
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 12 Oct: jobs already applied for (with where they stand) and invitations, for a tag on the card, so a job the
-  // student has dealt with doesn't look new (fetched fresh: a status can change at any time)
+  // Jobs already applied for (with where they stand) and invitations, for a tag on the card, so a job the student
+  // has dealt with doesn't look new (fetched fresh: a status can change at any time)
   const [mine, setMine] = useState({})
   useEffect(() => { api.get('/applications/refs').then(res => setMine(res.data)).catch(() => {}) }, [])
 
@@ -231,7 +230,7 @@ export default function Recommend() {
     if (results && restoreScroll.current !== null) {
       const y = restoreScroll.current
       restoreScroll.current = null
-      // 3 Dec: on a phone the page scrolls, not the list (index.css), so the window's position is put back instead
+      // On a phone the page scrolls, not the list (index.css), so the window's position is put back instead
       requestAnimationFrame(() => {
         const el = listRef.current
         if (el && el.scrollHeight > el.clientHeight + 1) el.scrollTop = y
@@ -249,7 +248,7 @@ export default function Recommend() {
     navigate(`/jobs/${encodeURIComponent(jobId)}`, { state: { from: 'Job Matches' } })
   }
 
-  // First load (checking the profile): the page's own header and a few job cards in grey bars (9 Oct)
+  // First load (checking the profile): the page's own header and a few job cards in grey bars
   if (skillCount === null) return (
     <div className="flex h-[calc(100dvh-var(--bar-h))] flex-col" aria-busy="true">
       <LoadingLabel>Loading your job matches…</LoadingLabel>
@@ -322,12 +321,12 @@ export default function Recommend() {
   // A typed search puts jobs matching it (title, company or location; search_match 3..0 from the backend) first;
   // the chosen sort only orders jobs within each group. Without a typed search every value is 0: nothing changes.
   const titleOf = (job) => job.search_match ?? 0
-  // 7 Dec (exploratory testing X15, her pick): a job whose application has ended (Not selected, withdrawn) can't be
-  // applied for again, so it goes below the others in either sort, keeping its grey tag; one still in progress keeps
-  // its place. A typed search still comes first, so a student looking for that job finds it.
+  // A job whose application has ended (Not selected, withdrawn) can't be applied for again, so it goes below the
+  // others in either sort, keeping its grey tag; one still in progress keeps its place. A typed search still comes
+  // first, so a student looking for that job finds it.
   const endedOf = (job) => (mine[job.job_id]?.applied && ENDED.includes(mine[job.job_id]?.status) ? 1 : 0)
   const sortedJobs = sortBy === 'skills'
-    // by how sure the coverage is (Wilson lower bound from the backend), so 1 of 1 doesn't beat 9 of 10 (5 Oct)
+    // by how sure the coverage is (Wilson lower bound from the backend), so 1 of 1 doesn't beat 9 of 10
     ? [...placeJobs].sort((a, b) => titleOf(b) - titleOf(a) || endedOf(a) - endedOf(b)
         || (b.coverage_confidence ?? 0) - (a.coverage_confidence ?? 0) || coverageOf(b) - coverageOf(a)
         || b.match_score - a.match_score)
@@ -376,7 +375,7 @@ export default function Recommend() {
           if (e.key === 'Escape' && roleFilter) { setRoleFilter(''); doSearch('', activeCategory) }
         }}
         placeholder="Job title, skill or company"
-        className="flex-1 min-w-0 -my-2.5 py-2.5 bg-transparent text-sm focus:outline-none text-ink-soft placeholder-slate-400" />   {/* 4 Dec: the whole bar height is tappable */}
+        className="flex-1 min-w-0 -my-2.5 py-2.5 bg-transparent text-sm focus:outline-none text-ink-soft placeholder-slate-400" />   {/* The whole bar height is tappable */}
       {roleFilter && (
         <button onClick={() => { setRoleFilter(''); doSearch('', activeCategory) }} aria-label="Clear search"
           className="text-muted hover:text-ink-soft text-label">✕</button>
@@ -390,10 +389,9 @@ export default function Recommend() {
     </button>
   )
   // Sort shows plain text with the browser's list invisibly on top (same as the filter buttons), so it is only as
-  // wide as its label in every browser. 7 Dec (exploratory testing X02): the default was called "Best fit", but the
-  // Dashboard's "fit best" lists jobs where you have half or more of the required skills, so a 7/45 job above a 2/3
-  // one looked wrong.
-  // The default order mixes more than the share (see the title below), so it is now called "Recommended".
+  // wide as its label in every browser. The default was called "Best fit", but the Dashboard's "fit best" lists
+  // jobs where you have half or more of the required skills, so a 7/45 job above a 2/3 one looked wrong. The
+  // default order mixes more than the share (see the title below), so it is now called "Recommended".
   const sortSelect = (
     <span className="relative inline-flex items-center gap-1.5 text-sm text-muted rounded focus-within:ring-2 focus-within:ring-accent/30">
       Sort by
@@ -415,8 +413,7 @@ export default function Recommend() {
   const nOn = [location !== 'all', activeCategory !== 'all', fit !== 'all', hideSenior].filter(Boolean).length
   return (
     <div className="mx-auto flex h-[calc(100dvh-var(--bar-h))] w-full max-w-310 flex-col">
-      {/* 25 Nov (her review: "make it same as other pages"): the shared glass header (icon tile, blue label, title,
-          one line), with the search and the filters inside it */}
+      {/* The shared glass header (icon tile, blue label, title, one line), with the search and the filters inside it */}
       <PageHeader>
         <div>
           <div className="mb-3 flex items-start justify-between gap-4 max-sm:items-center">
@@ -429,7 +426,7 @@ export default function Recommend() {
               </p>
             </div>
             {/* A visible button: matches come from the profile, so updating it is the main way to change them */}
-            {/* 3 Dec (mobile audit): on a phone a round icon button, so the title keeps one line */}
+            {/* On a phone a round icon button, so the title keeps one line */}
             <button onClick={() => navigate('/profile')} aria-label="Update profile" title="Update profile"
               className="acad-btn edit rec-upd shrink-0 rounded-full! active:scale-95">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -446,10 +443,10 @@ export default function Recommend() {
             </div>
             {searchButton}
           </div>
-          {/* Filters (3 Oct): one row of identical buttons, sort on the right (Indeed-style top bar, references.md
-              "How job sites lay out search + filters"). A button shows its value when set and clears with ✕. */}
-          {/* 25 Nov (her phone mock): on phones one "Filters" button (with how many are on) opens the four filters;
-              Sort stays in view. Tablet and laptop keep the whole row */}
+          {/* Filters: one row of identical buttons, sort on the right (Indeed-style top bar). A button shows its value
+              when set and clears with ✕. */}
+          {/* On phones one "Filters" button (with how many are on) opens the four filters; Sort stays in view.
+              Tablet and laptop keep the whole row */}
           <div className="flex flex-wrap items-center gap-2 pb-4">
             <button type="button" onClick={() => setFiltersOpen(o => !o)} aria-expanded={filtersOpen} aria-controls="rec-filters"
               className={`${PILL} sm:hidden px-3.5 py-1.5 inline-flex items-center gap-1.5 ${nOn ? PILL_ON : PILL_OFF}`}>
@@ -503,8 +500,8 @@ export default function Recommend() {
 
         {results && !loading && (
           <div className="space-y-2">
-            {/* Count line (3 Oct): a search only ranks (others stay below the divider), so with a search it counts the
-                jobs that match it, not the whole list; with nothing typed or set the header already gives the total */}
+            {/* Count line: a search only ranks (others stay below the divider), so with a search it counts the jobs that match it,
+                not the whole list; with nothing typed or set the header already gives the total */}
             {allJobs.length > 0 && (shownQuery || filtersOn) && (
               <div className="pb-1 text-sm">
                 <p className="text-muted">
@@ -536,7 +533,7 @@ export default function Recommend() {
                     onPointerMove={e => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`); e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`) }}
                     className="jm-card group relative flex cursor-pointer rounded-[20px] border border-transparent bg-card">
                     <div className="flex min-w-0 flex-1 flex-wrap items-start gap-3 px-3.5 py-3 sm:flex-nowrap">
-                      {/* 25 Nov (her phone mock): phones show title + fit, company · place · pay, one line of skills */}
+                      {/* Phones show title + fit, company · place · pay, one line of skills */}
                       <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft font-display text-label font-bold text-accent-strong max-sm:hidden">
                         {monogram(job.company)}
                       </span>

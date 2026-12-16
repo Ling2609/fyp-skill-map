@@ -1,9 +1,9 @@
 """
-E1 modules (15 Oct, evaluation step 3; IR Objective 1, the academic side): how well SkillMap's extractor finds the
-skills a module teaches from its description. Same method as E1b (job ads), so the two are comparable; the job-ad
-script's labelling, merging, spot-check and scoring code is reused as it is (a module plays the part of an ad).
+E1 modules (IR Objective 1, the academic side): how well SkillMap's extractor finds the skills a module teaches from
+its description. Same method as E1b (job ads), so the two are comparable; the job-ad script's labelling, merging,
+spot-check and scoring code is reused as it is (a module plays the part of an ad).
 
-Plan, fixed on 15 Oct BEFORE any result was seen:
+Plan, fixed before any result was seen:
   - 30 of the modules that have a description, stratified by module family (code prefix: SE, IT, CS, QC, DA, AI, CY,
     MM, GD), seed 1; the description as stored now (what the app's extractor reads)
   - the extractor AS IT RUNS TODAY (app/nlp/skill_extractor.py, MODULE_PROMPT, gpt-oss-120b via Groq), run fresh on

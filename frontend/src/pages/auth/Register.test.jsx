@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import api from '../../api'
 import Register from './Register'
 
-// 7 Dec (exploratory testing X14): "This email address is already registered" marks the Email box, not only a banner
+// "This email address is already registered" marks the Email box, not only a banner
 vi.mock('../../api', async (importOriginal) => ({
   ...(await importOriginal()),
   default: { get: vi.fn(), post: vi.fn() },

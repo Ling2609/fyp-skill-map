@@ -1,6 +1,5 @@
 """
-Run once for more evidence on the profile (21 Oct, references.md "What employers look for in graduates").
-Safe to rerun.
+Run once for more evidence on the profile. Safe to rerun.
 
 1. users: languages, cgpa, show_cgpa
 2. user_projects: role, team_size, outcome, demo_url

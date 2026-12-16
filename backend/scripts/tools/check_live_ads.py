@@ -1,11 +1,11 @@
 """
-Check every live job ad before a demo or user test (5 Dec 2026, her request after reviewing two live ads)
+Check every live job ad before a demo or user test (after reviewing two live ads)
 =======================================================================================================
 Two things can be wrong with an ad students can see, and neither is fixed by visiting it:
 
-1. Skills: job sites join an ad's lines without a space ("PythonC# / .NETDatabase"), and before 5 Dec the skill check
-   then rejected skills the ad really asks for (C#, .NET). Skills are found once, when the ad is saved, so this
-   checks them again with the current rule (app/services/job_skill_tidy.py, glued words).
+1. Skills: job sites join an ad's lines without a space ("PythonC# / .NETDatabase"), and the earlier skill check
+   then rejected skills the ad really asks for (C#.NET). Skills are found once, when the ad is saved, so this checks
+   them again with the current rule (app/services/job_skill_tidy.py, glued words).
      - The skill reader's original proposals are kept in MongoDB (extraction_records). When they are there, they are
        simply checked again: no AI call.
      - When they are not (e.g. ads copied to the server by transfer_live_jobs.py), the ad is read again by the AI,

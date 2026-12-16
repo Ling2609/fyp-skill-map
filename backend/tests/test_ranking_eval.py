@@ -1,5 +1,5 @@
-"""E2 ranking evaluation (15 Oct): profiles ranked through the app's own code inside a rolled-back transaction (no
-student saved), keyword baselines, pooled blind judging, median grades, nDCG@10 / P@10 and the paired rule."""
+"""E2 ranking evaluation: profiles ranked through the app's own code inside a rolled-back transaction (no student
+saved), keyword baselines, pooled blind judging, median grades, nDCG@10 / P@10 and the paired rule."""
 import json
 import os
 import sys
@@ -33,7 +33,7 @@ def test_rank_judge_merge_score(client, users, db, tmp_path, monkeypatch):
     monkeypatch.setattr(er, "PROGRAMMES", ("SE", "IT"))
     er.rank()
     assert sql(db, "select count(*) from users").scalar() == before          # the temporary students were rolled back
-    # 16 Oct: refresh-ads rewrites the ad text from the database (same pairs) and moves earlier grades to old_900/
+    # Refresh-ads rewrites the ad text from the database (same pairs) and moves earlier grades to old_900/
     first = json.loads((tmp_path / "judging.json").read_text())
     first["ad_chars"] = 900
     for x in first["pairs"]:
@@ -52,9 +52,9 @@ def test_rank_judge_merge_score(client, users, db, tmp_path, monkeypatch):
     assert "S" not in json.dumps(judging["pairs"][0]) or "system" not in judging["pairs"][0]    # blind
     pairs = [x["pair"] for x in judging["pairs"]]
     py, java = refs["Graduate Python Developer"], refs["Senior Java Architect"]
-    # keyword match: Python job above Java for SE. 20 Oct: rankings.json keeps the top 50, and jobs with the same
-    # score are ordered by their random job_ref, so with the other tests' jobs the Java job (score 0) can fall
-    # outside the 50 (it failed 2 of 3 runs): then it is below the Python job anyway
+    # keyword match: Python job above Java for SE. Rankings.json keeps the top 50, and jobs with the same score
+    # are ordered by their random job_ref, so with the other tests' jobs the Java job (score 0) can fall outside
+    # the 50 (it failed 2 of 3 runs): then it is below the Python job anyway
     assert py in se["B1"] and (java not in se["B1"] or se["B1"].index(py) < se["B1"].index(java))
     python_job = [f"SE|{py}"]
     for who in er.JUDGES:                                                      # three judges agree: only the Python job fits SE

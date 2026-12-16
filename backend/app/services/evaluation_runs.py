@@ -1,19 +1,7 @@
 """
-MongoDB `evaluation_runs` (15 Oct, evaluation phase step 1; IR hybrid database): one document per evaluation run,
-so every number in the report can be traced to the exact setup that produced it.
-
-    {_id, name: "E1b job-ad extraction", objective: 1, at, git: {commit, dirty},
-     setup: {relation_model, relation_seeds, relation_cutoff, embedder, extractor, python},
-     method: "...", dataset: {...}, metrics: {...}, verdict: "..." | None,
-     files: [{path, sha256}]}
-
-Why MongoDB (as chats and extraction records): each run's metrics have a different shape (P/R/F1 with intervals,
-nDCG@10, timings), written once and read whole. Why the file hashes: the answer key or labels a run used can be
-proved unchanged later (same hash = same file).
-
-Never in the way: if MongoDB is off, the evaluation still prints and writes its usual files; the run is only "not
-saved" (said on screen). scripts/tools/evaluation_runs.py lists the runs and exports them to
-docs/evidence/evaluation_runs.json for the report (examiners can't see a local MongoDB).
+MongoDB `evaluation_runs`: one document per evaluation run (setup, method, dataset, metrics, file hashes), so
+each reported number can be traced to the setup that produced it. If MongoDB is off, the evaluation still writes
+its usual files. scripts/tools/evaluation_runs.py exports the runs to docs/evidence/evaluation_runs.json.
 """
 import hashlib
 import os

@@ -1,5 +1,5 @@
 """
-Re-extract module skills from each module's NAME + DESCRIPTION (roadmap A11).
+Re-extract module skills from each module's NAME + DESCRIPTION.
 
 Why: the original extraction sent Groq only the module name, so it guessed skills
 from the title and padded towards 12 (e.g. NumPy, Pandas and Web scraping for an
@@ -14,8 +14,8 @@ What it does:
   3. Resumable: modules already re-extracted are skipped. If Groq returns nothing
      (usually the daily token limit), it stops; rerun later to continue.
 
-Nothing else needs rebuilding: profiles are built live (A1) and new skill names are
-embedded on first use (embedding cache).
+Nothing else needs rebuilding: profiles are built live and new skill names are embedded on first use (embedding
+cache).
 
 Usage (from backend/, venv active):
   python scripts/pipeline/reextract_module_skills.py --dry-run --module SE-L1-005   # 1 Groq call, prints old vs new
@@ -75,7 +75,7 @@ def main():
             if rows and all(r.extracted_by == LABEL for r in rows) and not dry_run:
                 skipped += 1
                 continue
-            # Since Admin review (7 Oct): never overwrite a module an admin reviewed or added skills to (10 Oct)
+            # Since Admin review: never overwrite a module an admin reviewed or added skills to
             if mod.skills_reviewed_at is not None or any(r.extracted_by == "admin" for r in rows):
                 skipped += 1
                 continue

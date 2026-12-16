@@ -1,18 +1,10 @@
 """
-Sends account emails (4 Oct: "Forgot password" codes and the confirmation after a reset; 23 Nov: also the
-registration code, and every email now has an HTML version beside the plain text).
+Sends account emails through Gmail SMTP (SMTP_USER and SMTP_PASSWORD in backend/.env). Without them, emails are
+printed to the backend console instead (local use only).
 
-Gmail SMTP with an app password, set in backend/.env as SMTP_USER and SMTP_PASSWORD. Without them nothing is sent
-and the message is printed in the backend console instead, so the flow can still be tried locally; never leave it
-like that for real users.
-
-Two ways to send:
-- send_email: in the background (FastAPI BackgroundTasks) for notices; a failure is only logged.
-- send_email_now: in the request, for registration codes (23 Nov). It raises MailNotSent, so the caller knows the
-  mail server did not accept the email and keeps the previous code.
-
-Browser tests (E2E_OUTBOX=1, on the skillmap_e2e database only): emails are written to backend/.e2e_outbox/ instead,
-so a test can read the code. check_outbox() stops the backend if E2E_OUTBOX is set on any other database.
+  send_email      in the background, for notices; a failure is only logged.
+  send_email_now  in the request, for registration codes; raises MailNotSent if the server refuses.
+With E2E_OUTBOX=1 (browser tests, skillmap_e2e database only) emails are written to backend/.e2e_outbox/.
 """
 import re
 import smtplib
@@ -76,7 +68,7 @@ def send_email_now(to: str, subject: str, body: str, html: str | None = None) ->
         return
     if not mail_configured():
         if settings.production:
-            # 24 Nov (deployment audit): never print an email (or its code) on a real server; never claim success
+            # Never print an email (or its code) on a real server; never claim success
             raise MailNotSent("email is not set up")
         print(f"[mail not configured] to={to} | {subject}\n{body}")   # local development only
         return

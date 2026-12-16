@@ -1,5 +1,5 @@
 """
-Run once for employer details (20 Nov 2026). Safe to rerun.
+Run once for employer details. Safe to rerun.
 
 users.company_website, users.company_ssm: what an employer gives at sign-up so the career office can check the
 company is real before approving it. Required at sign-up from now on; the columns allow empty only because

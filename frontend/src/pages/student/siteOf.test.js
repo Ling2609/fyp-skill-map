@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { siteOf } from './siteOf'
 
-// 1 Dec: the employer's website link on Job Detail: only http(s), shown by its short name
+// The employer's website link on Job Detail: only http(s), shown by its short name
 describe('siteOf', () => {
   it('gives the link and a short name', () => {
     expect(siteOf('https://www.kayu.com.my/')).toEqual({ href: 'https://www.kayu.com.my/', host: 'kayu.com.my' })

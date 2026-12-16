@@ -1,6 +1,6 @@
 """
-Demo data for SkillMap (25 Oct, her request: "seed different kinds of data so I don't need to add accounts, modules
-and so on by hand"). Adds a small, realistic set of DEMO accounts to your own database, next to your data:
+Demo data for SkillMap ("seed different kinds of data so I don't need to add accounts, modules and so on by hand").
+Adds a small, realistic set of DEMO accounts to your own database, next to your data:
 
   8 students    programmes and intakes, grades for real modules, projects, certificates, experience, languages,
                 career goals; 6 of them visible to employers, one brand new (no grades yet)
@@ -32,13 +32,13 @@ sys.path.insert(0, str(BACKEND))
 os.chdir(BACKEND)
 # No AI is needed (every skill is given), so no key is used even if one is set
 os.environ.update(GROQ_API_KEY="", GEMINI_API_KEY="", COHERE_API_KEY="", MISTRAL_API_KEY="",
-                  SMTP_USER="", SMTP_PASSWORD="", E2E_OUTBOX="0",   # 23 Nov: seeding sends no email ("0": strict yes/no)
-                  IP_LIMIT_MULTIPLIER="1000")   # 24 Nov: seeding signs up and in many times from one address
+                  SMTP_USER="", SMTP_PASSWORD="", E2E_OUTBOX="0",   # Seeding sends no email ("0": strict yes/no)
+                  IP_LIMIT_MULTIPLIER="1000")   # Seeding signs up and in many times from one address
 
 DOMAIN = "skillmap-demo.example.com"    # example.com is reserved (RFC 2606): never a real mailbox
 PUBLISHED_PASSWORD = "Teal-Harbour-58"   # nosec B105: a published demo password for example.com accounts
 
-# 7 Dec: the password above is published (this file is on GitHub), so it is for laptops only. On the live server
+# The password above is published (this file is on GitHub), so it is for laptops only. On the live server
 # (PRODUCTION=1) anyone who reads this file could sign in to these accounts, so the script refuses there unless you
 # give a password of your own in DEMO_PASSWORD. With one given, the start-up check is skipped for this one process only
 # (it sends no email: SMTP is cleared above); the running backend keeps PRODUCTION=1.
@@ -228,9 +228,9 @@ def add():
                     "password": DEMO_PASSWORD, "role": role, "accept_privacy": True}
             if company:
                 body["company_name"] = company
-                body.update(company_website=website, company_ssm=ssm)   # 20 Nov: required for employers
+                body.update(company_website=website, company_ssm=ssm)   # Required for employers
             ok(client.post("/auth/register", json=body))
-            # 23 Nov: demo accounts skip email verification, explicitly here (their addresses are not real mailboxes)
+            # Demo accounts skip email verification, explicitly here (their addresses are not real mailboxes)
             db.execute(text("update users set email_verified_at = now() where email = :e"), {"e": email(key)})
             db.commit()
             if role == "employer":
@@ -327,10 +327,10 @@ def add():
                 db.execute(text("update job_invitations set created_at = now() - interval '15 days' where id=:i"),
                            {"i": inv["id"]})
                 db.commit()
-        # ── Dates in order (7 Dec, as seed_states.py): the jobs are posted "now" but the applications and invitations
-        # above are back-dated, so a job read "posted 19 Nov" with an applicant "applied 3 Nov". Each job is moved back
-        # to one day before its first application or invitation; its decision date moves back by the same days, kept
-        # at least 3 days ahead so an open job does not turn into "date passed".
+        # ── Dates in order: the jobs are posted "now" but the applications and invitations above are back-dated, so a
+        # job read "posted 19 Nov" with an applicant "applied 3 Nov". Each job is moved back to one day before its
+        # first application or invitation; its decision date moves back by the same days, kept at least 3 days ahead so
+        # an open job does not turn into "date passed".
         for job in jobs.values():
             db.execute(text("""
                 with first as (

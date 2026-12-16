@@ -5,10 +5,10 @@ import PasswordStrength from '../../components/PasswordStrength'
 import { Busy } from '../../components/Spinner'
 import { AuthShell, AUTH_FIELD, PressButton, Field, Input, Notice } from '../../components/ui'
 
-// Forgot password (4 Oct; OWASP Forgot Password Cheat Sheet + OTP screen patterns, references.md).
-// Step 1: username or email -> a 6-digit code is emailed. Step 2: the code is checked. Step 3: new password.
-// The page never says whether the account exists (OWASP): it shows what the student typed, not the account's email.
-// Resend: a 60-second countdown that turns into a "Resend code" button (the backend allows one code a minute).
+// Forgot password (OWASP Forgot Password Cheat Sheet + OTP screen patterns). Step 1: username or email -> a 6-digit
+// code is emailed. Step 2: the code is checked. Step 3: new password. The page never says whether the account
+// exists (OWASP): it shows what the student typed, not the account's email. Resend: a 60-second countdown that
+// turns into a "Resend code" button (the backend allows one code a minute).
 
 const RESEND_SECONDS = 60
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/                        // something@something.something
@@ -29,7 +29,7 @@ export default function ForgotPassword() {
   const [form, setForm] = useState({ identifier: '', code: '', new_password: '', confirm: '' })
   const [resetToken, setResetToken] = useState('')  // from a correct code; lets step 3 set the password
   const [error, setError] = useState('')          // the server's answer, above the form
-  const [notes, setNotes] = useState({})          // 4 Dec (audit): this page's own checks, under their box, as every form
+  const [notes, setNotes] = useState({})          // This page's own checks, under their box, as every form
   const say = (id, text) => { setNotes({ [id]: text }); document.getElementById(id)?.focus() }
   const box = id => notes[id] ? { 'aria-invalid': true, 'aria-describedby': `${id}-err` } : {}
   const [loading, setLoading] = useState(false)
@@ -84,7 +84,7 @@ export default function ForgotPassword() {
   const resetPassword = async (e) => {
     e.preventDefault()
     setError('')
-    if (form.new_password.length < 8) { say('fp-password', 'Enter at least 8 characters.'); return }    // 4 Dec: as Register
+    if (form.new_password.length < 8) { say('fp-password', 'Enter at least 8 characters.'); return }    // As Register
     if (form.new_password !== form.confirm) { say('fp-confirm', 'The passwords do not match.'); return }
     setLoading(true)
     try {

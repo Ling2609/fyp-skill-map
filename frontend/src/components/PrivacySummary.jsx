@@ -1,9 +1,8 @@
 import { Link } from 'react-router-dom'
 
-// Sign-up consent (14 Oct; her review: like most sign-up forms, one tick box with the notice as a blue link). The short
-// summary (ICO's first layer) is at the top of the Privacy notice page, which opens in a new tab so the form keeps
-// what was typed.
-// 4 Dec (her review): the tick box sits level with the sentence (centred), and the message says what to do.
+// Sign-up consent (like most sign-up forms, one tick box with the notice as a blue link). The short summary (ICO's
+// first layer) is at the top of the Privacy notice page, which opens in a new tab so the form keeps what was typed. The
+// tick box sits level with the sentence (centred), and the message says what to do.
 export default function PrivacySummary({ accepted, onChange, showError }) {
   return (
     <div>

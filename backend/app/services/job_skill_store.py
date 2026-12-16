@@ -1,15 +1,7 @@
 """
-Stage 1 job skills: check the LLM's mentions and store one row per skill. Shared by the live-job fetcher
-(scripts/live_jobs/fetch_live_jobs.py) and the bulk re-extraction (scripts/pipeline/extract_job_skills_v2.py),
-so a job saved by either one gets exactly the same skills.
-
-  mentions (every sentence that names a skill)
-    -> quote check per mention   (evidence.verify_skills: a mention whose words are not in the ad is rejected)
-    -> either-or group check     (with all mentions present, so a group keeps all its members)
-    -> tidy rules 1-3            (job_skill_tidy: quote names the skill, a device is not a skill, duty is not
-                                  "required", listed options grouped)
-    -> one entry per skill       (evidence.merge_mentions: strongest level wins, F25)
-    -> tidy rule 4               (job_skill_tidy: "CI/CD" and "CI/CD pipelines" are one skill)
+Checks the LLM's skill mentions for a job and stores one row per skill. Shared by the live-job fetcher and the
+bulk re-extraction, so both save the same skills:
+quote check -> either-or group check -> tidy rules 1-3 -> one entry per skill (strongest level) -> tidy rule 4.
 """
 from dataclasses import dataclass, field
 
@@ -45,9 +37,9 @@ def tidy_skills(items: list[dict], ad_text: str, labelled: list | None = None) -
     labelled: the ad's sentences with the model's labels (ad_sections.label_sentences); None = heading rules only."""
     items = [dict(it) for it in items]
     items, unnamed = drop_unnamed(items)
-    items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer" (7 Dec)
-    items, qualities = drop_qualities(items)  # rule 1c: "Latency", "Cost" (8 Dec)
-    items, company = drop_company_text(items, ad_text)  # rule 1d: YGL's own products from "About us" (9 Dec)
+    items, devices = drop_devices(items)      # rule 1b: "Laptop", "Printer"
+    items, qualities = drop_qualities(items)  # rule 1c: "Latency", "Cost"
+    items, company = drop_company_text(items, ad_text)  # rule 1d: YGL's own products from "About us"
     qualities += company                      # reported with rule 1c: not a skill asked of the candidate
     unnamed += devices + qualities
     changes = {"unnamed": len(unnamed) - len(devices) - len(qualities), "device": len(devices), "quality": len(qualities), "duty": duty_levels(items, ad_text), "optional": optional_levels(items, ad_text),
@@ -114,9 +106,9 @@ def replace_job_skills(db, job, kept: list[dict], version: str) -> int:
 
 
 def soft_skill_check(title: str, kept: list[dict], ask=None) -> tuple[list[dict], dict]:
-    """Second check on kept skills (8 Dec; app/services/skill_checker.categorise): a model reads each name with its
-    quote; a soft skill or a spoken language saved as "hard" (e.g. "Analytical skills", "Mandarin") becomes "soft", so
-    it is shown with the soft skills and not scored or offered as a skill to learn. Nothing is dropped. Off
+    """Second check on kept skills (app/services/skill_checker.categorise): a model reads each name with its quote; a
+    soft skill or a spoken language saved as "hard" (e.g. "Analytical skills", "Mandarin") becomes "soft", so it is
+    shown with the soft skills and not scored or offered as a skill to learn. Nothing is dropped. Off
     (settings.non_skill_check empty, no ask given) or any failure = the skills unchanged, so a fetch never stops.
     Returns (kept, counts)."""
     from app.config import settings

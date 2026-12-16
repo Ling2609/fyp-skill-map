@@ -1,7 +1,7 @@
 """
-Load test (26 Oct 2026, system testing step 2): how many students can use SkillMap at the same time before pages get slow?
+Load test: how many students can use SkillMap at the same time before pages get slow?
 
-Plan, fixed on 26 Oct BEFORE any number was seen:
+Plan, fixed before any number was seen:
   - the real server, started by the script exactly as the README starts it: ONE uvicorn process (port 8078), no
     --reload. Outside services are switched off for the run (Gemini key blank: a description that was never tidied
     uses the plain rule-based layout, so no outside call is measured; the AI services are not part of SkillMap's own

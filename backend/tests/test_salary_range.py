@@ -1,5 +1,5 @@
-"""A salary range written high to low is refused on publish and on edit (7 Dec, AI-assisted exploratory testing X04:
-"RM 9,000 - 2,000" was saved as typed). Other free-text salaries are kept as written."""
+"""A salary range written high to low is refused on publish and on edit. Other free-text salaries are kept as
+written."""
 
 
 def _body(client, users, employer, salary):
@@ -34,7 +34,7 @@ def test_reversed_salary_is_refused_on_edit(client, users, post_job):
 
 
 def test_only_a_dash_or_to_makes_a_range(client, users):
-    """8 Dec (exploratory testing P3): two numbers that are not joined by a dash or "to" are not a range."""
+    """Two numbers that are not joined by a dash or "to" are not a range."""
     employer = users.employer()
     for salary in ("RM 5000 (approx USD 1100)", "RM 3,500 - 4,500", "4k - 3500", "RM 3000, 9-6 Mon-Fri",
                    "Working 10-7, RM 2800"):

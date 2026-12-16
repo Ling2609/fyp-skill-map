@@ -1,6 +1,6 @@
 """
-Run once to load all computing programmes (10 Oct). Running it again changes nothing: a programme that already
-has modules is left as the career office keeps it (14 Oct fix).
+Run once to load all computing programmes. Running it again changes nothing: a programme that already has modules is
+left as the career office keeps it.
   - programme_modules.kind: a module's kind (common / specialised / elective) now belongs to the programme, since the
     same module can be common in one programme and specialised or elective in another
   - modules missing from the database are added from data/modules.json (with their descriptions, "To review")
@@ -37,9 +37,9 @@ with engine.connect() as conn:
     conn.execute(text("UPDATE modules SET institution = :i WHERE institution IS NULL "
                       "OR institution = 'Representative SE Programme'"), {"i": INSTITUTION})
 
-    # 14 Oct fix (found by rerunning every migration on a full database): a programme's list is filled only when it
-    # has no modules yet (first install, or a programme new in data/programmes.json). A rerun used to put back every
-    # module and link the career office had removed. Modules are added only when a list being filled needs them.
+    # A programme's list is filled only when it has no modules yet (first install, or a programme new in
+    # data/programmes.json). A rerun used to put back every module and link the career office had removed. Modules
+    # are added only when a list being filled needs them.
     def has_modules(prog_id):
         return prog_id is not None and conn.execute(text(
             "SELECT 1 FROM programme_modules WHERE programme_id = :p"), {"p": prog_id}).scalar()

@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useState } from 'react'
 const SidebarContext = createContext()
 
 // Below 768px (phones, a narrow window) the sidebar starts as the icon rail, so pages keep most of the width.
-// The « button still opens it. Before 9 Oct it was always open, leaving a phone about 190px for the page.
+// The « button still opens it. When it was always open, it left a phone about 190px for the page.
 const NARROW = '(max-width: 767px)'
 const isNarrow = () => typeof window !== 'undefined' && window.matchMedia?.(NARROW).matches
 

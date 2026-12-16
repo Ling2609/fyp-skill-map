@@ -12,13 +12,13 @@ import RowMenu from './RowMenu'
 import { AUTOSAVE_MS, copyTitle, factsFor, saveState, statusText } from './autosave'
 import { ErrorNotice } from '../../components/ui'
 
-// 20 Nov (her approved mock review/workshop-planner.html): the career office plans a workshop on the most common
-// skill gaps. Left: the choices; right: the drafted activity proposal, every part editable, then Export PDF.
-// The figures come from SkillMap (backend routers/workshop.py); the AI only writes the text around them.
+// The career office plans a workshop on the most common skill gaps. Left: the choices; right: the drafted
+// activity proposal, every part editable, then Export PDF. The figures come from SkillMap (backend
+// routers/workshop.py); the AI only writes the text around them.
 const LENGTHS = [['2h', '2 hours'], ['half', 'Half day'], ['full', 'Full day']]
 const FORMATS = [['in_person', 'In person'], ['online', 'Online'], ['hybrid', 'Hybrid']]
 const AUDIENCES = [['all', 'All students'], ['final_year', 'Final-year students']]
-// what the content was drafted from; any difference shows the set-up note (22 Nov, her review)
+// what the content was drafted from; any difference shows the set-up note
 const setupOf = ({ skills, length, format, audience, note }) => JSON.stringify({ skills: [...skills].sort(), length, format, audience, note: (note || '').trim() })
 // the text of a proposal without its details line (that line follows the set-up, so it is not a hand edit)
 const bodyOf = (x) => JSON.stringify({ ...x, facts: undefined })
@@ -57,8 +57,8 @@ function Chips({ label, options, value, onChange }) {
   )
 }
 
-// a text area that grows with its text, so a section never scrolls inside itself. 20 Nov (her review): "[to fill in]"
-// is highlighted while editing too: the same text drawn behind a transparent text area, with the marks coloured
+// a text area that grows with its text, so a section never scrolls inside itself. "[to fill in]" is highlighted while
+// editing too: the same text drawn behind a transparent text area, with the marks coloured
 const FILL = '[to fill in]'
 function Marked({ text }) {
   const parts = text.split(FILL)
@@ -104,7 +104,7 @@ function WorkshopEditor() {
   const [openState, setOpenState] = useState(proposalId ? 'loading' : '')
   const [error, setError] = useState('')
   const [, setRecovered] = useState(false)
-  // 22 Nov (her approved mock): saved by itself after a pause; the version before the last save, for Undo
+  // Saved by itself after a pause; the version before the last save, for Undo
   const [failed, setFailed] = useState(false)
   // the set-up the content was last drafted with; a different one means the agenda may need a redraft
   const [draftedWith, setDraftedWith] = useState(null)
@@ -116,7 +116,7 @@ function WorkshopEditor() {
     const { source: _source, ...proposal } = p // eslint-disable-line no-unused-vars
     return { skills, proposal }
   }
-  // 22 Nov (her question): the set-up choices count as edits too, so changing only them saves as well
+  // The set-up choices count as edits too, so changing only them saves as well
   const full = () => ({ ...body(), setup: { length, format, audience, note } })
   const dirty = !!p && (!savedId || JSON.stringify(full()) !== savedSnapshot)
 
@@ -194,7 +194,7 @@ function WorkshopEditor() {
     saving.current = true
     setBusy(b => b || 'save')
     setFailed(false)
-    // 22 Nov (her pick): the set-up choices are saved with the proposal and come back when it is opened
+    // The set-up choices are saved with the proposal and come back when it is opened
     const payload = full()
     const before = savedSnapshot
     try {
@@ -268,7 +268,7 @@ function WorkshopEditor() {
       setBusy('')
     }
   }
-  // a set-up click rewrites the details line at once (her question, 22 Nov)
+  // a set-up click rewrites the details line at once
   const pick = (key, value) => {
     const next = { length, format, audience, [key]: value }
     ;({ length: setLength, format: setFormat, audience: setAudience })[key](value)
@@ -282,7 +282,7 @@ function WorkshopEditor() {
   const toggle = s => setSkills(x => x.includes(s) ? x.filter(y => y !== s) : x.length < 4 ? [...x, s] : x)
   const set = (k, v) => setP(x => ({ ...x, [k]: v }))
   const draft = async () => {
-    // 22 Nov: ask only when the text was edited by hand (or opened from saved); a set-up change alone redrafts at once
+    // Ask only when the text was edited by hand (or opened from saved); a set-up change alone redrafts at once
     const edited = !!p && (draftBody === null || bodyOf(p) !== draftBody)
     if (edited && !await confirm({
       title: 'Redraft this proposal?',
@@ -366,7 +366,7 @@ function WorkshopEditor() {
             <textarea id="ws-note" rows={2} maxLength={300} value={note} onChange={e => setNote(e.target.value)}
               placeholder="e.g. a speaker from industry, use Power BI" className="ws-text border" />
           </div>
-          {/* 7 Dec (exploratory testing X12): pinned to the panel's foot, so it shows on a short screen (1440x735) */}
+          {/* Pinned to the panel's foot, so it shows on a short screen (1440x735) */}
           <div className="ws-act">
             <button type="button" onClick={draft} disabled={!skills.length || !!busy || !!openState} className="head-cta h-10 px-4 text-sm disabled:opacity-45">
               {busy === 'draft' ? <Busy>Drafting…</Busy> : p ? 'Redraft proposal' : 'Draft proposal'}</button>

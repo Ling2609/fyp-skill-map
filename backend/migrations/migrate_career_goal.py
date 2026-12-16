@@ -1,5 +1,5 @@
 """
-Run once for the career goal (9 Oct). Safe to rerun.
+Run once for the career goal. Safe to rerun.
 
 users.target_category: the job category the student is working towards (one of the ICT categories every job ad
 carries, e.g. "Developers/Programmers"); empty = "Open to all ICT roles". Steers the Dashboard and the category Job

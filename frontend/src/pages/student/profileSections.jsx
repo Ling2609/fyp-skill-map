@@ -6,17 +6,16 @@ import { categoryLabel } from './experienceKinds'
 import { ADDED_BY_YOU, btnBlueCls, monthLabel, projectContext, softBtnCls } from './profileUtils'
 import ModulesEditor from './ModulesEditor'
 
-// The four tabs of My Profile (9 Oct): Modules, Projects, Certificates, Awards, the places a student's skills come
-// from. Each tab is one white panel: a title row with its buttons (fixed), then the list (scrolls inside the panel on
-// wide screens, like the module lists). 10 Oct (her review): each item is a card in one column; its ✎ and ✕ are always
-// shown (hover-only buttons are easy to miss and don't work on touch, references.md "Projects tab and GitHub
-// import"); hovering tints the card blue. The "Self-declared" pill left these tabs: she typed them herself, so it
-// told her nothing; Job Detail still labels where a matched skill came from.
+// The four tabs of My Profile: Modules, Projects, Certificates, Awards, the places a student's skills come from. Each
+// tab is one white panel: a title row with its buttons (fixed), then the list (scrolls inside the panel on wide
+// screens, like the module lists). Each item is a card in one column; its ✎ and ✕ are always shown (hover-only buttons
+// are easy to miss and don't work on touch); hovering tints the card blue. The "Self-declared" pill left these tabs:
+// she typed them herself, so it told her nothing; Job Detail still labels where a matched skill came from.
 
 function Panel({ title, actions, children }) {
   return (
     <section className="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:h-full min-h-0">
-      {/* 29 Nov (her phone review): the title and its buttons stay on one line; on a phone the labels shorten (ph-long) */}
+      {/* The title and its buttons stay on one line; on a phone the labels shorten (ph-long) */}
       <div className="panel-head shrink-0 flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-slate-200">
         <h2 className="text-base font-semibold text-slate-800 min-w-0">{title}</h2>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -63,7 +62,7 @@ function Empty({ icon, title, text }) {
 }
 
 // What every list tab shares: the open pop-up, the "Delete?" question, a note, and small chip actions that say when
-// they fail (5 Oct audit). base = '/profile/projects' etc.
+// they fail. base = '/profile/projects' etc.
 function useItems(base, onRefresh) {
   const [editing, setEditing] = useState(null)     // null | 'new' | the item
   const [deleting, setDeleting] = useState(null)
@@ -82,7 +81,7 @@ function useItems(base, onRefresh) {
 }
 
 // ── Modules ───────────────────────────────────────────────────────────────────
-// The year-by-year grade grid itself (ModulesEditor.jsx). Programme and intake are in the page header (9 Oct).
+// The year-by-year grade grid itself (ModulesEditor.jsx). Programme and intake are in the page header.
 
 export function ModulesTab({ onUnsavedChange, onSaved }) {
   return <div className="lg:h-full"><ModulesEditor onUnsavedChange={onUnsavedChange} onSaved={onSaved} /></div>
@@ -107,7 +106,7 @@ export function ProjectsTab({ projects, onRefresh, onImport, importNote, onImpor
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v11m0 0l-4-4m4 4l4-4" />
         </svg>
-        {/* 14 Oct (Connect GitHub): only her connected accounts' repos can be imported */}
+        {/* Only her connected accounts' repos can be imported */}
         <span className="ph-long">{githubConnected ? 'Import from GitHub' : 'Connect GitHub to import'}</span>
         <span className="ph-short">GitHub</span>
       </button>{addButton}
@@ -128,7 +127,7 @@ export function ProjectsTab({ projects, onRefresh, onImport, importNote, onImpor
                     {p.demo_url && <a href={p.demo_url} target="_blank" rel="noopener noreferrer" className="text-xs text-blue-600 hover:underline">Demo ↗</a>}
                     <RepoCheck project={p} who="your" />
                   </div>
-                  {/* 21 Oct: the project's context, when given */}
+                  {/* The project's context, when given */}
                   {projectContext(p) && <p className="text-xs text-slate-500">{projectContext(p)}</p>}
                   <p className="text-sm text-slate-600 mt-0.5 line-clamp-2">{p.description}</p>
                 </div>
@@ -264,9 +263,9 @@ export function AwardsTab({ awards, onRefresh }) {
 }
 
 
-// ── Experience (21 Oct) ───────────────────────────────────────────────────────
+// ── Experience ────────────────────────────────────────────────────────────────
 // Work experience (internship, placement, part-time) and activities (clubs, hackathons, volunteering) in one tab,
-// in two groups, each newest first with the ones still going on top (references.md "What employers look for").
+// in two groups, each newest first with the ones still going on top.
 
 const period = (e) => `${monthLabel(e.start_month)} - ${e.end_month ? monthLabel(e.end_month) : 'now'}`
 
@@ -278,7 +277,7 @@ export function ExperienceTab({ items, onRefresh }) {
   return (
     <Panel title="Your experience" actions={<>
       <button type="button" onClick={() => s.setEditing({ newKind: 'work' })} className={btnBlueCls}>+ <span className="ph-long">Add </span>Work</button>
-      <button type="button" onClick={() => s.setEditing({ newKind: 'activity' })} className={softBtnCls}><span>+ <span className="ph-long">Add </span>Activity</span></button>   {/* 4 Dec: one piece of text, so the button's gap doesn't split it ("+  Add  Activity") */}
+      <button type="button" onClick={() => s.setEditing({ newKind: 'activity' })} className={softBtnCls}><span>+ <span className="ph-long">Add </span>Activity</span></button>   {/* One piece of text, so the button's gap doesn't split it ("+ Add Activity") */}
     </>}>
       <Note text={s.note} onClose={() => s.setNote('')} />
       {items.length === 0 ? (
@@ -328,8 +327,8 @@ export function ExperienceTab({ items, onRefresh }) {
   )
 }
 
-// 14 Oct (Connect GitHub): is the repo hers? 15 Oct (her decision): employers see only the positive badge;
-// "Not linked to your GitHub" is shown to the student alone (the backend doesn't send it to employers either)
+// Is the repo hers? Employers see only the positive badge; "Not linked to your GitHub" is shown to the
+// student alone (the backend doesn't send it to employers either)
 export function RepoCheck({ project, who }) {
   if (!project.github_url || !project.repo_check) return null
   if (project.repo_check === 'yours') {

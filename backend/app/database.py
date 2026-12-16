@@ -1,5 +1,5 @@
 from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker   # 2 Dec (code audit item 5): moved in SQLAlchemy 2.0
+from sqlalchemy.orm import declarative_base, sessionmaker   # Moved in SQLAlchemy 2.0
 from app.config import settings
 
 engine = create_engine(settings.database_url)

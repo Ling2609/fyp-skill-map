@@ -1,5 +1,5 @@
-"""The small what-if on the Dashboard's goal card (13 Oct): for each skill still to learn, the goal jobs the student
-would newly fit (half or more of the required skills) with that one skill on their profile."""
+"""The small what-if on the Dashboard's goal card: for each skill still to learn, the goal jobs the student would
+newly fit (half or more of the required skills) with that one skill on their profile."""
 CATEGORY = "What-if Test Engineers"
 
 

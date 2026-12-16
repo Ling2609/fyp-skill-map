@@ -6,11 +6,10 @@ import { Busy } from './Spinner'
 import { NewRays } from './NewTag'
 import { ErrorNotice } from './ui'
 
-// 21 Oct (her pick "2+3"; references.md "Telling users the privacy notice changed"): a student who agreed to an older
-// privacy notice is told what changed, once per visit, in a pop-up devoted to the change ("actively brought to the
-// attention of the data subject", WP260). "I agree" records the new version; "Not now" closes it until the next visit,
-// and a banner stays in the Dashboard's header until they agree.
-// Not rude on purpose (her review): the new items are optional, so it says so; no "or delete your account".
+// A student who agreed to an older privacy notice is told what changed, once per visit, in a pop-up devoted to the
+// change ("actively brought to the attention of the data subject", WP260). "I agree" records the new version; "Not
+// now" closes it until the next visit, and a banner stays in the Dashboard's header until they agree. Not rude on
+// purpose: the new items are optional, so it says so; no "or delete your account".
 const CONTACT = import.meta.env.VITE_PRIVACY_CONTACT || 'careers@university.example'
 const LATEST = VERSIONS[0]
 const NOT_NOW = 'privacyNotNow'          // sessionStorage: "Not now" for this visit only
@@ -41,21 +40,20 @@ export default function PrivacyUpdate() {
   }
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/30 flex items-center justify-center p-4">
-      {/* 27 Nov (phone pass, so every screen reads the same on a phone): full width, scrolls inside if the text is
-          long, and the buttons stack at 44px so a thumb can hit them */}
+      {/* Full width, scrolls inside if the text is long, and the buttons stack at 44px so a thumb can hit them */}
       <div role="dialog" aria-modal="true" aria-labelledby="pn-title"
         className="w-full max-w-152 max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white rounded-2xl shadow-xl p-5 sm:p-7">
         <h2 id="pn-title" className="text-base sm:text-lg font-semibold text-slate-900">We updated our privacy notice</h2>
         <p className="text-sm text-slate-500">{LATEST.label.en}</p>
         <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 px-4 py-3">
-          {/* 27 Nov (her review): the mark alone, after the words and turned the same way as the Contents mark,
-              so the pop-up and the notice page read alike */}
+          {/* The mark alone, after the words and turned the same way as the Contents mark, so the pop-up and the
+              notice page read alike */}
           <p className="flex items-center gap-1.5 text-xs font-semibold text-accent-strong">
             What's new<NewRays mirrored className="h-3 w-3" /></p>
           <p className="text-sm text-slate-800 mt-1">{LATEST.changes.en}</p>
         </div>
-        {/* 27 Nov (her second review: one joined line read as crowded): the two endings become a quiet footer, each
-            on its own line with its own small mark, set apart from the box by a rule. */}
+        {/* The two endings become a quiet footer, each on its own line with its own small mark, set apart from the
+            box by a rule. */}
         <div className="mt-4 border-t border-slate-200 pt-3 space-y-2">
           <p className="flex items-start gap-2 text-sm text-slate-600">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
@@ -89,8 +87,8 @@ export default function PrivacyUpdate() {
   )
 }
 
-// 21 Oct (her review: the sidebar box was easy to miss): after "Not now", a banner in the Dashboard's header, in the
-// empty space to the right of the greeting, so it adds no height and pages still fit the screen
+// After "Not now", a banner in the Dashboard's header, in the empty space to the right of the greeting, so it adds
+// no height and pages still fit the screen
 export function PrivacyBanner() {
   const { user } = useAuth()
   if (!stale(user)) return null
@@ -99,7 +97,7 @@ export function PrivacyBanner() {
       {/* a phone keeps this to one line: the date and the summary are for wider screens, where there is room for them */}
       <p className="min-w-0 flex-1 text-partial-strong"><b className="font-semibold">Privacy notice updated</b>
         <span className="hidden sm:inline"> on {LATEST.label.en}: {LATEST.short}</span></p>
-      {/* 27 Nov (her review): looks like a button, so it is obviously clickable */}
+      {/* Looks like a button, so it is obviously clickable */}
       <button type="button" onClick={() => window.dispatchEvent(new Event(PRIVACY_REVIEW))}
         className="shrink-0 rounded-lg border border-partial/60 bg-white px-3 py-1 text-xs font-semibold text-partial-strong shadow-card transition hover:bg-partial-soft active:translate-y-px sm:px-3.5 sm:py-1.5 sm:text-sm">
         Review and agree</button>

@@ -6,14 +6,13 @@ import { ADDED_BY_YOU, errText } from './profileUtils'
 import Spinner, { Busy } from '../../components/Spinner'
 import { ErrorNotice } from '../../components/ui'
 
-// Pieces shared by the My Profile cards and pop-ups (moved out of the old Profile.jsx on 8 Oct, so every card
-// and pop-up uses exactly the same chips, pop-ups and buttons).
+// Pieces shared by the My Profile cards and pop-ups.
 
 // ── Shared ────────────────────────────────────────────────────────────────────
 
 // One skill. title = hover text (the student's own words, "GitHub: …", "Added by you", "Suggested by AI"); onRemove adds
-// an ✕ (4 Oct: the student can take out a wrong skill, Nielsen "user control and freedom"). Looks: AI estimate = dashed
-// border; added by the student = grey; everything with evidence = blue.
+// an ✕ (the student can take out a wrong skill, Nielsen "user control and freedom"). Looks: AI estimate = dashed border;
+// added by the student = grey; everything with evidence = blue.
 export function SkillChip({ skill, title, onRemove, estimated = false, added = false }) {
   const look = added ? 'bg-gray-100 text-gray-700 border-gray-200'
     : estimated ? 'bg-white text-blue-700 border-blue-200 border-dashed'
@@ -43,18 +42,18 @@ export function EmptyState({ icon, title, subtitle }) {
   )
 }
 
-// 15 Oct: moved to components/Spinner.jsx so employer and admin pages use the same one
+// Moved to components/Spinner.jsx so employer and admin pages use the same one
 export { Spinner }
 
 
-// ── Projects and certificates (4 Oct, her review) ─────────────────────────────
+// ── Projects and certificates ─────────────────────────────────────────────────
 // Layout C: the list uses the full width; "+ Add" and each card's Edit open the same form in a pop-up (one form for
-// both, as LinkedIn's "Add licence or certification"). One page scrollbar, no nested scroll areas (references.md).
+// both, as LinkedIn's "Add licence or certification"). One page scrollbar, no nested scroll areas.
 
 
-// dirty = something has been typed: clicking outside, Esc or the corner ✕ then asks before throwing it away
-// (5 Oct: a stray click outside lost a long description). The form's own Cancel closes straight away.
-// size: 'form' (14 Oct, her review: project / certificate / award pop-ups felt crowded) = wider, still one column
+// dirty = something has been typed: clicking outside, Esc or the corner ✕ then asks before throwing it away (a
+// stray click outside lost a long description). The form's own Cancel closes straight away. size: 'form' (project
+// / certificate / award pop-ups felt crowded) = wider, still one column
 export function Modal({ title, onClose, dirty = false, wide = false, size, children }) {
   const [asking, setAsking] = useState(false)
   const tryClose = useCallback(() => { if (dirty) setAsking(true); else onClose() }, [dirty, onClose])
@@ -83,8 +82,7 @@ export function Modal({ title, onClose, dirty = false, wide = false, size, child
         </div>
         <div className="px-6 pb-6 pt-3">{children}</div>
       </div>
-      {/* 4 Dec (her review: the yellow "Discard your changes?" strip looked unlike every other question and squeezed
-          on mobile): the same question box as "Leave without saving?", on top of this pop-up */}
+      {/* The same question box as "Leave without saving?", on top of this pop-up */}
       {asking && <ConfirmationDialog wording={{ title: 'Discard your changes?', message: 'What you typed in this form will be lost.',
         confirmLabel: 'Discard changes', cancelLabel: 'Keep editing', danger: true }}
         onAnswer={yes => { setAsking(false); if (yes) onClose() }} />}
@@ -92,9 +90,8 @@ export function Modal({ title, onClose, dirty = false, wide = false, size, child
   )
 }
 
-// "Delete X?" before a project or certificate goes (5 Oct: the card's ✕ sits near the chips' ×)
-// onDelete must throw if the delete failed: the question then stays open and says so (5 Oct audit: a failed delete
-// used to close it silently, so the student couldn't tell whether anything was deleted)
+// "Delete X?" before a project or certificate goes (the card's ✕ sits near the chips' ×) onDelete must throw if
+// the delete failed: the question then stays open and says so
 export function ConfirmDelete({ name, onCancel, onDelete }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -115,10 +112,10 @@ export function ConfirmDelete({ name, onCancel, onDelete }) {
   )
 }
 
-// 23 Oct (accessibility scan of the forms): the label is linked to the field inside it (htmlFor + id), so a screen
-// reader names month pickers and lists too; text boxes only had their placeholder as a name before
+// The label is linked to the field inside it (htmlFor + id), so a screen reader names month pickers and lists too;
+// text boxes only had their placeholder as a name before
 const LABELLABLE = new Set(['input', 'select', 'textarea'])
-// 4 Dec (her review): `note` is this box's own message (FieldNote), under the box, read out with it
+// `note` is this box's own message (FieldNote), under the box, read out with it
 export function Field({ label, optional, hint, note, children }) {
   const autoId = useId()
   const field = isValidElement(children) && LABELLABLE.has(children.type) ? children : null
@@ -147,8 +144,8 @@ export function FormButtons({ loading, busyText, label, onCancel, disabled }) {
   )
 }
 
-// "You already have one called X. Are you sure…?" (her wording, 5 Oct): shown in the pop-up in place of the buttons;
-// "Yes, add it" sends the form again with allow_duplicate. Changing the name hides it.
+// "You already have one called X. Are you sure…?": shown in the pop-up in place of the buttons; "Yes, add it" sends
+// the form again with allow_duplicate. Changing the name hides it.
 export function DuplicateAsk({ message, yesLabel, onYes, onBack, busy }) {
   return (
     <div role="alertdialog" aria-label="Same name" className="bg-white border border-line-strong rounded-xl px-4 py-3 shadow-sm">
@@ -204,9 +201,9 @@ export function AddSkillChip({ onAdd }) {
   )
 }
 
-// The chips in a pop-up before saving (10 Oct: projects work like certificates and admin modules: find the skills,
-// check them, then save). skills = [{ name, evidence }]; evidence is the hover text (her words, "GitHub: …",
-// "Added by you"). × removes a chip; typing a skill and Enter (or a comma) adds one as "Added by you".
+// The chips in a pop-up before saving (projects work like certificates and admin modules: find the skills, check
+// them, then save). skills = [{ name, evidence }]; evidence is the hover text (her words, "GitHub: …", "Added by
+// you"). × removes a chip; typing a skill and Enter (or a comma) adds one as "Added by you".
 export function SkillChecker({ skills, onChange, label = 'Skills', id = 'skill-checker' }) {
   const [draft, setDraft] = useState('')
   const add = (text) => {
@@ -248,7 +245,7 @@ export function SkillsRow({ children, empty, emptyText }) {
   )
 }
 
-// An on/off switch (moved from the old About & links tab, 8 Oct). Keyboard: Tab to it, Space to flip.
+// An on/off switch. Keyboard: Tab to it, Space to flip.
 export function Toggle({ id, checked, onChange, label, hint, disabled = false }) {
   return (
     <div className="flex items-start gap-3">

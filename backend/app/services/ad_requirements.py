@@ -1,11 +1,7 @@
 """
-What a job ad asks for besides skills (19 Oct; her decision "must", references.md "Decision: Other requirements"):
-qualification level, field of study, spoken languages, a citizenship / work-pass line, and a salary written in the ad
-text when the job has no salary field. Read by fixed rules (no AI call), so they are fast, free and repeatable.
-
-Display only: nothing here changes a job's rank or its match %, so the step 4 ranking result still describes the app.
-Every answer keeps the ad's own words (`quote`) so the student can check it. Accuracy is measured on 30 live ads the
-rules were not written on (scripts/evaluation/evaluate_ad_requirements.py; the step 4 ads are left out of that sample).
+What a job ad asks for besides skills: qualification, field of study, languages, work-pass line, and a salary
+written in the text. Read by fixed rules (no AI call). Display only: nothing here changes a job's rank or score.
+Each answer keeps the ad's own words (`quote`) so the student can check it.
 """
 import re
 
@@ -13,7 +9,7 @@ LEVELS = ["diploma", "bachelor", "master", "phd"]          # lowest to highest
 LEVEL_NAMES = {"diploma": "Diploma", "bachelor": "Bachelor's degree", "master": "Master's degree", "phd": "PhD"}
 _LEVEL_RX = {
     "diploma": r"\bdiplomas?\b",
-    # after E6 (19 Oct, not re-measured): "B.S" (A22) and "University / University of Applied Sciences" (A20)
+    # after E6: "B.S" and "University / University of Applied Sciences"
     "bachelor": r"\b(bachelor'?s?|bachelors|b\.?\s?sc|b\.\s?s\b\.?|b\.?\s?eng|b\.?\s?tech|undergraduate degree|degree|"
                 r"university\s*(?:degree|graduate|qualification|/)|university\s+or\s+equivalent)",
     "master": r"\b(master'?s|masters|master degree|master of|m\.?\s?sc|mba|postgraduate)\b",
@@ -36,7 +32,7 @@ LANGUAGES = {
 }
 # a language counts only in a sentence about speaking/writing it, not "Chinese New Year" or "English-speaking clients"
 _LANG_CONTEXT = r"(speak|spoken|speaker|writ|read|fluen|proficien|command|language|communicat|conversant|bilingual|multilingual|native|verbal|oral|capabilit)"
-# "capabilit" added after E6 (19 Oct, not re-measured): "Chinese capability is advantageous" (A25)
+# "capabilit" added after E6: "Chinese capability is advantageous"
 
 _CITIZEN = (r"(malaysians?\s+(citizens?\s+)?only|only\s+malaysians?|malaysian\s+citizens?|citizens?\s+only|"
             r"singapore(an)?\s+(citizens?|pr)\b|singaporeans?\s+only|permanent\s+residen(t|ce)|\bpr\s+(holder|only)|"
@@ -109,7 +105,7 @@ def languages(text: str) -> dict | None:
 
 def citizenship(text: str) -> dict | None:
     """The ad's own line about citizenship, permanent residence or a work pass (shown as information only: SkillMap
-    never asks a student's citizenship; references.md "Citizenship / work permit")."""
+    never asks a student's citizenship)."""
     for s in _sentences(text):
         if re.search(_CITIZEN, s, re.I):
             return {"quote": s[:200]}
@@ -134,7 +130,7 @@ def salary_in_ad(text: str) -> dict | None:
             amount = f"{amount} - {m2.group(1).strip()}"
         start = max(0, first.start() - 40)
         quote = window[start: first.end() + 40].strip()
-        # per year or per month, so the page can also show a yearly amount per month (19 Oct)
+        # per year or per month, so the page can also show a yearly amount per month
         period = ("year" if re.search(r"annual|annum|yearly|per\s+year|a\s+year|p\.\s?a\.", quote, re.I)
                   else "month" if re.search(r"month", quote, re.I) else None)
         return {"salary": re.sub(r"\s+", " ", amount), "period": period, "quote": quote}
@@ -142,8 +138,8 @@ def salary_in_ad(text: str) -> dict | None:
 
 
 def shown(text: str, salary_field: str | None = None) -> dict:
-    """What Job Detail shows (19 Oct, E6 result): qualification, field, languages and salary passed; citizenship is
-    left out (it found 0 of the 2 real cases, references.md "E6 RESULT"). Display only: no effect on rank or %."""
+    """What Job Detail shows: qualification, field, languages and salary passed; citizenship is left out (it found
+    0 of the 2 real cases). Display only: no effect on rank or %."""
     r = read_ad(text, salary_field)
     r.pop("citizenship")
     return r
@@ -156,7 +152,7 @@ def read_ad(text: str, salary_field: str | None = None) -> dict:
             "citizenship": citizenship(text), "salary": None if has_salary else salary_in_ad(text)}
 
 
-# ── SkillMap posts: what the employer chose in Post a Job (19 Oct, option F; references.md "Employer posts") ────────
+# ── SkillMap posts: what the employer chose in Post a Job ───────────────────────────────────────────────────────────
 # Malaysian Qualifications Framework names (level 3 to 8). Not read from text, so not part of E6.
 POST_LEVELS = {"certificate": "Certificate", "diploma": "Diploma", "advanced_diploma": "Advanced Diploma",
                "bachelor": "Bachelor's degree", "master": "Master's degree", "phd": "PhD"}

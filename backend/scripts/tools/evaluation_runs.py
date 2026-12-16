@@ -1,5 +1,5 @@
 """
-The evaluation runs kept in MongoDB (app/services/evaluation_runs.py), 15 Oct.
+The evaluation runs kept in MongoDB (app/services/evaluation_runs.py).
 
 From backend/, venv active:
   python scripts/tools/evaluation_runs.py list                      # every run: when, commit, name, main numbers

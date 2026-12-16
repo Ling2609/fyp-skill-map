@@ -6,5 +6,5 @@ export const AUTH_FIELD =
   'focus:outline-none focus:border-accent focus:bg-white focus:ring-[4px] focus:ring-accent/15 ' +
   'disabled:bg-well disabled:text-muted'
 
-// 20 Nov (her review): a field's state colour stays while you type (it used to turn blue on focus)
+// A field's state colour stays while you type (it used to turn blue on focus)
 export const AUTH_TONE = { idle: 'border-line-strong', ok: 'border-have focus:border-have focus:ring-have/20', bad: 'border-missing focus:border-missing focus:ring-missing/20' }

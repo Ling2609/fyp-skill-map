@@ -1,12 +1,12 @@
-"""Open every link in data/learning_resources.json and mark it ok / not ok with today's date, so the AI Assistant
-only gives students links that work (13 Oct 2026). Links that fail are kept in the file but never shown.
+"""Open every link in data/learning_resources.json and mark it ok / not ok with today's date, so the AI Assistant only
+gives students links that work. Links that fail are kept in the file but never shown.
 
 Run from backend/ with the venv active (needs internet; takes about a minute):
     python scripts/tools/check_learning_links.py              check every link, save the results
     python scripts/tools/check_learning_links.py --coverage   also list the skills live jobs ask for most that have
                                                               no resources yet (reads your database)
 
-Two checks per link (13 Oct; references.md "Learning plan: link checks"):
+Two checks per link:
 1. the page opens (HTTP status below 400, after redirects), and
 2. it is not a "soft 404": a page that opens but is really "Page not found" or an error (its title says so).
 A link passing both is marked ok. The page title is saved too; when it doesn't mention the skill (e.g. a redirect to a
@@ -33,8 +33,7 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/
 
 
 # Pages a site shows robots instead of the real page (Cloudflare, reCAPTCHA, Akamai): the link may be fine, so it is
-# "blocked", not failed; open it yourself and put the date in the CSV's checked_by_hand column (13 Oct, her first run:
-# Linux Journey, Tableau, Kaggle)
+# "blocked", not failed; open it yourself and put the date in the CSV's checked_by_hand column
 BLOCKED = re.compile(r"just a moment|checking your browser|captcha|access denied|attention required|are you a robot", re.I)
 SOFT_404 = re.compile(r"\b(404|not found|page (cannot|can't|could not) be found|no longer available|server error|something went wrong)\b", re.I)
 

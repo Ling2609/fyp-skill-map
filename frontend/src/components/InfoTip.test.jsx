@@ -49,7 +49,7 @@ describe('InfoTip: opens on click, never on hover only', () => {
   })
 })
 
-// 1 Dec: an icon mode (Job Detail's "approved" seal) that also opens on hover; the ⓘ above must not change
+// An icon mode (Job Detail's "approved" seal) that also opens on hover; the ⓘ above must not change
 describe('InfoTip with an icon', () => {
   const icon = () => render(<p><InfoTip label="Approved by the career office" icon={<svg />} iconClass="jd-seal">Checked.</InfoTip></p>)
   const seal = () => screen.getByRole('button', { name: 'Approved by the career office' })

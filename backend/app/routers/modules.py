@@ -1,8 +1,7 @@
 """
-Module catalogue with extracted skills.
-GET /modules/ (10 Oct): a student sees their own intake's module list (else their programme's starting list), with
-the year and kind (common / specialised / elective) the module has there; anyone else, or a student before setup,
-sees the whole catalogue.
+Module catalogue with extracted skills. GET /modules/: a student sees their own intake's module list (else their
+programme's starting list), with the year and kind (common / specialised / elective) the module has there; anyone
+else, or a student before setup, sees the whole catalogue.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -29,8 +28,8 @@ def _row(mod: Module, skills: list[str], level: int, kind: str) -> dict:
 
 
 def module_codes_for(db: Session, programme_id: int | None, intake_id: int | None) -> set[str] | None:
-    """20 Oct: the module codes a student with this programme and intake sees (the same rule as GET /modules/):
-    the intake's own list when it has one, else the programme's. None = no list (no programme)."""
+    """The module codes a student with this programme and intake sees (the same rule as GET /modules/): the
+    intake's own list when it has one, else the programme's. None = no list (no programme)."""
     if intake_id and db.query(IntakeModule).filter(IntakeModule.intake_id == intake_id).first():
         return {c for (c,) in db.query(Module.code).join(IntakeModule, IntakeModule.module_id == Module.id)
                 .filter(IntakeModule.intake_id == intake_id)}
@@ -62,7 +61,7 @@ def get_modules(db: Session = Depends(get_db), user: User = Depends(get_current_
 
 
 @router.get("/{code}")
-def get_module(code: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):   # 4 Dec (audit): signed-in only, like every other route
+def get_module(code: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):   # Signed-in only, like every other route
     """Get a single module by code with its skills."""
     mod = db.query(Module).filter(Module.code == code).first()
     if not mod:

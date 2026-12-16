@@ -8,15 +8,14 @@ import { Bar, LoadingLabel } from '../../components/Skeleton'
 import Popconfirm from '../../components/Popconfirm'
 import { ErrorNotice } from '../../components/ui'
 
-// Connect GitHub (14 Oct; her design after research, references.md "Verifying GitHub and LinkedIn accounts"): the
-// GitHub link is proved by signing in to GitHub, not typed, so a repo can show it is really hers. Several accounts
-// are allowed (personal, school). SkillMap only reads public information; GitHub's token isn't kept.
-// 14 Oct (her review "make it nicer"): one card, as connected-account rows in settings pages: icon, name, what it
-// does, and the action on the right; connected accounts listed inside the same card. The icon is a neutral </>, not
-// GitHub's logo (their trademark).
+// Connect GitHub: the GitHub link is proved by signing in to GitHub, not typed, so a repo can show it is really
+// hers. Several accounts are allowed (personal, school). SkillMap only reads public information; GitHub's token
+// isn't kept. One card, as connected-account rows in settings pages: icon, name, what it does, and the action on
+// the right; connected accounts listed inside the same card. The icon is a neutral </>, not GitHub's logo (their
+// trademark).
 
-// 14 Oct (her review): each profile has its own colour, always shown, so the three rows look like one set;
-// whether it's filled in is said by the badge (✓ Connected / ✓ Added), not by greying the icon
+// Each profile has its own colour, always shown, so the three rows look like one set; whether it's filled
+// in is said by the badge (✓ Connected / ✓ Added), not by greying the icon
 const TONES = { slate: 'bg-slate-800 text-white', blue: 'bg-blue-100 text-blue-700', violet: 'bg-violet-100 text-violet-700' }
 export const IconTile = ({ tone = 'slate', children }) => (
   <span aria-hidden="true" className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${TONES[tone]}`}>{children}</span>
@@ -42,7 +41,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
     try { await startGithubConnect('/profile/settings') }      // the page leaves for GitHub; busy stays on
     catch (err) { setError(errText(err, "Could not start connecting to GitHub. Please try again.")); setBusy('') }
   }
-  // 20 Oct (her guide on pop-ups): SkillMap's own small confirm beside the button, not the browser's grey box
+  // SkillMap's own small confirm beside the button, not the browser's grey box
   const [askDisconnect, setAskDisconnect] = useState(null)
   const disconnect = async (a) => {
     setAskDisconnect(null)
@@ -60,7 +59,7 @@ export default function GithubAccounts({ blocked, compact = false }) {
     : opening ? 'Taking you to GitHub to sign in…'
     : connected ? 'Your repositories show as yours to employers' : 'You sign in on GitHub, so employers see your repositories are yours'
 
-  // 21 Oct (Profile & privacy page, which must fit the screen): the same actions in a few lines, without the tile
+  // The same actions in a few lines, without the tile
   if (compact) {
     return (
       <div className="text-sm">

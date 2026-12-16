@@ -1,6 +1,6 @@
 """
-Remove an Admin (career office) account. 1 Dec 2026 (her review): no screen deletes or deactivates an admin (Users
-refuses), and admins are made on the server with create_admin.py, so this is the matching way out.
+Remove an Admin (career office) account. No screen deletes or deactivates an admin (Users refuses), and admins are
+made on the server with create_admin.py, so this is the matching way out.
 
 Like deleting an employer (admin.py delete_employer), the row stays and its personal details are replaced: the
 decisions this admin made (admin_actions) still show who made them as "Deleted admin", instead of vanishing.

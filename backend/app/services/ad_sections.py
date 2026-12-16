@@ -1,15 +1,9 @@
 """
-What each sentence of a job ad is (10 Dec): the employer, a summary of the role, a duty, a requirement, a nice-to-have,
-a benefit, or other (headings, how to apply).
+Labels each sentence of a job ad: employer, role summary, duty, requirement, nice-to-have, benefit or other.
 
-Why: the spot checks of 9-10 Dec (report-updates/spot-check-final-9dec.md) found that 59% of the remaining errors were
-levels, and almost all came from the ad's layout, not from its words: a duty list with no heading (Great Eastern), a
-summary paragraph (Mastercard "About the Role"), a whole ad on one line (Intel). Heading rules (evidence._segments)
-cannot see those; a model reading the whole ad can. One call per ad (gpt-oss-20b on Groq, a different daily limit
-from the extractor's gpt-oss-120b), cached by the ad's text, so the tidy run and later runs never ask twice.
-
-Only the labels come from the model. The skills, their quotes and the rule that turns a label into a level
-(job_skill_tidy.section_levels) stay as they are, so a wrong label can move a level but never invent a skill.
+Heading rules miss ads with no headings or everything on one line, so a model reads the whole ad (gpt-oss-20b on
+Groq, one call per ad, cached by the ad's text). Only the labels come from the model: skills and quotes are
+unchanged, so a wrong label can move a level but never invent a skill.
 """
 import hashlib
 import json

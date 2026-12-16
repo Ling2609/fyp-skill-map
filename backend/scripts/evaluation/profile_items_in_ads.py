@@ -1,6 +1,5 @@
 """
-What do real ICT job ads ask for besides skills? (21 Oct, for the "Profile strength" line on My Profile, her question:
-should its order follow the student's target job category or one general ranking?)
+What do real ICT job ads ask for besides skills?
 
 For every job ad in the database (the 2024 JobStreet set and the live jobs; SkillMap's own posts are left out: too
 few), counts how many ads in each job category (subcategory, the same as the career goal) mention each kind of

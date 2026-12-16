@@ -1,10 +1,9 @@
-// 1 Dec (her review: a sentence must never contradict the numbers beside it, e.g. "no one was selected" on a job where
-// someone was accepted). Each note is chosen from the row's real data; when a fact is unknown, nothing is claimed.
-// job_stats.accepted = applicants accepted on this job (on a Not-selected row, this student is not among them).
+// Each note is chosen from the row's real data; when a fact is unknown, nothing is claimed. job_stats.accepted =
+// applicants accepted on this job (on a Not-selected row, this student is not among them).
 
 const others = (n) => (n === 1 ? 'another applicant' : `${n} other applicants`)
 
-// The employer's account was deleted (on their request) while this application was still waiting (30 Nov)
+// The employer's account was deleted (on their request) while this application was still waiting
 export default function EmployerLeft({ r }) {
   const n = r.job_stats?.accepted
   const head = <b className="font-semibold">{r.company} left SkillMap, so this job closed.</b>

@@ -1,14 +1,13 @@
 """
 E1b: how well SkillMap extracts the skills a job ad asks for (IR Objective 1, evaluation; the extractor is frozen).
 
-Plan agreed 9 Oct (roadmap "E1 PLAN"), fixed before any result is seen:
+Plan, fixed before any result was seen:
   - 30 live ads, stratified by JobStreet ICT subcategory (seed 1), the text the extractor read (full JSearch text)
-  - answer key = technical skills listed by at least 2 of 3 independent labellers, Claude, Qwen and Gemini (three
-    model families, none of them the extractor, gpt-oss, so the extractor never grades itself): majority vote, as
-    with several non-expert annotators (Snow et al., EMNLP 2008). A skill only one of them listed stays out; the
-    author MAY keep one in disagreements.csv (10 Oct, before any result: deciding all 252 by hand was too much, the
-    spot-check below measures what the majority vote gets wrong or misses instead). All follow labelling_guide.md and never see the extractor's
-    skills. (10 Oct, before any result: Gemini added and the author's spot-check of 5 ads, her choice "1+2".)
+  - answer key = technical skills listed by at least 2 of 3 independent labellers, Claude, Qwen and Gemini (three model families, none of them
+    the extractor, gpt-oss, so the extractor never grades itself): majority vote, as with several non-expert annotators (Snow et al., EMNLP
+    2008). A skill only one of them listed stays out; the author MAY keep one in disagreements.csv (before any result: deciding all 252 by hand
+    was too much, the spot-check below measures what the majority vote gets wrong or misses instead). All follow labelling_guide.md and never see
+    the extractor's skills.
   - spot-check: the author checks every skill the labellers agreed on in 5 ads (seed 2) and adds any all three
     missed, to measure how often the labellers are wrong together (reported, the answer key is not changed)
   - compared with the extractor's stored hard skills (any level) by the app's canonical skill key (same rule the app
@@ -25,21 +24,18 @@ Steps (from backend/, venv active; files go to ../docs/evidence/job_skill_extrac
   python scripts/evaluation/evaluate_job_skill_extraction.py merge      # 5. again after any keeps (spot-check answers stay)
   python scripts/evaluation/evaluate_job_skill_extraction.py score      # 6. scores.txt, per_ad.csv, errors.csv
 
-Checker (11 Oct, her idea; app/services/skill_checker.py): a second model (Cohere Command A Plus; never a
-labeller, not the extractor's family) keeps / drops / renames the extracted skills. Pass rule fixed before any new ads exist: keep the checker if
-F1 on 30 NEW ads is higher than without it and recall drops by no more than 0.03. Stop gate first, on these 30
-(development) ads: if F1 rises by less than 0.03 here, stop.
+Checker (app/services/skill_checker.py): a second model (Cohere Command A Plus; never a labeller, not the extractor's family) keeps / drops /
+renames the extracted skills. Pass rule fixed before any new ads exist: keep the checker if F1 on 30 NEW ads is higher than without it and recall
+drops by no more than 0.03. Stop gate first, on these 30 (development) ads: if F1 rises by less than 0.03 here, stop.
   python scripts/evaluation/evaluate_job_skill_extraction.py check      # 7. checked_skills.json (resumes), checker_log.csv
   python scripts/evaluation/evaluate_job_skill_extraction.py score --checked   # 8. *_checked files + the comparison
 
-Re-run on the final code (5 Dec, before the report): the scores above were measured on the skills stored when the
-ads were fetched (19 Oct extractor). The extractor changed after that (error handling, AI limits, and on 5 Dec skill
-names glued to another word, "PythonC#"), so the same 30 ads are read again with today's code: the same path a fetch
-uses (SkillExtractor.extract_job_skills_with_evidence, then job_skill_store.check_job_skills), on the same ad text
-(ads.json), scored against the same answer key in the same way. Nothing is written to the database. About 30 ads of
-Groq quota: run it on a day with no fetching. The 19 Oct files (scores.txt, per_ad.csv, errors.csv) are kept.
+Re-run on the final code: the scores above were measured on the skills stored when the ads were fetched. The extractor changed after that, so the
+same 30 ads are read again with today's code: the same path a fetch uses (SkillExtractor.extract_job_skills_with_evidence, then
+job_skill_store.check_job_skills), on the same ad text (ads.json), scored against the same answer key in the same way. Nothing is written to the
+database. About 30 ads of Groq quota: run it on a day with no fetching. The first run's files (scores.txt, per_ad.csv, errors.csv) are kept.
   python scripts/evaluation/evaluate_job_skill_extraction.py rerun      # 9. rerun_skills.json (resumes)
-  python scripts/evaluation/evaluate_job_skill_extraction.py score --rerun     # 10. *_rerun files + 19 Oct vs now
+  python scripts/evaluation/evaluate_job_skill_extraction.py score --rerun # 10. *_rerun files + first run vs now
 """
 import argparse
 import csv
@@ -220,11 +216,11 @@ def label(who: str, ask, pause: float):
 
 
 # ── 3. merge ─────────────────────────────────────────────────────────────────────────────────────────────────────
-# Same skill, different name (10 Oct, before any result; her first merge had 283 rows to decide, many only wording:
-# "Amazon S3" / "AWS S3" / "S3", "Predictive modelling" / "modeling", "ERP" / "ERP systems"). Two names are one skill
-# if the app's canonical key is equal, or they are equal after these safe rules: British -> American spelling, a
-# leading AWS / Amazon / Microsoft / MS dropped, a trailing generic word dropped (systems, platforms, methodology,
-# tools, technologies, services...), plurals made singular. Used the same way for the answer key and for scoring.
+# Same skill, different name (the first merge had 283 rows to decide, many only wording: "Amazon S3" / "AWS S3" /
+# "S3", "Predictive modelling" / "modeling", "ERP" / "ERP systems"). Two names are one skill if the app's canonical
+# key is equal, or they are equal after these safe rules: British -> American spelling, a leading AWS / Amazon /
+# Microsoft / MS dropped, a trailing generic word dropped (systems, platforms, methodology, tools, technologies,
+# services...), plurals made singular. Used the same way for the answer key and for scoring.
 SPELLING = [("isation", "ization"), ("ising", "izing"), ("modelling", "modeling"), ("analyse", "analyze"),
             ("colour", "color"), ("licence", "license"), ("catalogue", "catalog"), ("behaviour", "behavior"),
             ("centre", "center"), ("optimise", "optimize"), ("organise", "organize"), ("visualise", "visualize")]
@@ -235,7 +231,7 @@ GENERIC = {"methodology", "methodologies", "method", "methods", "system", "syste
 
 def plain(name: str) -> str:
     # An acronym's plural ("IMUs", "APIs", "GPUs") is the acronym; the word rule below skips "-us"/"-is" endings
-    # (status, analysis), so do these first (11 Oct: "IMU" and "IMUs" were scored as two different skills)
+    # (status, analysis), so do these first ("IMU" and "IMUs" were scored as two different skills)
     name = re.sub(r"\b([A-Z][A-Z0-9]+)s\b", r"\1", name)
     s = " ".join(re.sub(r"[^a-z0-9+#/. ]", " ", name.lower()).split())
     for a, b in SPELLING:
@@ -278,9 +274,9 @@ def words(name: str) -> set[str]:
     return set(plain(name).replace("-", " ").replace("/", " ").split())
 
 
-# Where a spot-check skill is in the ad (10 Oct, her request: the check should not need searching the ad, and
-# should come from the code, not a hand-made file): the ad sentence naming it, so she only judges "is this a
-# technical skill the job needs, by the guide". Plain text search, no AI.
+# Where a spot-check skill is in the ad (the check should not need searching the ad, and should come from the
+# code, not a hand-made file): the ad sentence naming it, so she only judges "is this a technical skill the
+# job needs, by the guide". Plain text search, no AI.
 _STOP = {"and", "of", "the", "for", "with", "a", "to", "in", "models", "model", "tools", "systems", "development",
          "management"}
 
@@ -403,7 +399,7 @@ def extracted(ads: list[dict]) -> dict[str, list[dict]]:
         db.close()
 
 
-# ── 5. checker (11 Oct) ──────────────────────────────────────────────────────────────────────────────────────────
+# ── 5. checker ───────────────────────────────────────────────────────────────────────────────────────────────────
 def check(pause: float):
     """Run the checker over the stored skills of every ad; saved after each ad (a stopped run continues)."""
     ads = load("ads.json")
@@ -425,7 +421,7 @@ def check(pause: float):
     print(f"Checked {len(done)} of {len(ads)} ads.")
 
 
-# ── 6. re-run on the final code (5 Dec) ──────────────────────────────────────────────────────────────────────────
+# ── 6. re-run on the final code ──────────────────────────────────────────────────────────────────────────────────
 def rerun(pause: float):
     """Read the 30 ads again with today's extractor and checks (as a fetch does); saved after each ad, so a stopped
     run continues. Never writes to the database."""
@@ -454,7 +450,7 @@ def rerun(pause: float):
 
 
 def compare_rerun(ads, key, found, after) -> list[str]:
-    """Stored (19 Oct) vs re-run skills on the same ads: change in P / R / F1, 95% CI paired bootstrap over ads."""
+    """Stored vs re-run skills on the same ads: change in P / R / F1, 95% CI paired bootstrap over ads."""
     before = []
     for a in ads:
         g = clusters({"key": key[a["job_ref"]], "pred": [s["skill"] for s in found.get(a["job_ref"], [])]})
@@ -560,7 +556,7 @@ def score(with_checker: bool = False, with_rerun: bool = False):
             w.writeheader()
             w.writerows(rows)
     print("\n".join(lines))
-    # 15 Oct: every scored run is also kept in MongoDB evaluation_runs with the setup and the git commit
+    # Every scored run is also kept in MongoDB evaluation_runs with the setup and the git commit
     from app.services.evaluation_runs import record
     record("E1b job-ad extraction" + (" + checker" if with_checker else " re-run on the final code" if with_rerun else ""),
            objective=1,

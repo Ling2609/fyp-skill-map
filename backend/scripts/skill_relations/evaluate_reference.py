@@ -22,10 +22,10 @@ Usage (from backend/, venv active):
   python scripts/skill_relations/evaluate_reference.py --model data/relation_model_skillmap_v2     # another model
   python scripts/skill_relations/evaluate_reference.py --model data/relation_model_X --set v2      # fresh test set
 
-Run-5 pass rule (references.md, fixed 6 Oct before blind set v3 existed): on --set v3, majority labels,
-population-weighted, the new model must beat cosine on "has it" precision AND recall, and beat run 4 on F1.
-"Has it" is judged as the APP decides it: model p_satisfies >= --cutoff (the app's RELATION_CUTOFF, default 0.8),
-cosine >= 0.7. Give the run-4 folder as --baseline to print both models side by side:
+Run-5 pass rule: on --set v3, majority labels, population-weighted, the new model must beat cosine on "has it"
+precision AND recall, and beat run 4 on F1. "Has it" is judged as the APP decides it: model p_satisfies >= --cutoff
+(the app's RELATION_CUTOFF, default 0.8), cosine >= 0.7. Give the run-4 folder as --baseline to print both models
+side by side:
   python scripts/skill_relations/evaluate_reference.py --model data/relation_model_RUN5 --set v3 \
       --baseline data/relation_model_esco_onet_v1_skillmap_v2_nli_rw3x20
 A model other than the default writes its own files, named after its folder (e.g. reference_eval_skillmap_v2.json),
@@ -208,7 +208,7 @@ def main():
     json.dump({"model": model_dir, "baseline": args.baseline, "cutoff": args.cutoff,
                "baseline_cutoff": args.baseline_cutoff, "pairs": PAIRS_CSV, **result}, open(out_json, "w"), indent=1)
     print(f"\nSaved predictions to {pred_csv} and the summary to {out_json}")
-    # 15 Oct: also kept in MongoDB evaluation_runs (git commit + file hashes); MongoDB off = only "not saved"
+    # Also kept in MongoDB evaluation_runs (git commit + file hashes); MongoDB off = only "not saved"
     from app.services.evaluation_runs import reference_run
     reference_run(out_json)
 

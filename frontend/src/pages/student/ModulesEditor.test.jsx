@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import api from '../../api'
 import ModulesEditor from './ModulesEditor'
 
-// 16 Nov: the Retry button on the Modules tab (UC07 E4). The network is replaced by api.get, so each test decides what
-// the server answers and nothing leaves the test.
+// The Retry button on the Modules tab (UC07 E4). The network is replaced by api.get, so each test decides what the
+// server answers and nothing leaves the test.
 vi.mock('../../api', async (importOriginal) => ({
   ...(await importOriginal()),
   default: { get: vi.fn(), post: vi.fn() },

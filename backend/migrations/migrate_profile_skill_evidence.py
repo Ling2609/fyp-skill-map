@@ -1,11 +1,11 @@
 """
-Run once for the 4 Oct project/certificate skills change. Safe to rerun.
+Run once for the project/certificate skills change. Safe to rerun.
 
   user_projects.skill_quotes          : skill -> the student's own words that show it (projects added before: {})
   user_certifications.skills_source   : "listed" (typed from the certificate), "estimated" (AI guess from the name)
                                         or "confirmed" (estimate checked by the student); before: NULL = estimated
-  user_certifications.added_skills    : skills the student typed in with "+ Add skill"   (added 4 Oct 23:10)
-  user_certifications.credly_url      : optional Credly badge link                        (added 4 Oct 23:10)
+  user_certifications.added_skills: skills the student typed in with "+ Add skill"
+  user_certifications.credly_url: optional Credly badge link
 
 Usage (from the backend folder, venv active):
   python migrations/migrate_profile_skill_evidence.py

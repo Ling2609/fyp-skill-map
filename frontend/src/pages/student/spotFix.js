@@ -1,4 +1,4 @@
-// 28 Nov (her requests): two small rewrites of a plan's Markdown before it is drawn, on screen and in the PDF.
+// Two small rewrites of a plan's Markdown before it is drawn, on screen and in the PDF.
 //
 //  1. normaliseFinishRow — the row "| Add it to SkillMap | Add the project … |" becomes a normal row: the words move
 //     into the action cell and the number slot is left empty, so every row of the step table has the same shape.

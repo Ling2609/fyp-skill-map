@@ -1,6 +1,6 @@
-"""21 Oct (references.md "What employers look for in graduates"): work experience and activities, project context,
-languages and an opt-in CGPA. Each one must reach the skill profile (if it has skills), the employer's applicant
-page, the chatbot's CV material, the data export and account deletion."""
+"""Work experience and activities, project context, languages and an opt-in CGPA. Each one must reach the skill
+profile (if it has skills), the employer's applicant page, the chatbot's CV material, the data export and account
+deletion."""
 import pytest
 
 INTERN = {"kind": "work", "category": "internship", "role": "Software Engineering Intern", "organisation": "Tec D",
@@ -88,7 +88,7 @@ def test_project_context_saved_and_shown(client, users, monkeypatch):
                           ({"github_url": "https://github.com/someone"}, "GitHub link")):
         r = client.post("/profile/projects", headers=h, json={**body, "name": "Other", **change})
         assert r.status_code == 400 and words in r.json()["detail"]
-    # 6 Dec: a repo link typed without https:// is saved with it (it is shown as a link to GitHub)
+    # A repo link typed without https:// is saved with it (it is shown as a link to GitHub)
     r = client.post("/profile/projects", headers=h, json={**body, "name": "Bare link", "github_url": "github.com/a/b"})
     assert r.status_code == 201 and r.json()["github_url"] == "https://github.com/a/b", r.text
     r = client.put(f"/profile/projects/{pid}", headers=h, json={**body, "outcome": "Used by 200 members",
@@ -133,7 +133,7 @@ def test_a_database_without_the_new_columns_is_named_then_upgraded(client, db):
 
 
 def test_with_a_job_the_relevant_project_comes_first(client, users, post_job):
-    """21 Oct (her idea): the employer sees first the projects and experience that use the job's skills."""
+    """The employer sees first the projects and experience that use the job's skills."""
     employer, student = users.employer(), users.student(skills=("Python",))      # "Shop API", added first
     h = users.h(student)
     client.post("/profile/projects", headers=h, json={"name": "Game", "description": "A small 2D game in Unity.",
@@ -145,7 +145,7 @@ def test_with_a_job_the_relevant_project_comes_first(client, users, post_job):
 
 
 def test_someone_on_the_old_notice_can_agree_to_the_new_one(client, users, db):
-    """21 Oct (her pick): a student who agreed to 14 Oct sees what changed and agrees; only the newest version counts."""
+    """A student who agreed to an older version sees what changed and agrees; only the newest version counts."""
     from conftest import sql
     from app.routers.auth import PRIVACY_VERSION
     student = users.student(skills=())
@@ -158,7 +158,7 @@ def test_someone_on_the_old_notice_can_agree_to_the_new_one(client, users, db):
 
 
 def test_strongest_modules_put_the_jobs_skills_first(client, users, post_job, db):
-    """21 Oct (her review): the module card's order means something: with a job, the modules that teach its skills."""
+    """The module card's order means something: with a job, the modules that teach its skills."""
     from conftest import sql
     student, employer = users.student(skills=()), users.employer()
     sql(db, "insert into modules (code, name, level, type) values ('ZZ-1','Aaa Art',1,'common'),('ZZ-2','Zzz Databases',1,'common')")

@@ -1,5 +1,4 @@
-"""Role checks shared by the routers (2 Dec, code audit item 7: the same three checks were copied into admin.py,
-applications.py and employer.py). Use as a FastAPI dependency: user = Depends(require_admin)."""
+"""Role checks shared by the routers. Use as a FastAPI dependency: user = Depends(require_admin)."""
 from fastapi import Depends, HTTPException
 
 from app.models.user import User, UserRole

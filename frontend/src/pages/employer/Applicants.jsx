@@ -14,23 +14,21 @@ import InfoTip from '../../components/InfoTip'
 import { useToast } from '../../components/Toast'
 import { ErrorNotice } from '../../components/ui'
 
-// Employer > one job's applicants (11 Oct, batch 2; her pick 3A "applicants as a list"). Best match first: the
-// share of the job's required skills each student has, the same match the student sees. Changing a status shows on
-// the student's My Applications page.
-// 14 Oct (transparency flow): tick several -> Not selected (21 Oct: or Shortlist) with one optional reason (each student sees their own
-// missing skills for "missing skills"); the decision date and the numbers students see are in the header; contact
-// details appear only after shortlisting.
+// Employer > one job's applicants (3A "applicants as a list"). Best match first: the share of the job's required skills each student
+// has, the same match the student sees. Changing a status shows on the student's My Applications page. Tick several -> Not selected
+// with one optional reason (each student sees their own missing skills for "missing skills"); the decision date and the numbers
+// students see are in the header; contact details appear only after shortlisting.
 const WAITING = ['applied', 'shortlisted']
 const CARD = 'emp-tile bg-white border border-slate-200 rounded-2xl'
 const left = (iso) => {
   const d = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000)
   return d === 0 ? 'today' : `${d} day${d === 1 ? '' : 's'} left`
 }
-// 25 Oct (as My Applications' share()): each list gets up to 3 of the rows that fit; spare rows go to the applicants
-// first, then to the graduates. An empty list still takes one line.
+// Each list gets up to 3 of the rows that fit; spare rows go to the applicants first, then to the graduates. An
+// empty list still takes one line.
 const FIRST = 3
 // On a short screen (fewer rows fit than 3 + 3), each list gives up rows down to one, graduates first.
-const PHONE_ROWS = 10   // rows of both lists together on a phone (X24)
+const PHONE_ROWS = 10   // rows of both lists together on a phone
 function share(a, b, room, withB) {
   let x = Math.min(a, FIRST), y = withB ? Math.min(b, FIRST) : 0
   while (x + y > room && (y > 1 || x > 1)) { if (y > 1 && y >= x - 1) y--; else x-- }
@@ -50,9 +48,9 @@ function SectionHead({ id, title, note, short, more }) {
     </div>
   )
 }
-// 25 Oct (her bug: ticking one graduate made the next one disappear, then "refine the placement"): with something
-// ticked, the table's column-title strip becomes its action bar, beside the select-all box (as in Gmail and most data
-// tables): "2 selected", the actions, Clear. Same height as the titles, so ticking never moves or hides a row.
+// With something ticked, the table's column-title strip becomes its action bar, beside the select-all box (as in
+// Gmail and most data tables): "2 selected", the actions, Clear. Same height as the titles, so ticking never moves or
+// hides a row.
 const PICK_BTN = 'text-xs font-semibold px-3 py-1.5 rounded-lg text-white'
 const STRIP_TD = 'px-5 h-11 py-0 align-middle'
 function Titles({ names }) {
@@ -61,7 +59,7 @@ function Titles({ names }) {
 function Picked({ n, onClear, children }) {
   return (
     <td colSpan={4} className={STRIP_TD}>
-      {/* on the right, where the eye ends the title strip (her review) */}
+      {/* on the right, where the eye ends the title strip */}
       <div role="status" className="flex items-center justify-end gap-3 text-sm">
         <span className="font-semibold text-slate-800">{n} selected</span>
         {children}
@@ -74,7 +72,7 @@ function MoreButton({ total, shown, onClick }) {
   if (total <= shown) return null
   return <button type="button" onClick={onClick} className="shrink-0 text-sm font-medium text-blue-700 hover:underline">See all {total} →</button>
 }
-// 25 Oct (her pick): the graduates table uses the same columns, so it lines up with the applicants table
+// The graduates table uses the same columns, so it lines up with the applicants table
 const APP_COLS = <colgroup><col className="w-12" /><col /><col className="w-64" /><col className="w-28" /><col className="w-40" /></colgroup>
 
 export default function Applicants() {
@@ -86,8 +84,8 @@ export default function Applicants() {
   const [picked, setPicked] = useState([])          // application ids ticked
   const [askMany, setAskMany] = useState(null)      // 'rejected' | 'shortlisted': the action being confirmed
   const [savingMany, setSavingMany] = useState(false)
-  // 25 Oct (her review: the green banner stayed and pushed the tables down): "done" messages use the same short toast
-  // at the bottom as a single status change (it closes itself, nothing moves); errors stay as a banner until acted on
+  // "done" messages use the same short toast at the bottom as a single status change (it closes itself, nothing
+  // moves); errors stay as a banner until acted on
   const toast = useToast()
   const strip = useRef(null)
   const gstrip = useRef(null)
@@ -96,9 +94,9 @@ export default function Applicants() {
     .catch(err => setError(errText(err, "Could not load the applicants.")))
   useEffect(() => { load() }, [jobId])   // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 25 Oct (her plan; references.md "Invitations"): graduates who fit THIS job and haven't applied; tick some and
-  // "Invite N selected". No "invite all" across jobs: bulk only for people the employer picks; a select-all box over
-  // the graduates shown was added later on 25 Oct (her ask), still confirmed first.
+  // Graduates who fit THIS job and haven't applied; tick some and "Invite N selected". No "invite all" across jobs:
+  // bulk only for people the employer picks; a select-all box over the graduates shown was added later,
+  // still confirmed first.
   const [grads, setGrads] = useState(null)
   const [ticked, setTicked] = useState([])
   const [askInvite, setAskInvite] = useState(false)
@@ -111,7 +109,7 @@ export default function Applicants() {
     api.post('/employer/invitations/bulk', { job_id: Number(jobId), student_ids: selG })
       .then(res => {
         const n = res.data.invited.length, skip = res.data.skipped.length
-        // 7 Dec (exploratory testing X20): the invited move below those not yet invited, so say where to find them
+        // The invited move below those not yet invited, so say where to find them
         toast.show(`${n} graduate${n === 1 ? '' : 's'} invited. They move below the graduates not invited yet; `
           + `their answer${n === 1 ? '' : 's'} will show on ${n === 1 ? 'their row' : 'their rows'}.`
           + (skip ? ` ${skip} skipped: they had already applied or been invited.` : ''))
@@ -122,8 +120,8 @@ export default function Applicants() {
   }
 
   const toggle = (id) => setPicked(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id])
-  // 21 Oct (her question): Shortlist several as well as Not selected (references.md "Actions on several applicants
-  // at once"); only those still at Applied are shortlisted, and it asks first because contact details are shared
+  // Shortlist several as well as Not selected; only those still at Applied are shortlisted, and it asks first
+  // because contact details are shared
   const toShortlist = (ids) => (data?.applicants || []).filter(p => ids.includes(p.id) && p.status === 'applied').length
   const many = (why) => {
     const st = askMany
@@ -140,7 +138,7 @@ export default function Applicants() {
       .finally(() => setSavingMany(false))
   }
 
-  // 12 Oct: Rejected / Accepted ask first; Shortlisted / Applied change at once with Undo (statusChange.jsx)
+  // Rejected / Accepted ask first; Shortlisted / Applied change at once with Undo (statusChange.jsx)
   const status = useStatusChange((id, res) =>
     setData(d => ({ ...d, applicants: d.applicants.map(x => x.id === id ? { ...x, ...res } : x) })))
 
@@ -151,9 +149,9 @@ export default function Applicants() {
   const fitList = job?.status === 'open' ? (grads || []) : []
   const showGrads = fitList.length > 0
 
-  // 25 Oct (her review: "like My Applications": both lists fit one screen, "See all" on a page of its own): the main
-  // view shows the rows that fit (measured, as on My Applications; applicants get any spare rows first), each section
-  // with "See all N" on its title line. ?see=applicants / ?see=graduates shows one list alone; Back returns to both.
+  // The main view shows the rows that fit (measured, as on My Applications; applicants get any spare rows first),
+  // each section with "See all N" on its title line. ?see=applicants / ?see=graduates shows one list alone; Back
+  // returns to both.
   const [params, setParams] = useSearchParams()
   const see = params.get('see')
   const seeAll = (which) => setParams(which ? { see: which } : {})
@@ -164,16 +162,15 @@ export default function Applicants() {
   const appsNow = see === 'applicants' ? shown : shown.slice(0, nApps)
   const gradsNow = see === 'graduates' ? fitList : fitList.slice(0, nGrads)
 
-  // 25 Oct (her bug: tick someone, then change their status in the row: "1 selected" stayed with no tick box): the
-  // selection is only the ticked rows you can see and still act on (still Applied or Shortlisted)
+  // The selection is only the ticked rows you can see and still act on (still Applied or Shortlisted)
   const selectable = appsNow.filter(p => WAITING.includes(p.status)).map(p => p.id)
   const sel = picked.filter(id => selectable.includes(id))
   const allTicked = selectable.length > 0 && sel.length === selectable.length
   const tickAll = () => setPicked(allTicked ? [] : selectable)
   const invitable = gradsNow.filter(g => !g.invite).map(g => g.student_id)
   const selG = ticked.filter(id => invitable.includes(id))
-  // 25 Oct (her ask): a select-all box for the graduates too; it ticks the ones shown who haven't been invited (up to
-  // 50, the most one "Invite selected" sends) and you still confirm before anything is sent
+  // A select-all box for the graduates too; it ticks the ones shown who haven't been invited (up to 50, the most one
+  // "Invite selected" sends) and you still confirm before anything is sent
   const allG = invitable.length > 0 && selG.length === Math.min(invitable.length, 50)
   const tickAllG = () => setTicked(allG ? [] : invitable.slice(0, 50))
 
@@ -181,8 +178,8 @@ export default function Applicants() {
     const el = box.current
     if (!el || see || !data) return
     const measure = () => {
-      // 7 Dec (exploratory testing X24): on a phone the page scrolls, so there is no screen to fit; one row of
-      // "All 15" looked broken. Show a fair number of each list instead (both still end with "See all N")
+      // On a phone the page scrolls, so there is no screen to fit; one row of "All 15" looked broken. Show a
+      // fair number of each list instead (both still end with "See all N")
       if (window.matchMedia?.('(max-width: 767px)').matches) { setRoom(r => (r === PHONE_ROWS ? r : PHONE_ROWS)); return }
       const rowsNow = el.querySelectorAll('[data-row]')
       const rowH = rowsNow[0]?.getBoundingClientRect().height
@@ -190,8 +187,8 @@ export default function Applicants() {
       const cs = getComputedStyle(el)
       const used = el.firstElementChild.getBoundingClientRect().height + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)
       const fit = rowsNow.length + Math.floor((el.clientHeight - used) / rowH)
-      // 20 Nov (a page that never showed at 1280x720): N rows overflow but N-1 leave room for N, so the count
-      // flipped forever ("Maximum update depth"). Seen flipping back to the count before last: settle on the smaller
+      // N rows overflow but N-1 leave room for N, so the count flipped forever ("Maximum update depth"). Seen
+      // flipping back to the count before last: settle on the smaller
       setRoom(r => {
         const next = Math.max(2, Math.min(15, fit))
         if (next === r) return r
@@ -202,7 +199,7 @@ export default function Applicants() {
       })
     }
     measure()
-    let raf = 0   // next frame, so no "ResizeObserver loop" warning (20 Nov)
+    let raf = 0   // next frame, so no "ResizeObserver loop" warning
     const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(measure) })
     ro.observe(el)
     return () => { ro.disconnect(); cancelAnimationFrame(raf) }
@@ -210,11 +207,10 @@ export default function Applicants() {
 
   return (
     <div className="flex flex-col h-[calc(100dvh-var(--bar-h))]">
-      {/* 21 Oct (her review: every back link the same, near the left edge) */}
       {see ? <BackLink label={job?.title || 'this job'} onClick={() => seeAll(null)} />
         : <BackLink label="My Jobs" onClick={() => navigate('/employer/jobs')} />}
       <PageHeader>
-        {/* 20 Nov (her approved mock): eyebrow, the job's state as pills, the counts in the white strip */}
+        {/* Eyebrow, the job's state as pills, the counts in the white strip */}
         <div className="pb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="min-w-0 flex-1 basis-96">
           <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">My Jobs · Applicants</p>
@@ -228,11 +224,11 @@ export default function Applicants() {
             {[job.location, `posted ${fmtDay(job.posted_at)}`].filter(Boolean).join(' · ')}
             {job.required_names?.length > 0 && ` · requires ${job.required_names.join(', ')}`}
           </p>}
-          {/* 20 Nov (her review: a smaller header): the date on the same line as the job's facts when there is room */}
+          {/* The date on the same line as the job's facts when there is room */}
           {job?.decide_by && <p className={`text-sm mt-1 ${job.past_date ? 'inline-block rounded-full bg-missing-soft px-3 py-0.5 text-[13px] font-semibold text-missing-strong' : 'text-slate-700'}`}>
             {job.past_date ? `Decision date ${fmtDay(job.decide_by)} passed · new applications paused; review those still waiting`
               : <>Decide by {fmtDay(job.decide_by)} · {left(job.decide_by)}{' '}
-                {/* 25 Oct (her question: "Decide by 17 Nov means what?"): days left, and what the date means */}
+                {/* Days left, and what the date means */}
                 <InfoTip label="What the decision date means">Applicants see "Reply by {fmtDay(job.decide_by)}" on My Applications.
                   Anyone still waiting after this date sees "No decision", and it counts in your reply record.</InfoTip></>}
           </p>}
@@ -264,11 +260,11 @@ export default function Applicants() {
               short={people.length ? 'Best match first.' : 'Students apply from Job Matches.'}
               more={!see && <MoreButton total={shown.length} shown={appsNow.length} onClick={() => seeAll('applicants')} />} />
             {people.length === 0 ? <p data-row className={`${CARD} px-5 py-3.5 text-sm text-slate-500`}>No applicants yet.</p> : (
-            /* 21 Oct (her report: not scrollable in a narrow window): the table keeps a minimum width, the column titles
-               sit in their own strip and only the rows scroll under them (sideways too; the strip follows) */
+            /* The table keeps a minimum width, the column titles sit in their own strip and only the rows scroll under
+               them (sideways too; the strip follows) */
             <div className={`${CARD} ${see ? 'min-h-0' : ''} flex flex-col overflow-hidden`}>
-              {/* 25 Oct (her ask): a tick box in the title strip selects every applicant shown that can still be
-                  decided (Applied or Shortlisted); the strip is a layout-only table, so only that box is read out */}
+              {/* A tick box in the title strip selects every applicant shown that can still be decided (Applied or Shortlisted);
+                  the strip is a layout-only table, so only that box is read out */}
               <div ref={strip} className={`tbl-head shrink-0 overflow-hidden scrollbar-gutter-stable border-b ${sel.length ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
                 <table role="presentation" className="ph-strip w-full min-w-3xl table-fixed text-sm">
                   {APP_COLS}
@@ -310,10 +306,10 @@ export default function Applicants() {
                           )}
                         </td>
                         <td className="px-5 py-3.5">
-                          {/* 12 Oct: an application not opened yet reads bold with "Not viewed yet" (25 Oct wording), like an unread email
-                              (DfE design history: a bold row for messages not viewed) */}
+                          {/* An application not opened yet reads bold with "Not viewed yet", like an unread email (DfE design history: a
+                              bold row for messages not viewed) */}
                           <p className={`text-slate-900 ${p.opened ? 'font-medium' : 'font-bold'}`}>
-                            {/* 22 Oct (accessibility check): the name is a real link (Tab + Enter); the row still opens on a click */}
+                            {/* The name is a real link (Tab + Enter); the row still opens on a click */}
                             <Link to={`/employer/applications/${p.id}`} onClick={e => e.stopPropagation()}
                               className="hover:text-blue-700 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">{p.name}</Link>
                             {!p.opened && <span className="ml-2 text-[11px] font-semibold text-blue-700" title={NOT_VIEWED_TIP}>Not viewed yet</span>}
@@ -347,7 +343,7 @@ export default function Applicants() {
           </section>
         )}
 
-        {/* 20 Nov (her approved mock): with nobody to invite yet, say so instead of leaving the space empty */}
+        {/* With nobody to invite yet, say so instead of leaving the space empty */}
         {data && !showGrads && !see && job?.status === 'open' && (
           <section aria-labelledby="fit-none-h" className={`${CARD} px-5 py-4 flex items-start gap-3.5`}>
             <svg aria-hidden="true" className="w-7 h-7 shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.5 3.6-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.5 3.5 5.2" /></svg>
@@ -357,7 +353,7 @@ export default function Applicants() {
             </div>
           </section>
         )}
-        {/* 25 Oct: graduates who fit this job and haven't applied; invite the ones you pick */}
+        {/* Graduates who fit this job and haven't applied; invite the ones you pick */}
         {showGrads && see !== 'applicants' && (
           <section aria-labelledby="fit-job-h" className={`flex flex-col gap-3 ${see ? 'min-h-0' : 'mt-1'}`}>
             <SectionHead id="fit-job-h" title={see ? `Graduates who fit this job · ${fitList.length}` : 'Graduates who fit this job'}
@@ -407,7 +403,7 @@ export default function Applicants() {
                         </span>
                         {g.missing?.length > 0 && <span className="ml-2 text-xs text-slate-500">missing {g.missing.join(', ')}</span>}
                       </td>
-                      {/* her 21 Oct rule: strengths only. The nice-to-haves they have, by name; never "0 of 2" */}
+                      {/* Strengths only. The nice-to-haves they have, by name; never "0 of 2" */}
                       <td className="px-5 py-3.5 text-slate-600 truncate" title={g.nice_have?.join(', ') || undefined}>
                         {g.nice_have?.length ? g.nice_have.join(', ') : <span className="text-slate-400">—</span>}</td>
                       <td className="px-5 py-3.5">{g.invite ? <InviteLabel invite={g.invite} /> : <span className="text-xs text-slate-500">Not invited</span>}</td>

@@ -1,5 +1,5 @@
 """
-Choose a model's p_satisfies cut-off on the spent test sets (v1, v2, v3) BEFORE it sees the fresh one (run 6, 7 Oct).
+Choose a model's p_satisfies cut-off on the spent test sets (v1, v2, v3) BEFORE it sees the fresh one.
 
 Soft labels and seed averaging change how confident the model is (fewer 0.99s), so run 4's cut-off of 0.8 may not
 suit a run-6 model. Picking the cut-off on sets already used for earlier decisions, and only then testing on a

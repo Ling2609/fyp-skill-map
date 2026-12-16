@@ -3,7 +3,7 @@ Reference set of real SkillMap pairs (Stage 2B): pick ~400 pairs "module skill -
 three judges to label with docs/skill_relation_label_guide.md. Cosine and the relationship model are then compared
 on the same pairs. Read-only: no Groq, nothing in the database changes.
 
-How pairs are picked (references.md, "Reference set of real SkillMap pairs"):
+How pairs are picked:
   - A = a module skill (what students have), B = a job skill (2024 ads + live ads); names only.
   - Pairs are drawn per SBERT cosine band, not at random: real matches are rare among all module x job pairs, so a
     random sample would be almost all obvious non-matches (Marchant & Rubinstein 2017).
@@ -18,17 +18,17 @@ How pairs are picked (references.md, "Reference set of real SkillMap pairs"):
 Usage (from backend/, venv active):
   python scripts/skill_relations/sample_reference_pairs.py      # writes data/skill_relations/reference_pairs_v1.csv
 
-Second, fresh blind test set (3 Oct): the model settings were chosen after studying errors on reference_pairs_v1,
-so a confirmation needs NEW pairs. Its skills may repeat test-set skills (the model never trained on those), but
-skills of every training CSV and every pair already in reference_pairs_v1 are left out:
+Second, fresh blind test set: the model settings were chosen after studying errors on reference_pairs_v1, so a
+confirmation needs NEW pairs. Its skills may repeat test-set skills (the model never trained on those), but skills
+of every training CSV and every pair already in reference_pairs_v1 are left out:
   python scripts/skill_relations/sample_reference_pairs.py --set v2
 
-Fourth blind set (run 6, 7 Oct): same bands, seed 13, skills of all training files (soft-label files too) and the
-pairs of v1-v3 left out:
+Fourth blind set: same bands, seed 13, skills of all training files (soft-label files too) and the pairs of v1-v3
+left out:
   python scripts/skill_relations/sample_reference_pairs.py --set v4
 
-Third blind set (run 5, 6 Oct): the p_satisfies cut-off is now chosen on v1 + v2, so the run-5 model is confirmed
-on new pairs again. Same bands as v2; skills of all three training CSVs and pairs of v1 and v2 are left out:
+Third blind set: the p_satisfies cut-off is now chosen on v1 + v2, so the run-5 model is confirmed on new pairs
+again. Same bands as v2; skills of all three training CSVs and pairs of v1 and v2 are left out:
   python scripts/skill_relations/sample_reference_pairs.py --set v3
 """
 import argparse
@@ -67,7 +67,7 @@ SETS = {"v1": dict(train=[TRAIN_CSV], bands=BANDS, seed=SEED, out=OUT, skip_pair
         "v3": dict(train=[TRAIN_CSV, "data/skill_relations/pairs_skillmap_v2.csv",
                           "data/skill_relations/pairs_skillmap_v3.csv"], bands=BANDS_V2, seed=11,
                    out="data/skill_relations/reference_pairs_v3.csv", skip_pairs_of=[OUT, V2_OUT]),
-        # Run 6 (7 Oct): v1-v3 are all spent (the cut-off is chosen on them), so a fourth fresh set. Skills of every
+        # Run 6: v1-v3 are all spent (the cut-off is chosen on them), so a fourth fresh set. Skills of every
         # training file, the soft-label files included, are left out, and so are the pairs of v1, v2 and v3
         "v4": dict(train=[TRAIN_CSV, "data/skill_relations/pairs_skillmap_v2.csv",
                           "data/skill_relations/pairs_skillmap_v3.csv", "data/skill_relations/pairs_skillmap_v2_soft.csv",

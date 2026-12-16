@@ -1,5 +1,5 @@
 """
-Check every saved job description (the bullet points students see on Job Detail) against its advert (18 Oct).
+Check every saved job description (the bullet points students see on Job Detail) against its advert.
 
 Why: an employer post that said only "test ttttt..." was shown as a full invented advert; Gemini had been told to
 rewrite, and nothing checked its answer. The same check now runs on every new answer

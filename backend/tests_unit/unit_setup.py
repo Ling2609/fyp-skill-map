@@ -1,6 +1,6 @@
 """
-Unit tests (22 Oct, system testing): the rules SkillMap's answers rest on, tested as plain functions. No database,
-no server, no AI model, no network: each test gives a function its input and checks the output.
+Unit tests: the rules SkillMap's answers rest on, tested as plain functions. No database, no server, no AI model,
+no network: each test gives a function its input and checks the output.
 
 Run from backend/ with the venv on:   python -m pytest tests_unit
 (`python -m pytest` on its own runs these and the integration tests in tests/.)

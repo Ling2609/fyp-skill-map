@@ -1,6 +1,6 @@
 """The AI Assistant says what it is, that it has no internet access, today's date, and that it only helps with careers
-and skills (7 Dec: a tester got "Joe Biden" and "I'm GPT-4" on the live site). The language model is replaced by a
-stand-in, so these tests need no API key; they check what the model is told, not what it answers."""
+and skills (a tester got "Joe Biden" and "I'm GPT-4" on the live site). The language model is replaced by a stand-in,
+so these tests need no API key; they check what the model is told, not what it answers."""
 from datetime import datetime, timezone
 
 import pytest

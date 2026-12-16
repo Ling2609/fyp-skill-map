@@ -1,20 +1,9 @@
 """
-Is a fetched job an IT job? A second opinion for the titles the title rule rejects (5 Dec 2026)
-================================================================================================
-The title rule (app/services/job_titles.py is_ict_title) is free and decides most titles, but it is a word list, so it
-rejected real IT jobs in the 5 Dec fetch: "Senior DevSecOps Engineer", "Server Administrator", "Senior Oracle DB Admin",
-"Platform Reliability Engineer", "Mid-Senior .NET (C#) DeveloperSetia Alam" (glued to the place name) and Java jobs
-with Chinese titles. Here, only the titles the rule rejects are shown to the AI (Gemini), with the start of the
-advert, in batches of up to BATCH per call, and it answers yes or no for each.
+Is a fetched job an IT job? A second opinion for titles the title rule rejects.
 
-  - The rule's "yes" is never asked again: the AI only adds jobs, so a missing or failed AI answer gives exactly the
-    old behaviour (the title is dropped).
-  - Answers are kept in data/ict_title_decisions.json (title -> true/false), so a title is asked about once, a run
-    with --use-cache costs nothing, and scripts/tools/remove_non_ict_jobs.py keeps the jobs the AI let in.
-  - Measured on the 59 titles the rule dropped in the 5 Dec fetch (first prompt): all 8 real IT jobs came back yes and
-    every office, finance, safety and sales job no; about 6 hardware jobs (electrical validation, CCTV, cabling) were
-    also yes, so the prompt now says such work is not IT. Every job let in still has to pass the fetcher's other
-    checks (trusted source, description length, at least 3 hard skills).
+The title rule (job_titles.is_ict_title) is a word list and misses some real IT titles. Only those rejected titles
+are sent to Gemini, in batches, for a yes/no answer. The AI can only add jobs, so a failed call gives the old result.
+Answers are cached in data/ict_title_decisions.json, and every job let in must still pass the fetcher's other checks.
 """
 import json
 import os

@@ -1,5 +1,5 @@
 """
-Languages of a student's GitHub repo as project evidence (4 Oct, her idea).
+Languages of a student's GitHub repo as project evidence.
 
 GitHub's public "List repository languages" endpoint (GET /repos/{owner}/{repo}/languages, no key needed) gives the
 bytes of code per language. Languages with at least MIN_SHARE of the code count as skills; smaller shares are usually
@@ -57,7 +57,7 @@ def repo_languages(url: str) -> tuple[dict[str, int], str | None]:
             if isinstance(size, int) and size / total >= MIN_SHARE and lang not in SKIP}, None
 
 
-# ── Import from GitHub (8 Oct): list a student's public repositories ──────────────────────────────────────────────
+# ── Import from GitHub: list a student's public repositories ──────────────────────────────────────────────────────
 # GitHub's public "List repositories for a user" endpoint (GET /users/{username}/repos, no key needed): ONE call gives
 # name, description, main language and topics for up to 100 repos, so listing costs 1 of the 60 calls an hour.
 # The per-repo language shares are read only for the repos the student imports (repo_languages, when each is saved).
@@ -112,10 +112,10 @@ def public_repos(account: str) -> tuple[list[dict], str | None]:
             for r in data if isinstance(r, dict) and not r.get("fork") and r.get("html_url")], None
 
 
-# ── README as a starting description (10 Oct, her review: imported repos with no description had to be edited after
-# saving). GitHub's "Get a repository README" (GET /repos/{owner}/{repo}/readme, raw media type, no key needed) is read
-# only for a picked repo that has no GitHub description: one call each. The student checks and edits the text before
-# anything is saved. https://docs.github.com/en/rest/repos/contents#get-a-repository-readme
+# ── README as a starting description (imported repos with no description had to be edited after saving). GitHub's "Get
+# a repository README" (GET /repos/{owner}/{repo}/readme, raw media type, no key needed) is read only for a picked repo
+# that has no GitHub description: one call each. The student checks and edits the text before anything is saved.
+# https://docs.github.com/en/rest/repos/contents#get-a-repository-readme
 
 # Template text that says nothing about what the student built (create-vite, create-react-app, Flutter, Next.js)
 _BOILERPLATE = re.compile(r"bootstrapped with|this template (should help|provides)|getting started with create react app"
@@ -150,7 +150,7 @@ def readme_summary(text: str) -> str:
     paras = [p for p in paras if p]
     for i, para in enumerate(paras):
         if len(para) >= 30 and not _BOILERPLATE.search(para):
-            # "…built around a simple loop:" introduces the list after it (her lumina README, 10 Oct): keep going
+            # "…built around a simple loop:" introduces the list after it: keep going
             while para.endswith(":") and i + 1 < len(paras) and len(para) < README_MAX:
                 i += 1
                 para = f"{para} {paras[i]}"
@@ -181,7 +181,7 @@ def repo_readme(url: str) -> tuple[str, str | None]:
     return readme_summary(resp.text), None
 
 
-# ── Connect GitHub and "is this repo hers?" (14 Oct; references.md "Verifying GitHub and LinkedIn accounts") ─────
+# ── Connect GitHub and "is this repo hers?" ──────────────────────────────────────────────────────────────────────
 # A GitHub OAuth app with NO scope: GitHub's sign-in proves the account is hers and gives read-only access to public
 # information only. GitHub's token is used once to read her login and then dropped; repo checks use the app's own
 # client id and secret, which also lifts the limit from 60 to 5,000 calls an hour.

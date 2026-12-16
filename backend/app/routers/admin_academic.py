@@ -1,24 +1,10 @@
 """
-Admin > Academic structure (7 Oct, batch 2; layout A = list + details, references.md "Admin Academic structure layout").
-The career office keeps the module descriptors and checks the skills extracted from them (IR Objective 1: academic
-skill extraction, with a human review step), and keeps the programme's intakes (students pick one at setup).
+Admin > Academic structure: programmes, intakes and modules, and the human review of module skills.
 
-Programmes (10 Oct): all 17 computing programmes of APU's July 2026 brochure. The admin picks a programme; a module
-shared by several programmes is ONE module (one descriptor, one skill list, one review), with its own year and kind
-(common / specialised / elective) in each programme (programme_modules). Removing a module takes it out of the
-programme picked; the module itself is deleted only when no programme teaches it any more.
-
-Intakes (10 Oct, her design; references.md "Module lists per intake"): every intake has its own module list. The page
-shows the list of the intake picked (the latest by default); a new intake copies the latest intake's list, then only
-what is new is changed; changing one intake never changes another, so a student's list can't change after they start.
-Membership, year and type belong to the intake; description, skills and review belong to the module (one per module).
-
-Modules
-  - the description is the text skills are extracted from; editing it marks the module "to review" again
-  - skills: remove one, add one (stored with extracted_by = "admin"), or extract again from the description (Groq,
-    the same prompt as scripts/pipeline/reextract_module_skills.py; skills an admin added are kept)
-  - "Mark as reviewed" sets skills_reviewed_at; the dashboard's to-do and the sidebar badge count the rest
-Student profiles are built live from module_skills, so a change shows in every student's matches straight away.
+A module shared by several programmes is one module (one description, one skill list, one review), with its own year
+and kind in each programme. Each intake has its own module list; a new intake copies the latest one, and changing one
+intake never changes another. Editing a module's description marks it "to review" again; skills can be removed,
+added (extracted_by = "admin") or extracted again. Student profiles are built live, so changes show at once.
 """
 from datetime import date, datetime, timezone
 
@@ -51,7 +37,7 @@ def _programme(db: Session, programme_id: int | None = None) -> Programme:
     return prog
 
 
-# ── Module lists per intake (10 Oct; references.md "Module lists per intake") ───────────────────────────────────────
+# ── Module lists per intake ─────────────────────────────────────────────────────────────────────────────────────────
 # The list being looked at is either an intake's own list (intake_modules) or, for a programme with no intakes yet,
 # the programme's starting list (programme_modules). A new intake copies the latest intake's list ("rollover").
 
@@ -238,10 +224,10 @@ class SkillIn(BaseModel):
 class NewModule(ModuleFields):
     code: str = Field(max_length=20)
     description: str = Field(max_length=4000)
-    # 10 Oct (her flow, like certificates on the student side): skills found and checked BEFORE saving. Given = saved
-    # as they are and the module counts as reviewed; not given = found after saving, "To review" (older callers)
+    # Skills found and checked BEFORE saving. Given = saved as they are and the module counts as reviewed; not given
+    # = found after saving, "To review" (older callers)
     skills: list[SkillIn] | None = Field(default=None, max_length=40)
-    record_id: str | None = Field(default=None, max_length=40)   # 14 Oct: the AI suggestion these skills came from
+    record_id: str | None = Field(default=None, max_length=40)   # The AI suggestion these skills came from
 
 
 class SuggestIn(BaseModel):
@@ -252,7 +238,7 @@ class SuggestIn(BaseModel):
 @router.post("/modules/suggest")
 def suggest_skills(body: SuggestIn, admin: User = Depends(require_admin)):
     """Skills in a new module's description, for the admin to check before the module is added. Saves nothing."""
-    ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(admin)   # Per-user AI limit
     text = " ".join(body.description.split())
     if len(text) < 20:
         raise HTTPException(status_code=400, detail="Enter a description of at least one sentence. Skills are found in this text.")
@@ -275,7 +261,7 @@ def _check_fields(body: ModuleFields) -> str:
 def _find_skills(name: str, description: str, level: int = 1, kind: str = "common",
                  code: str | None = None) -> tuple[list[str], str | None]:
     """Skills in a module's description (one Groq call), de-duplicated ([] if the AI gave nothing), and the id of
-    the extraction record kept in MongoDB (14 Oct; what the career office changes later is added to it)."""
+    the extraction record kept in MongoDB (what the career office changes later is added to it)."""
     from app.nlp.skill_extractor import MODULE_EXTRACTED_BY, SkillExtractor
     from app.services.extraction_records import record
     extractor = SkillExtractor()
@@ -313,10 +299,10 @@ AI_DOWN = ("The AI service did not answer (often its daily limit). The skills we
 
 @router.post("/modules")
 def add_module(body: NewModule, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """A new module in the list being looked at (the intake's, else the programme's). From the pop-up (10 Oct, her
-    flow) the skills come with it, found and checked before adding, so it starts "Reviewed". Without skills (older
-    callers) they are found after saving and it starts "To review"; if the AI doesn't answer, the reply says so."""
-    ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    """A new module in the list being looked at (the intake's, else the programme's). From the pop-up the skills
+    come with it, found and checked before adding, so it starts "Reviewed". Without skills (older callers) they are
+    found after saving and it starts "To review"; if the AI doesn't answer, the reply says so."""
+    ai_limit(admin)   # Per-user AI limit
     prog, intake = _scope(db, body.programme_id, body.intake_id)
     name = _check_fields(body)
     code = "".join(body.code.split()).upper()
@@ -352,7 +338,7 @@ def add_module(body: NewModule, db: Session = Depends(get_db), admin: User = Dep
                                extracted_by=ADDED_BY_ADMIN if by_admin else MODULE_EXTRACTED_BY))
         mod.skills_reviewed_at = datetime.now(timezone.utc)
         _changed(db, mod)
-        if body.record_id:          # 14 Oct: what the admin kept, removed or added before adding the module
+        if body.record_id:          # What the admin kept, removed or added before adding the module
             from app.services.extraction_records import review_against
             review_against(body.record_id, "career_office", [sk for sk, _ in checked.values()], source=mod.code)
         return {**_detail(db, mod), "warning": None}
@@ -516,7 +502,7 @@ def remove_skill(module_id: int, body: SkillName, db: Session = Depends(get_db),
 def extract_again(module_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     """Find the skills again from the saved description (one Groq call). Skills an admin added are kept; the module
     goes back to "to review"."""
-    ai_limit(admin)   # 24 Nov: per-user AI limit (deployment audit item 3)
+    ai_limit(admin)   # Per-user AI limit
     mod = _module(db, module_id)
     if not (mod.description or "").strip():
         raise HTTPException(status_code=400, detail="Enter a description first. Skills are found in it.")

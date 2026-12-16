@@ -8,10 +8,10 @@ One place for both rules, like job_keys.py for duplicates:
 """
 import re
 
-# Job level from the title (roadmap A7 + F10). Checked from the MOST senior level down, so
-# "Senior Associate" is senior and "Senior Manager" is manager, not entry level.
-# Titles are only a hint (many "junior" postings still ask for years of experience), so the
-# level is shown on each card and senior roles are ranked lower; nothing is hidden.
+# Job level from the title. Checked from the MOST senior level down, so "Senior Associate"
+# is senior and "Senior Manager" is manager, not entry level. Titles are only a hint (many
+# "junior" postings still ask for years of experience), so the level is shown on each card
+# and senior roles are ranked lower; nothing is hidden.
 SENIORITY_PATTERNS = {
     "manager": r"\b(manager|director|head\s+of|vp|chief)\b",
     "lead":    r"\b(lead|principal|staff|architect)\b",
@@ -33,7 +33,7 @@ def classify_seniority(title: str) -> str:
 # "8+ years of programming experience", "Minimum 2 years of experience", "3-5 yrs relevant experience"
 _YEARS = re.compile(r"(\d{1,2})\s*\+?\s*(?:(?:[-\u2013\u2014]|to)\s*\d{1,2}\s*)?(?:years?|yrs?)\b(?:\W+\w+){0,5}?\W+experience",
                     re.I)
-SENIOR_YEARS = 5     # LinkedIn's "Mid-Senior level" is 5-10+ years (references.md "Years of experience")
+SENIOR_YEARS = 5     # LinkedIn's "Mid-Senior level" is 5-10+ years
 
 
 def years_required(description: str) -> int | None:
@@ -44,8 +44,8 @@ def years_required(description: str) -> int | None:
 
 
 def job_level(title: str, description: str = "") -> str:
-    """Level from the title; when the title doesn't say, from the years of experience the ad asks for (5 Oct:
-    Meta "Software Engineer, Machine Learning" asks 8+ years but its title names no level, so it ranked first)."""
+    """Level from the title; when the title doesn't say, from the years of experience the ad asks for (Meta
+    "Software Engineer, Machine Learning" asks 8+ years but its title names no level, so it ranked first)."""
     level = classify_seniority(title)
     if level == "unspecified":
         years = years_required(description)
@@ -69,7 +69,7 @@ ICT_TITLE_WORDS = re.compile(
     r"|back.?end|front.?end|react(\.js)?|php|java|python|\.net|dotnet|flutter|kotlin|linux|vmware|azure|aws"
     r"|ci\s?/\s?cd|analytics|servicenow|systems?\s+development|mobile\s+(engineer|developer)|uiux|ui\s+ux"
     r"|security\s+(analyst|engineer|operations)|incident\s+response|threat|siem|automated\s+testing|test\s+automation"
-    # added after the 29 Sep generated-query dry run ("Service Desk Specialist", "Senior Firewall Engineer"…)
+    # added after the generated-query dry run ("Service Desk Specialist", "Senior Firewall Engineer"…)
     r"|service\s+desk|firewall|enterprise\s+resources?\s+planning|tech\s+support|agile|scrum|product\s+owner"
     r")s?(?!\w)",   # s?: plurals too ("System Engineers", "Developers")
     re.IGNORECASE,

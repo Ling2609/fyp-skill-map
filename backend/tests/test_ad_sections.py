@@ -1,4 +1,4 @@
-"""Rule 2d (10 Dec): the model's sentence labels move a skill's level (app/services/ad_sections.py,
+"""Rule 2d: the model's sentence labels move a skill's level (app/services/ad_sections.py,
 job_skill_tidy.section_levels). No model is called: the answers are given."""
 from app.services.ad_sections import label_sentences, parse_labels
 from app.services.job_skill_store import tidy_skills
@@ -79,9 +79,9 @@ Experience
 
 
 def test_never_lowered_under_a_requirements_heading():
-    # 10 Dec server dry run (TSH, Accenture): a bare list item under "Technical requirements" -> "Backend" was
-    # labelled a duty and lowered. A topic sub-heading passes the question to the heading above it; a section
-    # heading of its own ("Experience", which Asiakom fills with duties) does not.
+    # A bare list item under "Technical requirements" -> "Backend" was labelled a duty and lowered. A topic
+    # sub-heading passes the question to the heading above it; a section heading of its own ("Experience",
+    # which Asiakom fills with duties) does not.
     labelled = [("Design and maintain reporting solutions.", "duty"),
                 ("Designing and building REST APIs, scheduled jobs and background tasks.", "duty"),
                 ("Monitor and maintain IT systems and servers.", "duty")]

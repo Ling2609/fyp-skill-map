@@ -1,5 +1,5 @@
 """
-30 Nov 2026 (audit): deleting an employer's account, and the daily tidy of security records.
+Deleting an employer's account, and the daily tidy of security records.
 
 An employer can't delete their own account (their jobs and decisions are part of students' records); they ask the
 career office, and an admin deletes it in Users. Their personal details go; the company name and students' records stay.
@@ -59,8 +59,8 @@ def test_admin_deletes_an_employer_and_students_are_told(client, users, post_job
 
 
 def test_students_are_told_whether_someone_was_already_accepted(client, users, post_job, db):
-    """1 Dec (her review): "No one was selected" is only true when no one was accepted. My Applications chooses its
-    words from job_stats.accepted; an accepted student keeps their offer."""
+    """"No one was selected" is only true when no one was accepted. My Applications chooses its words from
+    job_stats.accepted; an accepted student keeps their offer."""
     admin, employer = users.admin(), users.employer()
     hired, waiting = users.student(), users.student()
     job = post_job(employer, title="Data Analyst")
@@ -77,8 +77,8 @@ def test_students_are_told_whether_someone_was_already_accepted(client, users, p
 
 
 def test_the_form_shows_the_real_effects_and_the_deletion_does_exactly_that(client, users, post_job, db):
-    """1 Dec (her review: no fixed sentences): the preview counts what will change for THIS employer, changes nothing,
-    and the deletion returns the same counts."""
+    """The preview counts what will change for THIS employer, changes nothing, and the deletion returns the same
+    counts."""
     admin, employer = users.admin(), users.employer()
     emp_id = users.ids[employer]
     open_job, closed_job = post_job(employer, title="Open role"), post_job(employer, title="Old role")

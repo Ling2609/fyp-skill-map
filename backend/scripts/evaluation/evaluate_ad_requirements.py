@@ -1,8 +1,8 @@
 """
-E6 "other requirements" (19 Oct): how often do the reading rules in app/services/ad_requirements.py get a job ad's
+E6 "other requirements": how often do the reading rules in app/services/ad_requirements.py get a job ad's
 qualification, field of study, languages, citizenship line and salary right?
 
-Plan, fixed on 19 Oct BEFORE the sample was drawn (references.md "E6 other requirements: plan"):
+Plan, fixed before the sample was drawn:
   - the rules were written and tried on the 113 step-4 ads (docs/evidence/ranking/judging.json) and are frozen in
     the commit that adds this script. The test ads are 30 OTHER live ads: current live jobs with a description of 300+
     characters, step-4 ads left out, drawn with seed 1

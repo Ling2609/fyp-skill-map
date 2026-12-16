@@ -1,5 +1,5 @@
-"""4 Dec (audit): the link rules exist twice (frontend linkRules.js, which marks the bad box before saving, and the
-real check here). Both test files read shared/link-cases.json, so the two copies agree on every case."""
+"""The link rules exist twice (frontend linkRules.js, which marks the bad box before saving, and the real check
+here). Both test files read shared/link-cases.json, so the two copies agree on every case."""
 import json
 from pathlib import Path
 

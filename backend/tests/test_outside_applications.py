@@ -1,5 +1,5 @@
-"""Jobs applied for on other sites (20 Oct, her idea): the student records them, sets the status, can undo; only
-live jobs; only the student sees them; included in "Download my data" and removed with the account."""
+"""Jobs applied for on other sites: the student records them, sets the status, can undo; only live jobs; only
+the student sees them; included in "Download my data" and removed with the account."""
 import json
 
 from conftest import sql
@@ -64,8 +64,8 @@ def test_in_my_data_and_removed_with_the_account(client, users, db):
 
 
 def test_refs_and_invitations_with_an_outside_record(client, users, db):
-    """20 Oct (500 on her machine): the outside-record tag was added to /invitations instead of /refs. Both must work
-    for a student with a record, and /refs must tag the job with its site."""
+    """The outside-record tag was added to /invitations instead of /refs. Both must work for a student with a record,
+    and /refs must tag the job with its site."""
     student = users.student()
     h = users.h(student)
     _live_job(db, 'live_outside_refs')
@@ -76,7 +76,7 @@ def test_refs_and_invitations_with_an_outside_record(client, users, db):
 
 
 def test_my_outside_list_has_the_match(client, users, db):
-    """20 Oct (her review): other-site rows show 'your match X of Y required', like SkillMap applications."""
+    """Other-site rows show 'your match X of Y required', like SkillMap applications."""
     student = users.student(skills=("Python", "SQL"))
     h = users.h(student)
     _live_job(db, "live_outside_match")

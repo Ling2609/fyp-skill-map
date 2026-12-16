@@ -1,7 +1,6 @@
-// 5 Dec (her review: toasts wrapped onto 2+ lines, on phones every one): the box sat at left 50% with no width, so it
-// only ever had half the screen. One look for every toast (this hook, the employer's status change, "That page is
-// for…"): as wide as its text up to 640px, the screen less 16px a side on phones (above the bottom tabs), a small
-// tick or ! so success and failure read at a glance
+// The box sat at left 50% with no width, so it only ever had half the screen. One look for every toast (this hook,
+// the employer's status change, "That page is for…"): as wide as its text up to 640px, the screen less 16px a side on
+// phones (above the bottom tabs), a small tick or! so success and failure read at a glance
 export function ToastBox({ text, error = false, info = false, onUndo, onClose }) {
   return (
     <div role={error ? 'alert' : 'status'} className={`toast${error ? ' err' : ''}`}>

@@ -55,7 +55,7 @@ def test_employer_waiting_or_rejected_cannot_use_employer_pages(client, users):
 
 
 def test_sign_up_needs_the_privacy_notice_accepted(client, db):
-    """14 Oct (PDPA notice and choice): no account without ticking the notice; the time it was accepted is kept."""
+    """No account without ticking the notice; the time it was accepted is kept."""
     body = {"username": "notick", "first_name": "A", "last_name": "B", "email": "notick@example.com",
             "password": PASSWORD, "role": "student"}
     r = client.post("/auth/register", json=body)

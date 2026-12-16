@@ -5,13 +5,13 @@ import { useAuth } from '../../context/useAuth'
 import { Busy } from '../../components/Spinner'
 import { AuthShell, AUTH_FIELD, AUTH_TONE, Notice, PressButton } from '../../components/ui'
 
-// 23 Nov: "Check your email" (her approved mock review/verify-email.html; behaviour in email-verification-spec.md v3).
-// Opened after Create account, or after signing in to an account that isn't verified yet. The page gets a
-// verification ticket (not a sign-in token) in the navigation state only: a reload or a new tab has none, so it says
-// "This page has expired" and sends the owner to Sign in, which brings them back here with a new ticket.
-// The right code verifies the email. After Create account the page goes to Sign in with "Email verified";
-// 24 Nov (her review): after Sign in (the password was just checked) the server also signs the owner in, so the page
-// goes straight to the app instead of asking for the password a second time.
+// "Check your email". Opened
+// after Create account, or after signing in to an account that isn't verified yet. The page gets a verification ticket
+// (not a sign-in token) in the navigation state only: a reload or a new tab has none, so it says "This page has
+// expired" and sends the owner to Sign in, which brings them back here with a new ticket. The right code verifies the
+// email. After Create account the page goes to Sign in with "Email verified"; After Sign in (the password was just
+// checked) the server also signs the owner in, so the page goes straight to the app instead of asking for the password
+// a second time.
 
 const clock = (iso) => {
   if (!iso) return ''
@@ -104,7 +104,7 @@ export default function VerifyEmail() {
       if (r.data.result === 'sent') { setCode(''); setAnnounce('A new code is on its way. Check your email.') }
     } catch (err) {
       if (err.response?.status === 400) pageExpired()
-      // 25 Nov: too many code requests from this network (per-address limit) says so, with the wait time
+      // Too many code requests from this network (per-address limit) says so, with the wait time
       else if (err.response?.status === 429 && typeof err.response.data?.detail === 'string') setSendError(err.response.data.detail)
       else setSendError(err.response ? "Could not ask for a new code. Please try again." : 'Cannot connect to SkillMap. Check your internet connection, then try again.')
     } finally {
@@ -133,8 +133,8 @@ export default function VerifyEmail() {
     : r === 'reused' ? { tone: 'info', role: 'status', text: <>Your code from <b>{clock(v.sent_at)}</b> still works, so we did not send another.</> }
     : employer ? { tone: 'info', role: 'status', text: <>After you verify, the career office reviews your company. Until it&apos;s approved, you can sign in but not post jobs.</> }
     : null
-  // 7 Dec (exploratory testing X13): sending failed and no earlier code works, so no code ever reached them: the
-  // page must not say "We sent a code" or that a code "cannot be used any more"
+  // Sending failed and no earlier code works, so no code ever reached them: the page must not say "We sent a
+  // code" or that a code "cannot be used any more"
   const noCode = r === 'send_failed' && !usable
   const steps = employer ? ['Account details', 'Verify email', 'Career office review'] : ['Account details', 'Verify email']
 

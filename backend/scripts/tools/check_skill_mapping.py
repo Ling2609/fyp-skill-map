@@ -1,7 +1,7 @@
 """
-Check how the skill names in the database can be normalised (roadmap A8). Read-only for the database.
+Check how the skill names in the database can be normalised. Read-only for the database.
 
-Default: GROUP the database's own skill names (the chosen A8 approach, 30 Sep).
+Default: GROUP the database's own skill names.
   Layer 1 - rules (app/services/skill_names.py): names with the same key are the same skill
             ("Power BI" = "PowerBI" = "Microsoft Power BI", "React JS" = "React", "Python programming" = "Python").
             Each group is named after its most used spelling.
@@ -10,10 +10,10 @@ Default: GROUP the database's own skill names (the chosen A8 approach, 30 Sep).
   Writes ../docs/evidence/a8_rule_groups.csv (every group with its spellings), a8_rule_merge_sample.csv
   (40 random merges to spot-check) and a8_close_pairs.csv (the pairs layer 2 would check).
 
---taxonomy: the first analysis (29-30 Sep): how the names map onto data/skill_taxonomy.json (ESCO-based) by
+--taxonomy: the first analysis: how the names map onto data/skill_taxonomy.json (ESCO-based) by
   exact name, filler words and SBERT, plus a 110-row sample to label. Result: only ~15% of skill uses match the
   taxonomy exactly and SBERT suggestions were often wrong even at 0.95+, so the taxonomy is only a label, not the
-  target (see references.md, "Skill normalisation").
+  target (see).
 
 Usage (from backend/, venv active):
   python scripts/tools/check_skill_mapping.py              # grouping report

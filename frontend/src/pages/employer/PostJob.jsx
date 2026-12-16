@@ -10,16 +10,16 @@ import { Bar, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { ErrorNotice, WarnNotice, Notice } from '../../components/ui'
 import { salaryInput, salaryReversed as isReversed } from './salary'
 
-// Employer > Post a Job (11 Oct; mock-up 9 Oct board 2; one form since 13 Oct). "Read the skills" adds what SkillMap
-// found under the ad (the same extractor and quote check as live jobs). The employer removes what
-// is wrong, adds what is missing, moves nothing they don't want to, then publishes. If the ad changes after reading,
-// the skills must be read again before publishing (the same rule as Admin's "Find skills" for modules).
+// Employer > Post a Job. "Read the skills" adds what SkillMap found under the ad (the same extractor and quote check
+// as live jobs). The employer removes what is wrong, adds what is missing, moves nothing they don't want to, then
+// publishes. If the ad changes after reading, the skills must be read again before publishing (the same rule as
+// Admin's "Find skills" for modules).
 const MIN_DESCRIPTION = 80
 const MAX_DESCRIPTION = 12000
 const BOXES = [
   { level: 'required', title: 'Required', hint: "Counted in each student's match. Hover a skill to see the words in your ad it came from." },
   { level: 'preferred', title: 'Nice to have', hint: 'Shown to students, not counted in the match %.' },
-  // 19 Oct (her wording G1): the ad's "you will learn / exposure to" skills are gained by doing the job, not taught
+  // The ad's "you will learn / exposure to" skills are gained by doing the job, not taught
   { level: 'trained', title: 'Gained in the role', hint: 'Not expected before starting; graduates build these by doing the job. Students see them; not counted in the match.' },
 ]
 const field = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500'
@@ -53,17 +53,17 @@ function ChipBox({ box, skills, onRemove, onAdd }) {
   )
 }
 
-// 13 Oct: the same page edits a posted job (/employer/jobs/:jobId/edit; her design after research, references.md
-// "Editing a published job"). Title, location and category are locked once published; the rest works as here.
+// The same page edits a posted job (/employer/jobs/:jobId/edit). Title, location and category are locked once
+// published; the rest works as here.
 const lockedCls = 'bg-slate-50 text-slate-500 cursor-not-allowed'
 
-// 19 Oct (E6, option F; references.md "Employer posts"): minimum qualification (Malaysian Qualifications Framework
-// names), field of study and languages. Optional; students see them as pills under the job title.
+// Minimum qualification (Malaysian Qualifications Framework names), field of study and languages. Optional;
+// students see them as pills under the job title.
 const QUALIFICATIONS = [['', 'Not required'], ['certificate', 'Certificate'], ['diploma', 'Diploma'],
   ['advanced_diploma', 'Advanced Diploma'], ['bachelor', "Bachelor's degree"], ['master', "Master's degree"], ['phd', 'PhD']]
 const LANGUAGES = ['English', 'Malay', 'Mandarin', 'Cantonese', 'Tamil', 'Japanese', 'Korean', 'Thai', 'Vietnamese', 'Indonesian']
 
-// "Other" is always there (her rule, 19 Oct): a qualification or languages in the employer's own words
+// "Other" is always there: a qualification or languages in the employer's own words
 const KNOWN_QUALS = QUALIFICATIONS.map(([v]) => v)
 
 function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, setLangOther, langText, setLangText, note }) {
@@ -138,8 +138,8 @@ function OtherRequirements({ reqs, setReqs, qualOther, setQualOther, langOther, 
 const TIPS_KEY = 'sm-post-tips'
 
 export default function PostJob() {
-  // 20 Nov (her pick): the tips fold, remembered; the description box follows the height of the fields beside it,
-  // so folding them leaves no blank
+  // The tips fold, remembered; the description box follows the height of the fields beside it, so folding them
+  // leaves no blank
   const [tipsOpen, setTipsOpen] = useState(() => { try { return localStorage.getItem(TIPS_KEY) !== 'closed' } catch { return true } })
   const toggleTips = (e) => { const open = e.currentTarget.open; setTipsOpen(open); try { localStorage.setItem(TIPS_KEY, open ? 'open' : 'closed') } catch { /* storage blocked */ } }
   const navigate = useNavigate()
@@ -154,19 +154,19 @@ export default function PostJob() {
   const [readFor, setReadFor] = useState(null) // the title + description the skills were read from
   const [reading, setReading] = useState(false)
   const [publishing, setPublishing] = useState(false)
-  // 14 Oct (transparency flow): the date the employer promises a decision by; students see it before applying
+  // The date the employer promises a decision by; students see it before applying
   const [decideDays, setDecideDays] = useState(30)
-  // 19 Oct (E6, option F): what the job asks for besides skills, chosen here (not read from the ad); students see them
-  // as pills on Job Detail. All optional.
+  // What the job asks for besides skills, chosen here (not read from the ad); students see them as pills on Job
+  // Detail. All optional.
   const [reqs, setReqs] = useState({ min_qualification: '', study_field: '', languages: [] })
   const [qualOther, setQualOther] = useState(false)
   const [langOther, setLangOther] = useState(false)
   const [otherLanguageText, setOtherLanguageText] = useState('')
   const [error, setError] = useState('')
-  const [asksMore, setAsksMore] = useState(false)    // 21 Oct: the edit asked for more after people applied (409)
+  const [asksMore, setAsksMore] = useState(false)    // The edit asked for more after people applied (409)
   const skillsRef = useRef(null)
   const [justRead, setJustRead] = useState(false)   // first read on a new post: bring the skills into view
-  // 24 Oct (TC-64): SkillMap's reader couldn't be reached on the last try; the employer adds the skills by hand
+  // SkillMap's reader couldn't be reached on the last try; the employer adds the skills by hand
   const [readerDown, setReaderDown] = useState(false)
 
   useEffect(() => {
@@ -187,8 +187,8 @@ export default function PostJob() {
     }).catch(err => setError(errText(err, "Could not load this job.")))
   }, [editing, jobId])
 
-  // 21 Oct (references.md "Changing a job's requirements after people applied"): "Post a new job" from an edit that
-  // asked for more starts a new post filled in with that edit (the skills count as read for that ad)
+  // "Post a new job" from an edit that asked for more starts a new post filled in with that edit (the skills count
+  // as read for that ad)
   const copy = useLocation().state?.copy
   useEffect(() => {
     if (editing || !copy) return
@@ -218,11 +218,11 @@ export default function PostJob() {
   const read = readFor !== null
   const stale = read && readFor !== adKey
   const desc = ad.description.trim().length
-  // 13 Oct: no maxLength on the box: a long ad pasted from Word or a website was cut off without a word. Now it
-  // pastes whole and the employer is asked to shorten it.
+  // No maxLength on the box: a long ad pasted from Word or a website was cut off without a word. Now it pastes
+  // whole and the employer is asked to shorten it.
   const tooLong = ad.description.length > MAX_DESCRIPTION
-  // 7 Dec (exploratory testing X04): "RM 9,000 - 2,000" was accepted. 8 Dec (P3): only two numbers joined by a dash
-  // or "to" are a range, so "RM 5000 (approx USD 1100)" is no longer refused (salary.js salaryReversed)
+  // "RM 9,000 - 2,000" was accepted. Only two numbers joined by a dash or "to" are a range, so "RM 5000 (approx USD
+  // 1100)" is no longer refused (salary.js salaryReversed)
   const salaryReversed = isReversed(ad.salary)
   const missing = [
     ad.title.trim().length < 3 && 'a job title',
@@ -239,8 +239,8 @@ export default function PostJob() {
   ].filter(Boolean)
   const required = skills.filter(s => s.level === 'required').length
   const canPublish = read && !stale && !tooLong && required > 0 && !detailsMissing.length && !publishing
-  // 4 Dec (her review: "the hint should be put on the input field respectively"): each missing detail is said under its
-  // own box once Read the skills / Publish is pressed; the buttons stay usable so pressing them shows what to fix
+  // Each missing detail is said under its own box once Read the skills / Publish is pressed; the buttons stay usable so
+  // pressing them shows what to fix
   const [tried, setTried] = useState('')          // '' | 'read' | 'publish'
   const notes = {
     'pj-title': !editing && ad.title.trim().length < 3 && 'Enter the job title (at least 3 characters).',
@@ -252,8 +252,8 @@ export default function PostJob() {
     'pj-other-qualification': qualOther && !reqs.min_qualification.trim() && 'Enter the qualification, or select Not required.',
     'pj-other-languages': langOther && !otherLanguageText.split(',').some(language => language.trim()) && 'Enter at least one language, or deselect Other.',
   }
-  // 7 Dec (exploratory testing X05): location and category were only checked on Publish, after SkillMap had already
-  // read the ad; every box of step 1 is now checked before reading
+  // Location and category were only checked on Publish, after SkillMap had already read the ad; every box of step 1
+  // is now checked before reading
   const READ_IDS = ['pj-title', 'pj-location', 'pj-salary', 'pj-category', 'pj-description']
   const PUBLISH_IDS = ['pj-title', 'pj-location', 'pj-salary', 'pj-category', 'pj-description', 'pj-other-qualification', 'pj-other-languages']
   const note = (id) => (id === 'pj-description' && tooLong && notes[id])
@@ -278,7 +278,7 @@ export default function PostJob() {
           return [...res.data.skills.filter(s => !have.has(s.name.toLowerCase())), ...mine]
         })
         setSoft(res.data.soft)
-        setRecordId(res.data.record_id || null)    // 14 Oct: sent back on publish (what you changed vs SkillMap's reading)
+        setRecordId(res.data.record_id || null)    // Sent back on publish (what you changed vs SkillMap's reading)
         if (!read) setJustRead(true)
         setReadFor(adKey)
         setReaderDown(false)
@@ -286,11 +286,11 @@ export default function PostJob() {
       .catch(err => {
         if (err.response?.status !== 503) setError(errText(err, "Could not read the skills. Please try again."))
         if (err.response?.status === 503) {
-          // 24 Oct (TC-64): said at the top of the skills, not as a red line by Publish below the fold
+          // Said at the top of the skills, not as a red line by Publish below the fold
           setReaderDown(true)
           if (!read) setJustRead(true)
-          // SkillMap's reader is down: the employer may add the skills by hand. 12 Oct (audit): skills read from an
-          // EARLIER version of the ad are dropped first, so they can't be published with the new ad; typed ones stay
+          // SkillMap's reader is down: the employer may add the skills by hand. Skills read from an EARLIER version
+          // of the ad are dropped first, so they can't be published with the new ad; typed ones stay
           setSkills(prev => prev.filter(s => !s.quote))
           setSoft([])
           setReadFor(adKey)
@@ -332,8 +332,7 @@ export default function PostJob() {
           <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">{editing ? 'My Jobs' : 'Post a Job'}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{editing ? `Edit ${editJob?.title || 'job'}` : readerDown ? 'Add the skills students are matched on' : read ? 'Check the skills SkillMap read from your ad' : 'Write your job ad'}</h1>
           <p className="text-sm text-slate-500 mt-1">{editing
-            // 21 Oct: once people applied, the job can ask for less, not more (references.md "Changing a job's
-            // requirements after people applied")
+            // Once people applied, the job can ask for less, not more
             ? (editJob ? `${editJob.applicants ? `${editJob.applicants} applicant${editJob.applicants === 1 ? '' : 's'}: you can fix the ad or ask for less; to ask for more, post a new job` : 'Changes show in Job Matches when you save'} · posted date stays the same` : '')
             : readerDown
               ? 'Enter the skills your ad asks for below, then publish.'
@@ -341,7 +340,7 @@ export default function PostJob() {
               ? 'Students are matched on these. Remove anything wrong, add anything missing, then publish.'
               : 'SkillMap reads the skills from your ad, and you check them before the job goes live.'}</p>
           </div>
-          {/* 20 Nov (her approved mock): where you are in posting */}
+          {/* Where you are in posting */}
           {!editing && (
             <ol className="post-steps" aria-label={`Step ${read ? 2 : 1} of 2`}>
               <li className={read ? 'done' : 'now'}><b aria-hidden="true">{read ? '✓' : 1}</b>Write the ad</li>
@@ -352,12 +351,12 @@ export default function PostJob() {
         </div>
       </PageHeader>
 
-      {/* 13 Oct (her review: two columns felt crowded): ONE form, top to bottom. The ad first; "Read the skills" adds
-          the skills under it in the same form, then Cancel / Publish at the end. Before reading, the description box
-          takes the height left so the form shows without scrolling (12 Oct); after reading, the page scrolls. */}
+      {/* ONE form, top to bottom. The ad first; "Read the skills" adds the skills under it in the same form, then Cancel /
+          Publish at the end. Before reading, the description box takes the height left so the form shows without scrolling;
+          after reading, the page scrolls. */}
       <div className="flex-1 min-h-0 px-4 sm:px-8 pt-3.5 pb-4 flex flex-col">
-        {/* 15 Oct (her review: loading for all): editing a job, the saved ad is fetched first; grey bars in the form's
-            shape until it arrives, instead of empty boxes that fill in a moment later */}
+        {/* Editing a job, the saved ad is fetched first; grey bars in the form's shape until it arrives, instead of
+            empty boxes that fill in a moment later */}
         {loadingJob && (
           <section className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5">
             <LoadingLabel>Loading the job…</LoadingLabel>
@@ -366,8 +365,8 @@ export default function PostJob() {
           </section>
         )}
         <section className={`post-card emp-tile flex-1 bg-white border border-slate-200 rounded-2xl p-6 flex flex-col gap-4 min-h-0 overflow-y-auto ${loadingJob ? 'hidden' : ''}`}>
-          {/* 20 Nov (her approved mock): before the skills are read, the short fields sit left and the description fills
-              the right, so the form fits one screen with nothing empty */}
+          {/* Before the skills are read, the short fields sit left and the description fills the right, so the form fits
+              one screen with nothing empty */}
           <div className={read ? 'flex flex-col gap-4' : 'post-grid'}>
           <div className="flex flex-col gap-4">
           <div>
@@ -446,9 +445,9 @@ export default function PostJob() {
             <div className="post-form-actions shrink-0 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
               <Link to="/employer/jobs" className="pj-cancel text-sm text-slate-600 hover:underline">Cancel</Link>
               <div className="post-read-action flex flex-wrap items-center justify-end gap-3 ml-auto min-w-0">
-              {/* 25 Nov: a reading error (incl. the AI usage limit) shows here, beside the button, instead of below the
-                  card where a short laptop screen cut it off */}
-              {/* 4 Dec (her review): the same pink box as the profile pop-ups (FormError), so every form-wide error looks alike */}
+              {/* A reading error (incl. the AI usage limit) shows here, beside the button, instead of below the card
+                  where a short laptop screen cut it off */}
+              {/* The same pink box as the profile pop-ups (FormError), so every form-wide error looks alike */}
               {error ? <ErrorNotice id="pj-read-help" className="post-read-help pj-read-error">{error}</ErrorNotice> : (
               <p id="pj-read-help" className="post-read-help text-xs text-muted">
                 {cantRead ? 'SkillMap reads the skills from your ad for you to check.' : 'Your ad is ready for the skills check.'}
@@ -493,8 +492,8 @@ export default function PostJob() {
                     className="mt-2 font-medium text-blue-700 hover:underline">Post a new job with these changes →</button>
                 </div></Notice>
               ) : <ErrorNotice>{error}</ErrorNotice>)}
-              {/* 30 Nov (her review): the same row as step 1: Cancel left, the hint between, the main button right; on a phone
-                  the hint goes above and Cancel sits beside the button */}
+              {/* The same row as step 1: Cancel left, the hint between, the main button right; on a phone the hint goes above
+                  and Cancel sits beside the button */}
               <div className="pj-pub-actions pt-4 border-t border-slate-200">
                 <Link to="/employer/jobs" className="pj-cancel text-sm text-slate-600 hover:underline">Cancel</Link>
                 <div className="contents">

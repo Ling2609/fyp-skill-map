@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
-// 21 Oct (her idea, research: references.md "Reminding students to finish the profile"): a small "Your profile ·
-// 3 of 5 done" at the end of My Profile's tab row (LinkedIn shows its profile meter on the profile page). It opens a
-// short checklist (Handshake's profile completion tracker; Chameleon: about 5 items, say why each one helps, tick from
-// what was really added). Nothing is pushed over the page; it hides with nothing added (the Dashboard's start card
-// asks then) and once all five are done (LinkedIn's "Suggested for you" box disappears at All-Star).
+// A small "Your profile · 3 of 5 done" at the end of My Profile's tab row (LinkedIn shows its profile meter on the
+// profile page). It opens a short checklist (Handshake's profile completion tracker; Chameleon: about 5 items, say why
+// each one helps, tick from what was really added). Nothing is pushed over the page; it hides with nothing added (the
+// Dashboard's start card asks then) and once all five are done (LinkedIn's "Suggested for you" box disappears at
+// All-Star).
 const ITEMS = [
   { key: 'modules', tab: 'modules', title: 'Modules and grades', why: 'Your grades are the strongest evidence for your skills.', to: '/profile' },
   { key: 'projects', tab: 'projects', title: 'Projects', why: 'Show what you built, with a link employers can open.', to: '/profile?tab=projects' },
@@ -14,8 +14,8 @@ const ITEMS = [
   { key: 'about', title: 'About you and languages', why: 'The first thing employers read; many ads ask for English.', to: '/profile/settings' },
 ]
 
-// done: which items are added (profileDone.js). onGo(tab): switches My Profile's tab instead of following the link.
-// row (3 Dec, her phone review): a full-width "Complete your profile · 3 of 5 ›" card with step bars, for My Profile on a phone
+// done: which items are added (profileDone.js). onGo(tab): switches My Profile's tab instead of following the link. row: a
+// full-width "Complete your profile · 3 of 5 ›" card with step bars, for My Profile on a phone
 export default function ProfileTracker({ done, onGo, row = false }) {
   const [open, setOpen] = useState(false)
   const box = useRef(null)
@@ -28,7 +28,7 @@ export default function ProfileTracker({ done, onGo, row = false }) {
   }, [open])
   if (!done) return null
   const count = ITEMS.filter(i => done[i.key]).length
-  // 27 Nov (her review): shown from 0 too; a new student lands on My Profile after set-up, not on the Dashboard's start card
+  // Shown from 0 too; a new student lands on My Profile after set-up, not on the Dashboard's start card
   if (count === ITEMS.length) return null      // all done: gone
 
   return (

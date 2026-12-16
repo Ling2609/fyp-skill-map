@@ -1,6 +1,6 @@
-// The intro stage's drawing (19 Nov, approved mock review/auth-intro.html), kept as the mock's own markup so nothing is
-// lost in a hand conversion. Decorative: AuthIntro renders it inside an aria-hidden box; every word it shows is also
-// said by the chapter captions. Static text only (no user data), so innerHTML is safe here.
+// The intro stage's drawing, kept as the mock's own markup so nothing is lost in a hand conversion. Decorative:
+// AuthIntro renders it inside an aria-hidden box; every word it shows is also said by the chapter captions. Static text
+// only (no user data), so innerHTML is safe here.
 export const STAGE_HTML = `
           <svg width="0" height="0" style="position:absolute">
             <symbol id="sm-grad" viewBox="0 0 46 60"><path d="M5 58c0-14 8-26 18-26s18 12 18 26Z" fill="#2557c4" stroke="#fff" stroke-width="2.5"/><circle cx="23" cy="18" r="10" fill="#2557c4" stroke="#fff" stroke-width="2.5"/><path d="M10 10 23 4l13 6-13 6Z" fill="#16142b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><path d="M34 11v7" stroke="#16142b" stroke-width="1.8" stroke-linecap="round"/></symbol>

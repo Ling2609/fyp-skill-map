@@ -1,5 +1,5 @@
 """
-Run once for the transparency flow (14 Oct 2026). Safe to rerun.
+Run once for the transparency flow. Safe to rerun.
 
 jobs.decide_by: the date the employer promises a decision by (existing posts: 30 days after posting);
 jobs.decide_extended_reason: why it was moved (once); jobs.applications_stopped_at: "Stop new applications";

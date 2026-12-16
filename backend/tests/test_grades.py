@@ -1,5 +1,4 @@
-"""Module grades (13 Oct audit): only the pass grades the page offers are accepted, so a fail can't make a module's
-skills count."""
+"""Module grades: only the pass grades the page offers are accepted, so a fail can't make a module's skills count."""
 from conftest import sql
 
 
@@ -14,8 +13,8 @@ def test_only_pass_grades_are_accepted(client, users, db):
 
 
 def test_changing_programme_removes_grades_only_after_confirming(client, users, db):
-    """20 Oct (her bug report): grades of modules not in the new programme/intake kept counting. Now the change is
-    refused with the list (409) until she confirms; a module in both lists keeps its grade."""
+    """Grades of modules not in the new programme/intake kept counting. Now the change is refused with the list
+    (409) until she confirms; a module in both lists keeps its grade."""
     student = users.student(skills=())
     h = users.h(student)
     se = sql(db, "select id from programmes where code = 'SE'").scalar()

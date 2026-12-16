@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { FieldNote } from './FieldNote'
 import { focusFirst, noteProps } from './fieldNotes'
 
-// 4 Dec (audit): the per-box message helpers used by every form
+// The per-box message helpers used by every form
 describe('field notes', () => {
   it('noteProps marks the box and links its note only when there is one', () => {
     expect(noteProps('a-note', 'Type your name')).toEqual({ 'aria-invalid': true, 'aria-describedby': 'a-note' })

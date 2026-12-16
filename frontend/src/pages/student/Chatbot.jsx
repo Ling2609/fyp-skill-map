@@ -25,7 +25,7 @@ const MODES = [
     description: 'Choose a career direction, turn your projects into CV points and practise interview questions.',
     placeholder: 'Ask about roles that suit you, your CV, or interview practice…',
     greeting: "👋 Hi! I'm your Career Counsellor. I can help you find roles that suit your skills, turn your projects into CV points, or practise interview questions for the job you want. Where would you like to start?",
-    // 13 Oct (IR Sprint 4: resume tips, interview preparation): the three things it does, one tap each
+    // The three things it does, one tap each
     starters: ['Which roles suit me?', 'Turn my projects into CV points', 'Practise interview questions with me'],
   },
   {
@@ -54,7 +54,7 @@ function TypingIndicator() {
       </div>
       <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3">
         <div className="flex gap-1 items-center h-4">
-          {/* 28 Nov (audit): no bounce easing — a small rise and fade, stopped by reduced motion */}
+          {/* No bounce easing — a small rise and fade, stopped by reduced motion */}
           <span className="chat-typing" style={{ animationDelay: '0ms' }} />
           <span className="chat-typing" style={{ animationDelay: '150ms' }} />
           <span className="chat-typing" style={{ animationDelay: '300ms' }} />
@@ -64,14 +64,13 @@ function TypingIndicator() {
   )
 }
 
-// 13 Oct (learning plan): a reply that starts a plan ("### Learning plan: Docker") gets "Download plan (PDF)" under it,
-// and while it is the latest message, follow-up suggestions sit above the message box (they go once one is used or
-// the student types; Microsoft's Bot Framework "suggested actions" pattern, references.md "Learning plan").
+// A reply that starts a plan ("### Learning plan: Docker") gets "Download plan (PDF)" under it, and while it is the
+// latest message, follow-up suggestions sit above the message box (they go once one is used or the student types;
+// Microsoft's Bot Framework "suggested actions" pattern).
 const isPlan = (msg) => msg.role === 'assistant' && !msg.failed && /^#{1,4}\s*Learning plan:/m.test(msg.content)
 const FOLLOW_UPS = ['Explain step 1 in more detail', 'Suggest a different project', 'Make the plan shorter']
-// 13 Oct (her review: the "Hours a week 3 5 10" chips above the chat were unclear): the assistant asks in the chat,
-// with the answers as buttons, before the first plan, and plans for the answer. The question and the answer stay in
-// this page only; the plan request goes to the AI with hours_per_week.
+// The assistant asks in the chat, with the answers as buttons, before the first plan, and plans for the answer. The
+// question and the answer stay in this page only; the plan request goes to the AI with hours_per_week.
 const HOURS = [3, 5, 10, 15]
 const HOURS_Q = 'Before I plan it: how many hours a week can you spend learning this?'
 const wantsPlan = (text) => /\b(learn|learning|plan|study|roadmap|pick up|master)\b/i.test(text)
@@ -100,7 +99,7 @@ function MessageBubble({ msg, onDownload, downloading, onChoose }) {
         {isUser
           ? <p className="text-sm text-white leading-relaxed">{msg.content}</p>
           : <>
-              {/* 8 Dec (her test): only above a plan; a short answer ("what is CrewAI?") had the bar too */}
+              {/* Only above a plan; a short answer ("what is CrewAI?") had the bar too */}
               {msg.plan && isPlan(msg) && <PlanTrail plan={msg.plan} />}
               <ChatMarkdown plan={/^#{1,4}\s*Learning plan:/i.test(msg.content)}>{msg.content}</ChatMarkdown>
             </>
@@ -135,17 +134,16 @@ function MessageBubble({ msg, onDownload, downloading, onChoose }) {
 export default function Chatbot() {
   const location = useLocation()
   const navigate = useNavigate()
-  // 19 Oct (her report + research, references.md "Back from the AI Assistant"): every way in from another page passes
-  // where it came from; one back link at the top left, above the title, names that page and returns to it as it was.
-  // The sidebar's AI Assistant passes nothing: a main page has no back link.
+  // Every way in from another page passes where it came from; one back link at the top left, above the title, names
+  // that page and returns to it as it was. The sidebar's AI Assistant passes nothing: a main page has no back link.
   const backTo = location.state?.from || (location.state?.fromJob ? location.state.fromJob : null)
   const params = new URLSearchParams(location.search)
   const preloadSkill = params.get('skill')
   const preloadJob = params.get('job')
-  const preloadJobId = params.get('job_id')   // from "Learn →" on a job: the backend reads that job's skill gap (E3)
-  const preloadPurpose = params.get('purpose') // 21 Oct: 'interview' from a shortlisted application (the job's ad goes in)
-  // From the Dashboard's "Talk to the counsellor" (9 Oct): a first message written from her profile, put in the box
-  // but NOT sent, so she can change it first
+  const preloadJobId = params.get('job_id')   // from "Learn →" on a job: the backend reads that job's skill gap
+  const preloadPurpose = params.get('purpose') // 'interview' from a shortlisted application (the job's ad goes in)
+  // From the Dashboard's "Talk to the counsellor": a first message written from her profile, put in the box but NOT
+  // sent, so she can change it first
   const preloadAsk = params.get('ask')
 
   const initialMode = preloadSkill ? 'skill_development' : 'career_counsellor'
@@ -153,32 +151,31 @@ export default function Chatbot() {
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
-  const hours = useRef(null)                           // hours a week for plans in this chat, once asked (13 Oct)
+  const hours = useRef(null)                           // hours a week for plans in this chat, once asked
   const pendingPlan = useRef(null)                     // the messages waiting for the hours answer
   const [downloading, setDownloading] = useState(null) // index of the plan being made into a PDF
   const [pdfError, setPdfError] = useState('')
   const bottomRef = useRef(null)
   // The message box grows with its text (up to INPUT_MAX px, then it scrolls), so a long question, e.g. the one the
-  // Dashboard's counsellor button types in, shows in full instead of one cut-off line (9 Oct, her review). Measured in
-  // JS: CSS field-sizing isn't in every browser (it failed on hers for the Job Matches sort, 3 Oct).
+  // Dashboard's counsellor button types in, shows in full instead of one cut-off line. Measured in JS: CSS
+  // field-sizing isn't in every browser.
   const inputRef = useRef(null)
   const INPUT_MAX = 168   // about 7 lines
   const hasAutoSent = useRef(false)
-  // 19 Oct (her report: Learn again started a new chat): opened for a skill, first look for her earlier chat about
-  // the same skill (and job) and continue it; only if there is none is "I want to learn X" sent in a new chat
+  // Opened for a skill, first look for her earlier chat about the same skill (and job) and continue it; only if
+  // there is none is "I want to learn X" sent in a new chat
   const resumeCheck = useRef(Boolean(preloadSkill))
   const askUsed = useRef(false)          // the counsellor's pre-filled question is offered once
 
-  // Saved chats (MongoDB, 6 Oct). sessionId = the chat being shown; null = a new chat, saved on its first reply
+  // Saved chats. sessionId = the chat being shown; null = a new chat, saved on its first reply
   const [sessionId, setSessionId] = useState(null)
   const sessionRef = useRef(null)
   const [sessions, setSessions] = useState([])
   const [sessionsLoaded, setSessionsLoaded] = useState(false)   // false: show grey rows, not "Your chats will be saved here"
   const [historyNote, setHistoryNote] = useState('')    // why the list can't be shown (MongoDB off)
   const [confirmDelete, setConfirmDelete] = useState(null)
-  // The list can be folded away for more room (her request, 6 Oct); remembered on this browser
-  // On a phone (below 768px) the past-chats list starts closed and opens over the chat, not beside it: side by side it
-  // left the messages one word per line (9 Oct)
+  // The list can be folded away for more room; remembered on this browser On a phone (below 768px) the past-chats list
+  // starts closed and opens over the chat, not beside it: side by side it left the messages one word per line
   const narrow = () => window.matchMedia?.('(max-width: 767px)').matches
   const [listOpen, setListOpen] = useState(() => {
     if (narrow()) return false
@@ -200,7 +197,7 @@ export default function Chatbot() {
   const toLearn = useRef([])        // "skills to learn next" from the same /recommend/ answer
 
   const startOpen = useLatest()        // opening a past chat (below)
-  const startList = useLatest()        // 23 Oct (bug sweep): after a reply then a delete, the older list can't come back
+  const startList = useLatest()        // After a reply then a delete, the older list can't come back
   const loadSessions = useCallback(async () => {
     const isLatest = startList()
     try {
@@ -251,8 +248,8 @@ export default function Chatbot() {
     if (topJobs.current === null) {
       try {
         const data = await cached('/recommend/', ALL_MATCHES)   // usually already loaded by Dashboard / Job Matches
-        // 13 Oct: the skills most often missing in her matches, for "I don't know what to learn"
-        // 27 Nov: keep the counts too ({skill, jobs, of_top}), so a plan can say how many matches ask for the skill
+        // The skills most often missing in her matches, for "I don't know what to learn". Keep the counts too
+        // ({skill, jobs, of_top}), so a plan can say how many matches ask for the skill
         toLearn.current = (data.skills_to_learn || []).slice(0, 8).map(s => ({ skill: s.skill, jobs: s.jobs, of_top: s.of_top }))
         topJobs.current = data.recommendations?.slice(0, 3).map(j => ({
           job_title: j.job_title,
@@ -356,15 +353,15 @@ export default function Chatbot() {
   }, [chatKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    // 25 Nov (her phone review): scroll only the message list. scrollIntoView also moved the page itself, which on a
-    // phone pushed the header under the top bar
+    // Scroll only the message list. scrollIntoView also moved the page itself, which on a phone pushed the header
+    // under the top bar
     const end = bottomRef.current
     let box = end?.parentElement
     while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement
     if (!box) return
     const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    // 26 Nov (her phone: "show the reply from its first line"): a new answer is shown from its start, so it is read
-    // downwards; while she sends or it is thinking, the list goes to the bottom as before
+    // A new answer is shown from its start, so it is read downwards; while she sends or it is thinking, the list
+    // goes to the bottom as before
     const last = messages[messages.length - 1]
     const bubble = end.previousElementSibling
     if (!loading && last?.role === 'assistant' && messages.length > 1 && bubble) {
@@ -437,7 +434,7 @@ export default function Chatbot() {
     const isLatest = startOpen()
     try {
       const res = await api.get(`/chatbot/sessions/${id}`)
-      if (!isLatest()) return                   // 23 Oct (bug sweep): she clicked another chat (or New chat) meanwhile
+      if (!isLatest()) return                   // She clicked another chat (or New chat) meanwhile
       pendingChat.current = res.data.messages
       hasAutoSent.current = true
       hours.current = null; pendingPlan.current = null
@@ -496,7 +493,7 @@ export default function Chatbot() {
   return (
     <div className="keep-h flex flex-col h-[calc(100dvh-var(--bar-h))]">
 
-      {/* The shared back link, same as Job Detail's (20 Oct) */}
+      {/* The shared back link, same as Job Detail's */}
       {backTo && <BackLink label={backTo} onClick={() => navigate(-1)} />}
 
       <PageHeader>
@@ -504,12 +501,12 @@ export default function Chatbot() {
           <div className="min-w-0">
             <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">AI Assistant</p>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{currentMode.label}</h1>
-            {/* 19 Oct (design review, her pick 3): what this mode does, as every page's one line under the title; the
-                developer wording "Powered by Groq · Context-aware" is gone */}
+            {/* What this mode does, as every page's one line under the title; the developer wording "Powered by Groq ·
+                Context-aware" is gone */}
             <p className="chat-desc text-sm text-slate-500 mt-1">{currentMode.description}</p>
           </div>
           {/* Mode switcher */}
-          {/* 19 Nov (her approved mock): a white strip with the chosen mode solid blue, like the other headers' strips */}
+          {/* A white strip with the chosen mode solid blue, like the other headers' strips */}
           <div className="chat-modes flex gap-1 bg-white rounded-panel p-1 mt-1 border border-[rgb(20_30_60/8%)] shadow-card">
             {MODES.map(m => (
               <button
@@ -525,15 +522,15 @@ export default function Chatbot() {
                 }`}
               >
                 {m.icon}
-                {/* 26 Nov (her phone): phones show the icon only, the name stays for screen readers (index.css) */}
+                {/* Phones show the icon only, the name stays for screen readers (index.css) */}
                 <span className="chat-mode-label">{m.label}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* The grey bar only when there is something to add: what the chat is learning, and for which job (6 Oct, her
-            choice B). 19 Oct: the way back moved to the top bar (it was easy to miss here) */}
+        {/* The grey bar only when there is something to add: what the chat is learning, and for which job. The way
+            back moved to the top bar (it was easy to miss here) */}
         {chatCtx.target_skill && mode === 'skill_development' && <div className="pb-3">
           <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 truncate">
             Learning <span className="font-medium text-blue-600">{chatCtx.target_skill}</span>
@@ -542,11 +539,11 @@ export default function Chatbot() {
         </div>}
       </PageHeader>
 
-      {/* 19 Nov: the chat sits at the page's width (the top bar's edges), as one rounded panel */}
+      {/* The chat sits at the page's width (the top bar's edges), as one rounded panel */}
       <div className="chat-shell relative flex flex-1 min-h-0 mx-4 sm:mx-8 mt-3 mb-4 rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-card">
-        {/* Past chats (her choice A, 6 Oct): always visible on the left, like ChatGPT / Claude / Gemini */}
+        {/* Past chats: always visible on the left, like ChatGPT / Claude / Gemini */}
         {!listOpen ? (
-          // 19 Nov (her approved mock): folded, the chats are a slim rail: the panel icon and New chat
+          // Folded, the chats are a slim rail: the panel icon and New chat
           <aside className="chat-rail w-14 shrink-0 bg-white border-r border-line flex flex-col items-center gap-2 py-3.5">
             <button onClick={toggleList} title="Show your chats" aria-label="Show your chats" aria-expanded="false" className="chat-ib"><svg className="w-4.25 h-4.25" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M9 4v16" /></svg></button>
             <button onClick={() => newChat()} disabled={loading} title="New chat" aria-label="New chat"
@@ -557,7 +554,7 @@ export default function Chatbot() {
           </aside>
         ) : (
         <>
-        {/* 27 Nov: behind the floating panel on a phone, so the chat clearly steps back (tap it to close) */}
+        {/* Behind the floating panel on a phone, so the chat clearly steps back (tap it to close) */}
         <button type="button" onClick={toggleList} aria-label="Hide your chats" className="chat-scrim md:hidden" />
         <aside className="w-64 shrink-0 bg-white border-r border-line flex flex-col min-h-0 max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-20 max-md:shadow-xl">
           <div className="px-4 pt-3.5 pb-2 flex items-center gap-2">
@@ -589,7 +586,7 @@ export default function Chatbot() {
                     {confirmDelete === s.id ? (
                       <div className="flex items-center justify-between w-full px-2 py-1.5 text-[11px]">
                         <span className="text-slate-600">Delete this chat?</span>
-                        {/* 4 Dec (her review: every question the same): Cancel then Delete, the app's buttons, small */}
+                        {/* Cancel then Delete, the app's buttons, small */}
                         <span className="flex gap-1.5">
                           <button type="button" autoFocus onClick={() => setConfirmDelete(null)} className="acad-btn plain !h-7 !px-2.5 !text-xs">Cancel</button>
                           <button type="button" onClick={() => deleteSession(s.id)} className="acad-btn red !h-7 !px-2.5 !text-xs">Delete</button>
@@ -614,7 +611,7 @@ export default function Chatbot() {
         </>
         )}
 
-        {/* 26 Nov (her real phone): min-h-0, so on a short screen the message list shrinks and the message box stays in view */}
+        {/* Min-h-0, so on a short screen the message list shrinks and the message box stays in view */}
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
         {/* Messages */}
         <div className="chat-glow flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-5">
@@ -648,7 +645,7 @@ export default function Chatbot() {
               ))}
             </div>
           )}
-          {/* 19 Nov (her review: the hint line made the chat smaller): one box holding the text, the keys and Send */}
+          {/* One box holding the text, the keys and Send */}
           <div className="chat-box">
             <textarea
               aria-label="Message the AI Assistant"
@@ -662,8 +659,8 @@ export default function Chatbot() {
               rows={1}
               className="flex-1 min-w-0 resize-none border-0 bg-transparent px-1 py-2.5 text-[14.5px] leading-5 text-ink placeholder:text-[#8a8aa0] focus:outline-none"
               style={{ maxHeight: `${INPUT_MAX}px` }}
-              // 13 Oct (her report): not disabled while the reply loads; a disabled box loses the cursor, so she had to
-              // click it again before typing. Sending still waits for the reply (sendText and the button check loading).
+              // Not disabled while the reply loads; a disabled box loses the cursor, so she had to click it again before
+              // typing. Sending still waits for the reply (sendText and the button check loading).
             />
             <span id="chat-keys" className="chat-keys" title="Enter to send · Shift+Enter for a new line"><kbd>↵</kbd> send <kbd>⇧↵</kbd> new line</span>
             <button

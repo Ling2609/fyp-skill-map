@@ -17,7 +17,7 @@ import { AdRequirementList, SalaryFromAd } from '../../components/AdRequirements
 import { markRanges, norm } from './jdMarks'
 import { ErrorNotice } from '../../components/ui'
 
-// 1 Dec: the "approved" seal: a 12-point rosette with a tick inside (the shape people know from verified badges)
+// The "approved" seal: a 12-point rosette with a tick inside (the shape people know from verified badges)
 const SEAL = Array.from({ length: 24 }, (_, i) => {
   const a = (i * Math.PI) / 12, r = i % 2 ? 6.6 : 8
   return `${(8 + r * Math.sin(a)).toFixed(2)},${(8 - r * Math.cos(a)).toFixed(2)}`
@@ -30,11 +30,10 @@ function ApprovedSeal() {
     </svg>
   )
 }
-// 19 Nov: the company's initials in the header's tile (as the Job Matches cards)
+// The company's initials in the header's tile (as the Job Matches cards)
 const initials = (name = '') => (w => w.length > 1 ? w.map(x => x[0]).join('') : (w[0] || '').slice(0, 2))(name.replace(/\b(sdn|bhd|berhad|ltd|limited|plc|inc)\b\.?/gi, '').trim().split(/\s+/).filter(Boolean).slice(0, 2)).toUpperCase() || '·'
-// 19 Nov: mark the job's skill words inside a line of the ad. 29 Nov (her review: counted skills not marked, either-or
-// ones neither): which words to mark is worked out in jdMarks.js from each skill's name and the ad's own words it was
-// read from; `whole` is the whole ad, so the choice is made once for the ad
+// Mark the job's skill words inside a line of the ad. Which words to mark is worked out in jdMarks.js from each
+// skill's name and the ad's own words it was read from; `whole` is the whole ad, so the choice is made once for the ad
 function markSkills(text, marks, whole) {
   if (!marks.length || !text) return text
   const plain = norm(text)
@@ -49,12 +48,12 @@ function markSkills(text, marks, whole) {
   return out
 }
 
-// The grade itself, not its weight: the weight is the same for C+ and C, so a C showed as "C+" (5 Oct)
+// The grade itself, not its weight: the weight is the same for C+ and C, so a C showed as "C+"
 const GRADE_LETTERS = { '4.0': 'A+', '3.7': 'A', '3.3': 'B+', '3.0': 'B', '2.7': 'C+', '2.3': 'C', '2.0': 'C-' }
 
 const gradeLabel = (grade) => (grade == null ? '' : GRADE_LETTERS[Number(grade).toFixed(1)] || '')
-// B4 (decided 27 Sep, built 9 Oct): a grade says how strong the academic evidence is, never how skilled she is, and it
-// never decides a match. A+/A strong, B+/B/C+ good, below fair.
+// B4: a grade says how strong the academic evidence is, never how skilled she is, and it never decides a match. A+/A
+// strong, B+/B/C+ good, below fair.
 const evidenceStrength = (grade) => (grade == null ? '' : grade >= 3.7 ? 'strong evidence' : grade >= 2.7 ? 'good evidence' : 'fair evidence')
 
 function SkillStatusList({ matched, missing, basis, openChat, showBasis = true }) {
@@ -166,16 +165,16 @@ const postedAgo = (iso) => {
 
 const fmtDay = (iso) => iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''
 
-// Apply on a job posted on SkillMap (11 Oct, Employer flow batch 2; mock-up board 5). There is no outside site,
-// so the student applies with their SkillMap profile; the employer then sees it and the match for this job.
-// 12 Oct (flow review, mock-up M3): after applying, the same progress steps as My Applications (no more green
-// "Applied" when the answer was Not selected); before applying, an employer's invitation is shown above Apply.
+// Apply on a job posted on SkillMap. There is no outside site, so the student applies with
+// their SkillMap profile; the employer then sees it and the match for this job. After applying, the same
+// progress steps as My Applications (no more green "Applied" when the answer was Not selected); before
+// applying, an employer's invitation is shown above Apply.
 const OUTCOME = { rejected: 'text-rose-700 bg-rose-50 border-rose-200', accepted: 'text-emerald-800 bg-emerald-50 border-emerald-200' }
 
 function useSkillMapApplication(jobRef, onSkillMap) {
   const [app, setApp] = useState(undefined)       // undefined = loading, null = not applied
   const [invite, setInvite] = useState(null)
-  const [now, setNow] = useState(null)            // 14 Oct: { closed, taking_applications, decide_by }, always fresh
+  const [now, setNow] = useState(null)            // { closed, taking_applications, decide_by }, always fresh
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -194,11 +193,10 @@ function useSkillMapApplication(jobRef, onSkillMap) {
   return { app, invite, busy, error, apply, now }
 }
 
-// 14 Oct (transparency flow): the employer's decision date is shown before applying; a job that stopped taking
-// applications (or closed) can't be applied to ("Applications closed", as Homerun's closed jobs)
-// 19 Oct (her pick of the mock-up): before applying, the employer's promised reply date, its reply record and who
-// sees what sit in one left-aligned box under the title (beside the button they wrapped badly: "reply by 17 / Nov")
-// 1 Dec (her review: a row holding only "Reply by" wasted a line): inline = a plain part of the salary line, no chip
+// The employer's decision date is shown before applying; a job that stopped taking applications (or closed) can't be
+// applied to ("Applications closed", as Homerun's closed jobs). Before applying, the employer's promised reply date,
+// its reply record and who sees what sit in one left-aligned box under the title (beside the button they wrapped
+// badly: "reply by 17 / Nov"). Inline = a plain part of the salary line, no chip
 function ApplyInfo({ a, company, closed: closedCached, taking: takingCached, decideBy: dateCached, record, inline = false }) {
   const { app, now } = a
   const closed = now ? now.closed : closedCached
@@ -206,8 +204,7 @@ function ApplyInfo({ a, company, closed: closedCached, taking: takingCached, dec
   const decideBy = now ? now.decide_by : dateCached
   if (app !== null || closed || taking === false) return null      // loading, applied, or can't apply: nothing to say
   return (
-    // 20 Nov (her review: the header pushed the content down): one compact line instead of a three-line box
-    // 20 Nov (her review: "show the date directly"): one chip; the record and who sees what sit in its info tip
+    // One compact line instead of a three-line box. One chip; the record and who sees what sit in its info tip
     decideBy ? (
       <span className={inline ? 'jd-reply' : 'jd-chip'}>
         {inline && <svg aria-hidden="true" viewBox="0 0 16 16" className="jd-cal"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="2" /><path d="M2.2 6.6h11.6M5.4 1.8v2.6M10.6 1.8v2.6" /></svg>}
@@ -220,13 +217,12 @@ function ApplyInfo({ a, company, closed: closedCached, taking: takingCached, dec
   )
 }
 
-// 21 Oct (her idea; research: references.md "Checking what the employer sees before applying"): Apply asks first, in
-// a small pop-up beside the button. A SkillMap application can't be taken back and shares her profile, so a confirm
-// is justified (NN/g); the buttons say what they do. "Check what they'll see" opens /jobs/:jobId/check.
-// 21 Oct (her pick, mock tip.png): one tip, only from what THIS ad asks for. First the required skills the profile
-// lacks ("if you've used them", so nobody is pushed to claim a skill), else a language the employer ticked in Post a
-// Job that her profile doesn't list. Posts have no work-experience field, so no experience tip (it would be a guess).
-// Never blocks applying.
+// Apply asks first, in a small pop-up beside the button. A SkillMap application can't be taken back and shares her
+// profile, so a confirm is justified (NN/g); the buttons say what they do. "Check what they'll see" opens
+// /jobs/:jobId/check. One tip, only from what THIS ad asks for. First the required skills the profile lacks ("if
+// you've used them", so nobody is pushed to claim a skill), else a language the employer ticked in Post a Job that
+// her profile doesn't list. Posts have no work-experience field, so no experience tip (it would be a guess). Never
+// blocks applying.
 const listOf = (xs) => xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
 
 function ApplyTip({ job, missing }) {
@@ -264,7 +260,7 @@ function ApplyConfirm({ job, summary, missing = [], onApply, onClose }) {
   return (
     <div ref={box} role="dialog" aria-label={`Apply to ${job.company}?`}
       className="absolute right-0 top-full mt-2 z-40 w-md max-w-[calc(100vw-2rem)] bg-white border border-slate-200 rounded-xl shadow-lg p-4 text-left">
-      {/* 21 Oct (her review): × in the top right corner, level with the title */}
+      {/* × in the top right corner, level with the title */}
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-semibold text-slate-900 leading-5">Apply to {job.company}?</p>
         <button type="button" onClick={onClose} aria-label="Close"
@@ -294,12 +290,12 @@ function ApplyAction({ a, closed: closedCached, taking: takingCached, fromApps, 
     <div className="relative shrink-0 flex flex-col items-end gap-1 max-w-64 text-right">
       {app ? (
         <>
-          {/* 20 Nov (her review: "Applied · 19 Nov" repeated the step track under it): only an outcome gets a chip */}
+          {/* Only an outcome gets a chip */}
           {['accepted', 'rejected'].includes(app.status) && <span className={`text-sm font-semibold border px-4 py-2 rounded-lg ${OUTCOME[app.status] || 'text-slate-700 bg-slate-50 border-slate-200'}`}>
             {`${app.status_label} · ${fmtDay(app.status_changed_at)}`}
           </span>}
-          {/* 14 Oct (her review): the way to all applications sits under the status it belongs to; not shown when
-              the back link already goes there */}
+          {/* The way to all applications sits under the status it belongs to; not shown when the back link already
+              goes there */}
           {!fromApps && <Link to="/applications" className="text-xs text-blue-700 hover:underline">View in My Applications</Link>}
         </>
       ) : closed ? (
@@ -313,7 +309,7 @@ function ApplyAction({ a, closed: closedCached, taking: takingCached, fromApps, 
             {busy ? <Busy>Applying…</Busy> : 'Apply with my SkillMap profile'}
           </button>
           {asking && job && <ApplyConfirm job={job} summary={summary} missing={missing} onApply={apply} onClose={() => setAsking(false)} />}
-          {/* 19 Oct (her pick): what to know before applying moved under the title (ApplyInfo) */}
+          {/* What to know before applying moved under the title (ApplyInfo) */}
         </>
       )}
       <ErrorNotice>{error}</ErrorNotice>
@@ -336,8 +332,8 @@ function ApplicationProgress({ a, company }) {
       </p> : p.nudge && <p className="mt-3 text-sm text-amber-900 bg-amber-50 rounded-lg px-3.5 py-2">
         <b>No update for {p.quiet_days} days.</b> {p.nudge === 'move_on' ? 'Treat this one as unlikely and put your time into other jobs.' : 'Keep applying to other jobs while you wait.'}
       </p>}
-      {/* 12 Oct (her review): no sentence about the gap (the score row and the Skill Gap tab, opened for a rejected
-          application, already say it). 14 Oct: the link to all applications moved under the status pill */}
+      {/* No sentence about the gap (the score row and the Skill Gap tab, opened for a rejected application, already
+          say it). The link to all applications moved under the status pill */}
     </div>
   )
 }
@@ -347,14 +343,14 @@ export default function JobDetail() {
   const location = useLocation()
   const { jobId } = useParams()
   // Back to the page the job was opened from (Job Matches or Dashboard). history.back() keeps that page's
-  // place; a job opened in a new tab has nothing to go back to, so it goes to Job Matches
-  // 14 Oct (her review; GOV.UK back link: name where it goes): the label says the page it was opened from
+  // place; a job opened in a new tab has nothing to go back to, so it goes to Job Matches. The label says
+  // the page it was opened from
   const backLabel = location.state?.from || 'Job Matches'
   const BACK_PATHS = { 'Job Matches': '/recommend', Dashboard: '/dashboard', 'My Applications': '/applications' }
   const goBack = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(BACK_PATHS[backLabel] || '/recommend'))
-  // The chatbot's "Back to <job>" returns here on the same tab: remember it in this history entry first
-  // The job's id goes too (E3, 9 Oct): the chatbot reads this job's skill gap itself (what she has, what is missing,
-  // the ad's words), so its plan uses the same numbers as this page. (The old &reason= was never read.)
+  // The chatbot's "Back to <job>" returns here on the same tab: remember it in this history entry first The job's id
+  // goes too: the chatbot reads this job's skill gap itself (what she has, what is missing, the ad's words), so its
+  // plan uses the same numbers as this page. (The old &reason= was never read.)
   const openChat = (skill) => {
     navigate(location.pathname, { replace: true, state: { ...location.state, tab: activeTab, gapView } })
     navigate(`/chatbot?skill=${encodeURIComponent(skill)}&job=${encodeURIComponent(gap?.job?.job_title || '')}`
@@ -362,11 +358,11 @@ export default function JobDetail() {
   }
   const [gap, setGap] = useState(() => peek('/skillgap/', { job_id: decodeURIComponent(jobId) }))
   const skillmapApp = useSkillMapApplication(gap?.job?.job_id, gap?.job?.source === 'employer')
-  // 20 Oct: a job on another site: did she apply there? (recorded by her, shown only to her)
+  // A job on another site: did she apply there? (recorded by her, shown only to her)
   const outside = useOutsideApplication(gap?.job?.job_id, gap?.job?.source === 'live')
-  // 3 Dec (her review): is the Apply button beside the fit card right now? Then the "Record it" line hangs under the
-  // button (out of the flow) so it doesn't push the button up; when the button has wrapped below, the line stays in the
-  // flow so the header grows to hold it. Measured, not a breakpoint: wrapping depends on the title, dots and site name
+  // Is the Apply button beside the fit card right now? Then the "Record it" line hangs under the button (out of the
+  // flow) so it doesn't push the button up; when the button has wrapped below, the line stays in the flow so the header
+  // grows to hold it. Measured, not a breakpoint: wrapping depends on the title, dots and site name
   const fitRef = useRef(null)
   const applyRef = useRef(null)
   const [applyBeside, setApplyBeside] = useState(false)
@@ -384,12 +380,12 @@ export default function JobDetail() {
   }, [gap?.job?.source, gap?.job?.source_url, gap?.job?.gone])
   const [loading, setLoading] = useState(() => !gap)
   const [error, setError] = useState('')
-  // 12 Oct (her review): a rejected application opens on Skill Gap Analysis (what to work on next) unless the
-  // student picked a tab (or came back to one)
+  // A rejected application opens on Skill Gap Analysis (what to work on next) unless the student picked a tab
+  // (or came back to one)
   const [chosenTab] = useState(location.state?.tab || null)
-  // 19 Nov (her review): on a phone the two tiles stacked made a very long page, so a switch shows one at a time
-  // 1 Dec (her pick): phones open the view the student chose last time (skill gap the first time); a link that asks
-  // for the description still opens it. Kept in this browser only; nothing is sent anywhere
+  // On a phone the two tiles stacked made a very long page, so a switch shows one at a time. Phones open the view
+  // the student chose last time (skill gap the first time); a link that asks for the description still opens it.
+  // Kept in this browser only; nothing is sent anywhere
   const [phoneView, setPhoneViewState] = useState(() => {
     if (location.state?.tab === 'description') return 'ad'
     try { return localStorage.getItem('jobDetailView') === 'ad' ? 'ad' : 'gap' } catch { return 'gap' }
@@ -398,7 +394,7 @@ export default function JobDetail() {
     setPhoneViewState(view)
     try { localStorage.setItem('jobDetailView', view) } catch { /* not saved: fine */ }
   }
-  // 25 Nov (her phone mock): phones open the gap on the list (what to learn), not the chart
+  // Phones open the gap on the list (what to learn), not the chart
   const [gapView, setGapView] = useState(() => location.state?.gapView === 'list'
     || (typeof matchMedia === 'function' && matchMedia('(max-width: 639px)').matches) ? 'list' : 'chart')
   const [listFocus, setListFocus] = useState(null)
@@ -431,7 +427,7 @@ export default function JobDetail() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (bullets !== null || !gap) return   // 19 Nov: the ad is always on screen now (no tabs)
+    if (bullets !== null || !gap) return   // The ad is always on screen now (no tabs)
     let cancelled = false
     setTimeout(() => {
       if (!cancelled) setBulletsLoading(true)
@@ -445,7 +441,7 @@ export default function JobDetail() {
 
   if (loading) {
     return (
-      // 13 Oct: grey bars in the page's shape, like the other pages (was a lone spinner)
+      // Grey bars in the page's shape, like the other pages (was a lone spinner)
       <div className="min-h-[calc(100dvh-var(--bar-h))]" aria-busy="true">
         <LoadingLabel>Loading job details…</LoadingLabel>
         <div className="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5"><Bar className="h-3 w-24" /></div>
@@ -477,7 +473,7 @@ export default function JobDetail() {
 
   // Layout (summary first): 1) what to learn, 2) what you already have (with where it comes from).
   // Only skills you have count (same skill, or SBERT >= 0.7). Gaps carry no "partly / related" reason:
-  // below 0.7 closeness is not reliable evidence, so it isn't shown as one (step 2, 30 Sep).
+  // below 0.7 closeness is not reliable evidence, so it isn't shown as one.
   const gapRows = gap?.missing_skills || []
 
   // Matches: strongest first. Fallbacks keep the page correct with an older backend.
@@ -488,14 +484,14 @@ export default function JobDetail() {
       evidence_source: m.evidence_source || 'module',
     }))
 
-  // Stage 3A: the % counts required skills; a job that requires nothing specific is scored on its preferred ones
+  // the % counts required skills; a job that requires nothing specific is scored on its preferred ones
   // What the % counts: required skills; if the ad requires none, the skills it lists without a level, else its preferred ones
   const basisWord = { preferred: 'preferred', unspecified: 'listed' }[gap?.summary?.coverage_basis] || 'required'
   // Nice-to-have skills: shown apart, never in the %. Soft skills are left out of the % too and not listed (they are in
   // the description).
   const niceToHave = gap?.nice_to_have || []
-  // 19 Oct (her T1 + wording G1, research in references.md): skills gained by doing the job ("you will learn",
-  // "exposure to"): never a gap; shown as a card after Nice-to-have, with the other skills (they are skills)
+  // Skills gained by doing the job ("you will learn", "exposure to"): never a gap; shown as a card after
+  // Nice-to-have, with the other skills (they are skills)
   const gainInRole = gap?.learn_on_job || []
   // the skill words to mark in the ad: teal if she has them, coral if not (longest first, so "Spring Boot Test" wins)
   const marks = [
@@ -509,13 +505,13 @@ export default function JobDetail() {
   return (
     <div className="flex flex-col min-h-[calc(100dvh-var(--bar-h))] lg:h-[calc(100dvh-var(--bar-h))]">
 
-      {/* Top nav: same left edge as the other pages' headings (PageHeader: px-8); the shared back link (20 Oct) */}
+      {/* Top nav: same left edge as the other pages' headings (PageHeader: px-8); the shared back link */}
       <BackLink label={backLabel} onClick={goBack} />
       {outside.toastUi}
 
-      {/* 19 Nov (her approved mock review/job-detail.html): the page width every screen uses; the glass header; the two
-          tabs became two tiles side by side (the ad with its skill words marked | the skill gap), so nothing hides
-          behind a tab and the page fits one screen; each tile scrolls inside. Phone: the gap first, then the ad */}
+      {/* The page width every screen uses; the glass header; the two tabs became two tiles side by side (the ad with its
+          skill words marked | the skill gap), so nothing hides behind a tab and the page fits one screen; each tile
+          scrolls inside. Phone: the gap first, then the ad */}
       <div className="mx-auto flex w-full max-w-314 min-h-0 flex-1 flex-col px-4 pb-4 sm:px-8">
 
         <section className="page-glass jd-head mt-3 shrink-0" aria-labelledby="jd-title">
@@ -526,12 +522,12 @@ export default function JobDetail() {
                 <p className="jd-eb">Job{gap?.job?.category ? ` · ${gap.job.category}` : ''}</p>
                 <h1 id="jd-title" className="m-0">{gap?.job?.job_title}</h1>
                 <p className="jd-meta">
-                  {/* 1 Dec (her review): who posted it. A SkillMap post whose employer is approved right now gets the seal
-                      after the company name (hover, tap or focus explains it); the name links to their website, if they gave
-                      one (skillgap.py _employer). Jobs from other sites get neither: SkillMap knows nothing about them */}
-                  {/* 3 Dec (her review, phones): company and location on one line. The location shows only its first part
-                      ("Kuala Lumpur, Federal Territory of Kuala Lumpur" -> "Kuala Lumpur") and a long company name ends in "…"
-                      (full name on hover, and read in full by screen readers). Wider screens are unchanged */}
+                  {/* Who posted it. A SkillMap post whose employer is approved right now gets the seal after the company name (hover, tap or
+                      focus explains it); the name links to their website, if they gave one (skillgap.py _employer). Jobs from other sites get
+                      neither: SkillMap knows nothing about them */}
+                  {/* Company and location on one line. The location shows only its first part ("Kuala Lumpur, Federal Territory of Kuala Lumpur"
+                      -> "Kuala Lumpur") and a long company name ends in "…" (full name on hover, and read in full by screen readers). Wider
+                      screens are unchanged */}
                   <span className="jd-who" title={[gap?.job?.company, gap?.job?.location].filter(Boolean).join(' · ')}>
                     <span className="jd-co-name">
                     {/* the company name opens its website when they gave one (approved posts only); ↗ = leaves SkillMap */}
@@ -550,8 +546,8 @@ export default function JobDetail() {
                       <span className="jd-loc sm:hidden">{' · '}{gap.job.location.split(',')[0].trim()}</span>
                     </>}
                   </span>
-                  {/* 1 Dec (her review: a "·" was left at a line end): each part keeps its words together, and the dot
-                      before a part that starts a new line is hidden (.jd-parts) */}
+                  {/* Each part keeps its words together, and the dot before a part that starts a new line is hidden
+                      (.jd-parts) */}
                   <span className="jd-parts">
                     <span className="jd-parts-in">
                       <span>
@@ -566,7 +562,7 @@ export default function JobDetail() {
                         : gap?.job?.source === 'employer'
                           ? <span>Posted on SkillMap{postedAgo(gap.job.listing_date) ? ` ${postedAgo(gap.job.listing_date)}` : ''}</span>
                           : <span>Past posting from JobStreet (2024)</span>}
-                      {/* F8: most postings close within about a month (references.md). 20 Oct (her pick H1): next to the date */}
+                      {/* F8: most postings close within about a month. Next to the date */}
                       {gap?.job?.source === 'live' && !gap.job.gone && daysSince(gap.job.listing_date) > 30 && (
                         <span className="text-partial-strong">it may have closed</span>
                       )}
@@ -577,7 +573,7 @@ export default function JobDetail() {
                 </p>
               </div>
 
-              {/* the fit: integers from the API (her rule: 6/13, never a %), one dot per skill counted */}
+              {/* the fit: integers from the API, one dot per skill counted */}
               <div ref={fitRef} className="jd-fit" role="img" aria-label={`You have ${gap?.summary?.matched_skills ?? 0} of the ${gap?.summary?.job_skills_total ?? 0} ${basisWord} skills`}>
                 <p className="m-0 jd-n"><b>{gap?.summary?.matched_skills ?? 0}</b><span>/{gap?.summary?.job_skills_total ?? 0}</span></p>
                 <div>
@@ -585,8 +581,8 @@ export default function JobDetail() {
                   <p className={`m-0 jd-dots ${(gap?.summary?.job_skills_total || 0) > 12 ? 'many' : ''}`} aria-hidden="true">
                     {Array.from({ length: gap?.summary?.job_skills_total || 0 }, (_, i) => <i key={i} className={i < (gap?.summary?.matched_skills || 0) ? '' : 'm'} />)}
                   </p>
-                  {/* 3 Dec (her review): on phones, more than 12 dots wrap into rows that are hard to count; one bar instead
-                      (have | still to learn, same colours as the dots). The count beside it stays the number to read */}
+                  {/* On phones, more than 12 dots wrap into rows that are hard to count; one bar instead (have | still to learn, same
+                      colours as the dots). The count beside it stays the number to read */}
                   {(gap?.summary?.job_skills_total || 0) > 12 && (
                     <p className="m-0 jd-bar" aria-hidden="true">
                       {(gap?.summary?.matched_skills || 0) > 0 && <i style={{ flexGrow: gap.summary.matched_skills }} />}
@@ -600,7 +596,7 @@ export default function JobDetail() {
                 taking={gap.job.taking_applications} />}
               {gap?.job?.source === 'live' && gap.job.source_url && (
                 <div ref={applyRef} className="relative shrink-0 flex flex-col items-start gap-1 sm:items-end">
-                  {/* 20 Oct: the latest job search no longer returns this ad, so its link may be dead */}
+                  {/* The latest job search no longer returns this ad, so its link may be dead */}
                   {gap.job.gone ? (
                     <span className="text-sm text-slate-600 bg-slate-100 px-4 py-2 rounded-lg">This ad is no longer listed</span>
                   ) : (
@@ -609,16 +605,15 @@ export default function JobDetail() {
                       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M7 17 17 7M9 7h8v8" /></svg>
                     </a>
                   )}
-                  {/* 3 Dec (her review): beside the fit card the line hangs under the button (applyBeside, measured above) */}
+                  {/* Beside the fit card the line hangs under the button (applyBeside, measured above) */}
                   <div className={`empty:hidden ${applyBeside ? 'absolute top-full inset-x-0 mt-1.5 text-center whitespace-nowrap' : ''}`}><OutsideStatus o={outside} /></div>
                 </div>
               )}
             </div>
 
             {gap?.job?.source === 'live' && <OutsideBanner o={outside} site={gap.job.publisher} company={gap.job.company} />}
-            {/* 19 Nov (her review): what the ad asks for and the application's steps share one line */}
-            {/* 1 Dec (her review + research: LinkedIn and Indeed keep the header to who/where/when and show what the
-                job asks for with the job's details): this row now holds only the application's steps */}
+            {/* What the ad asks for and the application's steps share one line */}
+            {/* This row now holds only the application's steps */}
             <div className="jd-strip empty:hidden">
               <span className="jd-chips empty:hidden">
                 {gap?.job?.source === 'employer' && <ApplicationProgress a={skillmapApp} company={gap.job.company} />}
@@ -640,8 +635,8 @@ export default function JobDetail() {
               <p className="jd-key"><span><u />You have</span><span><u className="m" />To learn</span></p>
             </div>
             <div className="jd-tbody" tabIndex={0} aria-label="Job description text">
-              {/* 1 Dec: what the ad asks for besides skills, first in the ad's own tile (moved from the header); it
-                  scrolls with the ad, so a long list never squeezes the text */}
+              {/* What the ad asks for besides skills, first in the ad's own tile (moved from the header); it scrolls
+                  with the ad, so a long list never squeezes the text */}
               <AdRequirementList req={gap?.job?.requirements} />
               {bulletsLoading || (bullets === null && gap) ? (
                 <div>

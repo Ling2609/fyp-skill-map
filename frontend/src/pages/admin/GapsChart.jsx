@@ -2,14 +2,14 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { fullSkillName } from '../../skillName'
 
-// 22 Nov (her call: Recharts on the admin dashboard): the most common skill gaps as a bar chart. A bar is clicked to
-// pick it for a workshop (up to 4); a visually hidden checkbox list does the same for keyboard and screen readers.
+// The most common skill gaps as a bar chart. A bar is clicked to pick it for a workshop (up to 4); a visually hidden
+// checkbox list does the same for keyboard and screen readers.
 const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ')})`
 const colour = (t) => mix([248, 196, 176], [164, 60, 32], Math.min(1, t))
 
-// 26 Nov (her review: "explain and give colours for new, increase, decrease"): one colour per meaning, always with
-// its symbol, so colour is never the only sign (WCAG 1.4.1). Up = more students lack it (worse, coral); down = fewer
-// (better, teal); new = not in the list last time (information, blue); = no change (grey). GapKey explains them.
+// One colour per meaning, always with its symbol, so colour is never the only sign (WCAG 1.4.1). Up = more students
+// lack it (worse, coral); down = fewer (better, teal); new = not in the list last time (information, blue); = no
+// change (grey). GapKey explains them.
 const TREND = {
   up: { tone: '#a8432a', label: 'more students lack it' },
   down: { tone: '#0b6b61', label: 'fewer students lack it' },
@@ -30,7 +30,7 @@ function said(t, since) {
   return `${n} ${t.kind === 'up' ? 'more' : 'fewer'} ${n === 1 ? 'student lacks' : 'students lack'} it than on ${since}`
 }
 
-// 26 Nov (her review: "new" needs a mark like the arrows): three short lines bursting out, drawn in the new colour
+// Three short lines bursting out, drawn in the new colour
 const NEW_RAYS = 'M1 9.5h3.5M2.6 3.4l2.8 2.8M9 1.2v3.6'
 const NewMark = ({ x = 0, y = 0 }) => (
   <path d={NEW_RAYS} transform={`translate(${x} ${y})`} fill="none" stroke={TREND.new.tone} strokeWidth={1.8} strokeLinecap="round" />
@@ -62,8 +62,8 @@ function Tip({ active, payload }) {
   )
 }
 
-// 4 Dec: a long name ("Security Information and Event Management (SIEM)") is cut with "…" where it would run into the
-// count on a narrow card; the whole name stays in the tooltip and the screen-reader list
+// A long name ("Security Information and Event Management (SIEM)") is cut with "…" where it would run into the count
+// on a narrow card; the whole name stays in the tooltip and the screen-reader list
 function FitName({ x, y, max, text, ...rest }) {
   const ref = useRef(null)
   const [cut, setCut] = useState(0)          // characters kept; 0 = the whole name fits
@@ -112,13 +112,13 @@ export default function GapsChart({ gaps, before, since, picked, onToggle }) {
     trend: before ? trendOf(g.students, before.gaps.find(x => x.skill.toLowerCase() === g.skill.toLowerCase())?.students) : null,
   }))
   const full = picked.length >= 4
-  // 22 Nov (her pick): name on the left and count + weekly change on the right, on a line above each bar
+  // Name on the left and count + weekly change on the right, on a line above each bar
   const label = ({ x, y, width, index }) => {
     const r = rows[index]
     const right = x + (r.students ? width * r.of / r.students : 0)
     return (
       <g>
-        {/* 22 Nov (her review): a visible tick box, so it reads as something to pick */}
+        {/* A visible tick box, so it reads as something to pick */}
         <rect x={x + 0.75} y={y - 20.25} width={14.5} height={14.5} rx={4} fill={r.picked ? '#2557c4' : '#fff'}
           stroke={r.picked ? '#2557c4' : full ? '#d5dae5' : '#8a93a8'} strokeWidth={1.5} />
         {r.picked && <path d={`M${x + 4} ${y - 13} l3 3 l5.5 -6`} fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
@@ -133,7 +133,7 @@ export default function GapsChart({ gaps, before, since, picked, onToggle }) {
       <figure className="m-0 h-full" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} layout="vertical" margin={{ top: 18, right: 4, bottom: 0, left: 4 }} barSize={10}
-            // 22 Nov (her review): a click anywhere on a row picks it, not only on the bar or the words
+            // A click anywhere on a row picks it, not only on the bar or the words
             onClick={(st) => { const r = rows[st?.activeTooltipIndex]; if (r && (r.picked || !full)) onToggle(r.skill) }}
             style={{ cursor: 'pointer' }}>
             <XAxis type="number" domain={[0, rows[0]?.of || top]} hide />

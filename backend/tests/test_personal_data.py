@@ -1,4 +1,4 @@
-"""Personal data (14 Oct; PDPA 2010): optional contact details with checks, and "Download my data" with everything
+"""Personal data (PDPA 2010): optional contact details with checks, and "Download my data" with everything
 SkillMap holds about the user except security data."""
 import json
 from datetime import datetime, timezone
@@ -34,9 +34,9 @@ def test_download_my_data(client, users, post_job):
 
 
 def test_download_has_every_field_of_my_rows(client, users, post_job, db, monkeypatch):
-    """14 Oct audit: the export promised everything but missed the reason, note, skill counts and dismissals. Now
-    every column of the student's rows is exported except the password hash and linking ids, checked against the
-    tables themselves so a column added later can't be missed. Chats: every field but the internal ids."""
+    """The export promised everything but missed the reason, note, skill counts and dismissals. Now every column
+    of the student's rows is exported except the password hash and linking ids, checked against the tables
+    themselves so a column added later can't be missed. Chats: every field but the internal ids."""
     import app.mongo
     from sqlalchemy import inspect as sa_inspect
     from app.routers.auth import EXPORT_SKIP

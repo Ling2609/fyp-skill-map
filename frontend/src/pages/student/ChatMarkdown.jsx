@@ -2,15 +2,12 @@ import Markdown from 'react-markdown'
 import { splitSpotFix, normaliseFinishRow } from './spotFix'
 import remarkGfm from 'remark-gfm'
 
-// Replies are Markdown (GitHub-flavoured: tables, task lists). The old line-by-line renderer showed tables, "---"
-// and bold inside headings as raw symbols (6 Oct). react-markdown builds React elements and ignores raw HTML,
-// so a reply cannot inject markup into the page.
-// 27 Nov (her review: a learning plan on screen read as one flat block, the title and the sections looking the
-// same): "### Learning plan: X" gets its own title style, the "#### Section" labels become small accent labels,
-// and the plan table gets a coloured head, striped rows and a tinted last row (the "Add it to SkillMap" step).
-// The PDF stays black and white on purpose (she prints it).
-// 27 Nov (her review: "add some icon, make it interesting a bit"): one small mark per plan section, so the shape of a
-// plan is visible at a glance. Decorative only (aria-hidden), the words carry the meaning.
+// Replies are Markdown (GitHub-flavoured: tables, task lists). The old line-by-line renderer showed tables, "---" and
+// bold inside headings as raw symbols. react-markdown builds React elements and ignores raw HTML, so a reply cannot
+// inject markup into the page. "### Learning plan: X" gets its own title style, the "#### Section" labels become
+// small accent labels, and the plan table gets a coloured head, striped rows and a tinted last row (the "Add it to
+// SkillMap" step). The PDF stays black and white on purpose (she prints it). One small mark per plan section, so the
+// shape of a plan is visible at a glance. Decorative only (aria-hidden), the words carry the meaning.
 const ICONS = {
   play: <path d="M5 3.5v13l11-6.5z" />,
   book: <><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z" /><path d="M4 5.5v15" /></>,
@@ -50,8 +47,8 @@ const MD = {
   p: ({ children }) => <p className="text-sm text-ink-soft leading-relaxed my-1.5">{children}</p>,
   strong: ({ children }) => <strong className="font-semibold text-ink">{children}</strong>,
   em: ({ children }) => <em className="italic text-ink-soft">{children}</em>,
-  // 29 Nov (her review of the learning plan): a bare web address shows as its site name ("fastapi.tiangolo.com ↗"),
-  // not the full address wrapping over two or three lines on a phone; the link and its tooltip keep the whole address
+  // A bare web address shows as its site name ("fastapi.tiangolo.com ↗"), not the full address wrapping over two or
+  // three lines on a phone; the link and its tooltip keep the whole address
   a: ({ href, children }) => (
     <a href={href} target="_blank" rel="noopener noreferrer" title={href} className="text-accent font-medium hover:underline wrap-break-word">{shortLink(href, children)}</a>
   ),
@@ -65,8 +62,7 @@ const MD = {
   code: ({ children }) => <code className="text-[13px] bg-sunken text-ink rounded px-1 py-0.5">{children}</code>,
   pre: ({ children }) => <pre className="my-2 bg-sunken border border-line rounded-lg p-3 overflow-x-auto [&>code]:bg-transparent [&>code]:p-0">{children}</pre>,
   table: ({ children, node }) => {
-    // 27 Nov (her phone screenshots: the resources table was being card-styled like the step table, and its columns
-    // overlapped). Only the plan's step table gets that treatment — recognised by its first header cell saying "Step".
+    // Only the plan's step table gets that treatment — recognised by its first header cell saying "Step".
     const text = (n) => (n?.value || (n?.children || []).map(text).join('')).toLowerCase()
     const header = text(node?.children?.find?.(c => c.tagName === 'thead') || {}).trim()
     const isSteps = header.startsWith('step')
@@ -78,15 +74,15 @@ const MD = {
   },
   thead: ({ children }) => <thead className="bg-accent-soft text-accent-strong">{children}</thead>,
   th: ({ children }) => <th className="px-3 py-2 font-semibold whitespace-nowrap">{children}</th>,
-  // 27 Nov: no row colours here — they belong to the step table only (a resources table's last row turned green,
-  // which read as "done"). See .step-table in index.css.
+  // No row colours here — they belong to the step table only (a resources table's last row turned green, which
+  // read as "done"). See .step-table in index.css.
   tbody: ({ children }) => <tbody>{children}</tbody>,
   td: ({ children }) => <td className="px-3 py-2 align-top text-ink-soft border-t border-line">{children}</td>,
 }
 
-// 27 Nov: `plan` marks a learning-plan reply, so its step table can read as a route (numbered steps joined by a
-// line, the time as a quiet cell, the "Add it to SkillMap" row tinted). Replies that are not plans keep the plain look.
-// the text of a link that is just its own address -> "site.name ↗"; any other link text is kept
+// `plan` marks a learning-plan reply, so its step table can read as a route (numbered steps joined by a line, the time
+// as a quiet cell, the "Add it to SkillMap" row tinted). Replies that are not plans keep the plain look. the text of a
+// link that is just its own address -> "site.name ↗"; any other link text is kept
 function shortLink(href, children) {
   const text = [children].flat().join('')
   if (!href || text.trim() !== href.trim()) return children
@@ -98,7 +94,7 @@ function shortLink(href, children) {
 export default function ChatMarkdown({ children, plan = false }) {
   return (
     <div className={plan ? 'learning-plan-reading is-plan' : 'learning-plan-reading'}>
-      {/* 28 Nov: "Spot it" and "Fix" under a mistake each get their own line, in old conversations too */}
+      {/* "Spot it" and "Fix" under a mistake each get their own line, in old conversations too */}
       <Markdown remarkPlugins={[remarkGfm]} components={MD}>{splitSpotFix(normaliseFinishRow(children))}</Markdown>
     </div>
   )

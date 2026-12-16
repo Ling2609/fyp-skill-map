@@ -1,8 +1,7 @@
 """
-Run once to add the applications table (11 Oct, Employer flow batch 2): a student applies to a job posted on
-SkillMap, and the employer moves the application through Applied -> Shortlisted -> Accepted / Rejected.
-Running it twice changes nothing.
-Usage (from backend/): python migrations/migrate_applications.py
+Run once to add the applications table: a student applies to a job posted on SkillMap, and the employer
+moves the application through Applied -> Shortlisted -> Accepted / Rejected. Running it twice changes
+nothing. Usage (from backend/): python migrations/migrate_applications.py
 """
 import sys
 sys.path.append(".")

@@ -6,10 +6,10 @@ A pair is kept only if
   1. both judges (gpt-oss, Qwen) gave the same 5-way label, in BOTH orders, and
   2. the two orders mirror each other, as the label guide requires: SAME <-> SAME, NARROWER <-> BROADER,
      RELATED <-> RELATED, DIFFERENT <-> DIFFERENT (a pair labelled NARROWER both ways is inconsistent).
-The 5 labels map to the 3 training classes with BROADER in RELATED (decided 2 Oct, references.md "Where BROADER
-belongs"): SATISFIES = SAME + NARROWER, RELATED = RELATED + BROADER, NOT = DIFFERENT.
-Both orders of a kept pair go into training (they teach direction), always in the same split: split by skill
-like v1 (Levy et al. 2015), following one fixed side. The final test is the reference set, never used here.
+The 5 labels map to the 3 training classes with BROADER in RELATED: SATISFIES = SAME + NARROWER, RELATED = RELATED +
+BROADER, NOT = DIFFERENT. Both orders of a kept pair go into training (they teach direction), always in the same
+split: split by skill like v1 (Levy et al. 2015), following one fixed side. The final test is the reference set,
+never used here.
 
 Works on partial labels too (only rows both judges have answered), so it can be tried before labelling ends.
 
@@ -17,12 +17,12 @@ Two checks stop the script with an error instead of writing a bad file: a label 
 and any training pair that contains a skill of the blind test sets (the test set must stay unseen; the
 candidates were built without them, this checks it again on the final output).
 
-Soft labels (--soft, run 6, 7 Oct; references.md "How to improve the relation model"): instead of keeping only the
-pairs both judges agreed on in both orders (v3: 173 of 400), every pair with at least 3 of its 4 votes (2 judges x 2
-orders; a "b -> a" vote is mirrored to "a -> b") is kept, and the training target is the share of votes for each
-class, e.g. 3 SATISFIES + 1 RELATED = 0.75 / 0.25 / 0. Training on the vote distribution beat majority labels in
-Wu et al. (2023) and Uma et al. (2021). Pairs that contain a skill of any blind test set (v1-v3) are left out, so the
-cut-off can still be chosen on those sets. label5 = the most common vote (ties: the more cautious label).
+Soft labels: instead of keeping only the pairs both judges agreed on in both orders (v3: 173 of 400), every pair with
+at least 3 of its 4 votes (2 judges x 2 orders; a "b -> a" vote is mirrored to "a -> b") is kept, and the training
+target is the share of votes for each class, e.g. 3 SATISFIES + 1 RELATED = 0.75 / 0.25 / 0. Training on the vote
+distribution beat majority labels in Wu et al. (2023) and Uma et al. (2021). Pairs that contain a skill of any blind
+test set (v1-v3) are left out, so the cut-off can still be chosen on those sets. label5 = the most common vote (ties:
+the more cautious label).
 
 Usage (from backend/, venv active):
   python scripts/skill_relations/merge_training_labels.py      # -> data/skill_relations/pairs_skillmap_v2.csv

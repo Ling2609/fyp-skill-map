@@ -1,6 +1,5 @@
-"""5 Dec (audit: the sign-in token sat in localStorage, readable by any script on the page): the browser keeps it in
-an httpOnly cookie. These check the cookie's settings, that it signs in, that a change made with it needs the
-X-SkillMap header (another site cannot add it), and that signing out removes it."""
+"""The browser keeps it in an httpOnly cookie. These check the cookie's settings, that it signs in, that a change
+made with it needs the X-SkillMap header (another site cannot add it), and that signing out removes it."""
 from conftest import PASSWORD
 
 

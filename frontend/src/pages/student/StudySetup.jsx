@@ -9,11 +9,11 @@ import { errText, studyComplete } from './profileUtils'
 import { ChoiceRowsSkeleton, FieldSkeleton, LoadingLabel } from '../../components/Skeleton'
 import { ErrorNotice, WarnNotice } from '../../components/ui'
 
-// First sign-in setup (8 Oct; decided 7 Oct, references.md "Programme + intake"). Step 1: two drop-downs, before
-// anything else. A student without a programme is sent here by the route guard in App.jsx; this also catches
-// accounts made before the step existed. Like Handshake's onboarding: account first, then these, editable later
-// (My Profile → Change). Step 2 (9 Oct, optional): the career goal, as Handshake's onboarding asks "Which jobs sound
-// interesting?". Next stop: the Modules tab, since modules and grades are what the profile is built on.
+// First sign-in setup. Step 1: two drop-downs, before anything else. A student without a programme is sent here by
+// the route guard in App.jsx; this also catches accounts made before the step existed. Like Handshake's onboarding:
+// account first, then these, editable later (My Profile → Change). Step 2: the career goal, as Handshake's
+// onboarding asks "Which jobs sound interesting?". Next stop: the Modules tab, since modules and grades are what the
+// profile is built on.
 
 export default function StudySetup() {
   const { user, setUser, logout } = useAuth()
@@ -22,7 +22,7 @@ export default function StudySetup() {
   const [study, setStudy] = useState({ programme_id: null, intake_id: null })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  // Step 2 (9 Oct): the career goal, optional. "Open to all ICT roles" is picked already, so Continue just works
+  // Step 2: the career goal, optional. "Open to all ICT roles" is picked already, so Continue just works
   const [step, setStep] = useState(1)
   const [categories, setCategories] = useState(null)
   const [goal, setGoal] = useState('')
@@ -59,8 +59,8 @@ export default function StudySetup() {
         await api.put('/profile/goal', { category: goal })
         setUser(u => ({ ...u, target_category: goal }))
       }
-      // 2 Dec (her review): to the Dashboard, where a new student's empty state shows the welcome intro and the five
-      // ways to add evidence (Modules and grades first); it turns into the normal Dashboard once anything is added
+      // To the Dashboard, where a new student's empty state shows the welcome intro and the five ways to add
+      // evidence (Modules and grades first); it turns into the normal Dashboard once anything is added
       navigate('/dashboard', { replace: true })
     } catch (err) {
       setError(errText(err, "Could not save. Please try again."))

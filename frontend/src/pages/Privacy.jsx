@@ -5,13 +5,10 @@ import BackLink from '../components/BackLink'
 import { VERSIONS } from './privacyText'
 import NewTag, { NewRays } from '../components/NewTag'
 
-// The privacy notice (14 Oct). Content: the eight items Malaysia's PDPA 2010 s.7 asks for, in English and Bahasa
-// Malaysia (s.7(3)); question-style headings as in the UK Ministry of Justice template. Layout from NN/g "Privacy
-// policies and terms of use pages": a plain-language summary on top, a linked table of contents in a left rail, short
-// bullet points with key phrases in bold, the dates and a summary of changes.
-// 14 Oct (her review, compared with JobStreet's and Monzo's notices): one white document with headed sections and thin
-// rules, not a card per section; the summary is the only box. Her review (14 Oct): the same look as the app's detail pages ("← Back to SkillMap" above the title, blue primary
-// button), and only the content scrolls. Every version is kept
+// The privacy notice. Content: the eight items Malaysia's PDPA 2010 s.7 asks for, in English and Bahasa Malaysia (s.7(3)); question-style headings as in the UK Ministry of
+// Justice template. Layout from NN/g "Privacy policies and terms of use pages": a plain-language summary on top, a linked table of contents in a left rail, short bullet
+// points with key phrases in bold, the dates and a summary of changes. One white document with headed sections and thin rules, not a card per section; the summary is the only
+// box. The same look as the app's detail pages ("← Back to SkillMap" above the title, blue primary button), and only the content scrolls. Every version is kept
 // (privacyText.js VERSIONS); ?version=<date> shows an earlier one.
 const LABELS = {
   en: { title: 'Privacy notice', contents: 'Contents', back: 'Back to SkillMap', backSignup: 'Back to sign-up',
@@ -39,15 +36,15 @@ const rich = (text) => text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
     : part.split('{contact}').flatMap((bit, j) => j
       ? [<a key={`c${i}${j}`} href={`mailto:${CONTACT}`} className="text-blue-700 underline hover:no-underline">{CONTACT}</a>, bit] : [bit]))
 
-// her review: the back link in blue, underlined on hover or tap, so it is easy to see
+// The back link in blue, underlined on hover or tap, so it is easy to see
 const card = 'pt-6 border-t border-slate-200 first:border-t-0 first:pt-0'
 
 export default function Privacy() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  // Where "back" goes (14 Oct, her question): from sign-up the notice opened in a new tab, so going back = closing
-  // this tab, which leaves the half-filled form as it was (a new tab can close itself; if not, open sign-up here)
+  // Where "back" goes: from sign-up the notice opened in a new tab, so going back = closing this tab, which leaves
+  // the half-filled form as it was (a new tab can close itself; if not, open sign-up here)
   const fromSignup = params.get('from') === 'signup' && !user
   const fromAccount = params.get('from') === 'account' && !!user     // opened from Account settings
   const [lang, setLang] = useState(() => (navigator.language || '').startsWith('ms') ? 'ms' : 'en')
@@ -56,8 +53,8 @@ export default function Privacy() {
   const L = LABELS[lang]
   const { inShort, table, sections } = version.text
   const short = inShort[lang], rows = table[lang], body = sections[lang]
-  // 27 Nov (her ask): what differs from the version before is marked "New", found by comparing the two texts, so a
-  // later version is marked the same way with no extra work
+  // What differs from the version before is marked "New", found by comparing the two texts, so a later version is
+  // marked the same way with no extra work
   const prev = VERSIONS[VERSIONS.indexOf(version) + 1]
   const before = new Set(prev ? [...prev.text.sections[lang].flatMap(([, , items]) => items),
     ...prev.text.table[lang].rows.map(r => r.join('|')), ...prev.text.inShort[lang].lines.map(l => l.join('|'))] : [])
@@ -68,28 +65,28 @@ export default function Privacy() {
 
   return (
     <div className="h-dvh flex flex-col">
-      {/* 14 Oct (her review): like the app's detail pages (Job detail, an applicant's profile): a grey "← back"
-          link above the title on the left, no logo row; the language button on the right */}
-      {/* 20 Nov (her approved mock): the glass header every page has, at the page width */}
-      {/* 25 Nov (her review): the back link sits outside the header, on the page colour, as on every other page */}
+      {/* Like the app's detail pages (Job detail, an applicant's profile): a grey "← back" link above the title
+          on the left, no logo row; the language button on the right */}
+      {/* The glass header every page has, at the page width */}
+      {/* The back link sits outside the header, on the page colour, as on every other page */}
       {fromSignup
         ? <BackLink text={L.backSignup} onClick={() => { window.close(); setTimeout(() => navigate('/register'), 150) }} />
         : <BackLink text={fromAccount ? L.backAccount : user ? L.back : L.backSignin}
             onClick={() => navigate(fromAccount ? '/account' : user ? '/dashboard' : '/login')} />}
       <header className="shrink-0 mx-auto w-full max-w-314 px-4 sm:px-8 pt-4 sm:pt-0">
-        {/* 25 Nov (her phone check): on a phone the language button wraps under the text, so the title stays on one line */}
+        {/* On a phone the language button wraps under the text, so the title stays on one line */}
         <div className="page-glass relative pr-4 pb-5 sm:pr-7 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
           <span className="page-glass-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 5 6v6c0 4 3 7.5 7 9 4-1.5 7-5 7-9V6Z" /><path d="m9 12 2 2 4-4" /></svg></span>
           <div className="min-w-0 flex-1 basis-60 page-glass-body pt-5">
-            {/* 27 Nov (her review): the blue eyebrow every other page header has, so this header sits the same way
-                (mock review/admin-account-pages.html?page=privacy: "Privacy" over "Privacy notice") */}
+            {/* The blue eyebrow every other page header has, so this header sits the same way (mock
+                review/admin-account-pages.html?page=privacy: "Privacy" over "Privacy notice") */}
             <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">{L.eyebrow}</p>
             <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{L.title}</h1>
             <p className="text-sm text-slate-500 mt-1 max-sm:block!">{L.updated} {version.label[lang]}</p>
-            {/* 27 Nov (her review): the key for the New tag sits at the top, tag first, and names the version it compares
-                with, so the marks in Contents and the tables are explained before they are met */}
+            {/* The key for the New tag sits at the top, tag first, and names the version it compares with, so the marks in
+                Contents and the tables are explained before they are met */}
             {prev && (
-              <p className="mt-2 text-sm text-slate-600 max-sm:text-xs">{/* 30 Nov (audit): shown on phones too, so the New marks are explained */}<NewTag label={L.newTag} className="mr-1 align-[1px]" /> {L.since} {prev.label[lang]}</p>
+              <p className="mt-2 text-sm text-slate-600 max-sm:text-xs">{/* Shown on phones too, so the New marks are explained */}<NewTag label={L.newTag} className="mr-1 align-[1px]" /> {L.since} {prev.label[lang]}</p>
             )}
           </div>
           <button type="button" onClick={() => setLang(lang === 'en' ? 'ms' : 'en')} lang={lang === 'en' ? 'ms' : 'en'}
@@ -150,8 +147,8 @@ export default function Privacy() {
                   <ul className="mt-3 space-y-2 text-[15px] text-slate-700 leading-relaxed list-disc pl-5">
                     {points.map(p => <li key={p}>{isNew(p) && <NewTag label={L.newTag} className="mr-1" />} {rich(p)}</li>)}
                   </ul>
-                  {/* 27 Nov (phone pass): the data table uses the same card treatment as the plan table — one card per
-                      row, each cell keeping its column name as a small label. No sideways scrolling on a phone. */}
+                  {/* The data table uses the same card treatment as the plan table — one card per row, each cell keeping its column
+                      name as a small label. No sideways scrolling on a phone. */}
                   {id === 'collect' && (
                     <div className="mt-4 card-table">
                       <table className="w-full text-sm text-left">

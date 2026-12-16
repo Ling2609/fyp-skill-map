@@ -57,7 +57,7 @@ export default function SavedWorkshopProposals() {
     }
   }
 
-  // the PDF straight from the list (22 Nov): the saved version, through the same export as the planner
+  // the PDF straight from the list: the saved version, through the same export as the planner
   const exportPdf = async proposal => {
     setExporting(proposal.id); setError(''); setNotice('')
     try {
@@ -75,11 +75,11 @@ export default function SavedWorkshopProposals() {
   }
 
   return (
-    // 26 Nov (her review): the page fits the window; the card head stays put and only the rows scroll (as My Plans)
+    // The page fits the window; the card head stays put and only the rows scroll (as My Plans)
     <div className="flex h-[calc(100dvh-var(--bar-h))] flex-col">
       {confirmation}
       <PageHeader>
-        {/* 25 Nov (her phone review): on a phone the button sits at the title's right, not under it */}
+        {/* On a phone the button sits at the title's right, not under it */}
         <div className="pb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 max-sm:flex-nowrap max-sm:items-center max-sm:gap-x-3">
           <div className="min-w-0 flex-1 max-sm:basis-0!">
             <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">Admin · Workshops</p>

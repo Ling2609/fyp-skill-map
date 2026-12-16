@@ -24,7 +24,7 @@ Usage (from backend/, venv active):
   python scripts/live_jobs/generate_live_queries.py --roles         # preview + top roles of every subcategory
   python scripts/live_jobs/generate_live_queries.py --save          # write data/live_job_queries.json
   python scripts/live_jobs/generate_live_queries.py --my 25 --sg 3  # budget (default 25 Malaysia + 3 Singapore)
-  python scripts/live_jobs/generate_live_queries.py --my 35 --per-subcat 2 --save   # wider (27 Nov)
+  python scripts/live_jobs/generate_live_queries.py --my 35 --per-subcat 2 --save # wider
 """
 import argparse
 import json
@@ -141,8 +141,8 @@ def main():
                 chosen[key] = (n, subcat)
                 protected.add(key)
                 break
-    # 27 Nov (her review): a second pass, so the small areas (Security, Testing, Project Management)
-    # get more than one search instead of giving every spare query to Developers
+    # A second pass, so the small areas (Security, Testing, Project Management) get more than one
+    # search instead of giving every spare query to Developers
     for _ in range(max(0, args.per_subcat - 1)):
         for subcat in by_size:
             have = sum(1 for k in chosen if chosen[k][1] == subcat)

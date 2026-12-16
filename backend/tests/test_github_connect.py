@@ -1,6 +1,6 @@
-"""Connect GitHub (14 Oct): signing in to GitHub proves which accounts are a student's own; a project's repo shows
-whether one of them owns it or contributed to it; import lists only her accounts' repos; never blocks saving.
-GitHub itself is replaced by fixed answers."""
+"""Connect GitHub: signing in to GitHub proves which accounts are a student's own; a project's repo shows whether
+one of them owns it or contributed to it; import lists only her accounts' repos; never blocks saving. GitHub
+itself is replaced by fixed answers."""
 import json
 from urllib.parse import parse_qs, urlparse
 
@@ -64,7 +64,7 @@ def _project(client, users, student, url):
 
 
 def test_not_set_up_says_so(client, users, monkeypatch):
-    # 15 Oct: blank the app's id and secret here, so the test doesn't depend on whether backend/.env has them
+    # Blank the app's id and secret here, so the test doesn't depend on whether backend/.env has them
     from app.config import settings
     monkeypatch.setattr(settings, "github_client_id", "")
     monkeypatch.setattr(settings, "github_client_secret", "")
@@ -92,8 +92,8 @@ def test_connect_check_repos_and_disconnect(client, users, github):
     showcase = client.get("/profile/showcase", headers=users.h(student)).json()
     assert {p["name"]: p["repo_check"] for p in showcase["projects"]}["weather-app"] == "not_linked"
     assert showcase["links"]["github"] == "https://github.com/Ling2609"
-    # 21 Oct (her decision): employers get no ownership mark at all ("own repo" was wrong for a repo she only
-    # contributed to); the check stays for her own Projects tab
+    # Employers get no ownership mark at all ("own repo" was wrong for a repo she only contributed to); the
+    # check stays for her own Projects tab
     from app.models.user import User
     from app.services.showcase import build_showcase
     users.db.expire_all()
@@ -160,8 +160,8 @@ def test_export_and_delete_include_connected_accounts(client, users, github, mon
 
 
 def test_github_down_never_shows_an_old_badge_on_a_new_link(client, users, github):
-    """15 Oct (outside audit): when GitHub can't answer, a result is kept only for the same repo and while the account
-    that proved it is still connected; otherwise no badge (unknown), never an old "yours"."""
+    """When GitHub can't answer, a result is kept only for the same repo and while the account that proved it is still
+    connected; otherwise no badge (unknown), never an old "yours"."""
     student = users.student(skills=())
     _connect(client, users, student, github, "Ling2609", 401)
     _connect(client, users, student, github, "lingwl-apu", 402)

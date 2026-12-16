@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import api from '../api'
 
-// Password guidance (4 Oct; NIST SP 800-63B-4, references.md "Password strength"): length is what counts, so the bar
-// grows with length and never demands capitals, numbers or symbols (NIST: no forced mixing). From 8 characters the
-// same blocklist rule as the server runs IN THE BROWSER, so "too common" or "contains your username" shows before
-// Save without the password being sent anywhere while typing (NIST: tell the user why a password is refused).
-// The list (public SecLists top 10,000) is downloaded once; the server still makes the real check on Save.
+// Password guidance (NIST SP 800-63B-4): length is what counts, so the bar grows with length and never demands
+// capitals, numbers or symbols (NIST: no forced mixing). From 8 characters the same blocklist rule as the server
+// runs IN THE BROWSER, so "too common" or "contains your username" shows before Save without the password being sent
+// anywhere while typing (NIST: tell the user why a password is refused). The list (public SecLists top 10,000) is
+// downloaded once; the server still makes the real check on Save.
 const LEVELS = [
   { min: 0,  label: 'Enter at least 8 characters.', bars: 1, colour: 'bg-missing',     text: 'text-missing-strong' },
   { min: 8,  label: 'OK',        bars: 2, colour: 'bg-partial',   text: 'text-partial-strong' },
@@ -22,13 +22,13 @@ const loadCommon = () => {
   return commonList
 }
 
-// Same rule and wording as backend app/services/password_policy.py. Wording (4 Oct, her request): polite, says what
-// to do, never blames (NN/g error-message guidelines; Microsoft: "Choose a password that's harder for people to guess")
+// Same rule and wording as backend app/services/password_policy.py. Wording: polite, says what to do, never blames
+// (NN/g error-message guidelines; Microsoft: "Choose a password that's harder for people to guess")
 function problemWith(password, common, username, email) {
   if (new TextEncoder().encode(password).length > 72) return 'Enter a shorter password (no more than 72 characters).'
   const low = password.toLowerCase()
   // "password123!" -> "password". Same characters as the server's [\d\W_]+$ (Python keeps letters and non-digit
-  // numbers such as "²"; it drops digits, marks, symbols, "_"): checked on every Unicode character both know (4 Oct)
+  // numbers such as "²"; it drops digits, marks, symbols, "_"): checked on every Unicode character both know
   const base = low.replace(/[^\p{L}\p{Nl}\p{No}]+$/u, '')
   if (common && (common.has(low) || (base.length >= 4 && common.has(base))))
     return 'Choose a password that is harder to guess, for example a few random words.'
@@ -38,7 +38,7 @@ function problemWith(password, common, username, email) {
   return null
 }
 
-// id (4 Dec): put on the message line, so a password box can point aria-describedby at it
+// id: put on the message line, so a password box can point aria-describedby at it
 export default function PasswordStrength({ password, username = '', email = '', id }) {
   const [common, setCommon] = useState(null)
 

@@ -1,15 +1,14 @@
 """
-Tidy every live job ad before testers come (rewritten 25 Nov 2026)
+Tidy every live job ad before testers come
 ==================================================================
-The first student to open a job ad that has never been tidied waits while Gemini rewrites it (5-21 s in the
-25 Nov response-time test, docs/evidence/performance/summary.txt). Run this once before user testing, and after
-fetching new live jobs, so nobody waits.
+The first student to open a job ad that has never been tidied waits while Gemini rewrites it. Run this once before user
+testing, and after fetching new live jobs, so nobody waits.
 
 It does exactly what Job Detail does, through the same function (app/routers/jobs.py description_of):
-  - only ads students can see now (current_jobs_filter), never an employer's own post (shown as written, 18 Oct)
+  - only ads students can see now (current_jobs_filter), never an employer's own post
   - an ad that already has a good tidy version is left alone (a bad one is made again, as the page would)
-  - Gemini tidies the ad; if it adds any text that isn't in the ad, or gives fewer than 3 points, the ad's own
-    text is laid out by rules instead (18 Oct grounding check)
+  - Gemini tidies the ad; if it adds any text that isn't in the ad, or gives fewer than 3 points, the ad's own text is
+    laid out by rules instead
   - one Gemini call at a time, with a pause between them (default 6 s, about 10 a minute, inside the free tier)
 
 Usage (backend/, venv on; uses DATABASE_URL from .env):
@@ -17,7 +16,7 @@ Usage (backend/, venv on; uses DATABASE_URL from .env):
   python scripts/tools/format_all_descriptions.py               # tidy them
   python scripts/tools/format_all_descriptions.py --pause 10    # slower, if Gemini says "too many requests"
   python scripts/tools/format_all_descriptions.py --redo-own-text   # also retry ads kept as their own text (e.g. after
-                                                                   # a Gemini outage before 26 Nov locked them in)
+                                                                   # a Gemini outage locked them in)
 """
 
 import argparse

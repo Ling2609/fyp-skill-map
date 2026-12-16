@@ -27,7 +27,7 @@ MIGRATIONS = ("migrate_add_formatted_description", "migrate_phase1", "migrate_ad
               "migrate_transparency", "migrate_record_keeping",
               "migrate_github_accounts", "migrate_job_requirements", "migrate_profile_more_evidence", "migrate_application_copy",
               "migrate_employer_details", "migrate_other_links",
-              "migrate_email_verified", "migrate_request_counts")   # 23-24 Nov
+              "migrate_email_verified", "migrate_request_counts")
 BACKUP = {"modules": "id", "module_skills": "module_id", "programme_modules": "module_id", "intake_modules": "module_id"}
 
 
@@ -39,7 +39,7 @@ def _row_counts(db) -> dict:
 
 def test_every_migration_is_safe_to_run_again(client, db):
     """Rerunning every migration on a database in use changes no row in any table, and keeps the career office's
-    edits (14 Oct: rerunning on a full database found migrate_admin_structure linking every module to SE and
+    edits (rerunning on a full database found migrate_admin_structure linking every module to SE and
     migrate_all_programmes putting back modules the career office had removed; this test compared 3 tables then)."""
     se = sql(db, "select id from programmes where code='SE'").scalar()
     gone, unlinked = [r[0] for r in sql(db, "select pm.module_id from programme_modules pm where pm.programme_id=:p "

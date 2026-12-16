@@ -8,8 +8,8 @@ so the result is the same as if an admin had added the module by hand. Each modu
 Never touches a module that already has skills, so admin reviews and admin-added skills are safe. Resumable: if Groq
 returns nothing (usually its daily token limit) it stops; run it again later to continue.
 
-(Until 10 Oct this script read data/modules.json and re-created modules; with programmes and admin review in the
-database, modules are now created by the migration or by Admin, and this script only fills in skills.)
+(with programmes and admin review in the database, modules are now created by the migration or by Admin, and this
+script only fills in skills.)
 
 Usage (from backend/, venv active):
   python scripts/pipeline/extract_module_skills.py --dry-run   # lists the modules it would do, no Groq calls
@@ -25,7 +25,7 @@ from sqlalchemy import func
 from app.database import SessionLocal
 from app.models.module import Module, ModuleSkill
 from app.nlp.skill_extractor import MODULE_EXTRACTED_BY, SkillExtractor
-from app.services.extraction_records import record      # 14 Oct: kept in MongoDB for the evaluation
+from app.services.extraction_records import record      # Kept in MongoDB for the evaluation
 
 
 def dedupe(skills: list[str]) -> list[str]:

@@ -1,9 +1,9 @@
 """
-Report evidence for the relationship model from the scored pairs (3 Dec 2026, report objective 5)
+Report evidence for the relationship model from the scored pairs
 =================================================================================================
 Reads the CSV from score_pairs.py and the per-band table from compare_relation_models.py, then writes:
 
-  metrics.csv          macro-F1 and accuracy, and "has it" precision / recall / F1 under BOTH rules:
+  metrics.csv macro-F1 and accuracy, and "has it" precision / recall / F1 under BOTH rules:
                          - top class = SATISFIES (how compare_relation_models.py's summary counts "has it")
                          - p(SATISFIES) >= cut-off (what the app does, RELATION_CUTOFF = 0.6)
   per_band.csv         accuracy per cosine band: cosine rule, untuned model, final model

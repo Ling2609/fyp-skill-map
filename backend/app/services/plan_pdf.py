@@ -1,13 +1,7 @@
 """
-"Download plan (PDF)" in the AI Assistant (13 Oct 2026, mock-up v4_plan_pdf, her pick). The whole plan message as an
-A4 page to print and tick off: a header (who it is for, the goal, the job, what they have and miss), the plan's own
-sections, a "Done" box on every step, and a note that the AI wrote it. 28 Nov: colour is allowed (her call: a plain
-black-and-white plan looked boring), but nothing may depend on colour alone and every text and rule must stay legible
-when printed in greyscale: darker greys for small text, rules heavier than a hairline, a word (not only a hue) for
-every meaning.
-
-The plan is the assistant's Markdown reply; markdown-it reads it (headings, paragraphs, lists, the plan table).
-Links are printed as their address, since paper can't be clicked.
+"Download plan (PDF)" in the AI Assistant: the plan as an A4 page with a header, the plan's sections and a
+"Done" box per step. Colour is used, but nothing depends on colour alone, so it still reads in greyscale.
+The Markdown reply is parsed with markdown-it; links are printed as their address.
 """
 import math
 import re
@@ -25,7 +19,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (Flowable, HRFlowable, KeepTogether, ListFlowable, ListItem, Paragraph, Preformatted,
                                 SimpleDocTemplate, Spacer, Table, TableStyle)
 
-# 13 Oct (audit): say what the check does and doesn't cover, and that search links are searches
+# Say what the check does and doesn't cover, and that search links are searches
 DISCLAIMER = ("Made by SkillMap's AI Assistant from your profile and the job's skills. Links to resources were checked "
               "to open on the date shown in SkillMap, not reviewed in full; Coursera and YouTube links are searches, "
               "so pick a result yourself. Check each resource before you rely on it.")
@@ -41,18 +35,18 @@ PARTIAL = colors.HexColor("#e0a21a")
 LINE = colors.HexColor("#9db0d8")        # was #c9d5ee: near-invisible in greyscale
 MUTED = colors.HexColor("#374151")       # small grey text (was #4b5566 / #6b7280)
 
-SERIF, SERIF_BOLD = "Times-Roman", "Times-Bold"   # 28 Nov (her request): Times New Roman body text
+SERIF, SERIF_BOLD = "Times-Roman", "Times-Bold"   # Times New Roman body text
 _base = dict(fontName=SERIF, textColor=colors.black, alignment=TA_LEFT)
-# 28 Nov (her request: "at least 12"): every line of reading text is 12pt or more. Two things stay a little smaller on
-# purpose, and she can raise them: the web addresses (monospace, 10pt: at 12pt a long address wraps over 5 lines) and
-# the small print (disclaimer, page number, 10pt).
+# Every line of reading text is 12pt or more. Two things stay a little smaller on purpose, and she can raise them: the
+# web addresses (monospace, 10pt: at 12pt a long address wraps over 5 lines) and the small print (disclaimer, page
+# number, 10pt).
 BODY_PT, LEAD_PT = 12, 16
 S = {
     "meta": ParagraphStyle("meta", fontSize=12, leading=15, **{**_base, "textColor": ACCENT}),
     "title": ParagraphStyle("title", fontSize=26, leading=30, spaceBefore=4, spaceAfter=6,
                             **{**_base, "fontName": SERIF_BOLD, "textColor": ACCENT_STRONG}),
     "info": ParagraphStyle("info", fontSize=BODY_PT, leading=16, spaceAfter=2, **{**_base, "textColor": INK}),
-    # 27 Nov (her review: the sections sat too close on paper): space above a section label, some under it
+    # Space above a section label, some under it
     "h": ParagraphStyle("h", fontSize=15, leading=18, spaceBefore=20, spaceAfter=7,
                         **{**_base, "fontName": SERIF_BOLD, "textColor": ACCENT_STRONG}),
     "body": ParagraphStyle("body", fontSize=BODY_PT, leading=LEAD_PT, spaceAfter=10, **_base),
@@ -141,10 +135,10 @@ def mark_for(text: str) -> str | None:
 
 
 class GapBar(Flowable):
-    """How much of the ad's skill list the student already has, as one slim bar: teal for what they have, a pale track
-    for the rest. The sentence beside it says the same in words, so nothing depends on the colour. (28 Nov: the coral tick
-    that marked "where this plan's skill sits" is gone: paper has no tooltip to explain it, and the first missing skill
-    is not always the one the plan is about.)"""
+    """How much of the ad's skill list the student already has, as one slim bar: teal for what they have, a pale track for
+    the rest. The sentence beside it says the same in words, so nothing depends on the colour. (the coral tick that marked
+    "where this plan's skill sits" is gone: paper has no tooltip to explain it, and the first missing skill is not always
+    the one the plan is about.)"""
     def __init__(self, have: int, missing: int, bar_w: float, height=4.4 * mm):
         super().__init__()
         self.have, self.missing = have, missing
@@ -155,16 +149,16 @@ class GapBar(Flowable):
         total = max(self.have + self.missing, 1)
         r = h / 2
         track = colors.HexColor("#e8eef9")
-        # 28 Nov (her request): the filled cells shade through the "have" family instead of one flat teal — light where
-        # the student starts, deep where they are now. Same hue, so it still prints as one grey ramp.
+        # The filled cells shade through the "have" family instead of one flat teal — light where the student starts,
+        # deep where they are now. Same hue, so it still prints as one grey ramp.
         shade_from, shade_to = colors.HexColor("#43c9b8"), colors.HexColor("#0b6f66")
         # the track (outlined, so it survives greyscale printing)
         c.setFillColor(track)
         c.setStrokeColor(colors.HexColor("#9db0d8"))
         c.setLineWidth(0.6)
         c.roundRect(0, 0, w, h, r, stroke=1, fill=1)
-        # 28 Nov (her request: not just a solid block): one cell per skill, so the bar counts as well as shows; a thin
-        # white highlight along the top of the filled cells gives it some depth without a gradient that greys out.
+        # One cell per skill, so the bar counts as well as shows; a thin white highlight along the top of the filled
+        # cells gives it some depth without a gradient that greys out.
         gap = min(1.2, max(0.6, w / (total * 14)))          # a hairline between cells, never more
         cell_w = (w - gap * (total - 1)) / total
         for i in range(total):
@@ -257,8 +251,8 @@ def _generic_table(rows: list[list[str]], width: float) -> list:
 _TIME = re.compile(r"\s*~?\s*(?:about\s+|around\s+)?(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?\s*"
                    r"(min(?:ute)?s?|h(?:ou)?rs?|h|weeks?|wks?)\s*", re.I)
 _PER_WEEK = re.compile(r"(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*(?:a|per|/|each)\s*week", re.I)
-# 29 Nov (her review: the timeline showed hours, not weeks): the assistant writes a step as "1 week (5 h)", so the
-# hours in brackets are the step's time, and weeks with their hours give the hours a week a saved plan never stored
+# The assistant writes a step as "1 week (5 h)", so the hours in brackets are the step's time, and weeks with their
+# hours give the hours a week a saved plan never stored
 _WEEK_HOURS = re.compile(r"(\d+(?:\.\d+)?)\s*(?:weeks?|wks?)\s*\(\s*~?\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*\)", re.I)
 _BRACKET_HOURS = re.compile(r"^(.*?)\s*\(\s*~?\s*(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\s*\)\s*$", re.I)
 
@@ -301,20 +295,20 @@ def _hours_text(hours: float) -> str:
 
 
 class TimelineChart(Flowable):
-    """When each step happens, as one bar per step laid end to end (28 Nov, her request for more than tables).
+    """When each step happens, as one bar per step laid end to end.
 
-    28 Nov, second pass (her review: "not understandable"): the chart now says what it is. The rows are named
-    "Step 1…", an hour axis with ticks runs underneath, each bar carries its own duration, and a sentence under the
-    chart says that the bars are laid end to end, so the total is the plan's length. With the hours a week known the
-    axis is weeks instead, which answers "when will I be done". Every bar carries its time in words and the last one
-    (adding it to SkillMap) is teal, so nothing depends on colour alone."""
+    Second pass: the chart now says what it is. The rows are named "Step 1…", an hour axis with ticks runs
+    underneath, each bar carries its own duration, and a sentence under the chart says that the bars are laid end to
+    end, so the total is the plan's length. With the hours a week known the axis is weeks instead, which answers
+    "when will I be done". Every bar carries its time in words and the last one (adding it to SkillMap) is teal, so
+    nothing depends on colour alone."""
 
     def __init__(self, rows, width, per_week=None):
         super().__init__()
         self.rows, self.per_week = rows, per_week
         self.total = sum(h for _, h, _ in rows)
         self.weeks = math.ceil(self.total / per_week - 1e-9) if per_week else 0
-        # 29 Nov (her sketch): with the hours a week known, the weeks are columns with their names on top
+        # With the hours a week known, the weeks are columns with their names on top
         self.row_h, self.axis_h = 5.8 * mm, 6 * mm
         self.head_h = 14 * mm if per_week else 8 * mm
         self.width, self.height = width, self.head_h + len(rows) * self.row_h + self.axis_h + 1 * mm
@@ -419,7 +413,7 @@ def _timeline(rows: list[list[str]], section: str, width: float, per_week: float
         last = index == len(body) and "skillmap" in re.sub(r"<[^>]+>", "", " ".join(cells[:2])).lower()
         hours = parse_hours(cells[2], per_week)
         if (not hours or hours <= 0) and last:
-            # 29 Nov (her real plan): the closing "Add it to SkillMap" row sometimes has its time in another column
+            # The closing "Add it to SkillMap" row sometimes has its time in another column
             hours = next((h for h in (parse_hours(c, per_week) for c in cells) if h and h > 0), None)
         if not hours or hours <= 0:
             return []
@@ -449,10 +443,10 @@ def _steps(rows: list[list[str]], width: float) -> list:
         when = (cells[3] if len(cells) > 3 else "").strip()
         last = index == len(body) and "skillmap" in label.lower()
         row_style = S["last"] if last else S["cell"]
-        # 28 Nov (audit): the last step drew a literal check mark, which Helvetica cannot print (a broken glyph on
-        # every plan). It is now drawn like the section marks (lines and arcs), so no font is needed to show it.
+        # The last step drew a literal check mark, which Helvetica cannot print (a broken glyph on every plan). It
+        # is now drawn like the section marks (lines and arcs), so no font is needed to show it.
         number = Glyph("check", size=4.6 * mm) if last else Paragraph(escape(label), S["step"])
-        # 28 Nov: the tick box now sits right after the number, next to its step, instead of at the far right edge
+        # The tick box now sits right after the number, next to its step, instead of at the far right edge
         block = Table([[number,
                         TickBox(f"Mark step {label} as done", size=5 * mm),
                         Paragraph(what, row_style)]],
@@ -522,8 +516,8 @@ def _plain(tokens) -> str:
 
 
 def _resources_table(items: list[str] | list[list[str]], width: float) -> Table:
-    """The Resources section as a table (her review: a title with its long address in the same cell ran off the line):
-    the name, what it covers, and the address in its own narrow column, which wraps instead of overflowing."""
+    """The Resources section as a table (a title with its long address in the same cell ran off the line): the name,
+    what it covers, and the address in its own narrow column, which wraps instead of overflowing."""
     rows = [[Paragraph("Resource", S["thead"]), Paragraph("What it covers", S["thead"]), Paragraph("Address", S["thead"])]]
     for item in items:
         if isinstance(item, list):          # a markdown table row: | Resource | What it covers |
@@ -608,7 +602,7 @@ def plan_flowables(markdown: str, width: float, skip_title: bool = True, per_wee
 
 def _blocks(tokens, width, skip_title=False, *, in_list=False, per_week=None):
     out, i = [], 0
-    section = ""          # the heading the following blocks belong to (27 Nov: "Resources" gets a table)
+    section = ""          # the heading the following blocks belong to
     next_number = 1
     first_heading = True
     while i < len(tokens):
@@ -626,8 +620,8 @@ def _blocks(tokens, width, skip_title=False, *, in_list=False, per_week=None):
                                           ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                           ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
                                           ("BOTTOMPADDING", (0, 0), (-1, 0), 0)]))
-                # 27 Nov: the heading is a one-row table, so the Paragraph's own spaceBefore is ignored — the gap has to
-                # be set on the table itself, or sections run into each other exactly as she saw.
+                # The heading is a one-row table, so the Paragraph's own spaceBefore is ignored — the gap has to be set
+                # on the table itself, or sections run into each other exactly as she saw.
                 head.spaceBefore = 0 if first_heading else 26
                 head.spaceAfter = 2
                 out += [head, HRFlowable(width="100%", thickness=0.8, color=LINE, spaceBefore=0, spaceAfter=6)]
@@ -640,8 +634,8 @@ def _blocks(tokens, width, skip_title=False, *, in_list=False, per_week=None):
             out.append(Paragraph(_inline(tokens[i + 1]), S["body" if in_list else "prose"]))
             i += 3
         elif t.type in ("bullet_list_open", "ordered_list_open") and "resource" in section.lower():
-            # 27 Nov (her review): the resources read as a list of title + long address in one cell; as a table they line
-            # up, and the address has a column of its own that wraps.
+            # The resources read as a list of title + long address in one cell; as a table they line up, and the address
+            # has a column of its own that wraps.
             raw, j = [], i + 1
             while tokens[j].type == "list_item_open":
                 item_end, depth = j + 1, 1
@@ -687,8 +681,8 @@ def _blocks(tokens, width, skip_title=False, *, in_list=False, per_week=None):
                 if "resource" in first:
                     out.append(_resources_table(rows[1:], width))
                 elif "step" in first:
-                    # 28 Nov: the steps come first and the timeline closes the section, so the page fills and the
-                    # chart can never push a heading into an empty page of its own
+                    # The steps come first and the timeline closes the section, so the page fills and the chart
+                    # can never push a heading into an empty page of its own
                     out += _steps(rows, width) + _timeline(rows, section, width, per_week)
                 else:
                     out.extend(_generic_table(rows, width))
@@ -698,8 +692,8 @@ def _blocks(tokens, width, skip_title=False, *, in_list=False, per_week=None):
     return out
 
 
-# 13 Oct (her first real PDF showed "data■heavy", "step■by■step"): the model writes non-breaking hyphens and thin
-# spaces, which the PDF's built-in Helvetica can't draw. They are swapped for plain ones before printing.
+# The model writes non-breaking hyphens and thin spaces, which the PDF's built-in Helvetica can't draw. They are
+# swapped for plain ones before printing.
 _PLAIN = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2212": "-", "\u00ad": "",
                         "\u00a0": " ", "\u2007": " ", "\u2009": " ", "\u200a": " ", "\u202f": " ",
                         "\u200b": "", "\u2060": "", "\ufeff": "", "\u2264": "<=", "\u2265": ">=",
@@ -717,7 +711,7 @@ _ITEM = re.compile(r"\s*(\d+\.)\s+")
 
 
 def split_spot_fix(markdown: str) -> str:
-    """28 Nov (her request): in "Common mistakes", the "Spot" and "Fix" parts become their own indented lines.
+    """In "Common mistakes", the "Spot" and "Fix" parts become their own indented lines.
 
     Works on every shape the assistant writes — one paragraph ("… Spot: … Fix: …"), italic labels on their own lines
     ("*Spot:* … *Fix:* …"), or already-nested sub-bullets — and it runs when the PDF is built, so plans saved before
@@ -772,19 +766,18 @@ def build_pdf(markdown: str, *, student: str, goal: str | None, job: str | None,
     day = f"{today.day} {today.strftime('%b %Y')}"
     story = [Paragraph(f"SkillMap · Learning plan · {day}", S["meta"]),
              Paragraph(escape(f"Learning plan: {skill}" if skill else "Learning plan"), S["title"])]
-    # 28 Nov (her request): bold labels and the three facts on ONE line — the size steps down to fit, the job title
-    # is trimmed only if nothing else works
+    # Bold labels and the three facts on ONE line — the size steps down to fit, the job title is trimmed only if
+    # nothing else works
     parts = [("For", student)] + ([("Goal", goal)] if goal else []) + ([("Job", job)] if job else [])
     who, who_pt = one_line(parts, doc.width)
     story.append(Paragraph(who, ParagraphStyle("who", parent=S["info"], fontSize=who_pt, leading=who_pt + 3)))
-    # 27 Nov (her review: "You already have: ... Missing for this job: ... You already have 2 of 3 of this ad's
-    # skills" said it three times): the trail shows how far along she is, one line says what is left.
+    # The trail shows how far along she is, one line says what is left.
     if have or missing:
         total = len(have) + len(missing)
-        # 28 Nov (her question: is the sentence necessary?): the bar already shows the count, and the plan's own title
-        # names the skill being learnt, so the caption says only what the picture cannot: the number in words.
+        # The bar already shows the count, and the plan's own title names the skill being learnt, so the caption says
+        # only what the picture cannot: the number in words.
         line = f"{len(have)} of {total} of this ad's skills already on your profile"
-        # 27 Nov (her review): the bar on the left, the sentence to its right, both on one line
+        # The bar on the left, the sentence to its right, both on one line
         bar_w = doc.width * 0.34
         gap_w = 6 * mm
         row = Table([[GapBar(len(have), len(missing), bar_w), Paragraph(escape(line + "."), S["caption"])]],
@@ -792,13 +785,13 @@ def build_pdf(markdown: str, *, student: str, goal: str | None, job: str | None,
         row.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                                  ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
                                  ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
-        story += [Spacer(1, 6), row, Spacer(1, 12)]      # 28 Nov: the intro paragraph sat on the bar's line
+        story += [Spacer(1, 6), row, Spacer(1, 12)]      # The intro paragraph sat on the bar's line
     else:
         story.append(Spacer(1, 4))
-    # 27 Nov: a whole section kept together pushed short plans onto a second page with a nearly empty first one, so
-    # only each step block is kept together (see _steps); sections flow and fill the page.
-    # 28 Nov: a section heading must not be left alone at the foot of a page with its content overleaf. The heading,
-    # its rule and the first block under it travel together; everything else flows normally.
+    # A whole section kept together pushed short plans onto a second page with a nearly empty first one, so only
+    # each step block is kept together (see _steps); sections flow and fill the page. A section heading must not be
+    # left alone at the foot of a page with its content overleaf. The heading, its rule and the first block under it
+    # travel together; everything else flows normally.
     flows = plan_flowables(markdown, doc.width, per_week=per_week)
     index = 0
     while index < len(flows):

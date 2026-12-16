@@ -22,8 +22,8 @@ test('TC-54 a student cannot open employer or career office pages', async ({ pag
 })
 
 test('a slow answer for an older username does not overwrite the newer one', async ({ page }) => {
-  // 23 Oct (bug sweep): the check for "aina1" is held back 1.5 s, so it arrives AFTER the check for "aina12". Before the
-  // fix the page then said "available" for aina12, which is taken. Both answers are made up here; nothing is saved.
+  // The check for "aina1" is held back 1.5 s, so it arrives AFTER the check for "aina12". Before the fix the page then
+  // said "available" for aina12, which is taken. Both answers are made up here; nothing is saved.
   await page.route('**/auth/check-username/**', async route => {
     const name = decodeURIComponent(route.request().url().split('/').pop())
     if (name === 'aina1') {
@@ -44,8 +44,8 @@ test('a slow answer for an older username does not overwrite the newer one', asy
 })
 
 test('a broken link shows a message, not a blank page', async ({ page }) => {
-  // 23 Oct (found by the Lighthouse run over every page): a link missing its ?job= made the backend answer with a list
-  // of field errors, which the page tried to print, and the whole app went blank
+  // A link missing its ?job= made the backend answer with a list of field errors, which the page tried to print, and
+  // the whole app went blank
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   await signIn(page, EMPLOYER)

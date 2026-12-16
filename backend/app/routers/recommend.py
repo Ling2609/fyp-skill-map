@@ -24,20 +24,20 @@ from collections import Counter
 
 import numpy as np
 
-# Senior roles are ranked lower, never hidden (A7): the level is shown on each card instead
+# Senior roles are ranked lower, never hidden: the level is shown on each card instead
 PENALTY_PER_STEP = 0.12   # taken off the ranking score per level above entry level
 TO_LEARN_FROM_TOP = 20    # "skills to learn next" = skills missing most often in the student's top 20 matches
 
 
-UNSTATED_LEVEL_STEPS = 0.5   # a title that states no level is about as likely entry as mid level (3 Oct, was 1 step;
+UNSTATED_LEVEL_STEPS = 0.5   # a title that states no level is about as likely entry as mid level (was 1 step;
                               # Indeed Hiring Lab 2026: 46% entry / 40% mid / 14% senior, and senior roles say so)
 
 
 def card_skills(items, sc: dict, search_skill: str = "", n: int = 5) -> list[str]:
-    """Skill chips on a Job Matches card (5 Oct). A list entry should help predict what the job is about
-    (NN/g, "The Anatomy of a List Entry"; "Information Scent"), so: the searched skill, then the skills the
-    % counts (required, or the fallback basis), then nice-to-have, then other hard skills; never soft skills.
-    Which ones the student has is explained on Job Detail, not on the card (as LinkedIn's "How you match")."""
+    """Skill chips on a Job Matches card. A list entry should help predict what the job is about (NN/g, "The
+    Anatomy of a List Entry"; "Information Scent"), so: the searched skill, then the skills the % counts
+    (required, or the fallback basis), then nice-to-have, then other hard skills; never soft skills. Which
+    ones the student has is explained on Job Detail, not on the card (as LinkedIn's "How you match")."""
     order = [items[i].name for u in sc["core_units"] for i in u] + \
             [items[i].name for u in sc["bonus_units"] for i in u] + \
             [it.name for it in items if it.tier not in ("soft",)]
@@ -48,15 +48,15 @@ def card_skills(items, sc: dict, search_skill: str = "", n: int = 5) -> list[str
     return out[:n]
 
 
-MAX_AGE_DAYS = 45       # live jobs posted longer ago are not recommended (F8): most postings stay up ~30 days
-                         # (Indeed) and may stay up after the role is filled; 45 gives a margin. references.md
+MAX_AGE_DAYS = 45       # live jobs posted longer ago are not recommended: most postings stay up ~30 days
+                         # (Indeed) and may stay up after the role is filled; 45 gives a margin.
 WILSON_Z = 1.96          # 95%: ranking uses the lower bound of the coverage, not the raw % (Evan Miller)
 
 
 def coverage_confidence(matched: int, total: int) -> float:
     """Lower bound of the Wilson score interval for matched / total (Evan Miller, "How Not To Sort By Average
     Rating"). 1 of 1 = 0.21, 5 of 5 = 0.57, 9 of 10 = 0.60: a job that asks for one skill no longer ranks above
-    one where you have 9 of 10 (5 Oct: Meta, 1 of 1 required, was first). Ranking only; the card shows "1/1"."""
+    one where you have 9 of 10 (Meta, 1 of 1 required, was first). Ranking only; the card shows "1/1"."""
     if total <= 0:
         return 0.0
     p, z = matched / total, WILSON_Z
@@ -78,8 +78,8 @@ def seniority_penalty(level: str) -> float:
 
 
 def is_current(c: dict) -> bool:
-    """A job students can apply to now: a live JSearch job or a SkillMap employer's post (11 Oct). Gone, closed and
-    hidden jobs never reach the cache (_sync_job_cache)."""
+    """A job students can apply to now: a live JSearch job or a SkillMap employer's post. Gone, closed and hidden
+    jobs never reach the cache (_sync_job_cache)."""
     return c.get("source") in ("live", "employer")
 
 
@@ -106,7 +106,7 @@ def build_job_cache():
 
 
 def forget_job(job_id: int):
-    """A job's skills changed (an employer edited the post, 13 Oct): drop it, so the next search rebuilds it."""
+    """A job's skills changed: drop it, so the next search rebuilds it."""
     with _cache_lock:
         _job_cache.pop(job_id, None)
 
@@ -117,11 +117,11 @@ def _sync_job_cache():
         # Jobs that have skills (a job's skills are committed together, so this is safe mid-fetch)
         db_ids = {row[0] for row in db.query(JobSkill.job_id).distinct()}
         # Live jobs the latest search results no longer return are left out (fetch_live_jobs.py sync); checked on
-        # every request, so a sync shows without restarting uvicorn
-        # The same for posts their employer closed or Admin hid (11 Oct)
+        # every request, so a sync shows without restarting uvicorn The same for posts their employer closed or
+        # Admin hid
         db_ids -= {row[0] for row in db.query(Job.id).filter(
             Job.gone_at.isnot(None) | Job.closed_at.isnot(None) | Job.hidden_by_admin_at.isnot(None)
-            | Job.applications_stopped_at.isnot(None) | ~owner_available_clause() | ~decision_open_clause())}       # 14 Oct: "Stop new applications" leaves Job Matches
+            | Job.applications_stopped_at.isnot(None) | ~owner_available_clause() | ~decision_open_clause())}       # "Stop new applications" leaves Job Matches
         for gone in set(_job_cache) - db_ids:
             del _job_cache[gone]
         new_ids = db_ids - set(_job_cache)
@@ -132,8 +132,8 @@ def _sync_job_cache():
         rows_by_job = {}
         for s in db.query(JobSkill).filter(JobSkill.job_id.in_(new_ids)).order_by(JobSkill.id).all():
             rows_by_job.setdefault(s.job_id, []).append(s)
-        # One entry per canonical skill: "Python" + "Python programming" is one requirement (A8),
-        # with its level / type / either-or group (Stage 3A; empty for skills extracted before Stage 1)
+        # One entry per canonical skill: "Python" + "Python programming" is one requirement, with its
+        # level / type / either-or group (empty for skills extracted before these fields existed)
         items_by_job = {j: job_skill_items(rows) for j, rows in rows_by_job.items()}
         skills_by_job = {j: [it.name for it in items] for j, items in items_by_job.items()}
 
@@ -163,7 +163,7 @@ def _sync_job_cache():
                 "subcategory": job.subcategory,
                 "salary": job.salary,
                 "source": job.source,
-                "publisher": job.publisher,       # 19 Oct: the card says where to apply ("Apply on LinkedIn")
+                "publisher": job.publisher,       # The card says where to apply ("Apply on LinkedIn")
                 "country": job.country,
                 "level": job_level(job.job_title, job.description or ""),   # title, else years asked for
                 "listing_date": job.listing_date,
@@ -196,7 +196,7 @@ def recommend_jobs(
     profile = build_skill_profile(current_user.id, db)
     if not profile:
         raise HTTPException(status_code=400, detail=EMPTY_PROFILE_MESSAGE)
-    # Every spelling is embedded; canonical keys decide "same skill" (A8). Never embed the keys.
+    # Every spelling is embedded; canonical keys decide "same skill". Never embed the keys.
     spellings, spelling_keys, owner = profile_spellings(profile)
     skill_weights = {ev.name: ev.weight for ev in profile.values()}
 
@@ -217,10 +217,10 @@ def recommend_jobs(
     known_subcategories = {cached["subcategory"] for cached in list(_job_cache.values()) if cached.get("subcategory")}
     if query in known_subcategories and not category:
         query, category = "", query
-    query_key = canonical_key(query) if query else ""   # "LLM" finds Large Language Models (A8)
+    query_key = canonical_key(query) if query else ""   # "LLM" finds Large Language Models
 
     # Search relevance of every eligible job, BEFORE any shortlist, so a job matching the query is never cut by
-    # top_n (external audit, 3 Oct). Tier 0 / "" for everyone without a typed query.
+    # top_n. Tier 0 / "" for everyone without a typed query.
     eligible = [(job_id, cached) for job_id, cached in list(_job_cache.items())
                 if (payload.include_past or is_current(cached))
                 and not too_old(cached)
@@ -267,7 +267,7 @@ def recommend_jobs(
     top_candidates = sbert_scores if payload.top_n <= 0 else sbert_scores[:payload.top_n]
 
     # The relationship model scores every new pair of every job in ONE batch first; the loop below then reads them
-    # from the cache (8 Oct: one model call per request instead of one per job)
+    # from the cache (one model call per request instead of one per job)
     prefetch_relations(grad_embeddings, spellings, spelling_keys,
                        [(c["skill_vecs"], c["skill_keys"], c["skills"])
                         for c in (_job_cache.get(job_id) for job_id, _ in top_candidates) if c])
@@ -281,7 +281,7 @@ def recommend_jobs(
         items = cached["items"]
         has = matched_mask(grad_embeddings, cached["skill_vecs"], spelling_keys, owner, cached["skill_keys"],
                            spellings, cached["skills"])
-        # Stage 3A: coverage = required skills held (either-or group = 1); preferred = small ranking bonus
+        # coverage = required skills held (either-or group = 1); preferred = small ranking bonus
         sc = score_job(items, has)
         matched, total, coverage = sc["matched"], sc["total"], sc["coverage"]
         if total == 0:
@@ -340,7 +340,7 @@ def recommend_jobs(
             names.setdefault(key, name)
     for r in results:
         del r["_to_learn"]
-    # One line per request in the backend window, to see where a slow page comes from (8 Oct)
+    # One line per request in the backend window, to see where a slow page comes from
     print(f"[recommend] {time.perf_counter() - started:.2f} s: {len(results)} jobs for user {current_user.id}")
 
     return {
@@ -360,11 +360,11 @@ def recommend_jobs(
     }
 
 
-# ── Career goal (9 Oct) ────────────────────────────────────────────────────────
+# ── Career goal ────────────────────────────────────────────────────────────────
 # The Dashboard's goal card. A goal is one of the ICT job categories every job ad carries (JobStreet's
 # subcategories, e.g. "Developers/Programmers"); none = "Open to all ICT roles". Every "has it" below uses the same
 # rule as Job Matches and Skill Gap (match_matrix: same skill, else SBERT >= 0.55 and the relationship model).
-# Research: references.md "Dashboard redesign and career goal" (goal-gradient effect; Handshake onboarding).
+# Research: the goal-gradient effect; Handshake's onboarding.
 
 GOAL_TOP = 10              # "You have 7 of the 10 skills these jobs ask for most"
 WANTED_SHOWN = 10          # "Your skills employers want most" (the card shows what fits, the rest scroll)
@@ -419,11 +419,11 @@ OPENS_SHOWN = 10           # jobs listed under "What opens up" per skill
 
 
 def _opens(jobs, missing, grad, spellings, spelling_keys, owner) -> dict[str, list]:
-    """The small what-if (13 Oct; references.md "What-if simulator"): for each missing goal skill, the goal jobs the
-    student would newly fit (half or more of the required skills, FIT_MIN) if that ONE skill were on their profile.
-    Exact, not an estimate of the rule: the same matched_mask and score_job as Job Matches, with the skill added as
-    one more profile skill (a profile's skills are separate columns, so adding one = has_now OR has_with_it).
-    Jobs the student already fits are not counted: they are not new."""
+    """The small what-if: for each missing goal skill, the goal jobs the student would newly fit (half or more of
+    the required skills, FIT_MIN) if that ONE skill were on their profile. Exact, not an estimate of the rule: the
+    same matched_mask and score_job as Job Matches, with the skill added as one more profile skill (a profile's
+    skills are separate columns, so adding one = has_now OR has_with_it). Jobs the student already fits are not
+    counted: they are not new."""
     if not missing:
         return {}
     add_vecs = np.stack([m["_vec"] for m in missing])
@@ -451,10 +451,10 @@ def _opens(jobs, missing, grad, spellings, spelling_keys, owner) -> dict[str, li
 
 
 def _wanted(jobs, profile, grad, spellings, spelling_keys, owner):
-    """The skills these jobs ask for that the student has, most asked first: share of jobs asking for each.
-    Counted by the employers' skill (canonical key), once per job (9 Oct, her review): counting her own skill names
-    let one requirement show up several times ("Java Programming", "Advanced Java Programming", "Enterprise Java
-    Development" all covering the same "Java" ads). Same names and rule as the goal card above it."""
+    """The skills these jobs ask for that the student has, most asked first: share of jobs asking for each. Counted
+    by the employers' skill (canonical key), once per job: counting her own skill names let one requirement show up
+    several times ("Java Programming", "Advanced Java Programming", "Enterprise Java Development" all covering the
+    same "Java" ads). Same names and rule as the goal card above it."""
     if not jobs or not len(grad):
         return []
     picked = []
@@ -537,9 +537,9 @@ def goal_summary(db: Session = Depends(get_db), current_user: User = Depends(get
 
 @router.get("/fit")
 def career_fit(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
-    """The goal picker's comparison (13 Oct, replaces the separate market page; references.md "Market page"): every
-    career (job category) with how many of its 10 most-asked skills she has, best first. Asked for only when she
-    opens the picker with a goal set, so the Dashboard doesn't get slower; with no goal, /goal already sends it."""
+    """The goal picker's comparison (replaces the separate market page): every career (job category) with how many
+    of its 10 most-asked skills she has, best first. Asked for only when she opens the picker with a goal set, so
+    the Dashboard doesn't get slower; with no goal, /goal already sends it."""
     started = time.perf_counter()
     _, spellings, spelling_keys, owner, grad = _profile_vectors(current_user, db)
     categories = goal_categories()
@@ -550,7 +550,7 @@ def career_fit(db: Session = Depends(get_db), current_user: User = Depends(get_c
 
 
 @router.get("/profile/{module_code}")
-def get_module_skills(module_code: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):   # 4 Dec (audit): signed-in only
+def get_module_skills(module_code: str, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):   # Signed-in only
     module = db.query(Module).filter(Module.code == module_code).first()
     if not module:
         raise HTTPException(status_code=404, detail="Module not found")

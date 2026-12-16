@@ -1,25 +1,10 @@
 """
-When are two live job postings "the same job"?
+When are two live job postings the same job?
 
-JSearch can return one posting several times with different ids (e.g. listed by two
-publishers, or fetched again on another day). We treat two live jobs as the same when
-their title, company and location match after normalising case, punctuation and spacing.
-
-Location is part of the key on purpose: the same title at the same company in
-Kuala Lumpur and in Penang are two real openings, not a duplicate.
-
-27 Nov (her review): a title written with a space and without one is the same role, so the
-title is compared with its spaces removed: "Front End", "Front-end" and "Frontend" are one
-word by then, and the same holds for "full stack", "dev ops", "cyber security", "node js",
-"react js", "ui ux", "ms sql". That covers every such pair at once, instead of a list that
-would always be missing the next one. Two spellings that spacing cannot fix keep a small
-rule of their own: ".NET"/"Dotnet" -> "net", and "systems" -> "system".
-
-Company and location are compared as before (lower case, punctuation and spacing collapsed,
-spaces kept), so nothing about *which* company or *which* place changes.
-
-Used by scripts/live_jobs/fetch_live_jobs.py (don't insert a duplicate) and
-scripts/tools/remove_duplicate_jobs.py (clean up existing ones), so both use one rule.
+Two jobs are the same when title, company and location match after normalising case, punctuation and spacing.
+Location is part of the key: the same role in two cities is two openings. Titles are also compared with spaces
+removed ("Front End" = "Frontend"), plus two spellings of their own (".NET" -> "net", "systems" -> "system").
+Used by the live-job fetcher and scripts/tools/remove_duplicate_jobs.py, so both follow one rule.
 """
 import re
 

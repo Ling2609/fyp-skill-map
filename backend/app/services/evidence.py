@@ -1,13 +1,10 @@
 """
-Evidence check for extracted skills (fix plan, Stage 1).
+Evidence check for extracted skills.
 
-Every job skill the LLM returns must come with a quote from the ad. check_quote() confirms the quote is
-really in the ad text, so a skill with no supporting words (e.g. "Troubleshooting" in an ad that never
-mentions it) is rejected. Small differences are tolerated: LLMs tend to tidy text when quoting (case,
-punctuation, a changed word; Nguyen et al. 2024), so the match is fuzzy, not exact.
-
-cue_level() reads cue words in the quote's sentence and section heading ("preferred", "you will learn", "must"...) as an independent
-check on the level the LLM gave. A disagreement is flagged, not overridden: the rate is measured.
+check_quote() confirms that each skill's quote is really in the source text, so a skill with no supporting words is
+rejected. The match is fuzzy, because LLMs tend to tidy text when quoting.
+cue_level() reads cue words ("preferred", "must", "you will learn"...) as an independent check on the level the LLM
+gave; a disagreement is flagged, not overridden.
 """
 import re
 from difflib import SequenceMatcher
@@ -93,11 +90,11 @@ _DUTIES = re.compile(r"responsibilit|duties|\bduty\b|your role|what you('ll| wil
 
 
 def _unflatten(raw: str) -> list[str]:
-    """9 Dec spot check (Intel): an ad stored as ONE line, its headings and bullets inline ("... efficiency. Key
-    Responsibilities - Perform verification ... - Define, architect ..."), had no heading to read, so 9 duties and
-    9 preferred qualifications were all "required". Such a line is split back into its heading and bullet lines:
-    every " - " starts a bullet, and a short title at the end of the text before it ("Key Responsibilities",
-    "Qualifications: Minimum Qualifications") becomes a heading line."""
+    """An ad stored as ONE line, its headings and bullets inline ("... efficiency. Key Responsibilities - Perform
+    verification ... - Define, architect ..."), had no heading to read, so 9 duties and 9 preferred qualifications
+    were all "required". Such a line is split back into its heading and bullet lines: every " - " starts a bullet,
+    and a short title at the end of the text before it ("Key Responsibilities", "Qualifications: Minimum
+    Qualifications") becomes a heading line."""
     if len(raw) < 400 or len(_INLINE_DASH.findall(raw)) < 3:
         return [raw]
     out = []
@@ -114,9 +111,9 @@ _GLUED_HEAD = re.compile(r"^(.*[a-z0-9)][.!?])([A-Z][^.!?:]{0,58}:)\s*$")
 
 
 def _unglue(raw: str) -> list[str]:
-    """9 Dec v9 spot check (Cognizant): "... and team discussions.Job Requirements:" had no line break before the
-    heading, so every requirement under it was read as a duty. A section heading stuck to the end of a sentence
-    (no space after the full stop, ends in ":") is split off onto its own line."""
+    """"... and team discussions.Job Requirements:" had no line break before the heading, so every requirement
+    under it was read as a duty. A section heading stuck to the end of a sentence (no space after the full stop,
+    ends in ":") is split off onto its own line."""
     m = _GLUED_HEAD.match(raw)
     if m and _SECTION_WORDS.search(m.group(2)):
         return [m.group(1), m.group(2)]
@@ -133,18 +130,18 @@ def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, s
             if g.strip(" \t-*\u2022\u00b7")]
     for i, raw in enumerate(raws):
         line = raw.strip(" \t-*\u2022\u00b7")
-        # A list item is never a heading, unless it is only a section name: 9 Dec spot check, HFG "\u2022 Requirements"
+        # A list item is never a heading, unless it is only a section name: in a spot check, HFG "\u2022 Requirements"
         # and Avensys "\u2022 Competencies/Skills" were read as items, so what followed them kept the duties above.
         # The section name opens the line ("Requirements", "Key Responsibilities", "Preferred Qualifications"):
         # Randstad's item "Agile methodology preferred" and an item like "Good communication skills" are content.
         bullet = _is_bullet(raw) and not (len(line.split()) <= 4 and _SECTION_HEAD.match(line)
                                           and not line.endswith((".", ",", ";", "!", "?")))
         inline_text = ":" in line and not line.rstrip().endswith(":")    # "Desirable: Kafka." is content
-        # 8 Dec spot check (Astreya): "Nice to have" is sentence case with no colon, so the 7 skills under it kept
-        # "required". A short line with no closing punctuation that a bullet list follows is a heading too.
+        # "Nice to have" is sentence case with no colon, so the 7 skills under it kept "required". A short line
+        # with no closing punctuation that a bullet list follows is a heading too.
         opens_list = i + 1 < len(raws) and _is_bullet(raws[i + 1]) and not line.endswith((".", ",", ";", "!", "?"))
-        # 9 Dec v9 spot check (Commerz): "Additional preferred Skills (technical, methodology and business):" is 66
-        # characters, so the 3 skills under it lost "preferred". A note in brackets does not count to the length.
+        # "Additional preferred Skills (technical, methodology and business):" is 66 characters, so the 3 skills
+        # under it lost "preferred". A note in brackets does not count to the length.
         short = len(re.sub(r"\s*\([^)]*\)", "", line)) <= _HEADING_MAX
         if not bullet and not inline_text and short and (
                 line.endswith(":") or line.isupper() or _title_like(line) or opens_list):
@@ -155,15 +152,15 @@ def _segments(ad_text: str, include_headings: bool = False) -> list[tuple[str, s
         if bullet:
             in_list = True
         else:
-            # 9 Dec spot check (Evonik): duties written as plain paragraphs between the bullets ("You analyze and
-            # solve global tickets ...", "Where necessary, you will take over ...") lost the "Responsibilities"
-            # heading and were saved as required. A paragraph that speaks to "you" stays in the section it is in.
-            # Only under a duties heading: under "Nice to have", "You will work with the team." is not an extra.
+            # Duties written as plain paragraphs between the bullets ("You analyze and solve global tickets ...",
+            # "Where necessary, you will take over ...") lost the "Responsibilities" heading and were saved as
+            # required. A paragraph that speaks to "you" stays in the section it is in. Only under a duties
+            # heading: under "Nice to have", "You will work with the team." is not an extra.
             speaks_to_you = "you" in [w.strip(",").lower() for w in line.split()[:4]]
             if (in_list or paragraph_used) and not (_DUTIES.search(heading) and speaks_to_you):
                 heading, in_list = "", False
             paragraph_used = True
-        # not after "e.g." / "i.e.": 9 Dec spot check (We Asia) "skills (e.g. Oracle, SQL Server, DB2)" was cut in two,
+        # not after "e.g." / "i.e.": in a spot check (We Asia) "skills (e.g. Oracle, SQL Server, DB2)" was cut in two,
         # and the "e.g." that makes the list a choice was lost
         out += [(heading, s) for s in re.split(r"(?<=[.!?])(?<!e\.g\.)(?<!i\.e\.)(?<!E\.g\.)\s+", line) if s]
     return out
@@ -225,18 +222,13 @@ LEVEL_RANK = {"required": 0, "unspecified": 1, "preferred": 2, "trained": 3}
 
 
 def merge_mentions(kept: list[dict], key=None) -> list[dict]:
-    """One entry per skill from every checked mention (F25). key(name) -> skill identity (A8 canonical key).
+    """One entry per skill from every checked mention. key(name) gives the skill's identity.
 
-    1. A group is dropped when one of its skills is also asked for on its own at the same or a stronger level
-       (a duty mention never covers a nice-to-have group: duties are not asked for):
-       "Python" + "Python or Java" means Python. Skills that were ONLY an alternative there (Java) go too,
-       unless they have another mention, so they never become a requirement of their own (a false gap).
-    2. Each skill keeps its strongest mention; at the same level a stand-alone mention beats a grouped one.
-       A skill in two groups ("Python or Java" ... "Python or C#") stays in the first only: a row holds one
-       group label. The other group loses it, so a Python-only student may get a false gap on "C#".
-       Groups are never joined: "any of Python, Java, C#" would count a Java-only student as meeting both
-       (a false "has it"); precision first, so the false gap is the accepted error (rare: count_shared_groups.py).
-    3. A group left with one skill loses its label (the skill counts on its own, the stricter reading)."""
+    1. An either-or group is dropped when one of its skills is also asked for on its own at the same or a stronger
+       level ("Python" + "Python or Java" means Python).
+    2. Each skill keeps its strongest mention; a skill in two groups stays in the first only. Groups are never
+       joined, so the possible error is a false gap, never a false "has it".
+    3. A group left with one skill loses its label."""
     key = key or (lambda name: name.strip().lower())
 
     def k(it):
@@ -255,7 +247,7 @@ def merge_mentions(kept: list[dict], key=None) -> list[dict]:
     def covers(alone_rank, group_rank):
         # A duty mention ("unspecified") is not something the ad asks for, so it never makes a nice-to-have
         # group redundant: INSPHERE "Connect equipment with MES, EAP" (duty) + "MES, EAP, SCADA, SPC or RMS
-        # systems" (a plus) dropped SCADA / SPC / RMS before (5 Oct)
+        # systems" (a plus) dropped SCADA / SPC / RMS before
         return alone_rank <= group_rank and not (alone_rank == LEVEL_RANK["unspecified"]
                                                  and group_rank > LEVEL_RANK["unspecified"])
 

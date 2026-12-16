@@ -1,5 +1,5 @@
 """
-Run once for the showcase profile (8 Oct, Mr Au: portfolio, LinkedIn and awards on one profile). Safe to rerun.
+Run once for the showcase profile (portfolio, LinkedIn and awards on one profile). Safe to rerun.
 
 1. users: headline, about, linkedin_url, portfolio_url, github_url, show_grades_to_employers
 2. new table user_awards (honours and awards, with their skills)

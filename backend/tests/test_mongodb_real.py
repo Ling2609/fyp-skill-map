@@ -1,8 +1,8 @@
 """
-MongoDB for real (23 Oct, her question "what about MongoDB, no need testing?"). The other tests replace MongoDB with
-small stand-ins, so they never show that a real MongoDB server accepts SkillMap's documents, builds its indexes, or
-deletes what it should. These do, against the MongoDB on this computer, in a SEPARATE database, `skillmap_test`,
-which is emptied at the start of each test (your own `skillmap` database is never touched).
+MongoDB for real ("what about MongoDB, no need testing?"). The other tests replace MongoDB with small stand-ins, so
+they never show that a real MongoDB server accepts SkillMap's documents, builds its indexes, or deletes what it
+should. These do, against the MongoDB on this computer, in a SEPARATE database, `skillmap_test`, which is emptied at
+the start of each test (your own `skillmap` database is never touched).
 
 They need MongoDB running (the Windows service, as for the app). If it isn't, they are skipped with a message, so the
 rest of the suite still runs. Server: TEST_MONGODB_URL if set, else MONGODB_URL in backend/.env, else localhost:27017.

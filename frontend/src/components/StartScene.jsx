@@ -1,15 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-// 2 Dec (her idea: "like ads where the mascot fuses into the logo"): the first-use intro on the student's empty
-// Dashboard and the employer's no-jobs-yet Dashboard. Each mascot first shows its part (the graduate's modules turn
-// into skill stars; the employer's job ad asks for skills), then both fly into the logo's two "people" dots while the
-// folded map folds up into the logo's map; the tile pops, the route joins them, the word SkillMap comes in, and the
-// two pop back out beside the mark with their things. Not the sign-in intro (no figures, cards or chips).
-// Decorative: the card's text and buttons say it in words. It loops (4.5 s, then a rest on the finished picture) and,
-// like the sign-in intro, pauses while hovered or after a click / Enter / Space, and resumes on the next one
-// (WCAG 2.2.2 Pause, Stop, Hide). Under reduced motion it is the finished still picture and does not loop.
-// One viewBox, so it scales on phones.
-// Logo geometry = public/favicon.svg / components/ui/Logo.jsx, drawn at 3x: a 144 px tile at (248, 20).
+// First-use intro on an empty student or employer Dashboard: the two figures show their part, then join into the
+// SkillMap logo. Decorative (the card's text says the same). Loops, pauses on hover or click / Enter / Space
+// (WCAG 2.2.2), and is a still picture under reduced motion. Logo geometry = public/favicon.svg, drawn at 3x.
 const LOGO = { x: 248, y: 20, s: 3 }
 const at = (gx, gy) => [LOGO.x + (6 + gx * 0.75) * LOGO.s, LOGO.y + (5 + gy * 0.75) * LOGO.s]   // logo grid -> scene
 const HEADS = { grad: at(12, 7), emp: at(36, 7) }                                               // the two "people" dots
@@ -20,9 +13,8 @@ const LABELS = {
   student: { grad: 'You add what you’ve done', emp: 'Employers post jobs' },
   employer: { grad: 'Graduates add their skills', emp: 'You post a job' },
 }
-// 2 Dec (her idea): at the end the two talk to the person looking: "you" is invited to start with what is below the
-// picture (the five boxes / Post your first job), the other wishes them luck, and SkillMap welcomes them (2 Dec: "Welcome to", not "thanks"). Wishes and an
-// invitation only: no claim about jobs, employers or numbers.
+// At the end the two talk to the person looking: "you" is invited to start with what is below the picture (the five boxes / Post your first job), the other
+// wishes them luck, and SkillMap welcomes them. Wishes and an invitation only: no claim about jobs, employers or numbers.
 const TALK = {
   student: { you: 'grad', grad: ['Let’s get started!', 'Pick one below.'], emp: ['Best of luck!', 'Can’t wait to meet you.'],
              thanks: 'Welcome to SkillMap' },
@@ -121,7 +113,7 @@ function EmpPart() {
   )
 }
 
-const SLOW = 1.4                                         // = --ss-k in index.css (2 Dec: "a bit quick")
+const SLOW = 1.4                                         // = --ss-k in index.css
 const PLAY_MS = 6200 * SLOW, REST_MS = 5000             // one run with the talk, then time to read it
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 

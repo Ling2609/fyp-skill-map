@@ -1,15 +1,9 @@
 """
-Admin = the university's career office (7 Oct; roadmap "Admin + Employer: COMPLETE flows"). Batch 1: the
-dashboard (layout D: to-do first, then counts and two panels) and user management. Every endpoint is admin-only.
+Admin (the university's career office): dashboard and user management. Every endpoint is admin-only.
 
-Dashboard panels (references.md, "Admin layout"): only totals, never one student's data.
-  - to-do: employers waiting for approval, modules whose extracted skills nobody has reviewed yet
-  - most common skill gaps (/admin/skill-gaps, its own call): for each student with a profile, their own "skills to learn next" (the same
-    recommend_jobs call the Dashboard uses), counted over students. Cached for a few minutes: it runs the
-    matching once per student
-  - student profiles: grades entered, a project or certificate added, visible to employers
-
-Admin accounts are made with scripts/tools/create_admin.py (admin can't be chosen at sign-up).
+The dashboard shows totals only, never one student's data: the to-do list (employers waiting for approval, modules
+not yet reviewed), the most common skill gaps (cached, as it runs matching once per student) and profile progress.
+Admin accounts are made with scripts/tools/create_admin.py.
 """
 import threading
 import time
@@ -28,22 +22,22 @@ from app.models.profile import UserCertification, UserProject
 from app.models.programme import AdminAction
 from app.models.user import User, UserRole
 from app.models.user_module import UserModule
-from app.auth.guards import require_admin   # 2 Dec (code audit): the one shared copy of the role check
+from app.auth.guards import require_admin   # The one shared copy of the role check
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 GAPS_CACHE_SECONDS = 300
 GAPS_TOP = 8
-# 29 Nov (her report: "Loading the skill gaps…" for a long time): working the gaps out runs job matching for every
-# student, so the last result is served at once and refreshed in the background when it is older than
-# GAPS_CACHE_SECONDS or marked stale ("at" = 0 after a change), the way live job ads are tidied ahead of time. Only a
-# server that has never worked it out (just started) makes a request wait; warm_gaps() does that at start-up.
+# Working the gaps out runs job matching for every student, so the last result is served at once and refreshed in the
+# background when it is older than GAPS_CACHE_SECONDS or marked stale ("at" = 0 after a change), the way live job ads
+# are tidied ahead of time. Only a server that has never worked it out (just started) makes a request wait; warm_gaps
+# does that at start-up.
 _gaps_cache = {"at": 0.0, "value": None}
 _gaps_busy = threading.Lock()
 
 
 def check_admin_schema():
-    """Start-up check: the 7 Oct tables and columns must exist (migrations/migrate_admin_structure.py)."""
+    """Start-up check: the academic-structure tables and columns must exist (migrations/migrate_admin_structure.py)."""
     tables = set(inspect(engine).get_table_names())
     columns = {c["name"] for c in inspect(engine).get_columns("users")}
     if not {"programmes", "intakes", "programme_modules"} <= tables or "employer_status" not in columns:
@@ -52,16 +46,16 @@ def check_admin_schema():
     if "admin_actions" not in tables:
         raise RuntimeError("Database not updated: run  python migrations/migrate_admin_actions.py  "
                            "from the backend folder, then start the backend again.")
-    if "other_links" not in columns:     # 20 Nov
+    if "other_links" not in columns:
         raise RuntimeError("Database not updated: run  python migrations/migrate_other_links.py  "
                            "from the backend folder, then start the backend again.")
-    if "kind" not in {c["name"] for c in inspect(engine).get_columns("programme_modules")}:     # 10 Oct
+    if "kind" not in {c["name"] for c in inspect(engine).get_columns("programme_modules")}:
         raise RuntimeError("Database not updated: run  python migrations/migrate_all_programmes.py  "
                            "from the backend folder, then start the backend again.")
-    if "company_ssm" not in columns:                                                            # 20 Nov
+    if "company_ssm" not in columns:
         raise RuntimeError("Database not updated: run  python migrations/migrate_employer_details.py  "
                            "from the backend folder, then start the backend again.")
-    if "other_codes" not in {c["name"] for c in inspect(engine).get_columns("intakes")}:       # 10 Oct, intakes
+    if "other_codes" not in {c["name"] for c in inspect(engine).get_columns("intakes")}:       # Intakes
         raise RuntimeError("Database not updated: run  python migrations/migrate_intake_modules.py  "
                            "from the backend folder, then start the backend again.")
 
@@ -81,7 +75,7 @@ def _last_actions(db: Session, user_ids: list[int]) -> dict[int, dict]:
     return latest
 
 
-# 20 Nov: public mailbox providers; an employer signing up with one of these isn't using a company address
+# Public mailbox providers; an employer signing up with one of these isn't using a company address
 FREE_MAIL = {"gmail.com", "googlemail.com", "yahoo.com", "ymail.com", "hotmail.com", "outlook.com", "live.com",
              "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com", "gmx.com", "mail.com", "yahoo.com.my"}
 
@@ -103,8 +97,8 @@ def _user_row(u: User, last: dict | None = None) -> dict:
     return row
 
 
-# 23 Nov (registration email verification): an account that hasn't verified its email is not shown or counted on
-# the admin pages, and every admin action refuses it (_target), so no decision can be recorded against it.
+# An account that hasn't verified its email is not shown or counted on the admin pages, and every admin action
+# refuses it (_target), so no decision can be recorded against it.
 VERIFIED = User.email_verified_at.isnot(None)
 
 
@@ -168,7 +162,7 @@ def _week(d: datetime) -> str:
 
 
 def _snapshot(gaps: list[dict]) -> None:
-    """Keep the first count of each week in MongoDB (20 Nov, her pick). MongoDB off: nothing is kept, nothing breaks."""
+    """Keep the first count of each week in MongoDB. MongoDB off: nothing is kept, nothing breaks."""
     if not gaps:
         return
     from pymongo.errors import PyMongoError
@@ -245,7 +239,7 @@ def dashboard(db: Session = Depends(get_db), admin: User = Depends(require_admin
             "modules_reviewed": db.query(Module).filter(Module.skills_reviewed_at.isnot(None)).count(),
             "newest_live_job_at": db.query(func.max(Job.created_at)).filter(Job.source == "live").scalar(),
         },
-        # 20 Nov (her review: a card of what happened lately): the newest sign-ups and the latest admin decisions, one list
+        # The newest sign-ups and the latest admin decisions, one list
         "recent": _recent(db),
         "profiles": {"students": students, "with_grades": with_grades, "with_project_or_cert": with_extra,
                      "visible_to_employers": db.query(User).filter(User.role == UserRole.student, VERIFIED,
@@ -256,15 +250,15 @@ def dashboard(db: Session = Depends(get_db), admin: User = Depends(require_admin
 
 @router.get("/skill-gaps")
 def skill_gaps(db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """Its own call: it runs the matching for every student, so the dashboard opens first and this panel fills in.
-    4 Dec: `full` is the long name of a short form ("DNS" -> "Domain Name System"), else null (skill_names.long_name)."""
+    """Its own call: it runs the matching for every student, so the dashboard opens first and this panel fills in. `full`
+    is the long name of a short form ("DNS" -> "Domain Name System"), else null (skill_names.long_name)."""
     from app.services.skill_names import long_name
     return [{**g, "full": long_name(g["skill"])} for g in common_skill_gaps(db)]
 
 
 @router.get("/skill-gaps/history")
 def skill_gap_history(admin: User = Depends(require_admin)):
-    """The weekly copies of the skill gaps (20 Nov), oldest first, so the dashboard can show the change since last time."""
+    """The weekly copies of the skill gaps, oldest first, so the dashboard can show the change since last time."""
     return gap_history()
 
 
@@ -288,13 +282,13 @@ def _search(query, q: str):
 
 @router.get("/users/counts")
 def user_counts(q: str = "", db: Session = Depends(get_db), admin: User = Depends(require_admin)):
-    """The numbers on the Users filter buttons (7 Oct), for the current search text."""
+    """The numbers on the Users filter buttons, for the current search text."""
     base = _search(db.query(User).filter(VERIFIED), q)
     return {"all": base.count(),
             "students": base.filter(User.role == UserRole.student).count(),
             "employers": base.filter(User.role == UserRole.employer).count(),
             "waiting": base.filter(User.role == UserRole.employer, User.employer_status == "pending").count(),
-            # 20 Nov (her question: where are rejected employers?): their own filter; reasons are in View history
+            # Their own filter; reasons are in View history
             "not_approved": base.filter(User.role == UserRole.employer, User.employer_status == "rejected").count(),
             "deactivated": base.filter(User.is_active.is_(False)).count()}
 
@@ -303,7 +297,7 @@ def user_counts(q: str = "", db: Session = Depends(get_db), admin: User = Depend
 def list_users(role: str = "", status: str = "", q: str = "", db: Session = Depends(get_db),
                admin: User = Depends(require_admin)):
     """All accounts, newest first. role: student / employer / admin; status: pending / approved / rejected /
-    inactive; q: part of a name, username, email or company. Unverified accounts are left out (23 Nov)."""
+    inactive; q: part of a name, username, email or company. Unverified accounts are left out."""
     query = db.query(User).filter(VERIFIED)
     if role:
         if role not in {r.value for r in UserRole}:
@@ -356,7 +350,7 @@ def _target(user_id: int, db: Session, admin: User) -> User:
         raise HTTPException(status_code=404, detail="User not found.")
     if user.id == admin.id:
         raise HTTPException(status_code=400, detail="You cannot change your own account here.")
-    if user.email_verified_at is None:   # 23 Nov: the rule itself, not just a hidden row (a direct request too)
+    if user.email_verified_at is None:   # The rule itself, not just a hidden row (a direct request too)
         raise HTTPException(status_code=409, detail="This account has not verified its email yet.")
     return user
 
@@ -401,8 +395,7 @@ def deactivate_user(user_id: int, body: Reason | None = None, db: Session = Depe
 
 
 def _employer_effects(user: User, db: Session) -> dict:
-    """1 Dec (her review: no fixed sentences; the form must say what WILL happen to THIS employer). Counted with the
-    same rules delete_employer applies, so the numbers in the form are the numbers changed."""
+    """Counted with the same rules delete_employer applies, so the numbers in the form are the numbers changed."""
     from app.models.application import Application, JobInvitation
     from app.services.transparency import WAITING, DECIDED
     jobs = db.query(Job).filter(Job.posted_by_user_id == user.id).all()
@@ -428,15 +421,9 @@ def delete_employer_preview(user_id: int, db: Session = Depends(get_db), admin: 
 @router.post("/users/{user_id}/delete-employer")
 def delete_employer(user_id: int, body: Reason | None = None, db: Session = Depends(get_db),
                     admin: User = Depends(require_admin)):
-    """30 Nov (audit: an employer could not delete their account at all). Employers ask the career office; an admin
-    deletes it here. Their personal data goes; what students' records point at stays (PDPA s.10 retention, and
-    anonymising instead of removing rows, ICO "right to erasure" guidance on shared records):
-      - name, email, username, password, website and SSM number are replaced; sign-in is impossible;
-      - the company name stays, because it is on job ads students applied to (a business, not a person);
-      - every open job is closed ("employer_left"); applicants still waiting are told, as with any close;
-      - unanswered invitations are withdrawn;
-      - decided applications (Accepted / Not selected) stay, so a student's history still makes sense.
-    The account then leaves the Users list (its email is no longer verified). The decision stays in admin_actions."""
+    """Delete an employer's account. Personal data is replaced and sign-in becomes impossible; what students'
+    records point at stays: the company name, decided applications. Open jobs are closed ("employer_left") and
+    waiting applicants told; unanswered invitations are withdrawn. The decision is kept in admin_actions."""
     from app.models.application import Application, ApplicationEvent, JobInvitation
     from app.routers.auth import delete_usage_counts
     from app.services.transparency import WAITING

@@ -4,11 +4,11 @@ from app.database import Base
 
 
 class EmailCodeSend(Base):
-    """One row per attempt to email a registration code (23 Nov, email verification). Written BEFORE the email is
-    sent, under a lock on the user, so it reserves the send slot: the 60 s cooldown counts every attempt. `accepted`
-    becomes true as soon as the mail server accepted the email (not proof it reached the inbox); the rolling cap of
-    5 a day counts accepted emails. Codes themselves are replaced on every send, so they can't be counted. Rows older
-    than 48 h are deleted at start-up (only the last 24 h matter)."""
+    """One row per attempt to email a registration code. Written BEFORE the email is sent, under a lock on the user,
+    so it reserves the send slot: the 60 s cooldown counts every attempt. `accepted` becomes true as soon as the mail
+    server accepted the email (not proof it reached the inbox); the rolling cap of 5 a day counts accepted emails.
+    Codes themselves are replaced on every send, so they can't be counted. Rows older than 48 h are deleted at
+    start-up (only the last 24 h matter)."""
     __tablename__ = "email_code_sends"
 
     id       = Column(Integer, primary_key=True)

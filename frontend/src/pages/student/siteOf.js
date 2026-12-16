@@ -1,4 +1,4 @@
-// 1 Dec: the employer's website as a safe link (http/https only) and its short name ("kayu.com.my"); null otherwise
+// The employer's website as a safe link (http/https only) and its short name ("kayu.com.my"); null otherwise
 export const siteOf = (url) => {
   try {
     const u = new URL(url)

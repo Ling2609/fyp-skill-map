@@ -1,6 +1,6 @@
 """
-Unit tests for the rules behind SkillMap's answers (22 Oct). Each one gives a single function a small, made-up input
-and checks its output, so a failure points straight at the rule that broke.
+Unit tests for the rules behind SkillMap's answers. Each one gives a single function a small, made-up input and checks
+its output, so a failure points straight at the rule that broke.
 
   Objective 1, academic skills:    grade_weight (how strong a module grade is as evidence),
                                    check_quote (a skill read from an ad must be in the ad's own words)

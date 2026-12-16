@@ -1,5 +1,5 @@
-"""evaluation_runs (15 Oct): every evaluation run is kept with its setup, git commit and the hashes of the files it
-read; MongoDB being off never stops an evaluation."""
+"""evaluation_runs: every evaluation run is kept with its setup, git commit and the hashes of the files it read;
+MongoDB being off never stops an evaluation."""
 import glob
 import hashlib
 import os
@@ -39,8 +39,8 @@ def test_mongodb_off_is_only_not_saved(monkeypatch, capsys):
 
 
 def test_an_earlier_relation_model_check_can_be_added(runs):
-    # 2 Dec (first CI run on Linux): two set-4 summaries exist and glob's order differs by system, so name the one
-    # this test is about: run 6, the DeBERTa model that passed and is in the app
+    # Two set-4 summaries exist and glob's order differs by system, so name the one this test is about: run 6, the
+    # DeBERTa model that passed and is in the app
     summaries = glob.glob(os.path.join(ev.REPO, "docs", "evidence", "relation_model",
                                        "reference_eval_*nli-deberta-v3-base*_set4.json"))
     assert len(summaries) == 1, "the run-6 (DeBERTa) summary should be in docs/evidence/relation_model"

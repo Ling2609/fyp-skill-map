@@ -1,4 +1,4 @@
-"""Editing a posted job (13 Oct): title, location and category stay; description, salary and skills change."""
+"""Editing a posted job: title, location and category stay; description, salary and skills change."""
 
 
 def test_edit_changes_skills_and_keeps_locked_fields(client, users, post_job):
@@ -14,7 +14,7 @@ def test_edit_changes_skills_and_keeps_locked_fields(client, users, post_job):
             "description": e["description"] + " Kotlin is no longer needed.", "salary": "RM 4,000",
             "skills": [{"name": "Python", "level": "required", "quote": "", "group": ""},
                        {"name": "SQL", "level": "required", "quote": "", "group": ""}], "soft": []}
-    # 21 Oct: someone has applied, so the job can't ask for more (SQL wasn't required when they applied)
+    # Someone has applied, so the job can't ask for more (SQL wasn't required when they applied)
     r = client.put(f"/employer/jobs/{job['id']}", headers=users.h(employer), json=body)
     assert r.status_code == 409 and "SQL as a required skill" in r.json()["detail"] and "Post a new job" in r.json()["detail"]
     # asking for less is fine: Kotlin is dropped
@@ -27,7 +27,7 @@ def test_edit_changes_skills_and_keeps_locked_fields(client, users, post_job):
     seen = client.get(f"/employer/applications/{app_id}", headers=users.h(employer)).json()
     fit = seen["fit"]
     assert (fit["have"], fit["total"]) == (1, 1), "the applicant's match should follow the new skills"
-    # 21 Oct: the copy sent when applying was for the old skills, so the latest profile is shown and the page says why
+    # The copy sent when applying was for the old skills, so the latest profile is shown and the page says why
     assert seen["versions"]["job_changed"] is True and seen["versions"]["showing"] == "latest"
     m = client.get("/applications/mine", headers=users.h(student)).json()[0]
     assert m["match"].startswith("1 of 1")
@@ -35,7 +35,7 @@ def test_edit_changes_skills_and_keeps_locked_fields(client, users, post_job):
 
 
 def test_after_applying_the_job_cant_ask_for_more_qualification_or_languages(client, users, post_job):
-    """21 Oct (references.md "Changing a job's requirements after people applied")."""
+    """After applying the job cant ask for more qualification or languages."""
     employer, student = users.employer(), users.student()
     job = post_job(employer, required=("Python",))
     h = users.h(employer)
@@ -77,8 +77,8 @@ def test_only_the_owner_can_edit(client, users, post_job):
 
 
 def test_an_edit_and_an_application_at_the_same_moment_take_turns(client, users, post_job):
-    """21 Oct (outside audit: a timing race): saving an edit and applying both lock the job's row, so while one holds
-    it the other has to wait; an edit can't miss an application made at the same moment."""
+    """Saving an edit and applying both lock the job's row, so while one holds it the other has to wait; an edit
+    can't miss an application made at the same moment."""
     import pytest
     from sqlalchemy.exc import OperationalError
     from app.database import SessionLocal
@@ -117,9 +117,9 @@ def _stricter_edit(client, users, employer, job):
 
 
 def test_real_endpoints_application_first_then_a_stricter_edit_is_refused(client, users, post_job, monkeypatch):
-    """21 Oct (second outside audit: run the real endpoints, not only the lock). The application is mid-way (slowed
-    while it builds its copy) when the employer saves a stricter edit: the edit waits for the application, then
-    sees it and is refused; the job keeps the requirements the student applied under."""
+    """The application is mid-way (slowed while it builds its copy) when the employer saves a stricter edit: the
+    edit waits for the application, then sees it and is refused; the job keeps the requirements the student applied
+    under."""
     import time
     import app.routers.employer as emp
     employer, student = users.employer(), users.student()
@@ -157,7 +157,7 @@ def test_real_endpoints_edit_first_then_the_application_is_made_under_the_new_ad
 
 
 def test_an_application_from_before_copies_were_kept_still_shows(client, users, post_job, db):
-    """Applications made before 21 Oct have no saved copy: the employer sees the latest profile, no version bar."""
+    """Applications made before saved copies existed have none: the employer sees the latest profile, no version bar."""
     from conftest import sql
     employer, student = users.employer(), users.student()
     job = post_job(employer, required=("Python",))

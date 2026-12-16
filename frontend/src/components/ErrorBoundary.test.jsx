@@ -1,4 +1,4 @@
-// 30 Nov (audit): a page that throws shows a message with Reload instead of a blank screen
+// A page that throws shows a message with Reload instead of a blank screen
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import ErrorBoundary from './ErrorBoundary'

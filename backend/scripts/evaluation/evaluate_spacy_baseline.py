@@ -1,10 +1,10 @@
 """
-E1 baseline (15 Oct, evaluation step 2): spaCy dictionary matching vs SkillMap's LLM extractor on the SAME 30 ads and
-the SAME answer key as E1b (docs/evidence/job_skill_extraction/). Answers the IR deviation: the IR planned spaCy for
-skill extraction, the app uses an LLM (gpt-oss-120b). Git shows a spaCy PhraseMatcher extractor was built first
-(efd1958, Sprint 2) and replaced; this measures what that change gained or lost. No API calls, no new labels.
+E1 baseline: spaCy dictionary matching vs SkillMap's LLM extractor on the SAME 30 ads and the SAME answer key as E1b
+(docs/evidence/job_skill_extraction/). Answers the IR deviation: the IR planned spaCy for skill extraction, the app
+uses an LLM (gpt-oss-120b). Git shows a spaCy PhraseMatcher extractor was built first (efd1958, Sprint 2) and
+replaced; this measures what that change gained or lost. No API calls, no new labels.
 
-Plan, fixed on 15 Oct BEFORE any spaCy result was seen:
+Plan, fixed before any spaCy result was seen:
   - S1 "IR design": the Sprint 2 extractor's dictionary, data/skill_taxonomy.json (463 ESCO skills chosen by
     JobStreet frequency), with its term rules: the name, the name before "(", and every alias ("|"-separated);
     terms of 1 character dropped. Case-insensitive spaCy PhraseMatcher (attr LOWER).

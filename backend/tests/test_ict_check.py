@@ -1,4 +1,4 @@
-"""5 Dec: the AI title check for titles the title rule rejects (app/services/ict_check.py), without calling the AI."""
+"""The AI title check for titles the title rule rejects (app/services/ict_check.py), without calling the AI."""
 from app.services.ict_check import BATCH, ask_about, is_ict, load_decisions, save_decisions
 
 JOBS = [{"job_title": "Software Engineer", "job_description": "Build APIs."},           # the rule says yes

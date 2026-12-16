@@ -5,7 +5,7 @@ from conftest import sql
 def test_invite_flow(client, users, post_job):
     employer, student = users.employer(), users.student(visible=True)
     job = post_job(employer)
-    assert job["graduates_all_required"] >= 1 and job["graduates_fit"] >= job["graduates_all_required"]   # 24 Oct
+    assert job["graduates_all_required"] >= 1 and job["graduates_fit"] >= job["graduates_all_required"]
     d = client.get("/employer/dashboard", headers=users.h(employer)).json()
     assert any(g["student_id"] == users.ids[student] for g in d["graduates"]), "a visible student with every skill should fit"
     r = client.post("/employer/invitations", headers=users.h(employer), json={"job_id": job["id"], "student_id": users.ids[student]})
@@ -47,8 +47,8 @@ def test_cannot_invite_hidden_or_already_applied_or_to_a_closed_job(client, user
 
 
 def test_contact_details_only_after_shortlisting(client, users, post_job):
-    """14 Oct (her rule): a visible graduate's profile and a new application show no contact details; shortlisting
-    shows the email, phone, city and start month."""
+    """A visible graduate's profile and a new application show no contact details; shortlisting shows the email,
+    phone, city and start month."""
     employer, student = users.employer(), users.student(visible=True)
     client.put("/profile/about", headers=users.h(student), json={"visible_to_employers": True, "phone": "012-345 6789",
                                                                 "city": "Kuala Lumpur", "available_from": "2027-01"})
@@ -74,13 +74,13 @@ def test_deactivated_student_leaves_graduates_who_fit(client, users, post_job, d
 
 
 def test_graduates_with_nice_to_have_skills_come_first(client, users):
-    """24 Oct (her point): a job with 3 required skills gives many graduates at "2 of 3". Among them, the one who also
-    has the nice-to-have skill comes first. Who fits doesn't change, only the order."""
+    """A job with 3 required skills gives many graduates at "2 of 3". Among them, the one who also has the
+    nice-to-have skill comes first. Who fits doesn't change, only the order."""
     employer = users.employer()
-    # 16 Nov: the dashboard lists only the best FIT_SHOWN (10) graduates and the test database keeps every student the
-    # earlier tests made (visible ones with Python + SQL fit this job too). At 2 of 3 these two had to beat those leftovers
-    # on the name tie-break, so the full run (216 tests) pushed "plain" out of the 10 while this test alone passed. At 3 of 4
-    # they outrank any leftover (2 of 4) on the match itself, and the only difference between them is the nice-to-have.
+    # The dashboard lists only the best FIT_SHOWN (10) graduates and the test database keeps every student the earlier tests
+    # made (visible ones with Python + SQL fit this job too). At 2 of 3 these two had to beat those leftovers on the name
+    # tie-break, so the full run (216 tests) pushed "plain" out of the 10 while this test alone passed. At 3 of 4 they
+    # outrank any leftover (2 of 4) on the match itself, and the only difference between them is the nice-to-have.
     plain = users.student(skills=("Python", "SQL", "Haskell"), visible=True)
     extra = users.student(skills=("Python", "SQL", "Haskell", "Docker"), visible=True)   # same 3 of 4 + the nice-to-have
     h = users.h(employer)
@@ -93,15 +93,15 @@ def test_graduates_with_nice_to_have_skills_come_first(client, users):
         "description": "Build data pipelines in Python and SQL; Docker is a plus. Haskell for our parsers, Elixir for our services. " * 2,
         "skills": skills, "soft": []})
     assert r.status_code == 200, r.text
-    # nobody has Elixir: the "is live" note falls back to "at least half" (24 Oct)
+    # nobody has Elixir: the "is live" note falls back to "at least half"
     assert r.json()["graduates_all_required"] == 0 and r.json()["graduates_fit"] >= 2
     grads = [g for g in client.get("/employer/dashboard", headers=h).json()["graduates"]
              if g["job_id"] == r.json()["id"] and g["student_id"] in (users.ids[plain], users.ids[extra])]
     assert [(g["student_id"], g["have"], g["total"], g["nice"]) for g in grads] == [
         (users.ids[extra], 3, 4, 1), (users.ids[plain], 3, 4, 0)]
-    # 25 Oct: the job's View applicants page lists them with the applicants table's columns
+    # The job's View applicants page lists them with the applicants table's columns
     assert all(g["missing"] == ["Elixir"] and "nice_total" not in g for g in grads)
-    # her 21 Oct rule: only the nice-to-haves they have, by name (nothing about the ones they lack)
+    # Only the nice-to-haves they have, by name (nothing about the ones they lack)
     assert [g["nice_have"] for g in grads] == [["Docker"], []]
 
 
@@ -112,8 +112,8 @@ def _grad(client, users, employer, job, student):
 
 
 def test_declining_shows_the_reason_and_still_lets_her_apply(client, users, post_job):
-    """25 Oct (her plan, option D): "No thanks" with an optional reason; the employer sees "Declined" and the reason
-    at once; she can still apply while the job is open."""
+    """"No thanks" with an optional reason; the employer sees "Declined" and the reason at once; she can still apply
+    while the job is open."""
     employer, student = users.employer(), users.student(visible=True)
     job = post_job(employer)
     client.post("/employer/invitations", headers=users.h(employer), json={"job_id": job["id"], "student_id": users.ids[student]})
@@ -165,7 +165,7 @@ def test_no_answer_after_14_days_is_no_reply(client, users, post_job, db):
 
 
 def test_invite_selected_invites_each_and_reports_the_rest(client, users, post_job):
-    """25 Oct: "Invite N selected" on View applicants; each gets the usual single invitation."""
+    """"Invite N selected" on View applicants; each gets the usual single invitation."""
     employer = users.employer()
     job = post_job(employer)
     a, b = users.student(visible=True), users.student(visible=True)
@@ -197,7 +197,7 @@ def test_invite_selected_invites_each_and_reports_the_rest(client, users, post_j
 
 
 def test_graduates_not_yet_invited_come_first(client, users):
-    """26 Oct (her review): the ones still to invite come first; already-invited ones follow, each group best match first."""
+    """The ones still to invite come first; already-invited ones follow, each group best match first."""
     employer = users.employer()
     top = users.student(skills=("Python", "SQL", "Docker"), visible=True)
     second = users.student(skills=("Python", "SQL"), visible=True)
@@ -218,8 +218,7 @@ def test_graduates_not_yet_invited_come_first(client, users):
 
 
 def test_dashboard_says_how_many_fit_in_all(client, users, post_job, monkeypatch):
-    """1 Dec (her review: "That's everyone who fits" was shown under the first 10 even when more fit). The list stays
-    short; graduates_total is the real number, so the page only says "everyone" when it is."""
+    """The list stays short; graduates_total is the real number, so the page only says "everyone" when it is."""
     import app.routers.employer as employer_router
     monkeypatch.setattr(employer_router, "FIT_SHOWN", 1)
     employer = users.employer()

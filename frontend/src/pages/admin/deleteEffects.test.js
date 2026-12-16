@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { happened, willHappen } from './deleteEffects'
 
-// 1 Dec: the Delete-employer form and message say what really happens to THIS employer, never a fixed sentence
+// The Delete-employer form and message say what really happens to THIS employer, never a fixed sentence
 const e = (over = {}) => ({ jobs: 3, open_jobs: 2, waiting: 4, decided: 5, invitations: 1, has_website: true, has_ssm: true, ...over })
 
 describe('willHappen', () => {

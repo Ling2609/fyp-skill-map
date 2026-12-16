@@ -1,13 +1,13 @@
-// 19 Oct (E6, her layout G1): what the ad asks for besides skills, as short pills in one full-width row of the job
-// header. Read by fixed rules (backend app/services/ad_requirements.py) and checked on 30 unseen live ads. Short
-// labels only: the full sentences stay in the description, and each pill's tooltip shows the ad's own words.
-// Citizenship is not shown (E6 found 0 of 2 real cases). Display only: nothing here changes the % or the ranking.
+// What the ad asks for besides skills, as short pills in one full-width row of the job header. Read by fixed rules
+// (backend app/services/ad_requirements.py) and checked on 30 unseen live ads. Short labels only: the full
+// sentences stay in the description, and each pill's tooltip shows the ad's own words. Citizenship is not shown
+// (E6 found 0 of 2 real cases). Display only: nothing here changes the % or the ranking.
 
 const FIELD_MAX = 100
 const LANG_MAX = 3
 
-// 19 Oct (her review, mock-up C2-blue A): a faint blue tint so the row is seen at a glance, but dark text, round ends
-// and no arrow, so it doesn't look like the clickable chips (blue text, white, "→")
+// A faint blue tint so the row is seen at a glance, but dark text, round ends and no arrow, so it doesn't look like
+// the clickable chips (blue text, white, "→")
 const pillCls = 'text-xs text-slate-800 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-full'
 
 export function AdRequirementPills({ req, className = '' }) {
@@ -18,7 +18,7 @@ export function AdRequirementPills({ req, className = '' }) {
     const f = req.field.field
     pills.push({ key: 'f', text: f.length > FIELD_MAX ? `${f.slice(0, FIELD_MAX).replace(/[\s,]+\S*$/, '')}…` : f, quote: req.field.quote })
   }
-  // 1 Dec (her review: very long values made the header tall): more than 3 languages show as "A, B, C +4 more"
+  // More than 3 languages show as "A, B, C +4 more"
   if (req.languages) {
     const ls = req.languages.languages
     pills.push({ key: 'l', text: ls.length > LANG_MAX ? `${ls.slice(0, LANG_MAX).join(', ')} +${ls.length - LANG_MAX} more` : ls.join(', '),
@@ -29,7 +29,7 @@ export function AdRequirementPills({ req, className = '' }) {
     <div className={className || 'flex flex-wrap items-center gap-1.5 mt-4 pt-4 border-t border-slate-200'}>
       <span className="text-xs font-medium text-slate-700 mr-1">The ad asks for</span>
       {pills.map(p => (
-        // 1 Dec: one line each from 640px (.ad-pill, ends with "…"); the hover text always has the whole value
+        // One line each from 640px (.ad-pill, ends with "…"); the hover text always has the whole value
         <span key={p.key} className={`ad-pill ${pillCls}`}
           title={[p.full || p.text, p.quote ? `From the ad: “${p.quote}”` : ''].filter(Boolean).join(' · ')}>{p.text}</span>
       ))}
@@ -37,8 +37,8 @@ export function AdRequirementPills({ req, className = '' }) {
   )
 }
 
-// 1 Dec (her review: pills cut with "…" beside empty space): in the job description card, what the ad asks for is a
-// short list, one requirement per line with its label and its full text, wrapping as needed. The hover text quotes the ad.
+// In the job description card, what the ad asks for is a short list, one requirement per line with its label and its full
+// text, wrapping as needed. The hover text quotes the ad.
 export function AdRequirementList({ req }) {
   if (!req) return null
   const rows = []
@@ -72,7 +72,7 @@ function perMonth(amount) {
   return `about RM ${nums.map(fmt).join(' - ')} a month`
 }
 
-// The salary written in the ad text, for a job whose salary field is empty (her finding, 19 Oct)
+// The salary written in the ad text, for a job whose salary field is empty
 export function SalaryFromAd({ salary }) {
   if (!salary) return null
   const per = salary.period === 'year' ? ' a year' : salary.period === 'month' ? ' a month' : ''

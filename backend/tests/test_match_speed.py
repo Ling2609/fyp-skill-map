@@ -1,7 +1,7 @@
-"""18 Oct (E5 response times, run 620b3ecd failed): match_matrix, similarity_matrix and prefetch_relations were made
-faster (keys compared as numbers, one grouped numpy step instead of a loop over skills). The answers must be EXACTLY
-the old ones, so step 4's ranking result still describes the app: the old code is kept here and compared on random
-profiles and jobs, with the relationship model on and off."""
+"""Match_matrix, similarity_matrix and prefetch_relations were made faster (keys compared as numbers, one grouped
+numpy step instead of a loop over skills). The answers must be EXACTLY the old ones, so step 4's ranking result
+still describes the app: the old code is kept here and compared on random profiles and jobs, with the relationship
+model on and off."""
 import numpy as np
 
 from app.services import skill_profile as sp

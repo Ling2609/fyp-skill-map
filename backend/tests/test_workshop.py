@@ -1,5 +1,5 @@
-"""20 Nov: the career office's workshop planner: a draft from the skill gaps (AI text, SkillMap's numbers), a template
-when the model is not available, and the proposal as a PDF."""
+"""The career office's workshop planner: a draft from the skill gaps (AI text, SkillMap's numbers), a template when
+the model is not available, and the proposal as a PDF."""
 import json
 
 from app.routers import chatbot
@@ -126,7 +126,7 @@ def test_skill_gaps_keep_one_copy_a_week(client, users, monkeypatch):
 
 
 def test_the_given_first_sentence_is_never_repeated(client, users, monkeypatch):
-    """22 Nov: the model repeated the first sentence; it shows once."""
+    """The model repeated the first sentence; it shows once."""
     _gaps(monkeypatch)
     lead = "In SkillMap's job matching, 6 of 9 students lack Reporting"
     monkeypatch.setattr(chatbot, "get_client", _fake_client(json.dumps({
@@ -147,8 +147,8 @@ def test_a_proposal_reopens_with_its_setup(client, users, monkeypatch):
 
 
 def test_a_reworded_or_renumbered_lead_is_dropped_too():
-    """23 Nov: the full test run showed the repeat check needed an exact copy; other figures or small rewording
-    still count as the same sentence. A different sentence is kept."""
+    """The full test run showed the repeat check needed an exact copy; other figures or small rewording still
+    count as the same sentence. A different sentence is kept."""
     from app.routers.workshop import _join_background
     lead = "In SkillMap's job matching, 6 of 9 students lack Reporting in their top job matches, across 47 live ICT job ads."
     rest = ("In SkillMap's job matching, 6 of 9 students lack Reporting in their top job matches, across 0 live ICT job ads. "

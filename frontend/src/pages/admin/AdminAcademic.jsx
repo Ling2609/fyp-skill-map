@@ -13,19 +13,10 @@ import { useLatest } from '../../components/useLatest'
 import { useConfirmation } from '../../components/useConfirmation'
 import { ErrorNotice } from '../../components/ui'
 
-// Admin > Academic structure (7 Oct, her pick A; references.md "Admin Academic structure layout"). Modules: a list on
-// the left (by year, "To review" / "Reviewed") and the chosen module on the right, so the career office can work
-// through the modules one after another without opening and closing pop-ups (Microsoft list/details pattern,
-// side-by-side on wide screens). Each module's skills come from its description (IR Objective 1); the admin
-// checks them, removes or adds one, or finds them again after editing the text. Intakes: the programme's intakes,
-// which students pick at setup. Tab, module and filter are kept in the address.
-// Intakes (10 Oct, her design; references.md "Module lists per intake"): next to the programme, an intake picker. The
-// Modules tab shows the list of the intake picked (the latest by default): each intake has its own list, a new intake
-// starts as a copy of the latest, and editing one intake never changes another. Modules new or changed against the
-// intake before are marked, and the ones it dropped are listed at the bottom with "Put back".
-// Programmes (10 Oct): a picker above the tabs switches between the 17 computing programmes (with each one's "to
-// review" count). A module shared by several programmes is one module: its description, skills and review apply to
-// all of them; its year and type are per programme, so they show for the programme picked.
+// Admin > Academic structure. Pick a programme and intake; the Modules tab lists that intake's modules on the left
+// and the chosen module on the right (list/details), where the admin checks, adds, removes or re-extracts its skills.
+// Each intake has its own list (a new one copies the latest); new or changed modules are marked and dropped ones can
+// be put back. A module shared by programmes has one description and skill list. Tab, module and filter are in the URL.
 
 const errText = (err, fallback) => err.response?.data?.detail || fallback
 const shortDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -40,7 +31,7 @@ function SearchBox({ value, onChange, label, placeholder }) {
       <input aria-label={label} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
         onKeyDown={e => { if (e.key === 'Escape') onChange('') }}
         className="field-tint w-full pl-9 pr-9 py-2 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-      {/* Clear the search (her request 10 Oct); Esc does the same */}
+      {/* Clear the search; Esc does the same */}
       {value && (
         <button type="button" aria-label="Clear search" onClick={() => onChange('')}
           className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 inline-flex items-center justify-center rounded-full text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
@@ -57,7 +48,7 @@ const Chip = ({ reviewed }) => reviewed
   ? <span className="shrink-0 text-xs font-medium rounded-full px-2 py-0.5 bg-emerald-50 text-emerald-700">Reviewed</span>
   : <span className="shrink-0 text-xs font-medium rounded-full px-2 py-0.5 bg-amber-100 text-amber-800">To review</span>
 
-// While a module loads: its name, details and skill rows in grey bars (13 Oct, same as the student pages)
+// While a module loads: its name, details and skill rows in grey bars (same as the student pages)
 function ModuleDetailsSkeleton() {
   return (
     <div className="flex-1 flex flex-col min-h-0" aria-busy="true">
@@ -116,8 +107,8 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
   // Year and type as taught in the programme picked; the other programmes that share this module
   const here = row || mod.programmes.find(p => p.id === programmeId) || { year: mod.year, type: mod.type }
   const others = mod.programmes.filter(p => p.id !== programmeId)
-  // X23 (7 Dec): finding skills again changes the module for every programme that shares it and sends a reviewed
-  // module back to "To review", so it asks first (one click used to replace a reviewed module's skills).
+  // Finding skills again changes the module for every programme that shares it and sends a reviewed module
+  // back to "To review", so it asks first (one click used to replace a reviewed module's skills).
   const findAgain = async () => {
     const shared = mod.programmes.length
     const aiCount = mod.skills.filter(s => !s.added_by_admin).length
@@ -135,12 +126,12 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
     if (newSkill.trim()) run('add', () => api.post(`/admin/modules/${id}/skills`, { name: newSkill }), () => setNewSkill(''))
   }
 
-  // Layout (her review 10 Oct, "crowded"): the body scrolls and the action bar stays at the bottom of the panel, so
-  // "Mark as reviewed" is always in view; sections are spaced further apart; the list of programmes that share the
-  // module is folded into one line ("Shared by 14 programmes") and opens on request.
+  // Layout: the body scrolls and the action bar stays at the bottom of the panel, so "Mark as reviewed" is always
+  // in view; sections are spaced further apart; the list of programmes that share the module is folded into one
+  // line ("Shared by 14 programmes") and opens on request.
   return (
     <div className="mod-detail flex-1 flex flex-col min-h-0">
-      {/* Name and details on top with a line under them (her request 10 Oct); only the body below scrolls */}
+      {/* Name and details on top with a line under them; only the body below scrolls */}
       <div className="shrink-0 flex items-start justify-between gap-3 px-6 pt-5 pb-4 border-b border-slate-200">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-slate-900">{mod.name}</h2>
@@ -196,8 +187,7 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
       </div>
 
       <div>
-        {/* The admin sets one skill list per module; every student who completes it gets the same list (her 10 Oct:
-            students never set module skills, so the same module means the same skills for everyone) */}
+        {/* The admin sets one skill list per module; every student who completes it gets the same list */}
         <div className="flex items-baseline justify-between mb-2.5">
           <h3 className="text-sm font-semibold text-slate-700">Skills ({mod.skills.length})</h3>
           <span className="text-xs text-slate-500 max-sm:hidden">Every student who completes this module gets these skills</span>
@@ -270,10 +260,10 @@ function ModuleDetails({ id, programmeId, row, onChanged, onReviewed, onEdit, on
 const monthYear = (iso) => new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
 
 function Intakes({ programmeId, intakes, setIntakes, onOpen }) {
-  // 20 Nov (her pick, mock review/admin-account-pages.html?page=academic&tab=i): the same shape as Modules: the intakes
-  // on the left, the chosen one's details on the right; adding an intake is a dialog, opened only when needed
+  // The same shape as Modules: the intakes on the left, the chosen one's details on the right; adding an intake is a
+  // dialog, opened only when needed
   const [picked, setPicked] = useState(intakes[0]?.id ?? null)
-  // 30 Nov: under 1024 px list, then details (as the Modules tab)
+  // Under 1024 px list, then details (as the Modules tab)
   const narrow = useNarrow()
   const [detailOpen, setDetailOpen] = useState(false)
   const listOnly = narrow && !detailOpen, detailOnly = narrow && detailOpen
@@ -414,7 +404,7 @@ function AddIntake({ programmeId, intakes, onAdded, onCancel }) {
   const [copyFrom, setCopyFrom] = useState(intakes[0]?.id ?? '')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [tried, setTried] = useState(false)       // 4 Dec: notes under each box after Add intake is pressed
+  const [tried, setTried] = useState(false)       // Notes under each box after Add intake is pressed
   const notes = { 'intake-code': code.trim().length < 3 && 'Enter the intake code (at least 3 characters).', 'intake-start': !start && 'Select the start date.' }
   const note = (id) => (tried && notes[id]) || ''
   const add = (e) => {
@@ -482,7 +472,7 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
   useEffect(() => {
     const words = q.trim()
     if (words.length < 2) return
-    let stale = false     // 23 Oct (bug sweep): a slower answer for "data" mustn't replace the one for "database"
+    let stale = false     // A slower answer for "data" mustn't replace the one for "database"
     const t = setTimeout(() => api.get('/admin/catalogue', { params: { q: words, ...scope } })
       .then(res => { if (!stale) setResults(res.data) }).catch(() => { if (!stale) setResults([]) }), 250)
     return () => { stale = true; clearTimeout(t) }
@@ -511,7 +501,7 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
           <h2 id="add-module-title" className="text-base font-semibold text-slate-900">Add a module to {scopeLabel}</h2>
           <p className="text-sm text-slate-500 mt-1">Select a module from the catalogue. It keeps its description and skills.</p>
           <div className="mt-3"><SearchBox value={q} onChange={setQ} label="Search the catalogue" placeholder="Search by name or code" /></div>
-          {/* 4 Dec (her review): Year and Type as two labelled boxes side by side, the same width, instead of a wrapping row */}
+          {/* Year and Type as two labelled boxes side by side, the same width, instead of a wrapping row */}
           <fieldset className="mt-3 m-0 p-0 border-0 min-w-0">
             <legend className="p-0 mb-1.5 text-xs font-medium text-slate-600">Add to this intake as</legend>
             <div className="grid grid-cols-2 gap-3">
@@ -563,9 +553,8 @@ function AddModule({ scope, scopeLabel, onAdded, onNew, onCancel }) {
 // ── Page ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 // below laptop width the intake picker shows the code only ("APU1F2509SE · latest"), so it fits beside the programme
 const NARROW = '(max-width: 1023px)'
-// 29 Nov (her review: the long name was cut off in the picker): drop the degree word ("BSc (Hons)", "Bachelor in ... (Hons)"
-// keeps its subject) and write "with a specialism in" as " · ", e.g. "Information Technology · Internet of Things (IoT)".
-// The full name stays in the tooltip.
+// Drop the degree word ("BSc (Hons)", "Bachelor in ... (Hons)" keeps its subject) and write "with a specialism in" as " · ",
+// e.g. "Information Technology · Internet of Things (IoT)". The full name stays in the tooltip.
 function shortProgramme(name, phone = false) {
   const s = name
     .replace(/^(BSc|BA)\s*\(Hons\)\s*/i, '')
@@ -582,8 +571,7 @@ const useNarrow = () => useSyncExternalStore(cb => { const m = matchMedia(NARROW
 
 export default function AdminAcademic() {
   const narrow = useNarrow()
-  // 30 Nov (her review: on a phone the details sat under the list, so they were only seen after scrolling past it):
-  // under 1024 px the Modules tab is list, then details: tapping a module opens its details on their own, with a way back
+  // Under 1024 px the Modules tab is list, then details: tapping a module opens its details on their own, with a way back
   const [detailOpen, setDetailOpen] = useState(false)
   const listOnly = narrow && !detailOpen, detailOnly = narrow && detailOpen
   const phoneW = useSyncExternalStore(cb => { const m = matchMedia('(max-width: 639px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) }, () => matchMedia('(max-width: 639px)').matches, () => false)
@@ -604,10 +592,9 @@ export default function AdminAcademic() {
   const [notice, setNotice] = useState('')      // e.g. the AI didn't answer when a module was added
   const [tick, setTick] = useState(0)           // reloads the details after an edit
 
-  // 30 Nov (e2e TC-50 caught it): each change starts from the live address (window.location), not the copy from the
-  // page's last draw (React Router 7 passes that copy even to a function).
-  // Before, a click on "Intakes" right as the page opened its first module was undone by that second change, which
-  // still carried the old address (tab=modules).
+  // Each change starts from the live address (window.location), not the copy from the page's last draw (React
+  // Router 7 passes that copy even to a function). Before, a click on "Intakes" right as the page opened its first
+  // module was undone by that second change, which still carried the old address (tab=modules).
   const set = useCallback((changes) => {
     setParams(() => {
       const next = new URLSearchParams(window.location.search)   // the live address (React Router passes its last render's copy)
@@ -616,7 +603,7 @@ export default function AdminAcademic() {
     }, { replace: true })
   }, [setParams])
 
-  // 23 Oct (bug sweep): picking programme A then B quickly could leave A on screen if A's answer came last
+  // Picking programme A then B quickly could leave A on screen if A's answer came last
   const startLoad = useLatest()
   const reload = useCallback(() => {
     const isLatest = startLoad()
@@ -679,10 +666,10 @@ export default function AdminAcademic() {
   }, [modules, q, onlyToReview])
   const years = [...new Set(shown.map(m => m.year))]
 
-  // Nothing chosen yet: open the first module to review (or the first one).
-  // 14 Oct (her report): the open module is kept in the address, so after switching programme or intake, or turning
-  // on "To review", a module that isn't in the list any more (e.g. a reviewed one shared by many programmes) stayed
-  // open. Now the first module shown in the list opens instead (not while searching, so typing doesn't jump).
+  // Nothing chosen yet: open the first module to review (or the first one). The open module is kept in the address,
+  // so after switching programme or intake, or turning on "To review", a module that isn't in the list any more
+  // (e.g. a reviewed one shared by many programmes) stayed open. Now the first module shown in the list opens
+  // instead (not while searching, so typing doesn't jump).
   const firstShown = years.length ? shown.find(m => m.year === years[0]) : null
   useEffect(() => {
     if (tab !== 'modules' || !modules.length) return
@@ -716,13 +703,13 @@ export default function AdminAcademic() {
   return (
     <div className="h-[calc(100dvh-var(--bar-h))] flex flex-col">
       <PageHeader>
-        <div className="pt-0 pb-4">{/* 25 Nov: the space under the title belongs to the header (phones hide the line) */}
+        <div className="pt-0 pb-4">{/* The space under the title belongs to the header (phones hide the line) */}
           <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-widest mb-2">Admin · Academics</p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Academic structure</h1>
           <p className="text-sm text-slate-500 mt-1">Check the skills found in each module's description.</p>
         </div>
       </PageHeader>
-      {/* 20 Nov (her review): tabs left under the header card, Programme / Intake on the same line at the right */}
+      {/* Tabs left under the header card, Programme / Intake on the same line at the right */}
       <div className={`shrink-0 px-4 sm:px-8 ${detailOnly && tab === 'modules' ? 'hidden' : ''}`}>
           <div className="pt-3 flex flex-wrap items-center gap-x-3 gap-y-2 lg:flex-nowrap">
           <div role="tablist" className="tab-track x-scroll flex gap-1 shrink-0">
@@ -731,7 +718,7 @@ export default function AdminAcademic() {
             <button role="tab" aria-selected={tab === 'intakes'} className={tabCls(tab === 'intakes')}
               onClick={() => set({ tab: 'intakes' })}>Intakes <span className="tab-n">{data?.intakes.length ?? ''}</span></button>
           </div>
-          {/* 29 Nov (her review): tabs, Programme and Intake on one line on a laptop, the pickers in one white toolbar */}
+          {/* Tabs, Programme and Intake on one line on a laptop, the pickers in one white toolbar */}
           {data && (
             <div className="acad-pickers filter-bar ml-auto flex flex-nowrap items-center gap-1 min-w-0 max-lg:w-full">
               <label htmlFor="programme" className="pl-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Programme</label>
@@ -742,8 +729,8 @@ export default function AdminAcademic() {
                   <option key={p.id} value={p.id}>{shortProgramme(p.name, narrow)}{p.to_review ? ` (${p.to_review} to review)` : ''}</option>
                 ))}
               </select>
-              {/* 29 Nov (her question): the intake picks a module list, so it shows on the Modules tab only; the Intakes tab lists
-                  the programme's intakes itself */}
+              {/* The intake picks a module list, so it shows on the Modules tab only; the Intakes tab lists the programme's intakes
+                  itself */}
               {tab === 'modules' && data.intakes.length > 0 && (<>
                 <label htmlFor="intake" className="ml-2 text-sm font-medium text-slate-700 shrink-0 max-lg:sr-only">Intake</label>
                 <select id="intake" value={intake?.id ?? ''} onChange={e => set({ i: e.target.value, m: '' })}
@@ -767,7 +754,7 @@ export default function AdminAcademic() {
         )}
         {data && tab === 'modules' && !detailOnly && (
           <p className="acad-scope">
-            {/* 30 Nov (her ask): an "info" icon, as the other notices */}
+            {/* An "info" icon, as the other notices */}
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5h.01" /></svg>
             <span>{intake
               ? (phoneW
@@ -777,8 +764,7 @@ export default function AdminAcademic() {
           </p>
         )}
         {data && tab === 'modules' && (
-          // 21 Oct (her report: a narrow window squeezed the module's details): below laptop width the list sits above
-          // the details (the list scrolls in its own box) and the page scrolls
+          // Below laptop width the list sits above the details (the list scrolls in its own box) and the page scrolls
           <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4">
             <section aria-label="Modules" className={`emp-tile w-full lg:w-88 min-h-0 max-lg:flex-1 lg:shrink-0 bg-white border rounded-2xl flex flex-col overflow-hidden ${detailOnly ? 'hidden' : ''}`}>
               <div className="p-3 flex flex-wrap gap-2 border-b border-slate-200">
@@ -796,7 +782,7 @@ export default function AdminAcademic() {
                 {shown.length === 0 && <p className="p-4 text-sm text-slate-500">{onlyToReview && !q ? 'All modules are reviewed.' : 'No modules match.'}</p>}
                 {years.map(y => (
                   <div key={y}>
-                    {/* Light grey band (her pick A, 10 Oct): the dark band drew the eye away from the chosen module */}
+                    {/* Light grey band: the dark band drew the eye away from the chosen module */}
                     <p className="sticky top-0 z-10 px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 border-y border-slate-200">
                       Year {y} <span className="font-normal text-slate-600">· {shown.filter(m => m.year === y).length} modules</span>
                     </p>
@@ -820,7 +806,7 @@ export default function AdminAcademic() {
                     </ul>
                   </div>
                 ))}
-                {/* Modules the intake before had but this one doesn't (her mock-up: crossed out, "Put back") */}
+                {/* Modules the intake before had but this one doesn't (crossed out, with "Put back") */}
                 {data.removed.length > 0 && !onlyToReview && !q && (
                   <div>
                     <p className="sticky top-0 z-10 px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 border-y border-slate-200">

@@ -1,13 +1,9 @@
 """
-Is a tidied job description still the advert? (18 Oct, her finding: an employer post whose description was only
-"test ttttt..." was shown on Job Detail as a full invented ad: responsibilities, a Master's degree, dental insurance,
-on-call duty. Gemini had been told it was "REWRITING, not copying" and nothing checked its answer.)
+Checks that an AI-tidied job description still matches the original advert.
 
-The check is deliberately simple and needs no model: a bullet is grounded when most of its content words (3+
-letters, not common words) also appear in the original advert. Matching uses each word's first 5 letters as a
-substring of the advert, so a fixed run-together word ("teamworkand") or another ending (manage / managing) still
-counts. Headers ("## Requirements") are not checked. An answer with any bullet below GROUNDED_SHARE is rejected
-whole (the page then shows the advert's own text): one invented line is enough to mislead a student.
+A bullet is grounded when most of its content words also appear in the advert (first 5 letters as a substring, so
+"managing" matches "manage"). If any bullet falls below GROUNDED_SHARE the whole answer is rejected and the advert's
+own text is shown instead. No model is needed.
 """
 import re
 
@@ -30,7 +26,7 @@ def _content_words(text: str) -> list[str]:
 
 
 def _found(word: str, src: str, squashed: str) -> bool:
-    """18 Oct (her report): "three to six months" must match an advert's "3-6 months"."""
+    """"three to six months" must match an advert's "3-6 months"."""
     if word in NUMBER_WORDS and re.search(rf"(?<!\d){NUMBER_WORDS[word]}(?!\d)", src):
         return True
     return word[:STEM] in src or word[:STEM] in squashed
@@ -58,15 +54,15 @@ def ungrounded(bullets: list[str], source: str) -> list[tuple[str, float]]:
     return out
 
 
-# ── 5 Dec: nothing left out (her review of a live ad: the opening summary of the role was missing) ─────────────────
+# ── Nothing left out (of a live ad: the opening summary of the role was missing) ───────────────────────────────────
 # The check above stops ADDED text; this one stops LEFT-OUT text. The tidy step may drop pure company promotion, so a
 # missing sentence alone is not a fault. Two rules, from the advert's structure and its own title, no word lists:
 #   1. a left-out sentence in the first half of the advert that carries most of the job title's words is the
 #      summary of the role ("The IT Executive (Software Tester) is responsible for ..."), so the answer is refused
 #      (a closing line such as "We look forward to welcoming a Senior .NET Developer" may be left out);
 #   2. more than MISSING_SHARE of the advert's sentences left out: the answer is refused.
-# Measured on the 346 saved tidy versions of live ads (5 Dec): rule 1 flagged 63, each a real summary of the role that
-# had been left out ("We are looking for a Senior Software Engineer to ..."); with 20% for rule 2, 116 were flagged,
+# Measured on the 346 saved tidy versions of live ads: rule 1 flagged 63, each a real summary of the role that had
+# been left out ("We are looking for a Senior Software Engineer to ..."); with 20% for rule 2, 116 were flagged,
 # mostly ads whose company promotion was (rightly) left out, so rule 2 only catches an answer missing half the advert.
 MISSING_SHARE = 0.5
 MIN_WORDS = 5               # shorter lines (headings, "Health Insurance") are not counted

@@ -1,4 +1,4 @@
-"""24 Nov (deployment audit, items 4 and 5): requests that arrive at the same moment.
+"""Requests that arrive at the same moment.
 
 Item 4: wrong passwords counted at once must all count (one atomic database statement), so the 10-try pause holds.
 Item 5: two "Forgot password" or "change email" requests at once send ONE code (the account row is locked while

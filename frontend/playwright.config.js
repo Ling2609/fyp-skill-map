@@ -1,10 +1,10 @@
-// Browser (end-to-end) tests, 22 Oct (system testing step 2; how to run: docs/testing/e2e.md).
+// Browser (end-to-end) tests (how to run: docs/testing/e2e.md).
 // They click through the real app: the frontend (npm run dev, port 5173) and the backend on the SEPARATE e2e
 // database (backend/scripts/tools/setup_e2e.py fills it), never your own data. Screenshots and a results file go to
 // docs/evidence/e2e/ as evidence for the system test cases.
 import { defineConfig } from '@playwright/test'
 
-// Which browser (23 Oct, her request for more browser testing), chosen when running, one per run:
+// Which browser, chosen when running, one per run:
 //     npx playwright test                    Chromium (the engine of Chrome, Edge, Opera, Brave)
 //     BROWSER=firefox npx playwright test    Firefox          BROWSER=webkit   WebKit (Safari's engine)
 //     BROWSER=edge / BROWSER=chrome          Microsoft Edge / Google Chrome as installed on the computer

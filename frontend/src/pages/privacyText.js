@@ -1,8 +1,8 @@
-// The privacy notice text, in English and Bahasa Malaysia (14 Oct). Malaysia's PDPA 2010 s.7: the notice must say what
-// is processed, the purposes, the source, the right of access and correction and how to make enquiries or complaints,
-// the classes of third parties, the choices for limiting processing, which data is obligatory and what happens if it
-// isn't given; in the national language and English (references.md "Privacy notice"). Facts: docs/data_flow.md.
-// The Bahasa Malaysia text is a draft translation to be proofread before release.
+// The privacy notice text, in English and Bahasa Malaysia. Malaysia's PDPA 2010 s.7: the notice must say what is
+// processed, the purposes, the source, the right of access and correction and how to make enquiries or complaints, the
+// classes of third parties, the choices for limiting processing, which data is obligatory and what happens if it isn't
+// given; in the national language and English. Facts: docs/data_flow.md. The Bahasa Malaysia text is a draft
+// translation to be proofread before release.
 
 const IN_SHORT = {
   en: {
@@ -163,9 +163,8 @@ const SECTIONS = {
   ],
 }
 
-// 21 Oct 2026 version: work experience and activities, languages and an optional CGPA (references.md "What employers
-// look for in graduates"). Made from the 14 Oct text by replacing the lines that changed, so the 14 Oct entry below
-// keeps exactly what people agreed to then.
+// Work experience and activities, languages and an optional CGPA. Made from the first version by replacing the lines
+// that changed, so the first version below keeps exactly what people agreed to then.
 const revise = (sections, lang, swaps) => ({ ...sections, [lang]: sections[lang].map(([id, title, items]) =>
   [id, title, items.map(t => swaps.reduce((acc, [a, b]) => acc.replace(a, b), t))]) })
 const DATA_TABLE_1021 = {
@@ -190,9 +189,9 @@ const SECTIONS_1021 = revise(revise(SECTIONS, 'en', [
   ['Padam projek, sijil, anugerah', 'Padam projek, pengalaman, sijil, anugerah'],
 ])
 
-// 27 Nov 2026 version (deployment): where SkillMap's data is kept (Google Cloud, Singapore), the email service (Brevo,
-// France), the SSM number and optional website employers give (20 Nov), and the internet (IP) address kept for usage
-// limits. Made from the 21 Oct text the same way, so the 21 Oct entry below keeps exactly what people agreed to then.
+// Where SkillMap's data is kept (Google Cloud, Singapore), the email service (Brevo, France), the SSM number and
+// optional website employers give, and the internet (IP) address kept for usage limits. Made from the second version the
+// same way, so the second version below keeps exactly what people agreed to then.
 const addItems = (sections, lang, id, items, first) => ({ ...sections, [lang]: sections[lang].map(([sid, title, list]) =>
   sid === id ? [sid, title, first ? [...items, ...list] : [...list, ...items]] : [sid, title, list]) })
 const employerRows = {
@@ -237,9 +236,9 @@ SECTIONS_1127 = addItems(SECTIONS_1127, 'ms', 'keep', [
   'Kiraan permintaan bagi setiap alamat internet (IP) dipadam secara automatik selepas dua hari; rekod log masuk yang gagal dipadam apabila anda log masuk semula, menetapkan semula kata laluan atau memadam akaun anda.',
 ])
 
-// 30 Nov 2026 version (audit): the notice offered every role "Account settings -> Delete account", but only students
-// have it; employers ask the career office, which removes their details (admin.py delete_employer). And the security
-// records' retention now matches the daily tidy (auth.py delete_old_codes): failed sign-ins after a day.
+// The notice offered every role "Account settings -> Delete account", but only students have it; employers ask the
+// career office, which removes their details (admin.py delete_employer). And the security records' retention now
+// matches the daily tidy (auth.py delete_old_codes): failed sign-ins after a day.
 const SECTIONS_1130 = revise(revise(SECTIONS_1127, 'en', [
   ['**Delete** your account and its data: Account settings → Delete account.',
    '**Delete** your account and its data. **Students:** Account settings → Delete account. **Employers:** email the career office at {contact}; they remove your name, email, website and SSM number and close your open jobs. Your company name stays on past job ads and on students’ application records, so their history still makes sense.'],
@@ -252,9 +251,9 @@ const SECTIONS_1130 = revise(revise(SECTIONS_1127, 'en', [
    'rekod log masuk yang gagal dipadam selepas satu hari, atau lebih awal apabila anda log masuk, menetapkan semula kata laluan atau memadam akaun anda. Kiraan penggunaan AI anda dipadam bersama akaun anda.'],
 ])
 
-// 5 Dec 2026 version (her review: the server's request log): the backend and nginx write one line per request, with the
-// visitor's internet (IP) address, to the server's container log (docker-compose.prod.yml caps it at 3 files of 10 MB,
-// oldest lines overwritten). The notice said IP addresses were kept only for the usage limits, so it now says so.
+// The backend and nginx write one line per request, with the visitor's internet (IP) address, to the server's container
+// log (docker-compose.prod.yml caps it at 3 files of 10 MB, oldest lines overwritten). The notice said IP addresses
+// were kept only for the usage limits, so it now says so.
 let SECTIONS_1205 = revise(SECTIONS_1130, 'en', [
   ['used to limit how often sign-up, sign-in and password resets can be tried).',
    'used to limit how often sign-up, sign-in and password resets can be tried), and a short **technical log of requests** to SkillMap\'s server (the time, the page or action asked for, and the internet (IP) address it came from).'],
@@ -265,7 +264,6 @@ SECTIONS_1205 = revise(SECTIONS_1205, 'ms', [
 ])
 SECTIONS_1205 = addItems(SECTIONS_1205, 'en', 'keep', [
   'The technical log of requests is used only to keep SkillMap secure and to find and fix faults. It has a fixed size limit, so the oldest entries are overwritten by new ones.',
-  // 5 Dec (audit: the sign-in token moved from the browser's storage to an httpOnly cookie)
   'SkillMap uses **one cookie**, only to keep you signed in. It is needed for the site to work, so it is not asked for separately; it holds a coded sign-in key, is not used for tracking or advertising, and ends when you sign out or your sign-in expires. Your browser also keeps a note of your account number, so the app knows someone is signed in.',
 ])
 SECTIONS_1205 = addItems(SECTIONS_1205, 'ms', 'keep', [
@@ -273,10 +271,10 @@ SECTIONS_1205 = addItems(SECTIONS_1205, 'ms', 'keep', [
   'SkillMap menggunakan **satu kuki**, hanya untuk mengekalkan log masuk anda. Kuki ini diperlukan supaya laman berfungsi, jadi kebenaran tidak diminta secara berasingan; ia menyimpan kunci log masuk berkod, tidak digunakan untuk penjejakan atau pengiklanan, dan tamat apabila anda log keluar atau log masuk anda tamat tempoh. Pelayar anda juga menyimpan nota nombor akaun anda, supaya aplikasi tahu seseorang telah log masuk.',
 ])
 
-// Every version of the notice, newest first (14 Oct, her question: are old versions kept and can they be seen?).
-// A change adds a new entry on top with a short summary of what changed; older entries keep their own text, so
-// /privacy?version=<date> still shows exactly what someone agreed to. users.privacy_version stores the date of the
-// version a person accepted; backend/app/routers/auth.py PRIVACY_VERSION must equal VERSIONS[0].date (a test checks).
+// Every version of the notice, newest first (are old versions kept and can they be seen?). A change adds a new entry
+// on top with a short summary of what changed; older entries keep their own text, so /privacy?version=<date> still
+// shows exactly what someone agreed to. users.privacy_version stores the date of the version a person accepted;
+// backend/app/routers/auth.py PRIVACY_VERSION must equal VERSIONS[0].date (a test checks).
 export const VERSIONS = [
   {
     date: '2026-12-05',

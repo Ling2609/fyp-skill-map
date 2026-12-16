@@ -1,5 +1,5 @@
 """
-Run once for personal data (14 Oct 2026). Safe to rerun.
+Run once for personal data. Safe to rerun.
 
 users.phone, users.city, users.available_from: contact details a student may add; an employer sees them (and the
 email) only after shortlisting the student. users.privacy_accepted_at: when the privacy notice was accepted at

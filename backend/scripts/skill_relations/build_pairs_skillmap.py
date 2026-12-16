@@ -1,8 +1,8 @@
 """
 Training set v2 for the skill relationship model: candidate pairs built from SkillMap's OWN skill names, to fix the
-two reasons v1 failed on real pairs (references.md, "Training set v2 design"): ESCO wording (domain shift) and easy
-negatives. This script only picks the pairs; labels come next from two LLM judges (judge_reference_pairs.py with
---pairs), and merge_training_labels.py keeps the pairs both judges agree on.
+two reasons v1 failed on real pairs: ESCO wording (domain shift) and easy negatives. This script only picks the
+pairs; labels come next from two LLM judges (judge_reference_pairs.py with --pairs), and merge_training_labels.py
+keeps the pairs both judges agree on.
 
 Kinds of pair (each later asked in both orders, A -> B and B -> A, so the label shows direction):
   close     SBERT cosine 0.55-0.95: where cosine is unsure and the model must decide
@@ -17,8 +17,8 @@ A skill appears in at most MAX_PER_SKILL pairs.
 Usage (from backend/, venv active):
   python scripts/skill_relations/build_pairs_skillmap.py   # -> data/skill_relations/pairs_skillmap_v2_candidates.csv
 
-Training set v3, run 5 (--targeted, 6 Oct): the error analysis of run 4 on both blind sets found two kinds of
-mistake (references.md, "Run 4 error analysis"), so v3 adds about 400 pairs aimed at exactly those:
+Training set v3, run 5: the error analysis of run 4 on both blind sets found two kinds of mistake, so v3 adds about
+400 pairs aimed at exactly those:
   extend    one name is the other plus 1-3 words ("Subnetting" / "IP Subnetting", "Project Management" /
             "Project Management Methodology"): the model MISSED these (said "not the same" when the judges said
             the shorter one covers the longer, or the reverse)

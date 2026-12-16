@@ -1,21 +1,21 @@
 """
-Run the tidy rules (app/services/job_skill_tidy.py, 5 Oct) over job skills ALREADY saved by the evidence
-extractor, so jobs saved before the rules existed get the same result as jobs saved after. No Groq calls:
-the rules only need each skill's quote, level and the ad text. Running it twice changes nothing.
+Run the tidy rules over job skills ALREADY saved by the evidence extractor, so jobs saved before the rules existed get
+the same result as jobs saved after. No Groq calls: the rules only need each skill's quote, level and the ad text.
+Running it twice changes nothing.
 
 Dry run by default: prints every change per job and a total. --save writes the tidied skills (same
 extracted_by version, so the bulk run still counts these jobs as done). The rows before tidying are copied once
 to job_skills_pre_tidy; --undo puts them back. Restart uvicorn afterwards.
 
---soft-check (8 Dec) also asks the AI check (job_skill_store.soft_skill_check, NON_SKILL_CHECK, default groq) which
-"hard" names are soft skills or spoken languages and moves them to soft. One model call per job, so only jobs students
-can see (live and employer posts that are not gone or closed).
+--soft-check also asks the AI check (job_skill_store.soft_skill_check, NON_SKILL_CHECK, default groq) which "hard"
+names are soft skills or spoken languages and moves them to soft. One model call per job, so only jobs students can
+see (live and employer posts that are not gone or closed).
 
 Usage (from backend/, venv active):
   python scripts/pipeline/tidy_saved_job_skills.py            # show what would change
   python scripts/pipeline/tidy_saved_job_skills.py --save     # write it
   python scripts/pipeline/tidy_saved_job_skills.py --soft-check             # also soft skills saved as hard
-  python scripts/pipeline/tidy_saved_job_skills.py --sections # also the AI sentence labels (10 Dec; open jobs only)
+  python scripts/pipeline/tidy_saved_job_skills.py --sections # also the AI sentence labels (open jobs only)
   python scripts/pipeline/tidy_saved_job_skills.py --undo     # put the rows from before tidying back
 """
 import argparse
@@ -35,8 +35,8 @@ from app.services.job_skill_store import MIN_HARD, replace_job_skills, soft_skil
 from extract_job_skills_v2 import full_text_live  # noqa: E402
 
 BACKUP = "job_skills_pre_tidy"
-# 9 Dec: every evidence version (v8 ads not re-read yet and v9), not only the current one: the tidy rules are the
-# same for both, and a re-read can stop part-way at the AI's daily limit.
+# Every evidence version (v8 ads not re-read yet and v9), not only the current one: the tidy rules are the same
+# for both, and a re-read can stop part-way at the AI's daily limit.
 EVIDENCE_PREFIX = JOB_EVIDENCE_VERSION.split("-v")[0] + "-v"
 
 
@@ -92,9 +92,9 @@ def main():
         if args.undo:
             undo(db)
             return
-        # 8 Dec server spot check: ads read again by check_live_ads.py --fix are saved as "<version> +reread-5dec"
-        # (761 skills on the server); "==" skipped them, so their lists were never tidied (Manatal, "such as React,
-        # Angular, VueJS, etc." stayed 3 required skills).
+        # Ads read again by check_live_ads.py --fix are saved as "<version> +reread-5dec" (761 skills on the
+        # server); "==" skipped them, so their lists were never tidied (Manatal, "such as React, Angular, VueJS,
+        # etc." stayed 3 required skills).
         ids = [i for (i,) in db.query(JobSkill.job_id)
                .filter(JobSkill.extracted_by.startswith(EVIDENCE_PREFIX)).distinct()]
         if args.ids:

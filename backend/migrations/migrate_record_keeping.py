@@ -1,5 +1,5 @@
 """
-Run once for the audit fixes (14 Oct 2026). Safe to rerun.
+Run once for the audit fixes. Safe to rerun.
 
 jobs.decide_by_original: the decision date first promised, kept when the employer moves it (audit trail).
 applications.match_at: when match_have / match_total were worked out, so "where you stand" only compares recent counts.

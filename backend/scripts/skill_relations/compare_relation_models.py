@@ -1,5 +1,5 @@
 """
-Every relationship model on ONE blind test set (26 Nov 2026, report objective 5: model comparison)
+Every relationship model on ONE blind test set (report objective 5: model comparison)
 =================================================================================================
 The earlier result files in docs/evidence/relation_model/ were made on different test sets (v1, set2, set3, set4), so
 they cannot sit in one table. This script scores, on the same pairs (blind set v4: 3-judge labels, made after every
@@ -14,12 +14,10 @@ Scoring is the same code as evaluate_reference.py (macro-F1 over the 3 classes, 
 band, population-weighted "has it"), so the final model's numbers match reference_eval_..._set4.json.
 
 Writes (default docs/evidence/relation_model/comparison_set4/):
-  summary.md            the tables for the report (majority labels = main result, unanimous = check)
-  comparison.csv        one row per model and label set
-  per_band.csv          accuracy per cosine band
-  false_has_final.csv   the final model's false "has it" pairs at the app's cut-off (error analysis)
-  chart.svg             macro-F1 and "has it" precision per model (no chart library needed)
-  comparison.json       everything above
+  summary.md the tables for the report (majority labels = main result, unanimous = check) comparison.csv one row per model
+  and label set per_band.csv accuracy per cosine band false_has_final.csv the final model's false "has it" pairs at the
+  app's cut-off (error analysis) chart.svg macro-F1 and "has it" precision per model (no chart library needed)
+  comparison.json everything above
 
 Usage (backend/, venv on; CPU is fine, a few minutes; the first run downloads the untuned model, about 0.7 GB):
   python scripts/skill_relations/compare_relation_models.py
@@ -128,8 +126,8 @@ def main():
             r = scores(s[col], s.pred)
             has = (s.pred == "SATISFIES") if p is None or "FINAL" not in name else pd.Series(p[s.index, 0] >= args.cutoff, index=s.index)
             if p is not None and "FINAL" in name:
-                # 4 Dec (audit): the final model's "has it" columns use the app's cut-off, as the table's note says;
-                # before, they used the top class (about p >= 0.5), which counted 19 false "has it" on v4, not 13
+                # The final model's "has it" columns use the app's cut-off, as the table's note says; before, they
+                # used the top class (about p >= 0.5), which counted 19 false "has it" on v4, not 13
                 t = s[col] == "SATISFIES"
                 tp, fp, fn = int((t & has).sum()), int((~t & has).sum()), int((t & ~has).sum())
                 r.update(has_precision=round(tp / (tp + fp), 3) if tp + fp else 0.0,

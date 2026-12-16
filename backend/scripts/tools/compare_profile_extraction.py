@@ -1,8 +1,8 @@
-"""Before/after check for project and certificate skills (4 Oct; references.md "Project and certificate skill extraction").
+"""Before/after check for project and certificate skills.
 
-Runs the OLD prompts (as they were before 4 Oct) and the NEW extraction (no example answer in the prompt, a quote for
-every project skill, quotes checked against the description, plans dropped) on the same samples, and compares both
-with the skills the description really states (gold list below, written by hand; check it yourself before reporting).
+Runs the OLD prompts and the NEW extraction (no example answer in the prompt, a quote for every project skill, quotes
+checked against the description, plans dropped) on the same samples, and compares both with the skills the description
+really states (gold list below, written by hand; check it yourself before reporting).
 
 Projects: precision = share of returned skills that are in the gold list; recall = share of the gold list found;
 "unsupported" = returned skills not in the gold list (the false "you have this" the change is meant to stop).
@@ -66,7 +66,7 @@ CERTS = [
 ]
 
 
-# ── The OLD prompts, copied from routers/profile.py before 4 Oct ──────────────────────────────────────────────────
+# ── The OLD prompts, copied from routers/profile.py before the change ──────────────────────────────────────────────────
 def old_project(name, description):
     prompt = f"""Extract technical skills from this software project. Return ONLY a JSON array of skill strings, nothing else.
 

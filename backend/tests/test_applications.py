@@ -110,7 +110,7 @@ def test_undo_restores_the_previous_status_from_history(client, users, post_job,
 
 
 def test_quiet_applications_get_the_14_day_note_then_no_decision_at_the_date(client, users, post_job, db):
-    """14 Oct: the employer's own decision date replaces the 30-day guess."""
+    """The employer's own decision date replaces the 30-day guess."""
     employer, student = users.employer(), users.student()
     job = post_job(employer)
     app_id = apply(client, users, student, job).json()["id"]
@@ -139,14 +139,14 @@ def test_closing_a_job_with_waiting_applicants(client, users, post_job, db):
     client.patch(f"/employer/jobs/{job['id']}", headers=users.h(employer), json={"closed": True, "reason": "filled_skillmap"})
     assert sql(db, "select count(*) from application_events").scalar() == n, "closing twice added events"
     client.patch(f"/employer/jobs/{job['id']}", headers=users.h(employer), json={"closed": False})
-    # 7 Dec (X22, her rule): the close turned a1 down automatically, so reopening puts it back to waiting; the
-    # employer's own decision (a2 Accepted) is untouched. Employer rejections staying rejected: test_job_close_reopen.py
+    # The close turned a1 down automatically, so reopening puts it back to waiting; the employer's own decision (a2
+    # Accepted) is untouched. Employer rejections staying rejected: test_job_close_reopen.py
     assert mine(client, users, waiting, a1)["status_label"] != "Not selected", "closed-out applicant not put back"
     assert mine(client, users, accepted, a2)["status_label"] == "Accepted", "reopening reversed a decision"
 
 
 def test_closing_needs_a_reason_and_tells_everyone_waiting(client, users, post_job):
-    """14 Oct: no silent close. A reason is required; applicants still waiting get "Not selected" with it."""
+    """No silent close. A reason is required; applicants still waiting get "Not selected" with it."""
     employer, student = users.employer(), users.student()
     job = post_job(employer)
     app_id = apply(client, users, student, job).json()["id"]
@@ -164,7 +164,7 @@ def test_employer_dashboard_and_counts(client, users, post_job):
     assert d["summary"]["new"] == 1 and d["to_review"][0]["id"] == app_id and d["to_review"][0]["opened"] is False
     assert client.get("/employer/counts", headers=users.h(employer)).json()["new_applicants"] == 1
     assert set(d["attention"]) == {"waiting_long", "quiet_jobs", "review_days", "past_date"}
-    # 20 Oct (layout N2): what "What you can do now" and "Your reply record" use
+    # What "What you can do now" and "Your reply record" use
     row = next(j for j in d["open_jobs"] if j["id"] == job["id"])
     assert row["required"] == 2 and row["has_requirements"] is False and row["decide_by"]
     assert d["record"] == {"on_time": 0, "of": 0, "shown": False}

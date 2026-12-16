@@ -1,5 +1,5 @@
-"""21 Oct: the student's "what the employer will see" before applying, and "Preview as employer" on My Profile.
-Both must show what the employer's applicant page shows (same function), without contact details."""
+"""The student's "what the employer will see" before applying, and "Preview as employer" on My Profile. Both
+must show what the employer's applicant page shows (same function), without contact details."""
 
 
 def test_preview_for_a_job_matches_the_employer_view(client, users, post_job):
@@ -35,8 +35,8 @@ def test_preview_only_for_skillmap_jobs_and_students(client, users, db):
 
 
 def test_interview_preparation_gets_the_job_ad(client, users, post_job, monkeypatch):
-    """21 Oct (her review): "Prepare for the interview" must be about THIS job: the chat context holds the ad and the
-    shortlisted purpose; an ordinary chat about the same job does not get the ad."""
+    """"Prepare for the interview" must be about THIS job: the chat context holds the ad and the shortlisted purpose;
+    an ordinary chat about the same job does not get the ad."""
     import app.routers.chatbot as cb
     employer, student = users.employer(), users.student(skills=("Python",))
     job = post_job(employer, required=("Python", "SQL"))
@@ -60,7 +60,7 @@ def test_interview_preparation_gets_the_job_ad(client, users, post_job, monkeypa
 
 
 def test_employer_sees_nice_to_haves_the_student_has_but_not_the_ones_missing(client, users):
-    """21 Oct (her rule): required skills show have and missing; nice-to-haves only when the student has them."""
+    """Required skills show have and missing; nice-to-haves only when the student has them."""
     employer, student = users.employer(), users.student(skills=("Python", "Docker"))
     cats = client.get("/jobs/subcategories", params={"include_past": True}, headers=users.h(employer)).json()
     r = client.post("/employer/jobs", headers=users.h(employer), json={
@@ -77,8 +77,8 @@ def test_employer_sees_nice_to_haves_the_student_has_but_not_the_ones_missing(cl
 
 
 def test_employer_sees_what_was_sent_then_the_latest(client, users, post_job):
-    """21 Oct (her pick): an application keeps what the employer was shown when the student applied; after she
-    changes her profile, the employer still sees that copy by default, is told it changed, and can see the latest."""
+    """An application keeps what the employer was shown when the student applied; after she changes her profile, the
+    employer still sees that copy by default, is told it changed, and can see the latest."""
     employer, student = users.employer(), users.student(skills=("Python",))
     job = post_job(employer, required=("Python", "SQL"))
     h = users.h(student)

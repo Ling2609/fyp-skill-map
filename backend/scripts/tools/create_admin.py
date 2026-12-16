@@ -1,6 +1,6 @@
 """
-Create an Admin (career office) account. Admin can't be chosen at sign-up (F2), so this is the only way in.
-Asks for the details in the terminal; the password is typed hidden and must pass the same rules as sign-up.
+Create an Admin (career office) account. Admin can't be chosen at sign-up, so this is the only way in. Asks
+for the details in the terminal; the password is typed hidden and must pass the same rules as sign-up.
 
 Usage (from backend/, venv active):  python scripts/tools/create_admin.py
 """
@@ -36,7 +36,7 @@ def main():
             raise SystemExit("That username or email is already used: nothing created.")
         db.add(User(username=username, email=email, first_name=first, last_name=last,
                     hashed_password=hash_password(password), role=UserRole.admin,
-                    email_verified_at=datetime.now(timezone.utc)))   # 23 Nov: made by whoever runs SkillMap
+                    email_verified_at=datetime.now(timezone.utc)))   # Made by whoever runs SkillMap
         db.commit()
     finally:
         db.close()

@@ -1,5 +1,5 @@
 """
-Extra ranking metrics from the existing E2 judgements (3 Dec 2026, report objective 4)
+Extra ranking metrics from the existing E2 judgements
 =====================================================================================
 Reads docs/evidence/ranking/rankings.json and grades.json (written by scripts/evaluation/evaluate_ranking.py) and
 adds, for each order (SkillMap, keyword, keyword + level penalty, random), with "relevant" = grade 2 (good fit):
@@ -8,9 +8,8 @@ adds, for each order (SkillMap, keyword, keyword + level penalty, random), with 
   recall@10   good fits in the top 10 / all good fits found by the judges for that profile (pooled recall: the
               judges graded the union of every order's top 10, so jobs outside that pool are unknown). Profiles
               with no good fit at all are left out of recall and F1 (undefined there)
-  F1@10       harmonic mean of P@10 and recall@10
-  MRR         1 / position of the first good fit (0 if none in the top 10), averaged over the profiles
-  hit rate@10 share of profiles with at least one good fit in the top 10
+  F1@10 harmonic mean of P@10 and recall@10 MRR 1 / position of the first good fit (0 if none in the top 10),
+  averaged over the profiles hit rate@10 share of profiles with at least one good fit in the top 10
 
 Each with a 95% bootstrap confidence interval over the 10 profiles (same method and seed as evaluate_ranking.py).
 

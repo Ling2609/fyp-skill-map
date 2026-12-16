@@ -4,18 +4,10 @@ import { levelLabel } from '../pages/student/experienceKinds'
 import { monthLabel, projectContext } from '../pages/student/profileUtils'
 import { skillName } from '../skillName'
 
-// 21 Oct (her idea: check what the employer sees before applying): the employer's applicant page and the student's
-// preview draw the SAME heading and cards from the SAME data (employer._profile_for), so the preview can't differ from
-// what the employer sees. `you` only changes the wording ("your record" / "their record").
-// 21 Oct (her review, mock-up h1.png): the heading reads in one order: who (name, headline), About on one full-width
-// line, then studies, CGPA and languages with the links at the right end, then contact.
-// 21 Oct (her pick, mock-up tp.png, references.md "Arranging the applicant page"): two panels, like a CV beside a
-// checklist. Left: one reading column (Experience, Projects, Also brings, Strongest modules, Certificates and awards)
-// that scrolls on its own; "Show N more" opens a section in place. Right: the match for the job, which scrolls on its
-// own too, so it stays in view. No columns to level, so no blank strips and no cut rows (Greenhouse's candidate
-// profile has the same main panel + details panel; a single column reads fastest, Aten Design Group).
-// With a job, the projects and experience that use its skills come first (backend: showcase job_skills), and those
-// skills are ticked.
+// The employer's applicant page and the student's preview draw the same heading and cards from the same data
+// (employer._profile_for), so the preview always matches what the employer sees; `you` only changes the wording.
+// Two panels that scroll on their own: the evidence (left) and the match for the job (right). With a job, the
+// projects and experience that use its skills come first and those skills are ticked.
 export const card = 'bg-white border border-slate-200 rounded-2xl'
 
 // ── The heading ───────────────────────────────────────────────────────────────
@@ -31,7 +23,7 @@ export function ApplicantHeading({ s, note }) {
     <>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 mt-1">
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{s.name}</h1>
-        {/* 21 Oct (her review): the links beside the name, as on My Profile */}
+        {/* The links beside the name, as on My Profile */}
         {links.map(([label, url]) =>
           <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-sm text-blue-700 hover:underline">{label} ↗</a>)}
         {s.headline && <p className="text-sm text-slate-500">{s.headline}</p>}
@@ -48,7 +40,7 @@ export function ApplicantHeading({ s, note }) {
           {s.contact.available_from && <> · available from {monthLabel(s.contact.available_from)}</>}
         </p>
       ) : note && (
-        // 20 Nov (her review: easy to miss): a blue notice with a lock, not grey small print
+        // A blue notice with a lock, not grey small print
         <p className="mt-2 inline-flex items-center gap-2 rounded-[10px] border border-line-strong bg-white px-3 py-1.5 text-[13px] text-ink-soft shadow-card">
           <svg aria-hidden="true" className="h-[15px] w-[15px] shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>
           <span><b className="font-extrabold text-ink">Contact details are hidden</b> until you shortlist {s.name.split(' ')[0]}.</span>
@@ -59,8 +51,7 @@ export function ApplicantHeading({ s, note }) {
 
 // ── The cards ─────────────────────────────────────────────────────────────────
 
-// 21 Oct (her review: "Module: X, A · Module: Y, A · Project: Z" read messy): the evidence grouped by kind, one short
-// line per kind, at most 2 names each
+// The evidence grouped by kind, one short line per kind, at most 2 names each
 const KINDS = { module: 'Modules', project: 'Projects', cert: 'Certificates', certification: 'Certificates', award: 'Awards',
                 work: 'Work', activity: 'Activities' }
 function Evidence({ items }) {
@@ -98,14 +89,13 @@ function Section({ title, sub, items, first, render, cols = 1, empty }) {
   const shown = all ? items : items.slice(0, limit)
   return (
     <section className="py-5 border-b border-slate-300 last:border-0">
-      {/* 21 Oct (her review: titles and content ran together): a larger title with a short blue mark, and more room
-          before the items */}
+      {/* A larger title with a short blue mark, and more room before the items */}
       <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><span aria-hidden="true" className="w-1 h-4 rounded-full bg-blue-600" />{title}</h2>
       {sub && <p className="text-xs text-slate-500 mt-0.5 ml-3">{sub}</p>}
       {!items.length ? <p className="text-sm text-slate-500 mt-2">{empty}</p> : (
         <div className={`mt-3 grid gap-x-8 ${cols === 2 ? 'sm:grid-cols-2' : ''}`}>{shown.map((it, i) => <div key={i}>{render(it)}</div>)}</div>
       )}
-      {/* 21 Oct (her review): at the right, where "See all" sat on the cards (references.md "Where See all goes") */}
+      {/* At the right, where "See all" sat on the cards */}
       {items.length > limit && (
         <div className="mt-1.5 flex justify-end">
           <button type="button" onClick={() => setAll(v => !v)} className="text-xs font-medium text-blue-700 hover:underline">
@@ -131,7 +121,7 @@ function ShowMore({ items, first, render }) {
 
 // One group of skills in the match panel, with its own heading and count, so the kinds are easy to tell apart
 function Group({ title, note, children, count }) {
-  // 21 Oct (her review: green titles looked odd): every title in the same dark text; only the chips carry colour
+  // Every title in the same dark text; only the chips carry colour
   return (
     <div className="pt-5 mt-5 border-t border-slate-300 first:pt-0 first:mt-0 first:border-0">
       <p className="text-base font-semibold text-slate-900">{title} <span className="font-normal text-slate-500 tabular-nums">{count}</span></p>
@@ -172,7 +162,7 @@ function MatchPanel({ fit, you }) {
           ))}
         </ul>
       </Group>
-      {/* 21 Oct (her review: make these more obvious): each kind in its own group with a heading, count and colour */}
+      {/* Each kind in its own group with a heading, count and colour */}
       {fit.nice_have?.length > 0 && (
         <Group title="Nice-to-have skills" count={fit.nice_have.length} note="The ad lists these as a bonus. This applicant has them.">
           <Chips skills={fit.nice_have} tone="nice" />
@@ -252,8 +242,8 @@ export function ApplicantCards({ s, fit, withFit = true, you, aside }) {
       </div>
       {/* the right panel scrolls on its own and stays in view */}
       <aside className="lg:w-92 shrink-0 lg:overflow-y-auto border-t lg:border-t-0 lg:border-l-2 border-slate-300 bg-white px-4 sm:px-5 py-5">
-        {/* 21 Oct (her review: blank space under the match): with a job, the skills beyond the job follow the match
-            here, so the panel holds every skill and the left column the CV */}
+        {/* With a job, the skills beyond the job follow the match here, so the panel holds every skill and the left
+            column the CV */}
         {withFit ? <><MatchPanel fit={fit} you={you} />
           {strengths.length > 0 && (
             <div className="pt-5 mt-5 border-t border-slate-300">
@@ -267,8 +257,8 @@ export function ApplicantCards({ s, fit, withFit = true, you, aside }) {
   )
 }
 
-// 21 Oct (her pick pv1): on the student's own preview only, the sections employers can't see yet because they are
-// empty, each with a way to add it. Employers never see this part; a box goes once its section has something.
+// On the student's own preview only, the sections employers can't see yet because they are empty, each with a way
+// to add it. Employers never see this part; a box goes once its section has something.
 export function NotShownYet({ s }) {
   const boxes = [
     !(s.experiences || []).length && ['Experience', 'Internships, part-time work, clubs and hackathons you took part in.', '/profile?tab=experience'],
@@ -292,9 +282,9 @@ export function NotShownYet({ s }) {
   )
 }
 
-// 21 Oct (her pick; references.md "After applying"): which version of the profile this is. By default the copy sent
-// when applying; "See latest" when the profile changed since (as Ashby shows a newer CV). Nothing when nothing changed.
-// 30 Nov (her review: a full-width strip on a phone): a rounded note inside the page's edges, like the other notices
+// Which version of the profile this is. By default the copy sent when applying; "See latest" when the profile changed
+// since (as Ashby shows a newer CV). Nothing when nothing changed. A rounded note inside the page's edges, like the
+// other notices
 const dayLabel = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
 export function VersionBar({ versions, onView, you, name }) {
   if (!versions?.changed) return null
