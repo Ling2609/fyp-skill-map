@@ -553,9 +553,10 @@ data.attention.quiet_jobs.map(q => (<li key={q.job_id} className="px-5 py-3 flex
                     <Link to="/employer/jobs" className={SEE}>{nJobs < data.open_jobs.length ? `See all ${data.open_jobs.length} →` : 'My Jobs'}</Link>
                   </div>
                 </div>
-                {/* Applicants by status for every open job, at a glance */}
+                {/* Applicants by status for every open job, at a glance; past 4 jobs the bars get thinner, so a job row
+                    still fits under the chart */}
                 {data.open_jobs.some(j => Object.values(j.counts).some(n => n > 0)) && (
-                  <div className="emp-chart-top" style={{ height: 46 + 30 * data.open_jobs.length }}><StatusChart jobs={data.open_jobs} /></div>
+                  <div className="emp-chart-top" style={{ height: 46 + 30 * Math.min(data.open_jobs.length, 4) + 16 * Math.max(0, data.open_jobs.length - 4) }}><StatusChart jobs={data.open_jobs} /></div>
                 )}
                 {data.open_jobs.length === 0
                   ? <p className="px-5 pb-4 text-sm text-slate-500">No open jobs. Reopen one in My Jobs, or post a new one.</p>
