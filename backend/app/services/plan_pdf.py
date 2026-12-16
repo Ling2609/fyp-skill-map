@@ -528,7 +528,7 @@ def _resources_table(items: list[str] | list[list[str]], width: float) -> Table:
             name, url, note = _split_resource(item)
         rows.append([Paragraph(escape(name), S["res"]),
                      Paragraph(escape(note), S["cell"]),   # justified cells in a narrow column leave rivers
-                     Paragraph(escape(url), S["url"])])
+                     Paragraph(f'<a href="{escape(url, {chr(34): "&quot;"})}">{escape(url)}</a>' if url else "", S["url"])])
     table = Table(rows, colWidths=[width * 0.27, width * 0.44, width * 0.29], repeatRows=1)
     table.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -547,11 +547,16 @@ def _split_resource(item: str) -> tuple[str, str, str]:
     links, and a bare address in the text, so every shape the assistant writes lands in the right column."""
     text = (item or "").strip()
     name, url, note = text, "", ""
+    link = re.search(r"\[([^\]]*)\]\((https?://[^)\s]+)\)", text)
     if text.startswith("[") and "](" in text:
         name, rest = text[1:].split("](", 1)
         url, _, note = rest.partition(")")
+    elif link:                                          # a link later in the text, e.g. an autolink <https://…>
+        url = link.group(2)
+        words = "" if link.group(1).strip() in ("", url) else link.group(1)
+        name = (text[:link.start()] + words + text[link.end():]).strip()
     else:
-        found = re.search(r"https?://[^\s)|]+", text)
+        found = re.search(r"https?://[^\s)\]|]+", text)
         if found:
             url = found.group(0).rstrip(".,;)")
             name = (text[:found.start()] + text[found.end():]).strip()
