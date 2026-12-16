@@ -154,6 +154,18 @@ Built 28 Oct 2026 and run on Windows on 29 Oct 2026 (system test TC-67: all nine
    The first start restores the dump (`docker/db/restore.sh`). Wait until `docker compose ps` shows `backend` as healthy; the API first loads the models and the job cache, which takes up to a few minutes.
 3. Open <http://localhost:5173>. To check everything at once, from `backend/` run `python scripts/tools/docker_smoke.py`: nine checks (API, CORS, web app and a deep link, built JavaScript, job data, register and sign in, a database read, delete the account, an idle connection stays open) that need only Python. Save the output with `| tee ../docs/evidence/docker/smoke_<date>.txt`.
 
+4. Sign in. In the submitted zip, `docker/db/skillmap.dump` is already included, so step 1 can be skipped. The
+   database has demo accounts with data (password `Teal-Harbour-58`, sign in with the username or the email):
+
+   | Role | Username | What it shows |
+   |---|---|---|
+   | Student | `demo_izzah` | an application accepted by an employer |
+   | Student | `demo_jiahui` | one application shortlisted, one waiting |
+   | Employer | `demo_tropika` | 2 jobs, 4 applicants |
+   | Employer | `demo_lumen` | 2 jobs, 3 applicants |
+
+   The career-office (admin) account is in `backend/test_credentials.txt`.
+
 **Things to know:**
 
 - `DATABASE_URL` and `MONGODB_URL` in `backend/.env` are replaced inside the container by the container addresses; Compose gives the `environment` setting priority over `env_file`.
