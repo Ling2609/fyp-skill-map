@@ -79,3 +79,12 @@ def test_a_note_under_the_step_table_is_not_a_table_row():
     assert P.end_table_at_prose(md) == "| Step | What |\n|---|---|\n| 1 | Learn it |\n\n*The ad does not ask for GraphQL.*"
     rows = [t for t in P.MD.parse(P.end_table_at_prose(md)) if t.type == "tr_open"]
     assert len(rows) == 2                    # header + one step; the note is a paragraph
+
+
+def test_a_resource_with_its_address_at_the_end_keeps_it_in_the_address_column():
+    # the assistant's "<https://…>" autolink reaches the table as [address](address)
+    item = "**FastAPI Tutorial** – step-by-step guide, about two hours. [https://fastapi.tiangolo.com/tutorial/](https://fastapi.tiangolo.com/tutorial/)"
+    name, url, note = P._split_resource(item)
+    assert (name, url, note) == ("FastAPI Tutorial", "https://fastapi.tiangolo.com/tutorial/", "step-by-step guide, about two hours")
+    name, url, note = P._split_resource("**k6 search** – https://www.youtube.com/results?search_query=k6 – pick a short tutorial")
+    assert (name, url, note) == ("k6 search", "https://www.youtube.com/results?search_query=k6", "pick a short tutorial")
