@@ -160,6 +160,12 @@ const itemsFor = (user) => user?.role === 'admin' ? ADMIN_ITEMS
   : user?.role === 'employer' ? (user.employer_status === 'approved' ? EMPLOYER_ITEMS : EMPLOYER_ITEMS.slice(0, 1))
   : NAV_ITEMS
 
+// Where the bell goes for each kind of waiting item
+const BELL_FILTER = {
+  pending_employers: '/admin/users?role=employer&status=pending',
+  modules_to_review: '/admin/academic?show=todo',
+}
+
 // The menu badges and the bell read the same small counts; asked again on every page change and when a page says
 // something changed (an approval on the dashboard doesn't change the page)
 function useNavCounts() {
@@ -183,7 +189,10 @@ function useNavCounts() {
   }, [url, location.pathname, location.search, tick])
   const items = itemsFor(user)
   const waiting = items.reduce((n, item) => n + (item.badge ? counts[item.badge] || 0 : 0), 0)
-  const bellTo = user?.role === 'admin' ? '/admin/users' : user?.role === 'employer' ? '/employer/jobs' : '/applications'
+  // The bell opens what is waiting: the first menu item with a count, already filtered to those items
+  const first = items.find(item => item.badge && counts[item.badge] > 0)
+  const bellTo = first ? (BELL_FILTER[first.badge] ?? first.to)
+    : user?.role === 'admin' ? '/dashboard' : user?.role === 'employer' ? '/employer/jobs' : '/applications'
   return { items, counts, waiting, bellTo }
 }
 
