@@ -181,6 +181,17 @@ export default function Chatbot() {
     if (narrow()) return false
     try { return localStorage.getItem('chatListOpen') !== '0' } catch { return true }
   })
+  // A window made narrow closes the list (as a phone opens it); made wide again, it follows the saved choice
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 767px)')
+    if (!query) return
+    const onChange = event => {
+      if (event.matches) setListOpen(false)
+      else try { setListOpen(localStorage.getItem('chatListOpen') !== '0') } catch { setListOpen(true) }
+    }
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
   const toggleList = () => setListOpen(open => {
     if (!narrow()) try { localStorage.setItem('chatListOpen', open ? '0' : '1') } catch { /* not saved: fine */ }
     return !open
