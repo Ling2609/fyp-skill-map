@@ -145,11 +145,14 @@ function FitList({ fill: desktop, items, renderItem, onShown, label, max: mobile
   useLayoutEffect(() => {
     const element = box.current
     const section = element?.closest('section')
-    if (!hideCut || !section) { setWhole(null); return }
+    const rows = () => [...(element?.querySelector('.emp-preview-rows')?.children ?? [])]
+    // Rows hidden at laptop width are shown again when the window turns narrow (a phone shows them all)
+    const showAll = () => rows().forEach(row => { row.style.visibility = '' })
+    if (!hideCut || !section) { showAll(); setWhole(null); return }
     const check = () => {
       const bottom = section.getBoundingClientRect().bottom + 0.5
       let n = 0
-      for (const row of element.querySelector('.emp-preview-rows').children) {
+      for (const row of rows()) {
         const cut = row.getBoundingClientRect().bottom > bottom
         row.style.visibility = cut ? 'hidden' : ''
         if (!cut) n++
@@ -160,7 +163,7 @@ function FitList({ fill: desktop, items, renderItem, onShown, label, max: mobile
     let frame = 0
     const observer = new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(check) })
     observer.observe(section)
-    return () => { observer.disconnect(); cancelAnimationFrame(frame) }
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); showAll() }
   }, [hideCut, items, renderItem])
   useLayoutEffect(() => {
     if (!desktop || !box.current || !measureList.current) return
