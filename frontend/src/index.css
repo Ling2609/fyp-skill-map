@@ -2524,6 +2524,8 @@ select { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
 .filter-bar input:focus, .filter-bar select:focus, input.field-tint:focus { background-color: #fff !important; border-color: var(--color-accent) !important; }
 /* the sort picker only as wide as its words on a laptop; on a phone "Sort by" and the picker share one tidy row */
 @media (min-width: 640px) { .filter-bar select { width: auto !important; flex: none; padding-right: 36px; } }
+/* ...except the Academics pickers, which share the toolbar's width: Programme takes the room left, Intake up to 17rem */
+@media (min-width: 1024px) { .acad-pickers > #programme { flex: 1 1 0; } .acad-pickers > #intake { flex: 0 1 17rem; } }
 @media (max-width: 639px) { .filter-bar > label:has(select) { display: flex; width: 100%; align-items: center; gap: 8px; margin: 0 !important; padding: 0 4px; }
   .filter-bar > label:has(select) > span { flex: none; font-size: 13px; } .filter-bar > label:has(select) > select { flex: 1; min-width: 0; } }
 @media (max-width: 639px) { .tbl-head .sort-btn { margin-left: 0; } }
